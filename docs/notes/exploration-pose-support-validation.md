@@ -1,6 +1,6 @@
 # ICP pose-chain support — scoped Issue #9 fix
 
-November 26–27, 2026. This follows the
+November 26–28, 2026. This follows the
 [executable-route validation](exploration-executable-routes-validation.md).
 
 ## Frozen scope and acceptance criteria
@@ -142,3 +142,76 @@ Per-attempt `pose-support-summary.json` records command comparisons, rank-loss
 times, scan counts, pose errors, and video verification. Comparison baselines
 are the corresponding `executable-routes/*-live-02` attempts. Diagnostic truth
 is used only for these comparisons, never to select the live stop.
+
+## Pose and map diagnostics
+
+The scan audits undo the estimated placement with each recorded diagnostic
+camera transform. They measure errors on the same preprocessed observations;
+they do not infer unseen obstacles or certify physical clearance. The 50 mm
+comparison remains the pre-existing planning margin, not a calibrated error
+bound. Pose and map error can add, so that margin cannot cover each independently.
+
+| Case | Peak planar body error A / B | Peak inserted-point placement error A / B |
+| --- | --- | --- |
+| Clutter 102 | 39.695 / 3.307 mm | 14.115 / 11.175 mm |
+| Clutter 101 | 3.266 / 0.065 mm | 39.575 / 0.142 mm |
+
+The clutter insertion audits cover all 14,266,737 / 34,690,883 points for seed
+102 A/B and 20,626,279 / 5,491,757 points for seed 101 A/B, with **zero samples
+above 50 mm**. They score observations at insertion, including subsequently
+removed points, and do not substitute for final retained-map comparison.
+For clutter-102 A, these are only the supported scans through 11.43 s; its
+larger subsequent pose error cannot place any further points in the map.
+Clutter-101 A also reaches **5.415 mm** vertical error and **0.25040 degrees**
+attitude error. Planar error omits height error, and angular error displaces
+more distant observations farther. These diagnostics explain why a planar-only
+comparison cannot serve as a map-placement allowance; they are not a calibrated
+decomposition or bound for future observations.
+
+The connected-rooms replay reproduces all 1,000 recorded floor masks exactly.
+Its final estimated/filter maps have maximum paired retained-point error
+**26.033 / 10.189 mm** for A/B, versus only **3.154 / 2.107 mm** planar body
+error. No recorded placement sample exceeds 50 mm. Fixed-lattice IoU against
+the known-placement/diagnostic-floor reference is **0.62435 / 0.53435**;
+cell-label disagreement near voxel boundaries must not be interpreted as
+equally large physical displacement. The known-placement/filter branch has
+IoU **0.99822 / 0.99770**, retaining the existing floor-classification limitation.
+
+Clutter-102 reproduces all **2,744 floor masks** exactly, with zero placement
+samples above 50 mm and no retained diagnostic true-floor samples. Its final
+estimated/filter maps retain 10,532,553 / 26,993,757 samples for A/B, with maximum
+paired placement error **14.115 / 11.167 mm** and maximum nearest-reference
+distance **13.701 / 7.885 mm**. Fixed-lattice IoU is **0.75079 / 0.58825**;
+the known-placement/filter branch reaches **0.99886 / 0.99695**. These are
+comparisons on the supported inserted scans, not reconstructed maps of the
+withheld observations or proof of complete obstacle detection.
+
+Clutter-101 reproduces all **3,200 floor masks** exactly, with zero placement
+samples above 50 mm and no retained diagnostic true-floor samples. Its final
+estimated/filter maps retain 15,282,945 / 4,448,188 samples for A/B. Maximum
+paired placement error is **39.575 / 0.142 mm**, and maximum nearest-reference
+distance is **33.888 / 0.117 mm**. Fixed-lattice IoU is **0.77776 / 0.75610**;
+the known-placement/filter branch reaches **0.99864 / 1.00000**.
+
+Replay each preserved attempt with:
+
+```powershell
+.venv/Scripts/python.exe scripts/replay_pose_map.py ATTEMPT --output ATTEMPT/pose-map-replay.json
+```
+
+The final `outputs/exploration-planning/pose-support/completion-audit.json`
+verifies all three complete archives, all **6,944 replayed scans**, zero floor
+mask disagreements, matching runtime source hashes, diagnosis/video hashes,
+actual durations, recorded coverage, and exact body replay. The clutter logs
+contain expected no-commanded-progress warnings wrapped by PowerShell as
+`NativeCommandError`; the completed wrapper statuses and verified artifacts
+confirm these were not simulation or export failures.
+
+The frozen criteria for this scoped fix are met: the reproduced unsupported
+motion produces a persistent stop and no further scan insertion, the teammate
+continues, and the two regression cases preserve their previous command/body
+traces exactly. This closes that specific acceptance-versus-observability gap.
+It does **not** close all of Issue #9: full-rank drift, calibrated translation
+and attitude uncertainty, accumulated-map uncertainty, and a combined execution
+allowance remain unresolved. Low-feature representation (#10), broader held-out
+validation (#11), and clutter-101 B's geometric blockage also remain open.
