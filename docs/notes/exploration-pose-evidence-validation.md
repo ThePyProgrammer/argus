@@ -206,6 +206,23 @@ from common bias, separately from the empirical archived drift. The repeated
 measurements example averages 100 identical biased samples: the bias persists.
 No test here estimates how often any counterexample occurs in deployment.
 
+`counterexamples-02.json` records 13 fixtures. Paired box depths agree within
+`8.9e-16 m` (the exact measured maximum is in the JSON); full-rank stationary
+registration has fitness 1 and RMSE 0. The full-rank coherent linear-bias
+example has condition number 2.618 and residual `5.6e-17`, yet a 0.1 m wrong
+translation. One hundred prescribed 1 mm / 1 mrad common-bias increments
+compose to 0.1 m / 0.1 rad error, not a square-root reduction. The planar cases
+remain rank three. No new runtime cause is inferred from these constructions.
+
+For any two hypotheses producing the same available inputs with true
+translations separated by `D`, one estimate must be wrong by at least `D/2`
+in one hypothesis (triangle inequality). Unbounded reference/scale or room
+ambiguity defeats any finite universally justified translation envelope from
+those inputs alone. Rotation always has the trivial SO(3) bound pi; it does
+not supply the missing translation/measurement evidence or a useful clearance
+budget. This is an impossibility result for the declared input assumptions,
+not a claim that calibrated depth with a justified prior can never localize.
+
 ## Production interface and limits
 
 `src/slam/uncertainty.py` adds immutable `PoseSensorEvidence` and
@@ -227,3 +244,47 @@ The legacy consumer returns `pose_uncertainty_unavailable` for this adapter,
 even when provider diagnostics explain an invalid lifecycle more specifically.
 Neither this provider nor an investigation report completes the operational
 deliverable in #12. #13 still needs justified real evidence and map ownership.
+
+## Frozen archive replay results
+
+`outputs/exploration-planning/pose-evidence/preserved-audit-02.json` hashes
+diagnoses/manifests and verifies each scan chunk through `read_scans()`.
+All **6,944 scans / 92,503,497 points** from the three preserved rank-only
+attempts reproduce the previous audit's every per-frame value and maxima
+exactly. There are **7,400 recorded robot decisions**, including A's diagnostics
+after insertion stops, all with unavailable provider evidence. The three
+all-stop baselines contain six observed seed decisions and zero archived scans;
+all six also report unavailable. The audit explicitly includes observed robots
+when no scan was admitted; its first prototype omitted those empty archives,
+which a regression now covers. `preserved-audit-01.json` is retained.
+
+The predeclared reserved archive connected-102 exists at
+`pose-map-diagnosis/scans-connected-s102-h10-01`: **2,000 scans / 26,510,511
+points**, 2,000 unavailable decisions. It predates the rank-support contract;
+the audit labels that missing field rather than reconstructing a recorded
+latch. No clutter-103 archive is available. Connected-102 was previously
+published development data and is reserved only for this change's evaluation,
+**not globally unseen held-out calibration**. Nothing was fitted on either set.
+
+| Diagnostic case | A translation max (mm) | A attitude max (rad) | A placement max (mm) | A camera + history max (mm) |
+| --- | ---: | ---: | ---: | ---: |
+| Connected 101 | 5.295 | 0.002955 | 26.033 | 41.169 |
+| Clutter 101 | 4.062 | 0.004370 | 39.575 | 52.536 |
+| Clutter 102, admitted scans only | 7.674 | 0.003527 | 14.115 | 50.501 |
+| Reserved-for-this-change connected 102 | 9.581 | 0.006041 | 50.269 | 74.164 |
+
+These are empirical truth-based measurements, not accuracy predictions or
+certified bounds. The historical column omits additional mount/motion/sensor
+terms as in the original audit. All observations share calibration, reference
+and overlapping geometry; scan/point counts are not independent trials.
+Raw depth, independent capture attestation and calibration envelopes are not
+in the archive. This replays evidence **availability from recorded decisions**,
+not a new raw-depth estimator run. No bound exists to evaluate exceedances or
+calibrate confidence: both are not applicable, never zero exceedances.
+
+The final seven-attempt audit takes 27.806 s wall time on this machine;
+the constant-state provider replay takes 0.0174 s total. These development
+measurements exclude live solver/renderer cost and do not establish a runtime
+limit. The provider retains only scalar lifecycle state; the offline report
+retains per-frame diagnostics, as before. Logs and JSON are local ignored
+artifacts under `outputs/exploration-planning/pose-evidence/`.
