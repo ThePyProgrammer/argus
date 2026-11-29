@@ -43,7 +43,7 @@ class ReplayBridge(MultiRobotBridge):
 def validate_history(history):
     """Require measured, uniformly timed states and commands before each step."""
     trajectory, commands, steps = (history[k] for k in ("trajectory", "commands", "steps"))
-    if len(trajectory) < 2 or len(steps) != len(trajectory):
+    if not trajectory or len(steps) != len(trajectory):
         raise ValueError("A measured episode with aligned coverage and trajectory is required")
     dt = history["result"]["frame_dt"]
     times = np.array([row["elapsed_s"] for row in trajectory])
@@ -53,6 +53,9 @@ def validate_history(history):
         raise ValueError("Trajectory timestamps do not match the recorded frame interval")
     if len(commands) not in (len(times) - 1, len(times)):
         raise ValueError("Missing or extra command records")
+    if len(times) == 1 and (len(commands) != 1 or any(
+            command['mode'] != 'stop' for command in commands[0]['commands'].values())):
+        raise ValueError("A zero-duration episode requires a terminal stop record")
     if not np.allclose([row["elapsed_s"] for row in steps], times, atol=1e-9, rtol=0):
         raise ValueError("Coverage timestamps do not match the trajectory")
     if not np.allclose([row["elapsed_s"] for row in commands], times[:len(commands)],
@@ -162,7 +165,10 @@ def compose(view, history, times, index, speed):
     label(frame, f"Simulation time   {elapsed:05.2f} / {times[-1]:.2f} s", x, 292, .57)
     left, right, top, bottom = x + 35, 1558, 347, 568
     def chart_point(t, c):
-        return (round(left + (right - left) * t / times[-1]),
+        # A fail-closed decision can end before any physics interval. Its one
+        # recorded state still needs a video, without inventing elapsed time.
+        fraction = t / times[-1] if times[-1] > 0 else 0.
+        return (round(left + (right - left) * fraction),
                 round(bottom - (bottom - top) * c))
     for value in (0, .5, 1):
         y = chart_point(0, value)[1]

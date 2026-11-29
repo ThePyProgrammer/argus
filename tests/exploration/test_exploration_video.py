@@ -8,6 +8,7 @@ import pytest
 
 from scripts.render_exploration_video import (
     VIEW_H, VIEW_W, frame_indices, replay, top_camera, validate_history,
+    compose,
 )
 
 
@@ -69,6 +70,25 @@ def test_horizon_without_terminal_command_is_accepted():
     recorded = history()
     recorded["commands"].pop()
     np.testing.assert_array_equal(validate_history(recorded), [0, .01, .02])
+
+
+def test_failure_before_first_physics_step_has_a_renderable_recorded_frame():
+    recorded = history()
+    recorded['result']['elapsed_s'] = 0.
+    for key in ('commands', 'trajectory', 'steps'):
+        recorded[key] = recorded[key][:1]
+    recorded['commands'][0]['commands']['robot_a']['mode'] = 'stop'
+    np.testing.assert_array_equal(validate_history(recorded), [0.])
+    assert frame_indices(np.array([0.]), fps=25, speed=.5).tolist() == [0]
+    bridge = FakeBridge()
+    states, error = replay(recorded, bridge)
+    assert len(states) == 1 and error == 0 and not bridge.commands
+    recorded['result'].update(provenance={'sample': {'scenario_id': 'connected_rooms', 'seed': 101}},
+                              coverage={'config': {'threshold': .9}}, termination_reason='navigation_failed')
+    recorded['steps'][0]['observed_cells'] = 12
+    recorded['events'] = []
+    rendered = compose(np.zeros((VIEW_H, VIEW_W, 3), np.uint8), recorded, np.array([0.]), 0, .5)
+    assert rendered.shape == (900, 1600, 3)
 
 
 def test_video_sampling_includes_terminal_state_without_looking_ahead():
