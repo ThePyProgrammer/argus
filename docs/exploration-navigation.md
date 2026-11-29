@@ -283,3 +283,11 @@ existing motion model and does not certify obstacle detection, floor labels,
 actuation, or arbitrary future drift. Other backends do not declare this
 ICP-specific requirement. The [uncertainty validation note](notes/exploration-pose-uncertainty-validation.md)
 freezes acceptance, separates empirical diagnostics, and reports mobility costs.
+
+The [Issue #12 evidence investigation](notes/exploration-pose-evidence-validation.md)
+derives the missing assumptions and preserves thirteen deterministic ambiguity
+fixtures. ICP now separately publishes `absolute_pose_sensor_evidence_v1`
+availability/provenance with accepted-reference time and reset identity.
+It provides no metric bounds; the map adapter keeps historical uncertainty null.
+The fresh matrix still stops at 0.00 s. An operational evidence source and
+certified provider-to-map integration remain open under #12/#13/#9.

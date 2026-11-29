@@ -288,3 +288,92 @@ measurements exclude live solver/renderer cost and do not establish a runtime
 limit. The provider retains only scalar lifecycle state; the offline report
 retains per-frame diagnostics, as before. Logs and JSON are local ignored
 artifacts under `outputs/exploration-planning/pose-evidence/`.
+
+## Fresh live permission regression
+
+All three attempts use committed revision **`68605d3`**, `OMP_NUM_THREADS=1`,
+unchanged runtime sources through video verification, scan recording and the
+frozen horizons. `completion-audit.json` verifies source/diagnosis hashes,
+decodes every video frame, checks recorded coverage, and compares the preserved
+baselines. No simulation or video export failed and no video is missing.
+
+| Attempt / verified top view | Actual / requested s | Initial = final coverage | Gain pp | Foregone pp vs rank-only endpoint |
+| --- | --- | ---: | ---: | ---: |
+| [Connected 101](../../outputs/exploration-planning/pose-evidence/connected-s101-live-01/top-view.mp4) | 0.00 / 5.00 | 58.2179% | 0 | 13.2902 |
+| [Clutter 101](../../outputs/exploration-planning/pose-evidence/clutter-s101-live-01/top-view.mp4) | 0.00 / 16.00 | 14.6569% | 0 | 8.9869 |
+| [Clutter 102](../../outputs/exploration-planning/pose-evidence/clutter-s102-live-01/top-view.mp4) | 0.00 / 16.00 | 37.7288% | 0 | 41.0131 |
+
+Both robots fail with `pose_uncertainty_unavailable` at the seed decision.
+Numerical seed support remains available, pose/sensor and map metric evidence
+remain unavailable. Occupied points, observed floor, trajectory free cells and
+scan archives remain empty. There are no floor-filter calls. The initial body
+states, all command/body records and full measured coverage records **exactly
+match the all-stop baselines**; initial states/configurations also match the
+moving rank-only baselines. There is no positive-length trajectory to compare.
+
+Useful translation, contacts, falls and measured physics steps are all zero.
+The existing 0.4 s startup settling is before episode time zero. Episode wall
+costs are about 2.6–3.3 s; peak process RSS is about 1.15 GB (process lifetime,
+not the provider's incremental memory). Rendering/export is additional wall
+cost. Final report `normalized_auc` values are 0.5821794, 0.1465686 and
+0.3772883: the evaluator's zero-duration convention reproduces the initial
+coverage, not a positive-duration exploration integral. Endpoints compared
+against the moving runs have unequal actual durations; coverage foregone is
+a mobility cost, not a measured tracking improvement.
+
+Each video decodes as 101 frames at 1600×900, with 4.04 s encoded duration,
+one verified body sample and zero replay error. The held image shows recorded
+initial coverage at **0.00 s of simulation**. All 303 decoded frames and video
+SHA-256 values are recorded in the local completion audit. These artifacts
+verify conservative containment only. They do not establish moving/stopping
+safety, successful exploration, an absolute error model, or completion of #12/#9.
+
+Reproduce into unused directories only:
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+.venv/Scripts/python.exe -u scripts/validate_exploration.py --scenario connected_rooms --seed 101 --horizon 5 --record-scans --output NEW_CONNECTED
+.venv/Scripts/python.exe -u scripts/validate_exploration.py --scenario cluttered_room --seed 101 --horizon 16 --record-scans --output NEW_CLUTTER_101
+.venv/Scripts/python.exe -u scripts/validate_exploration.py --scenario cluttered_room --seed 102 --horizon 16 --record-scans --output NEW_CLUTTER_102
+```
+
+## Remaining operational blocker and proposed follow-up
+
+The correctly selected broad regression passes **787 tests in 390.81 s**:
+SLAM, exploration and control, excluding `tests/slam/test_subprocess_bridge.py`
+for the known unsupported Windows IPC transport. It includes the new evidence
+and audit tests, original rank-loss behavior, consumer/map-history checks and
+real-episode recording neutrality. No failures or skips occur in this run.
+`regression-02.log` preserves the result. An earlier focused run passes 100
+tests in 29.14 s (`focused-02.log`). The initial 58-test run passes in 5.24 s
+with a cache-directory access warning. The first broad invocation encountered
+filesystem setup errors and mistakenly included the IPC module; it was
+interrupted, not green. `regression-01.log` is retained. The corrected rerun
+used usable temporary-directory access and the exact excluded module. Unit
+test simulator invocations are not additional live attempts under AGENTS.md.
+
+Finite useful absolute pose/sensor envelopes cannot be justified from the
+current inputs under the demonstrated ambiguities. At minimum the required
+bundle must establish metric depth/intrinsic/mount calibration and bias/fault
+envelopes, independently bounded initial position/attitude, trustworthy capture
+time/scene assumptions, and a globally justified association or motion domain
+excluding look-alike places. Bounded relative errors must then be composed
+through the full chain including shared bias. No single new sensor is asserted
+to supply all of this. Alternative relative/joint-clearance policies require
+an explicit #9 contract decision; they are not implemented here.
+
+All existing issues were checked: #9/#12/#13 cover integration/provider/history,
+#10 classification, #11 evaluation; none separately owns acquiring the missing
+independent evidence. A concrete proposed child of #12 is prepared in
+[the independent-evidence plan](exploration-independent-evidence-plan.md).
+It scopes evidence acquisition/validation before choosing hardware or a backend.
+**It has not been published.** Automatic approval review rejected creation of
+the public issue and native dependency changes because the exact public payload
+and relationship mutations were not considered explicitly authorized. No issue
+or dependency was changed. The #12 partial field-note/checklist update is also
+prepared locally for review; GitHub remains unchanged and #9/#12/#13 remain open.
+
+No parent acceptance criteria are narrowed. The operational provider,
+certificate-to-ledger handoff, positive-motion case and justified accuracy
+calibration remain incomplete. #13 still depends on #12; #9 retains its useful
+nonzero-navigation integration gate and #11 retains wider evaluation.

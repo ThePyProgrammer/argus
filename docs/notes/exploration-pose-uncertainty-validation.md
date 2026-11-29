@@ -244,3 +244,9 @@ and [#13: map-history and motion-check propagation](https://github.com/ThePyProg
 Production integration in #13 depends on #12. Issue #9 retains the combined
 focused acceptance gate and remains open; #11 retains the broader evaluation
 campaign. Creating this breakdown does not change the measured results above.
+
+The [Issue #12 evidence investigation](exploration-pose-evidence-validation.md)
+adds typed evidence availability, paired-world counterexamples and an explicit
+independent-evidence plan. It preserves this consumer and the rank-loss latch;
+metric bounds remain unavailable. Its fresh matrix again stops at 0.00 s.
+That investigation is partial progress, not operational completion of #12/#9.
