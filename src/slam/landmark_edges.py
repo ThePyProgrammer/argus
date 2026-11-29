@@ -5,6 +5,7 @@ edge response. Quality checks below do not establish that model, an error bound,
 camera calibration or capture identity. No simulator/survey/pose input is used.
 """
 from dataclasses import dataclass, field
+import math
 
 import numpy as np
 
@@ -29,7 +30,22 @@ def _bilinear(gray, coordinates):
             + (1 - wx) * wy * gray[y1, x0] + wx * wy * gray[y1, x1])
 
 
-def refine_marker_edges(gray, corners):
+def _normal_and_spread(centered, line_fit):
+    """TLS normal and largest singular value; analytic option is 2D only."""
+    if line_fit == 'svd':
+        _, singular, axes = np.linalg.svd(centered, full_matrices=False)
+        return axes[-1], float(singular[0])
+    if line_fit != 'analytic':
+        raise ValueError('invalid_line_fit_method')
+    x, y = centered[:, 0], centered[:, 1]
+    xx, xy, yy = float(x @ x), float(x @ y), float(y @ y)
+    direction = .5 * math.atan2(2 * xy, xx - yy)
+    normal = np.array([-math.sin(direction), math.cos(direction)])
+    spread = math.sqrt(max(0., .5 * (xx + yy + math.hypot(xx - yy, 2 * xy))))
+    return normal, spread
+
+
+def refine_marker_edges(gray, corners, *, line_fit='svd'):
     """Fit four outer-edge lines, then intersect them; refuse unsupported input.
 
     The frozen domain/checks are recorded under D14-4 in the independent-evidence
@@ -38,6 +54,8 @@ def refine_marker_edges(gray, corners):
     """
     edges = []
     try:
+        if not isinstance(line_fit, str) or line_fit not in ('svd', 'analytic'):
+            raise ValueError('invalid_line_fit_method')
         if not isinstance(gray, np.ndarray) or gray.dtype != np.uint8 or gray.ndim != 2:
             raise ValueError('invalid_grayscale_image')
         corners = np.asarray(corners, dtype=np.float64)
@@ -79,10 +97,9 @@ def refine_marker_edges(gray, corners):
             crossing_offsets = 3.5 - integral
             crossings = seeds[valid] + crossing_offsets[:, None] * normal
             centroid = crossings.mean(axis=0)
-            _, singular, axes = np.linalg.svd(crossings - centroid, full_matrices=False)
-            if singular[0] <= 1e-8:
+            fitted_normal, spread = _normal_and_spread(crossings - centroid, line_fit)
+            if spread <= 1e-8:
                 raise ValueError('degenerate_edge_support')
-            fitted_normal = axes[-1]
             if np.dot(fitted_normal, normal) < 0:
                 fitted_normal = -fitted_normal
             intercept = float(np.dot(fitted_normal, centroid))
