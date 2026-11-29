@@ -159,9 +159,81 @@ without dividing the coverage chart by zero or inventing elapsed time.
 (14 passes / 7 setup errors each); `video-regression-03.log` is the passing run
 with usable filesystem access. The first broad run was interrupted after the
 same inaccessible pytest-directory issue; `regression-01.log` is preserved.
-The broad rerun is pending. Windows ZeroMQ subprocess tests are excluded, as in
-the preceding validation. All logs are in the `pose-uncertainty` output root.
+The broad rerun reports **1,299 passed, 7 skipped, 1 failed in 358.90 s**
+(`regression-02.log`). The sole failure was the former CLI integration expectation
+that uncertified ICP observations must grow the consumer map. It now checks
+that the diagnostic global cloud exists while occupancy, floor, and trajectory
+maps remain empty. Review also found that the standalone `run()` postponed
+explicit failures until the 50-frame frontier warmup and could report
+`max_steps`. Commit `fdd58b6` makes explicit failed navigation terminate before
+another physics step; the warmup still applies to ordinary frontier exhaustion.
+
+The corrected CLI tests plus exploration-loop, bounded-recovery, pose-support,
+and metric-uncertainty tests pass **95 tests in 13.84 s**
+(`loop-followup-01.log`). All 1,300 non-skipped cases in the broad selection have
+passing evidence across the broad/follow-up invocations; this is not a claim
+that the original broad invocation was green or rerun in full after the
+standalone-loop correction. Windows ZeroMQ subprocess tests are excluded, as
+in the preceding validation. All logs are in the `pose-uncertainty` output root.
 
 ## Frozen live matrix
 
-Pending the broad check, committed runtime, and three fresh recorded attempts.
+All three attempts use committed runtime **`fdd58b6`**, `OMP_NUM_THREADS=1`,
+scan recording, and unchanged exploration/clearance parameters. Each wrapper
+reports `complete`; there are no missing attempts or videos. Each robot fails
+with `pose_uncertainty_unavailable` on the initial seed decision, before a
+physics interval. This is the frozen permission-gate outcome and a complete
+failure to perform additional exploration, not a successful horizon run.
+
+| Attempt / verified video | Actual / requested time | Initial = final coverage | Prior rank-only endpoint | Foregone coverage pp |
+| --- | --- | ---: | ---: | ---: |
+| [Connected 101](../../outputs/exploration-planning/pose-uncertainty/connected-s101-live-01/top-view.mp4) | 0.00 / 5.00 s | 58.2179% | 71.5081% at 5.00 s | 13.2902 |
+| [Clutter 101](../../outputs/exploration-planning/pose-uncertainty/clutter-s101-live-01/top-view.mp4) | 0.00 / 16.00 s | 14.6569% | 23.6438% at 16.00 s | 8.9869 |
+| [Clutter 102](../../outputs/exploration-planning/pose-uncertainty/clutter-s102-live-01/top-view.mp4) | 0.00 / 16.00 s | 37.7288% | 78.7418% at 16.00 s | 41.0131 |
+
+The endpoint costs compare unequal actual durations and show the exploration
+foregone by refusing unbounded motion. They do not estimate a same-duration
+tracking improvement. Initial measured coverage and body states exactly match
+the corresponding preserved `pose-support/*-live-01` baselines. There is no
+positive-length command/body trace to compare after the initial decision.
+Coverage comes from the independent depth/reference evaluator; no navigation
+map insertion is needed to measure the initial field of view.
+
+All commands are terminal stops; both consumer maps have zero occupied points,
+zero observed floor samples, and zero trajectory-derived free cells. All three
+scan archives are complete and empty, with no floor-filter calls. The raw seed
+remains numerically supported, demonstrating that the new metric requirement is
+independent of the original rank gate. The already supplied initial pose is not
+relabelled as a complete metric certificate for depth, mounting, and the map.
+
+There are zero recorded contact episodes and zero falls, with **zero measured
+physics steps**. The bridge's existing 0.4 s startup settling precedes the
+episode time origin. These outcomes supply no moving/stopping/long-horizon
+safety or accuracy evidence. The historical rank-only runs and analytical
+regressions remain the separate evidence for permanent rank-loss behavior.
+
+Each video verifies its one recorded body state with zero replay error, then
+holds the initial/final view for readability: 101 frames / 4.04 s of encoded
+video represent **0.00 s of simulation**, not invented motion. The completion
+audit decodes all 303 video frames, checks resolution, diagnosis hashes,
+duration, coverage, complete empty archives, unchanged runtime source hashes,
+and exact initial-state/configuration equality with the preserved baselines.
+It records MP4 SHA-256 values in
+`outputs/exploration-planning/pose-uncertainty/completion-audit.json`.
+
+Reproduce only into new directories:
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+.venv/Scripts/python.exe -u scripts/validate_exploration.py --scenario connected_rooms --seed 101 --horizon 5 --record-scans --output NEW_CONNECTED_DIRECTORY
+.venv/Scripts/python.exe -u scripts/validate_exploration.py --scenario cluttered_room --seed 101 --horizon 16 --record-scans --output NEW_CLUTTER101_DIRECTORY
+.venv/Scripts/python.exe -u scripts/validate_exploration.py --scenario cluttered_room --seed 102 --horizon 16 --record-scans --output NEW_CLUTTER102_DIRECTORY
+```
+
+The frozen criteria for this consumer permission check are met. **Issue #9
+remains open:** ICP still cannot produce justified absolute translation,
+attitude, sensor, or accumulated-map bounds. This change stops on that missing
+evidence; it does not restore useful autonomous mobility. A calibrated or
+certified evidence source and broader held-out/long-horizon evaluation remain
+necessary. Geometric blockage, floor-label limitations, unseen obstacles,
+actuator uncertainty, and other backends' undeclared contracts are unresolved.
