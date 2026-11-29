@@ -1331,7 +1331,7 @@ For a single surviving root, also bound translation/Gibbs displacement jointly u
 
 - [x] Implement and test the radial support/contractor/directional enclosure without losing feasible poses.
 - [x] Evaluate all frozen/reserved cases and nonlinear proposals; distinguish verified impossibility, conditional successful outer bounds and unresolved overestimation.
-- [ ] Report timing and independent-evidence limitations, commit and publish the verified design decision.
+- [x] Report timing and independent-evidence limitations, commit and publish the verified design decision.
 - [ ] Acquire genuine independent calibration/domain/capture evidence and deliver a timely operational provider/map path. **Not supplied by synthetic radial bounds.**
 
 ### Numerical review correction before radial outcomes
@@ -1450,3 +1450,7 @@ Local-only artifacts under `outputs/exploration-planning/independent-evidence-14
 | Distinguish ambiguity/fault/common bias/rank | **Partial**: joint analytical bounds and exact/witness/fault/refusal tests pass; real source/domain/fault trust remains absent |
 | Reserved outcomes/runtime/dependence | **Partial**: all nine frozen polynomial cases pass accuracy;124/124 timing failures and all prior failures retained; no independent physical calibration or timely end-to-end source |
 | Deliver usable evidence to #12 | **Incomplete**: independent inputs/complete domain/capture trust, arithmetic review, timing and production/map integration remain blockers |
+
+### Verified D14-11 publication
+
+Published and read back the exact [#14 joint radial proof/results](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7262023217), [#12 provider handoff](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7262023522) and [#9 conditional-feasibility/operational-stop decision](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7262023812). All four original issue bodies and their formatting/checklists remain unchanged; #14 retains2 checked /4 unchecked original criteria. Open states and native parent/blocker relationships were verified intact. `radial-publication-result.json` preserves exact saved comments and verification results. No issue is created/closed, no formatting-only helper files are created, and all implementation commits remain local/unpushed.
