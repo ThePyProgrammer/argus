@@ -458,8 +458,107 @@ The implementation will calculate **conditional diagnostic requirements only**, 
 
 ### Implementation plan and completion criteria
 
-- [ ] Implement conditional per-ray and survey error requirements alongside the experimental RGB-reference diagnostics, with explicit missing provenance and unavailable pose bounds.
-- [ ] Verify coupled algebra/extreme/common-bias cases and malformed-input rejection before interpreting new rendered measurements.
-- [ ] Evaluate the predeclared 1920x1440 eight-case set and both-resolution ambiguity witnesses; report all pixel/ray/pose target failures and runtime exclusions.
-- [ ] Publish and read back partial results on #14/#9, preserving formatting, original checklists, open states and blocking dependencies.
+- [x] Implement conditional per-ray and survey error requirements alongside the experimental RGB-reference diagnostics, with explicit missing provenance and unavailable pose bounds.
+- [x] Verify coupled algebra/extreme/common-bias cases and malformed-input rejection before interpreting new rendered measurements.
+- [x] Evaluate the predeclared 1920x1440 eight-case set and both-resolution ambiguity witnesses; report all pixel/ray/pose target failures and runtime exclusions.
+- [x] Publish and read back partial results on #14/#9, preserving formatting, original checklists, open states and blocking dependencies.
 - [ ] Obtain genuinely justified joint error/calibration/survey/capture evidence and a global pose enclosure. **Not supplied by this experiment.** #14 continues to block #12.
+
+## D14-3 results: conditional requirements and resolution evaluation (November 29, 2026)
+
+**Partial #14 investigation, not an operational reference certificate.** Criteria were committed as `6201e79` before new outcomes. Validated implementation/test revision is local `525d8200d7682f26300ef4891e006db6acb78228` (unpushed). The eight 1920x1440 cases all meet the unchanged empirical 2 mm /0.5 mrad pose targets, but the candidate 0.10 px acquisition requirement fails on 103/128 detected corners and its conditional ray allowance fails on 11/128 corners. Independent calibration/survey/capture provenance and a global pose enclosure are still absent. No original #14 criterion becomes newly complete.
+
+### Explain it to me like I'm 10: before and after
+
+Making the picture larger helped the robot read the signs more accurately. But knowing it was close in eight pictures is different from knowing how wrong it could be. We now write down separately how much error could come from reading a sign corner, the camera's settings and the sign-position survey. The proposed small corner-reading limit is already exceeded in these pictures. That prevents us from using those proposed limits as a trustworthy ruler, even though the estimated positions look better.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) needs justified error evidence. This work turns vague calibration needs into conditional per-corner requirements, and measures which requirements the prototype fails. #12 still lacks a usable provider; #13 still owns accumulated maps/body/future motion and #9 still owns the combined risk policy and useful-navigation gate.
+
+| Ordered event | Before (`ae15239`) | After (`525d820`, actual tested behavior) |
+| --- | --- | --- |
+| 1. State camera error | Missing calibration/corner evidence listed broadly | **Separate detector, shared focal/principal, distortion and numeric assumptions with a derived ray inequality** |
+| 2. State survey error | Nominal surveyed coordinates | **Separate local point and shared frame translation/rotation; repeated points do not reduce common bias** |
+| 3. Assess resolution | 640x480 misses pose targets in 6/6 cases | **Predeclared 1920x1440 run meets empirical pose targets in 8/8 cases**, including two new reserved poses |
+| 4. Check the proposed evidence premises | No explicit corner/ray acquisition requirement | **0.10 px corner requirement fails on 103/128 corners; conditional per-corner ray allowances fail on 11/128** |
+| 5. Check model-wide ambiguity | Specific exact-pixel counterexamples | **Both-resolution witnesses retain attitude ambiguity under a hypothetical 1 px premise; 0.10 px excludes those particular pairs only** |
+| 6. Authorize navigation | Missing evidence refuses navigation; seed uncertified and rank-loss permanent | Same production behavior; all new requirements remain conditional diagnostics with unavailable pose bounds |
+
+### How the current prototype works and code changes (TL;DR)
+
+`src/slam/landmark_reference.py` adds immutable `RayErrorAssumptions` / `SurveyErrorAssumptions` plus `ray_error_requirements()` / `survey_error_requirements()`. The first bounds normalized pinhole-ray perturbation using detector pixel error, shared focal/principal-point limits, distortion and numeric terms. The second uses rigid-transform displacement plus local point error around a declared survey origin. These are deterministic inequalities conditional on supplied premises; neither function attests to those premises or produces a global pose enclosure. Both return `kind='conditional_error_requirements'`, unavailable pose bounds and explicitly absent calibration/survey provenance. Invalid assumptions, nonpositive focal intervals and malformed/out-of-domain inputs are rejected.
+
+`tests/slam/test_landmark_error_model.py` tests simultaneous shared calibration perturbations, Euclidean corner-error directions, shared survey transforms, repeated common bias and invalid inputs. It runs the frozen high-resolution renderer/estimator cases, saves every corner error/allowance and scores pose accuracy separately from premise validity. `tests/slam/test_landmark_reference.py::panel_model()` accepts image dimensions while preserving its 640x480 default output. All six baseline RGB SHA-256 values remain exactly equal to the prior D14-2 report. Existing estimator algorithm, camera layout, IDs, pose targets and runtime navigation sources are unchanged.
+
+Representative actual addition from `ray_error_requirements()`; abridged diff, surrounding validation/schema omitted:
+
+```diff
++        axes = ((assumptions.corner_error_px + principal_error) / lower
++                + (np.abs(pixels - [intrinsics.cx, intrinsics.cy]) / focal) * (focal_error / lower))
++        bounds = np.linalg.norm(axes, axis=1) + assumptions.distortion_ray_error + assumptions.numeric_ray_error
+```
+
+This arithmetic conservatively encloses a Euclidean pixel ball using its coordinate limits; it does not assume independent errors or a probability distribution. Floating-point tests are not outward-rounded arithmetic certification. The new model remains part of the unregistered experimental reference module; no new function is called by SLAM's live evidence/permission path.
+
+### Validation and completion evidence
+
+The algebra-only selection passes **8 tests, 1 deselected in 3.56 s**, before new rendered outcomes were interpreted. The final focused run passes **109 tests in 5.64 s**, with no failures or skips: new model/resolution tests plus the prior reference/evidence/support/consumer/camera calibration and mounting selection. Physical sensing, certified joint calibration, global feasible-set enclosure, IPC transport, complete moving-robot behavior and broad #11 evaluation remain excluded.
+
+| 1920x1440 case | Translation error (mm) | Attitude error (mrad) | Empirical pose target | Corners >0.10 px /16 | Conditional ray allowance exceedances /16 |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Reused development origin | 0.8058 | 0.1987 | Pass | 14 | 4 |
+| Reused development X | 0.8917 | 0.2145 | Pass | 16 | 1 |
+| Reused development Y | 0.5954 | 0.1349 | Pass | 14 | 1 |
+| Reused development Z | 0.8668 | 0.2342 | Pass | 9 | 1 |
+| Reused D14-2 reserved A (development here) | 0.9515 | 0.2127 | Pass | 12 | 1 |
+| Reused D14-2 reserved B (development here) | 0.6325 | 0.1267 | Pass | 12 | 1 |
+| New reserved A | 0.8215 | 0.2033 | Pass | 12 | 1 |
+| New reserved B | 0.9778 | 0.2549 | Pass | 14 | 1 |
+
+All eight detect four markers and pass the frozen smoke screen. Maximum all-corner reprojection error is **0.224203 px**. There are **0/8 empirical pose-target exceedances**, **103/128 corner-requirement exceedances** and **11/128 conditional ray-allowance exceedances**, with at least one premise failure in every case. These are dependent fixture observations, not certified-bound exceedances or independent calibration trials. The ray inequality is conditional on the pixel premise; observing its allowance exceeded when that premise fails does not refute the inequality. Actual simulator survey/intrinsics remain nominal/exact for this empirical comparison; no physical metrology is established. The two new reserved poses were predeclared and then repeated after correcting an extra test assertion; they are reserved-for-this-change, not globally unseen physical data.
+
+Under the frozen hypothetical acquisition requirements (corner 0.10 px, principal point 0.02 px/axis, focal relative 1e-5, normalized distortion 1e-5 and numeric term 1e-12), the worst corner/center ray allowances are **0.0005166614591** at 640x480 and **0.0001865959370** at 1920x1440. Only the latter is compatible with the unchanged **0.0002** ray target. This calculation says what a calibrated source would need; the detector's observed 0.1833–0.2243 px per-image maxima already invalidate the proposed 0.10 px source limit. No value was fitted or widened after these outcomes.
+
+| Assumption / acquisition requirement | Current independent evidence |
+| --- | --- |
+| Per-corner error <=0.10 px | **Refuted as an all-corner limit for this finite experiment**: 103 observed exceedances; no domain-wide envelope |
+| Principal point <=0.02 px/axis and relative focal error <=1e-5 | Nominal authored camera settings only; no independent error certificate |
+| Normalized distortion <=1e-5 | Zero-distortion pinhole assumption in the prototype; no independently checked operational distortion/fault domain |
+| Numeric ray error <=1e-12 | Conditional algebra tested to numerical tolerance; no floating-point/renderer certification |
+| Survey local <=0.1 mm, shared translation <=0.5 mm, shared attitude <=0.1 mrad | Nominal authored coordinates; independent metrology unavailable |
+| Unique world/room identity, capture binding and exposure-to-decision travel | Still unavailable; prior wrong-room/frozen-image controls remain valid |
+
+The survey formula yields conditional per-point limits **0.8040–0.9629 mm** over the authored corners under those hypothetical requirements. An exact-image control with a shared **5 mm /1 mrad** survey-frame bias returns the corresponding wrong camera pose with only **4.63595e-5 px** reprojection residual. More markers or pixels cannot identify that unbounded shared frame error. The biased survey violates the proposed common-error limits; this demonstrates the need to validate those limits rather than a way to detect every violation.
+
+The exact-pixel camera-pair witnesses are:
+
+| Resolution | Camera-pair separation | Per-corner midpoint radius needed (px) | Fits hypothetical 1 px? | Fits hypothetical 0.10 px? |
+| --- | --- | ---: | --- | --- |
+| 640x480 | 4.2 mm translation | 0.3598933 | Yes | No |
+| 640x480 | 1.1 mrad attitude | 0.2159768 | Yes | No |
+| 1920x1440 | 4.2 mm translation | 1.0796799 | No | No |
+| 1920x1440 | 1.1 mrad attitude | 0.6479305 | Yes | No |
+
+Thus this higher resolution excludes that particular translation witness under a 1 px premise, but not the attitude witness: two poses 1.1 mrad apart still defeat a uniform 0.5 mrad enclosure across both hypotheses. Excluding specific pairs under 0.10 px proves no global pose bound; the actual 0.10 px source premise also fails here. No Hessian/covariance, residual or finite sweep is promoted to a certificate.
+
+The first expanded regression is retained as `joint-model-tests-01.log`: **108 passed /1 failed in 9.07 s**. Its additional, unfrozen 1e-6 px numerical-solver residual assertion was too strict for SQPnP's shared-bias control (observed 4.63595e-5 px). The correction applies the already frozen **2 px all-corner smoke screen**; no camera, layout, pose/pixel/ray target, acquisition requirement or measured outcome was changed. The final report repeats the same experimental outcomes and preserves both runs.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `joint-model-math-01.log`, `joint-model-tests-01.log`, `joint-model-tests-02.log`, `joint-model-test-01/` and `joint-model-test-02/` (each with eight PNGs and `joint-error-report.json`), baseline regressions `landmark-test-05/` and `landmark-test-06/`, and `joint-model-verification.json` with validated source/report hashes. The final report costs **1.07256 s** excluding interpreter startup; estimator-only calls take **8.0833–13.4929 ms**, excluding image capture/render/transport. A measured estimator call already exceeds the **10 ms exposure-to-decision target** on this machine, so that latency requirement is also not satisfied by this configuration. These measurements establish no upper latency bound. There are zero physical trials and zero live exploration attempts; all rendering was inside unit-test invocations, so no exploration video is required or missing.
+
+Reproduce into fresh output names:
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+$env:ARGUS_LANDMARK_MODEL_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_JOINT_MODEL_ARTIFACTS'
+$env:ARGUS_LANDMARK_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_BASELINE_ARTIFACTS'
+.venv/Scripts/python.exe -m pytest tests/slam/test_landmark_error_model.py tests/slam/test_landmark_reference.py tests/slam/test_independent_evidence_analysis.py tests/slam/test_uncertainty.py tests/slam/test_pose_support.py tests/exploration/test_pose_uncertainty.py tests/bridge/test_camera_calibration.py tests/bridge/test_camera_mount.py -q -p no:cacheprovider --basetemp outputs/exploration-planning/independent-evidence-14/NEW_JOINT_MODEL_PYTEST_TEMP
+```
+
+### Implementation plan, follow-ups and remaining limits
+
+The next concrete acquisition/implementation task under [#14](https://github.com/ThePyProgrammer/argus/issues/14) is a corner measurement method with an independently justified image-formation/error domain, or a differently calibrated observation source, capable of the frozen pixel/ray limits. A different corner fitter or faster execution path should receive its own frozen evaluation, including finite-pixel support, systematic bias, calibration perturbations, timing and new reserved cases; do not declare 0.10 px from a finite maximum. The camera and survey requirements need separate calibration/metrology provenance; increasing resolution cannot repair common frame bias or capture identity. Neither better empirical pose accuracy nor a passing unit suite completes original #14 criteria 3–6.
+
+[#12](https://github.com/ThePyProgrammer/argus/issues/12) still awaits genuine provider evidence; [#13](https://github.com/ThePyProgrammer/argus/issues/13) still owns historical maps and full body/motion propagation. [#9](https://github.com/ThePyProgrammer/argus/issues/9) retains the absolute deterministic contract; any relative/probabilistic alternative requires an explicit separate decision with its assumptions/risk. No such policy, relaxed margin, weakened rank gate, obstacle deletion or truth-based runtime correction is adopted. All four issues must remain open with their current dependencies. Broader evaluation remains #11.
+
+### Verified D14-3 publication
+
+Published and read back the exact [#14 conditional-model/resolution field notes](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7252071840) and [#9 outcome/blocker note](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7252072048). All original issue bodies, prose formatting and checklists are unchanged; #14 retains 2 checked /4 unchecked original criteria. Open states for #9/#12/#13/#14 and the native #14-to-#12 parent/blocker, #12-to-#13 blocker and #9 children were verified. No issue was created or closed. Local `joint-model-publication-result.json` retains exact saved comments and verification results. Implementation commits remain unpushed.
