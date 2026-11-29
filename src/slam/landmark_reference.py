@@ -142,8 +142,15 @@ def estimate_observations(observations, survey, intrinsics, image_shape,
         return unavailable('invalid_observation_or_nominal_calibration')
 
 
-def estimate_rgb(rgb, survey, intrinsics):
-    """Decode DICT_4X4_50 IDs from rendered RGB, then estimate a candidate."""
+def estimate_rgb(rgb, survey, intrinsics, *, corner_method='subpix'):
+    """Decode DICT_4X4_50 IDs from RGB, then estimate a diagnostic candidate.
+
+    The default retains OpenCV subpixel corners. Opt-in ``edge_lines`` refines
+    every decoded marker and refuses the frame if any refinement fails; it
+    never silently falls back to the seed or omits an unsupported marker.
+    """
+    if not isinstance(corner_method, str) or corner_method not in ('subpix', 'edge_lines'):
+        return LandmarkCandidate(None, 'invalid_corner_method')
     if (not isinstance(rgb, np.ndarray) or rgb.dtype != np.uint8
             or rgb.ndim != 3 or rgb.shape[2] != 3):
         return LandmarkCandidate(None, 'invalid_rgb_image')
@@ -153,14 +160,32 @@ def estimate_rgb(rgb, survey, intrinsics):
         parameters.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
         detector = cv2.aruco.ArucoDetector(
             cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50), parameters)
-        corners, identities, _ = detector.detectMarkers(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))
+        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+        corners, identities, _ = detector.detectMarkers(gray)
         observations = [] if identities is None else [
             (int(identity), np.asarray(points).reshape(4, 2))
             for identity, points in zip(identities.flatten(), corners)]
+        seeds = {str(identity): points.tolist() for identity, points in observations}
+        edge_diagnostics = {}
+        if corner_method == 'edge_lines':
+            from src.slam.landmark_edges import refine_marker_edges
+            refined = []
+            for identity, points in observations:
+                edge = refine_marker_edges(gray, points)
+                edge_diagnostics[str(identity)] = dict(reason=edge.reason, **edge.diagnostics)
+                if edge.corners is None:
+                    return LandmarkCandidate(None, 'edge_refinement_unavailable',
+                        dict(corner_method=corner_method, failed_marker_id=identity,
+                             detected_ids=[key for key, _ in observations],
+                             seed_observed_corners=seeds, edge_refinement=edge_diagnostics))
+                refined.append((identity, edge.corners))
+            observations = refined
         result = estimate_observations(observations, survey, intrinsics, rgb.shape)
         # Pixel observations are diagnostics, not corners projected from truth.
-        diagnostics = {**result.diagnostics,
+        diagnostics = {**result.diagnostics, 'corner_method': corner_method,
                        'observed_corners': {str(identity): points.tolist() for identity, points in observations}}
+        if corner_method == 'edge_lines':
+            diagnostics.update(seed_observed_corners=seeds, edge_refinement=edge_diagnostics)
         return LandmarkCandidate(result.pose, result.reason, diagnostics)
     except (ValueError, TypeError, AttributeError, cv2.error):
         return LandmarkCandidate(None, 'invalid_observation_or_nominal_calibration')
