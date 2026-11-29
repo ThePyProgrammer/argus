@@ -113,7 +113,7 @@ class MotionClearanceGuard:
         self._idle_elapsed = self._idle_elapsed + dt if self._active_yaw is None else 0.
 
     def filter(self, linear, angular, *, pose, sim_time, observation_time, grid,
-               radius, calibration_valid, tracking_ok, pose_map_error=None):
+               radius, calibration_valid, tracking_ok, pose_map_error=None, pose_uncertainty=None):
         linear = np.asarray(linear, dtype=float)
         pose = np.asarray(pose, dtype=float)
         control_dt = .01
@@ -171,6 +171,9 @@ class MotionClearanceGuard:
         tree = cKDTree(centers) if len(centers) else None
 
         def check(points, times):
+            if (pose_uncertainty is not None
+                    and pose_uncertainty.path_error(points) > pose_uncertainty.budget_m):
+                return False, 'pose_uncertainty_budget_exceeded', None
             minimum = float("inf")
             for index, (a, b) in enumerate(zip(points[:-1], points[1:])):
                 delta = b - a

@@ -16,8 +16,12 @@ from src.exploration.exploration_loop import StepMetrics
 from src.bridge.platforms.types import RobotRuntimeState, RobotRuntimeStatus
 
 
-def episode(*, collect=True, seed=101, horizon=.04):
-    return ExplorationEpisode.from_scenario("branching_corridor", seed, horizon_s=horizon, collect=collect)
+def episode(*, collect=True, seed=101, horizon=.04, conditional_bounds=False):
+    run = ExplorationEpisode.from_scenario("branching_corridor", seed, horizon_s=horizon, collect=collect)
+    if conditional_bounds:
+        from tests.exploration.conditional_bounds import supply_test_bounds
+        supply_test_bounds(run)
+    return run
 
 
 def run_episode(**kwargs):
@@ -29,10 +33,10 @@ def run_episode(**kwargs):
 
 def test_collector_attachment_and_episode_order_preserve_commands_and_motion():
     before_callbacks = {key: list(value) for key, value in _topic_registry.items() if value}
-    first = run_episode()
-    unobserved = run_episode(collect=False)
-    run_episode(seed=102)
-    repeated = run_episode()
+    first = run_episode(conditional_bounds=True)
+    unobserved = run_episode(collect=False, conditional_bounds=True)
+    run_episode(seed=102, conditional_bounds=True)
+    repeated = run_episode(conditional_bounds=True)
     assert first["commands"] == unobserved["commands"] == repeated["commands"]
     assert first["trajectory"] == unobserved["trajectory"] == repeated["trajectory"]
     assert first["steps"] == repeated["steps"]
@@ -61,8 +65,8 @@ def test_collector_attachment_and_episode_order_preserve_commands_and_motion():
 
 @pytest.mark.timeout(120)
 def test_frontier_route_previews_and_trace_are_observer_invariant():
-    observed = run_episode(horizon=.35)
-    unobserved = run_episode(horizon=.35, collect=False)
+    observed = run_episode(horizon=.35, conditional_bounds=True)
+    unobserved = run_episode(horizon=.35, collect=False, conditional_bounds=True)
     assert observed["commands"] == unobserved["commands"]
     assert observed["trajectory"] == unobserved["trajectory"]
     result = observed["result"]
@@ -99,6 +103,24 @@ def test_frontier_route_previews_and_trace_are_observer_invariant():
     assert sum(r["planning_failures"] for r in result["reliability"]["per_robot"].values()) == 0
     assert result["coverage"]["capped_time_s"] == .35
     assert all(r["recovery_entries"] == 0 for r in result["reliability"]["per_robot"].values())
+
+
+def test_default_uncertainty_stop_and_body_trace_are_observer_invariant():
+    observed = run_episode(horizon=.35)
+    unobserved = run_episode(horizon=.35, collect=False)
+    assert observed['commands'] == unobserved['commands']
+    assert observed['trajectory'] == unobserved['trajectory']
+    assert observed['result']['termination_reason'] == 'navigation_failed'
+    assert observed['result']['elapsed_s'] == 0.
+    assert len(observed['commands']) == 1
+    assert len(observed['trajectory']) == 1
+    for rid, navigation in observed['result']['navigation'].items():
+        assert navigation['state'] == 'failed'
+        assert navigation['reason'] == 'pose_uncertainty_unavailable'
+        assert navigation['pose_map_support']['state'] == 'seeded'
+        assert not navigation['route_checks']
+        command = observed['commands'][0]['commands'][rid]
+        assert not any(command['linear']) and command['yaw_rate'] == 0
 
 
 def test_dashboard_cloud_setting_cannot_change_evaluation_maps():
@@ -282,7 +304,7 @@ def test_unexpected_runtime_error_is_invalid_and_closes_everything():
 
 
 def test_disabled_robot_stays_stopped_while_survivor_continues():
-    with episode() as run:
+    with episode(conditional_bounds=True) as run:
         original = run.bridge.get_runtime_status
         disabled = RobotRuntimeStatus(state=RobotRuntimeState.DISABLED)
         run.bridge.get_runtime_status = lambda rid: disabled if rid == "robot_a" else original(rid)
@@ -296,7 +318,7 @@ def test_disabled_robot_stays_stopped_while_survivor_continues():
 
 
 def test_navigation_failure_is_local_and_teammate_reaches_horizon():
-    with episode() as run:
+    with episode(conditional_bounds=True) as run:
         trapped = run.coordinator.robots["robot_a"].exploration
         trapped._blocked.fail("no_safe_recovery")
         while run.inspect()["state"] == "running":
@@ -311,7 +333,7 @@ def test_navigation_failure_is_local_and_teammate_reaches_horizon():
 
 
 def test_recovery_time_uses_shared_physics_clock_and_horizon():
-    with episode() as run:
+    with episode(conditional_bounds=True) as run:
         run.advance()  # Establish velocity history first.
         for robot in run.coordinator.robots.values():
             loop = robot.exploration
@@ -328,7 +350,7 @@ def test_recovery_time_uses_shared_physics_clock_and_horizon():
 
 
 def test_all_navigation_failures_are_reported_as_failure_not_exhaustion():
-    with episode() as run:
+    with episode(conditional_bounds=True) as run:
         for robot in run.coordinator.robots.values():
             robot.exploration._blocked.fail("no_safe_recovery")
         state = run.advance()
@@ -364,7 +386,7 @@ def test_fractional_sensor_horizon_is_rejected_and_closed():
 
 
 def test_contact_observer_failure_retains_prior_samples_and_detaches_on_close():
-    with episode() as run:
+    with episode(conditional_bounds=True) as run:
         run.advance()
         def fail(*args):
             raise RuntimeError("contact capture failed")

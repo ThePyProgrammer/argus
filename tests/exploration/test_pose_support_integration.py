@@ -7,6 +7,7 @@ import pytest
 from src.exploration.exploration_loop import ExplorationLoop
 from src.slam.pose_support import SUPPORT_VERSION, PoseChainSupport
 from src.slam.protocol import SLAMResult, TrackingStatus
+from src.exploration.pose_uncertainty import UNCERTAINTY_VERSION, BOUND_SCOPE
 from tests.control.test_motion_clearance import room, pose
 from tests.exploration.test_exploration_loop import MockBridge, MockOctoMap, MockSLAM
 from tests.exploration.test_motion_clearance_integration import frame
@@ -24,9 +25,18 @@ def setup_loop(monkeypatch):
     evidence = [support.snapshot()]
     monkeypatch.setattr(slam, 'process_frame', lambda f: SLAMResult(
         pose=pose(), points=np.array([[0., 0., .5]]), colors=np.zeros((1, 3)),
-        metrics={'pose_map_support': evidence[0]}, tracking_status=TrackingStatus.OK))
+        # Synthetic certificate isolates the independent numerical support gate.
+        # The real ICP backend deliberately cannot produce this evidence.
+        metrics={'pose_map_support': evidence[0], 'pose_map_uncertainty': certificate(f.sim_time)},
+        tracking_status=TrackingStatus.OK))
     loop.step_once(frame(0.), 0)
     return loop, support, evidence
+
+
+def certificate(time, **changes):
+    return dict(version=UNCERTAINTY_VERSION, kind='certified_upper_bound', scope=BOUND_SCOPE,
+                observed_at_s=time, frame_id='synthetic-test-frame', translation_bound_m=.001,
+                attitude_bound_rad=.001, historical_map_bound_m=.001, point_measurement_bound_m=0., **changes)
 
 
 def test_pose_history_loss_stops_only_affected_robot_and_cannot_be_reset_by_goal(monkeypatch):

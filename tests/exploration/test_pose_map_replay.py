@@ -99,8 +99,18 @@ def test_partial_archive_keeps_flushed_and_pending_frames(tmp_path):
 @pytest.mark.timeout(120)
 def test_recording_leaves_real_episode_commands_and_body_trace_unchanged(tmp_path):
     from scripts.diagnose_exploration_floor import diagnose_floor
-    plain = diagnose_floor("connected_rooms", 101, .04, tmp_path / "plain")
-    recorded = diagnose_floor("connected_rooms", 101, .04, tmp_path / "recorded", record_scans=True)
+    from src.exploration.evaluation.episode import ExplorationEpisode
+    from tests.exploration.conditional_bounds import supply_test_bounds
+    from unittest.mock import patch
+    original = ExplorationEpisode.from_scenario
+    def conditional_episode(*args, **kwargs):
+        episode = original(*args, **kwargs)
+        supply_test_bounds(episode)
+        return episode
+    # Exercise actual admitted scan recording under synthetic metric evidence.
+    with patch.object(ExplorationEpisode, 'from_scenario', side_effect=conditional_episode):
+        plain = diagnose_floor("connected_rooms", 101, .04, tmp_path / "plain")
+        recorded = diagnose_floor("connected_rooms", 101, .04, tmp_path / "recorded", record_scans=True)
     assert recorded["episode"]["commands"] == plain["episode"]["commands"]
     assert recorded["episode"]["trajectory"] == plain["episode"]["trajectory"]
     assert recorded["episode"]["result"]["coverage"] == plain["episode"]["result"]["coverage"]

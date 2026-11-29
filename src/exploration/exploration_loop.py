@@ -48,6 +48,7 @@ from src.exploration.occupancy_grid import project_voxels_to_2d
 from src.exploration.path_planner import PathPlanner
 from src.exploration.progress_monitor import ProgressMonitor
 from src.exploration.route_preview import preview_route, preview_recovery_endpoint
+from src.exploration.pose_uncertainty import PoseMapUncertainty
 from src.slam.pose_support import SUPPORT_VERSION, navigation_support_error
 from src.exploration.skills.executor import SkillExecutionResult, SkillExecutor
 from src.exploration.skills.library import create_default_skill_registry
@@ -180,6 +181,7 @@ class ExplorationLoop:
         self._pose_map_error = None
         self._pose_map_support = None
         self._pose_history_lost = False
+        self._pose_uncertainty = PoseMapUncertainty()
         self._navigation_pose = np.eye(4)
         self._execution_radius = self._config.planning_radius(0., self._config.voxel_resolution)
         self._streaming_viz = streaming_viz
@@ -259,6 +261,7 @@ class ExplorationLoop:
                                "route_checks": list(self._route_checks),
                                "recovery_route_checks": dict(self._recovery_route_checks),
                                "pose_map_support": self._pose_map_support,
+                               "pose_map_uncertainty": dict(self._pose_uncertainty.diagnostics),
                                "pose_map_error": self._pose_map_error},
                 "navigation_exhausted": self._navigation_exhausted,
                 "goal_id": self._goal_id if self._current_waypoint_runner is not None
@@ -376,6 +379,15 @@ class ExplorationLoop:
         pose = result.pose
         current_pos = pose[:3, 3].copy()
 
+        if required and self._pose_map_error is None:
+            self._pose_map_error = self._pose_uncertainty.check(
+                result.metrics.get('pose_map_uncertainty'), now=frame.sim_time,
+                max_age=self._config.motion_observation_max_age_s, pose=pose, points=result.points,
+                camera_offset=(float(np.linalg.norm(frame.body_from_camera[:3, 3]))
+                               if frame.body_from_camera is not None else float('nan')),
+                budget=self._config.clearance_margin_m,
+                body_xy=frame.body_pose_from_camera(pose)[:2, 3])
+
         # Insert this frame's cloud directly into OctoMap (not the global accumulator)
         if len(result.points) > 0 and self._pose_map_error is None:
             if self.last_tracking_status == "ok":
@@ -393,6 +405,9 @@ class ExplorationLoop:
                 points = points[~floor]
             if len(points):
                 self._octomap.insert_scan(points, current_pos)
+
+        if required and self._pose_map_error is None:
+            self._pose_uncertainty.commit(result.metrics['pose_map_uncertainty'])
 
         return pose, current_pos
 
@@ -654,7 +669,8 @@ class ExplorationLoop:
                     calibration_valid=(frame.body_from_camera is not None
                         and frame.collision_radius_m is not None
                         and np.isfinite(frame.collision_radius_m) and frame.collision_radius_m > 0),
-                    tracking_ok=self.last_tracking_status == "ok", pose_map_error=self._pose_map_error)
+                    tracking_ok=self.last_tracking_status == "ok", pose_map_error=self._pose_map_error,
+                    pose_uncertainty=self._pose_uncertainty.navigation)
 
     def _blocked_proposal(self, frame):
         """Bounded motion choices; preview does not authorize later execution."""
@@ -742,7 +758,8 @@ class ExplorationLoop:
         pose = frame.body_pose_from_camera(camera_pose)
         self._navigation_pose = pose.copy()
         current_pos = pose[:3, 3].copy()
-        self._robot_positions.append(current_pos)
+        if self._pose_map_error is None:
+            self._robot_positions.append(current_pos)
         # Enclose the fixed camera mount at every heading. Its 3D offset norm
         # also bounds horizontal reach when the body pitches or rolls.
         camera_offset = 0. if frame.body_from_camera is None else float(
@@ -756,7 +773,8 @@ class ExplorationLoop:
             self._current_waypoint_runner = None
             self._goal_id = None
             self._progress.reset()
-            if self._pose_map_error == 'pose_history_unobservable':
+            if (self._pose_map_error == 'pose_history_unobservable'
+                    or self._pose_map_error.startswith('pose_uncertainty_')):
                 self._blocked.fail(self._pose_map_error)
             elif self._blocked.state not in {'blocked', 'failed'}:
                 self._blocked.block(self._pose_map_error, frame.sim_time)

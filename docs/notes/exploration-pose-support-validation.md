@@ -3,6 +3,11 @@
 November 26–28, 2026. This follows the
 [executable-route validation](exploration-executable-routes-validation.md).
 
+The subsequent [metric uncertainty consumer follow-up](exploration-pose-uncertainty-validation.md)
+retains this rank-loss protection and additionally stops full-rank navigation
+when certified metric evidence is unavailable. The live outcomes below describe
+the preserved earlier rank-only policy, not the current permission to move.
+
 ## Frozen scope and acceptance criteria
 
 The preserved clutter-102 route attempt reaches 89.816 mm peak planar error

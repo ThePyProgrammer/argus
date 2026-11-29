@@ -106,6 +106,8 @@ def test_rendered_column_edges_do_not_displace_supported_floor(robot_id, ticks):
     from src.slam.slam_pipeline import SLAMPipeline
 
     with ExplorationEpisode.from_scenario("cluttered_room", 101, horizon_s=.1) as episode:
+        from tests.exploration.conditional_bounds import supply_test_bounds
+        supply_test_bounds(episode)
         for _ in range(ticks):
             episode.advance()
         frame = episode.bridge.get_frame(robot_id)

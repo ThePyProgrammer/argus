@@ -245,8 +245,41 @@ recover without advancing through an unsupported increment. The explicitly
 provided initial pose permits the first seed. Ground truth is never used to
 repair a live estimate.
 
-This is a numerical observability check, not a metric accuracy guarantee.
-Translation, attitude, and historical-map error bounds remain unavailable.
-Full-rank drift still requires an uncertainty budget, and other SLAM backends
-do not yet declare this ICP-specific contract. See the
-[scope and validation evidence](notes/exploration-pose-support-validation.md).
+This is a numerical observability check, not a metric accuracy guarantee. See
+the [rank-loss validation evidence](notes/exploration-pose-support-validation.md).
+
+## Metric pose/map permission
+
+Navigation additionally consumes `absolute_pose_map_upper_bound_v1` for the ICP
+path. Full rank, registration fitness, residuals, and empirical error estimates
+cannot authorize motion. The provider must explicitly declare certified absolute
+3D camera translation and attitude upper bounds for the complete pose chain,
+including the initial reference and calibration, a point-measurement allowance,
+and a bound covering prior map contents in the same frame/lifecycle. Current ICP
+has no such certificate, even at seed: it reports unavailable evidence, and
+navigation fails with `pose_uncertainty_unavailable` before commanding motion.
+This intentionally sacrifices exploration until defensible evidence exists.
+
+For a point at range `r`, pose-induced displacement is at most
+`translation + 2*r*sin(attitude/2)` under the supplied certificate. The consumer
+uses the largest 3D camera-relative range across all current points, adds the
+measurement allowance, and retains the worst admitted map/trajectory allowance.
+Fresh smaller bounds cannot erase old placements. Frame changes latch a failure;
+new goals or backend-only resets cannot erase that history or the independent
+permanent rank-loss latch. Missing, empirical, malformed, stale, and
+incremental-only evidence also stop motion and withhold floor, occupancy, and
+trajectory free-space insertion. Raw ICP pose/global-cloud diagnostics remain
+available subject to the original rank gate; they do not supply the consumer map.
+
+The current body error includes camera mount reach. Execution also accounts for
+the distance along its complete projected stopping path from the real observation
+anchor; hypothetical previews retain that anchor. Current navigation error plus
+the historical/prospective map allowance must fit within the existing planning
+margin. Physical envelopes, obstacles, raster, and drift reserves remain unchanged.
+
+This checks a provider's declared certificate, not its mathematical validity.
+No live provider currently implements it. The result remains conditional on the
+existing motion model and does not certify obstacle detection, floor labels,
+actuation, or arbitrary future drift. Other backends do not declare this
+ICP-specific requirement. The [uncertainty validation note](notes/exploration-pose-uncertainty-validation.md)
+freezes acceptance, separates empirical diagnostics, and reports mobility costs.

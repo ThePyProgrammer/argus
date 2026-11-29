@@ -186,6 +186,14 @@ class SLAMPipeline:
             rank=self.registration_metrics['observable_rank'],
             seeded=not self._slam_poses and self.tracking_ok)
         self.registration_metrics['pose_map_support'] = self.pose_support.snapshot()
+        # Rank/fitness/residuals cannot certify absolute metric uncertainty.
+        # Keep this explicit and separate from the numerical support contract.
+        self.registration_metrics['pose_map_uncertainty'] = dict(
+            version='absolute_pose_map_upper_bound_v1', kind='unavailable',
+            scope='absolute_camera_pose_chain_and_map', observed_at_s=frame.sim_time,
+            translation_bound_m=None, attitude_bound_rad=None, historical_map_bound_m=None,
+            point_measurement_bound_m=None,
+            reason='no_certified_sensor_calibration_or_accumulated_pose_error_model')
 
     @property
     def global_cloud(self) -> o3d.geometry.PointCloud:
