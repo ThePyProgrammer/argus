@@ -341,3 +341,95 @@ occurs only inside unit-test invocations, so no exploration video is required.
    evidence under #14/#9 with normal prose paragraphs; keep operational checkboxes
    open unless genuine evidence supports them. No additional formatting-only
    temporary files are needed.
+
+## D14-2 results: rendered RGB reference prototype (November 29, 2026)
+
+**Partial investigation; #14 still blocks #12.** Criteria were frozen at `4a13359c7fa3b509eef7adbb6f64eeeaa6b1da10` before rendering. Validated implementation: local commit `13b2730` (unpushed). The user-requested formatting directory `outputs/issue-formatting-12-14-01/` was deleted and its absence verified. Validation traces/images/logs were preserved separately. No additional formatting-only files were created.
+
+### Explain it to me like I'm 10: before and after
+
+The robot can now try locating a camera by reading numbered signs whose positions were written down beforehand. It uses the actual rendered color picture rather than the depth camera's matching result. In six controlled pictures it finds all four signs, but the estimated position and tilt miss our small error targets. Giving it the wrong room's sign positions, an old picture or slightly wrong camera settings can still produce a convincing match. These results explain why a convincing match cannot be called an accuracy guarantee.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) needs a trustworthy error ruler. This experiment supplies an actual alternate measurement path and identifies limits it must overcome. It supplies no operational ruler yet. #13 still owns old-map/body/future-motion propagation, and #9 still owns useful-motion integration and the risk contract.
+
+| Ordered event | Before (`4a13359`) | After (`13b2730`, actual tested behavior) |
+| --- | --- | --- |
+| 1. Obtain reference observations | Proposed independent pose inputs only | **Decode real rendered RGB marker IDs/corners against authored surveyed coordinates** |
+| 2. Estimate reference pose | No implemented reference experiment | **Compute nominal PnP candidate from RGB/survey/intrinsics only**, without depth, ICP, a true-pose guess or live camera state |
+| 3. Evaluate useful error targets | Synthetic triangle/budget calculations | **All six rendered cases fail 2 mm / 0.5 mrad targets**, despite passing the looser prototype smoke criteria |
+| 4. Check alternative explanations | Algebraic paired-world fixtures | **Wrong-room, frozen-image and biased-intrinsic controls retain good fits**; exact-pixel witnesses show small-bound ambiguity under a stated 1 px premise |
+| 5. Supply navigation evidence | Unavailable; seed uncertified; rank loss permanent | Same production behavior; **experimental candidate schema also explicitly says unavailable with null metric bounds** |
+
+### How the prototype works and code changes (TL;DR)
+
+`src/slam/landmark_reference.py::estimate_rgb()` decodes `DICT_4X4_50` markers and refines detected corners. `estimate_observations()` matches each unique known ID to authored 3D corners, requires at least three noncoplanar markers, calls OpenCV's SQPnP candidate solver, checks finite/forward-facing candidates and all-corner maximum reprojection error, and converts OpenCV camera axes to MuJoCo camera axes. Multiple returned acceptable candidates are refused. A single returned solution is explicitly **not** asserted to exhaust the globally feasible pose set. The survey, intrinsics and zero-distortion assumption are nominal test inputs.
+
+`LandmarkCandidate.snapshot()` separates a diagnostic pose from metric availability: `kind='empirical_candidate'`, `metric_status='unavailable'`, all three bounds null, and missing survey/calibration/capture/global-enclosure evidence listed. This module is not registered as a backend or imported by the production SLAM/evidence/navigation path. No existing production source, seed behavior, map, obstacle, clearance margin, rank gate or controller was changed.
+
+`tests/slam/test_landmark_reference.py` authors four textured panels at distinct depths, renders the six predeclared camera poses in MuJoCo and passes only image bytes, nominal intrinsics and surveyed corners to the estimator. Actual camera state is read **after** estimation for offline scoring. The script also scores known planes, checks nominal mounting conversion, constructs exact-pixel ambiguity witnesses and exercises conservative input/solver rejection. Authored geometry is independent of ICP measurements, but shares the simulator/model and nominal camera calibration; it is not independent physical metrology or a new trusted runtime sensor.
+
+Representative actual addition from the snapshot schema; abridged diff, other fields omitted:
+
+```diff
++                    metric_status='unavailable', reason=self.reason,
++                    candidate_world_from_camera=None if self.pose is None else self.pose.tolist(),
++                    translation_bound_m=None, attitude_bound_rad=None,
++                    point_measurement_bound_m=None,
+```
+
+### Validation and completion evidence
+
+**100 tests passed in 9.29 s**, no failures/skips. The focused selection includes the new prototype, previous independent-evidence analysis/provider/rank tests, exploration metric consumer, and existing camera calibration/mount tests. The final prototype suite contains 17 tests; the earlier pre-report-refactor suite passed 19 tests in 6.84 s. Full exploration/IPC transport, physical sensing, moving-robot behavior, long-horizon performance and certified-error calibration are excluded.
+
+| Predeclared case | Translation error (mm) | Attitude error (mrad) | Detected-corner error max (px) | Reprojection max (px) | 2 mm / 0.5 mrad target |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Development origin | 2.5212 | 0.8541 | 0.3033 | 0.2247 | Fail |
+| Development X | 4.2543 | 1.1813 | 0.3188 | 0.3186 | Fail |
+| Development Y | 3.6468 | 1.1244 | 0.2642 | 0.3179 | Fail |
+| Development Z | 5.1185 | 1.1432 | 0.2943 | 0.3177 | Fail |
+| Reserved-for-change A | 4.4754 | 1.0138 | 0.3101 | 0.3379 | Fail |
+| Reserved-for-change B | 3.4755 | 0.8110 | 0.2930 | 0.3323 | Fail |
+
+All six detect IDs 0..3 and pass the frozen 25 mm / 20 mrad / 2 px prototype smoke screen. Both the translation and attitude useful-reference thresholds are exceeded in **6/6 cases**. Those are target exceedances, not certified-bound exceedances: no certified bound exists. The reserved poses were predeclared but also encountered in the failed texture-orientation fixture and its correction; they are not globally unseen held-out evaluation and were not used to fit or relax any threshold.
+
+The wrong-room control shifts the nominal survey by 6 m and yields **5.99969 m** actual translation error with **0.2247 px** reprojection error. Reusing the origin image at the moved camera yields **0.100342 m / 0.0302094 rad** actual error with the same good fit. A +2 px principal-point bias yields **3.1571 mm / 5.8774 mrad** error with **0.3180 px** fit; supplying 71-degree rather than 70-degree FOV yields **44.1794 mm / 1.9404 mrad** error with **0.5355 px** fit. These are deliberate faults, not claims about the frequency or cause of real calibration defects. All outputs remain metric-unavailable.
+
+Under a **hypothetical** per-corner 1 px Euclidean error limit, two exact analytic camera hypotheses 6 mm apart both fit the same midpoint observations within **0.51414 px**. Another pair 2 mrad apart both fit within **0.39255 px**. By the triangle inequality, a uniform 2 mm translation or 0.5 mrad attitude enclosure cannot hold across both respective hypotheses. This is a conditional ambiguity result for this geometry/error model, even with exact intrinsics/survey; it is neither a measured 1 px certificate nor a proof about every possible landmark layout/error model. A smaller validated joint error set or stronger observations could change that result. Finite parameter sweeps and PnP fit/covariance supply no global certificate here.
+
+Empirical axial-depth checks cover three separately authored frontal planes at **0.2, 1.0 and 3.5 m**, with 3,072 rendered pixels each. Maximum absolute errors are **1.49e-8, 0 and 0 m** in these simple scenes; injecting scale 1.1 and offset +0.01 m exposes errors **0.03, 0.11 and 0.36 m**. These dependent ideal-plane samples, existing oblique-plane tests and compiled-mount consistency checks do not establish a global noise/material/raster/distortion/flex/fault envelope or physical survey accuracy. No finite maximum becomes a certificate.
+
+Preserved failures: `landmark-tests-01.log` records **16 passed / 3 setup errors in 12.56 s** from an invalid planar mesh hull. A thin closed backing preserves the surveyed front face and fixes compilation. `landmark-tests-02.log` records **17 passed / 2 failed in 11.33 s** because the fixture texture UV convention mirrored the signs; all six non-decoding images/report remain in `landmark-test-02/`. Correcting the texture V convention, without changing camera cases or acceptance targets, yields the passing `landmark-tests-03.log` run. The final expanded report/regression is `landmark-tests-04.log` and `landmark-test-04/rendered-report.json` with six PNGs, scene/texture/image hashes, negative controls, synthetic witnesses and depth measurements. Unit-test rendering involved no live robot exploration; no exploration video is required or missing.
+
+Final artifact root is local-only: `outputs/exploration-planning/independent-evidence-14/`. The final report takes **1.51359 s** for rendering, estimation and plane checks, excluding interpreter startup. Measured candidate-estimator calls take **1.885–7.0375 ms**, excluding exposure/render/capture/transport; this does **not** establish the frozen 10 ms exposure-to-decision target or any latency bound. There are zero physical trials, no calibration confidence claim, and no independently attested capture-age measurement.
+
+Reproduce into new artifact/temp names (PowerShell; unit tests only):
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+$env:ARGUS_LANDMARK_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_LANDMARK_ARTIFACTS'
+.venv/Scripts/python.exe -m pytest tests/slam/test_landmark_reference.py tests/slam/test_independent_evidence_analysis.py tests/slam/test_uncertainty.py tests/slam/test_pose_support.py tests/exploration/test_pose_uncertainty.py tests/bridge/test_camera_calibration.py tests/bridge/test_camera_mount.py -q -p no:cacheprovider --basetemp outputs/exploration-planning/independent-evidence-14/NEW_PYTEST_TEMP
+```
+
+### Subtasks and completion criteria
+
+- [x] Freeze D14-2 criteria before rendered outcomes; keep geometry, IDs, poses and thresholds fixed while correcting fixture defects.
+- [x] Implement an actual RGB-only/survey reference candidate without depth, ICP, live truth or a true-pose guess as estimator inputs.
+- [x] Evaluate all six predeclared poses, invalid/missing/degenerate inputs, failed/behind-camera/multiple PnP candidates, intrinsic bias, wrong-room survey and frozen RGB; preserve initial failures.
+- [x] Check constructed pixel-error ambiguity and the known-depth/mount calibration path; distinguish empirical measurements, conditional mathematics and absent certificates.
+- [x] Run focused evidence/support/consumer/calibration regressions and record exact results; keep production metric evidence unavailable and rank-loss protection intact.
+- [ ] Meet the **unchanged useful-reference targets** with justified survey/calibration/corner/capture/domain evidence and a globally valid pose enclosure. **Not achieved.**
+- [ ] Deliver usable independent evidence to #12/#13 and demonstrate useful motion under #9. **Not achieved.**
+
+Original #14 acceptance/checklist scope is unchanged: first two criteria remain complete; genuine versioned artifacts/runtime validity, full acquired-source fault validation, real reserved evaluation and operational delivery remain incomplete. No new original #14 checkbox is justified by this prototype.
+
+### Implementation plan, follow-ups and remaining limits
+
+The next useful change under [#14](https://github.com/ThePyProgrammer/argus/issues/14) is to establish a justified joint corner/ray/survey error model and determine a landmark layout/resolution/domain that can support the unchanged target before collecting another reserved set. Treat the current failure as evidence; do not widen targets or substitute reprojection residual for error. Unique room/frame identity and trustworthy image/exposure binding need independent checks; the good-fit negative controls show why they cannot be inferred from PnP alone. Proposed source/domain improvements need a new frozen experiment before evaluation.
+
+If the deterministic requirement cannot be supported, [#9](https://github.com/ThePyProgrammer/argus/issues/9) owns an explicit alternative joint/relative/probabilistic contract decision, including assumptions and risk; none is adopted here. [#12](https://github.com/ThePyProgrammer/argus/issues/12) still needs a genuine provider and [#13](https://github.com/ThePyProgrammer/argus/issues/13) owns full map/body/motion integration. Broader physical/repeatability/long-horizon evaluation remains #11. #9/#12/#13/#14 must remain open, with #14 blocking #12 and #12 blocking #13. No simulator truth, weakened rank protection, obstacle removal or reduced margin enables motion.
+
+### Verified D14-2 publication
+
+Published and read back the exact [#14 experiment field notes](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7251930656) and [#9 outcome/next-dependency note](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7251930902). Original issue bodies, formatting and all checklists are unchanged; #14 retains 2 checked / 4 unchecked original criteria. All four issues remain open. Native #14-to-#12 parent/blocker, #12-to-#13 blocker and #9 child relationships were verified intact. No duplicate issue was created.
+
+`landmark-publication-result.json` retains the exact saved comments and verification results; `landmark-verification.json` records full validated revision `13b2730adffacdd694a0b34123049c6987e02dca`, source/report SHA-256 values, 100-test result, unchanged existing production sources and verified formatting-directory deletion. These files and render artifacts are local ignored validation evidence, not public URLs. No credential was printed or saved. Implementation commits remain local and unpushed.

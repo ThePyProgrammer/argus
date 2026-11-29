@@ -3,6 +3,8 @@
 Investigation continuation: [producer inventory, proposed evidence bundle and
 frozen analytical criteria](exploration-independent-evidence-design.md).
 
+Latest experiment: [rendered RGB landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
+
 Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
 approval. Native child of #12 and blocking dependency of #12; relationships
 and open issue states verified after publication. No implementation scope or
