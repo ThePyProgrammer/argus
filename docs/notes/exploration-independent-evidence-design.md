@@ -280,3 +280,64 @@ and unchanged runtime sources relative to `f37c4d7`. The first publication
 invocation stopped at sandbox-denied credential lookup before any mutation;
 the authorized elevated invocation completed and verified publication. No
 credential was printed or saved. Commits remain local and unpushed.
+
+## D14-2: frozen RGB landmark prototype criteria
+
+Continuation from verified clean `71c315b`, after removing the user-requested
+temporary `outputs/issue-formatting-12-14-01/` directory. That directory held
+only formatting drafts/snapshots/script; no validation traces/videos were deleted.
+The user authorized the previously proposed isolated calibration experiment.
+
+Commit these criteria before rendering/evaluating new fixtures. Implement the
+prototype as an offline script plus unit tests, using installed OpenCV ArUco
+and MuJoCo, without new packages, image generation, hardware or changes to
+exploration scenarios. No live robot exploration is involved; simulator rendering
+occurs only inside unit-test invocations, so no exploration video is required.
+
+1. Use four uniquely identified 4x4 ArUco markers (IDs 0..3) on independently
+   authored surveyed panels at different depths. Frame is fixed by the surveyed
+   coordinates, not a live camera/body state. Render 640x480 RGB with nominal
+   70-degree FOV. Authored corner coordinates, image bytes and nominal intrinsics
+   are the only inputs to pose estimation. No depth, ICP estimate, simulator
+   `cam_xpos/cam_xmat`, initial pose guess or projection of true corners may
+   enter that estimator. MuJoCo truth is offline scoring only.
+2. Development camera translations (metres) are `(0,0,0)`, `(.10,0,0)`,
+   `(0,.08,0)`, `(0,0,.10)` with respectively rotation vectors (radians)
+   `(0,0,0)`, `(0,.03,0)`, `(.02,0,0)`, `(0,0,.02)`. Reserve camera poses
+   `(-.07,.05,.04)/(.015,-.025,.01)` and
+   `(.06,-.05,-.08)/(-.02,.015,-.015)` before any rendered outcome.
+   These are six deterministic development/reserved-for-this-change cases,
+   not independent physical calibration trials or globally unseen data.
+3. Prototype smoke criterion: detect at least three distinct known markers,
+   use noncoplanar surveyed corners, recover a cheirality-valid rigid pose,
+   maximum corner reprojection error <= `2 px`, actual empirical translation
+   error <= `0.025 m` and attitude error <= `0.020 rad` for all six poses.
+   Separately score the existing useful-reference targets `0.002 m / 0.0005 rad`
+   without widening them if they fail. Smoke success is not useful-bound success.
+4. Require explicit unavailable results for absent/insufficient/duplicate/unknown
+   IDs, nonfinite or malformed observations/calibration, nonpositive focal length,
+   inconsistent image dimensions, degenerate surveyed geometry, failed PnP,
+   behind-camera candidates and excess reprojection error. Nominal calibration
+   and a PnP solution never become a certificate. Missing versioned calibration,
+   capture attestation and survey error remain explicit missing evidence.
+5. Score detected corners against independently projected authored corners only
+   offline; report pixel maxima, pose errors, runtime and all failed cases.
+   Use a separate deliberately biased FOV/principal-point check to expose shared
+   intrinsic dependence rather than treating RGB pose as independent of camera
+   calibration. Test wrong landmark-room coordinates and frozen RGB packets;
+   a good fit alone must not be claimed to detect those faults.
+6. Test the identifiability limit using exact analytic pixels (labelled synthetic,
+   distinct from detected pixels): with a stated hypothetical `1 px` Euclidean
+   observation-error radius, construct two valid camera hypotheses separated by
+   more than `0.004 m` or `0.001 rad` whose projected pixels both lie within that
+   radius of the same observations. Report such witnesses as disproof of a
+   uniform `2 mm / 0.5 mrad` enclosure under those assumptions, not empirical
+   frequency or a positive pixel-error certificate. Do not use a local Jacobian
+   inverse, finite perturbation sweep or PnP covariance as a global enclosure.
+7. Output only empirical candidate diagnostics and unavailable metric evidence.
+   Production `DepthOnlyEvidenceProvider`, seed provenance, rank latch, maps,
+   margins, obstacles and controller remain unchanged. Run meaningful prototype
+   tests plus existing evidence/support/consumer regression tests. Publish partial
+   evidence under #14/#9 with normal prose paragraphs; keep operational checkboxes
+   open unless genuine evidence supports them. No additional formatting-only
+   temporary files are needed.
