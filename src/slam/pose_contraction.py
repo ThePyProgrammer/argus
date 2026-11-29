@@ -9,7 +9,7 @@ import time
 
 import numpy as np
 
-from src.slam.enclosure_intervals import Interval, IntervalArithmeticError
+from src.slam.enclosure_intervals import Interval, IntervalArithmeticError, interval_midpoint
 from src.slam.pose_enclosure import (
     CHARTS, EnclosureSettings, PoseDomain, PoseEnclosureProblem, PoseEnclosureResult,
     possible_pose_boxes, solve_pose_enclosure,
@@ -97,7 +97,7 @@ def contract_domain(problem, hypothesis, domain, *, max_passes=8, preconditioner
         raise ValueError('Finite six-by-observation preconditioner required')
     for passes in range(1, max_passes + 1):
         p = domain.parameters
-        center = p.lo / 2. + p.hi / 2.
+        center = interval_midpoint(p)
         values, _ = polynomial_observations(problem, hypothesis, PoseDomain(Interval.point(center), domain.chart))
         _, jacobian = polynomial_observations(problem, hypothesis, domain)
         augmented = Interval._computed(np.concatenate((values.lo[:, None], jacobian.lo), axis=1),

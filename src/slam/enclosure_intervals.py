@@ -117,6 +117,15 @@ class Interval:
             return self._computed(low, up(np.maximum(first, second)))
 
 
+def interval_midpoint(interval):
+    """A finite point inside every interval, including subnormal point boxes.
+
+    Halving both endpoints avoids overflow, but each half can underflow. Clamp
+    that rounded result so mean-value paths stay in the differentiated box.
+    """
+    return np.clip(interval.lo / 2. + interval.hi / 2., interval.lo, interval.hi)
+
+
 def norm_upper(interval):
     """Euclidean upper radius over the last axis, with outward accumulation."""
     squares = interval.square()

@@ -1333,3 +1333,7 @@ For a single surviving root, also bound translation/Gibbs displacement jointly u
 - [ ] Evaluate all frozen/reserved cases and nonlinear proposals; distinguish verified impossibility, conditional successful outer bounds and unresolved overestimation.
 - [ ] Report timing and independent-evidence limitations, commit and publish the verified design decision.
 - [ ] Acquire genuine independent calibration/domain/capture evidence and deliver a timely operational provider/map path. **Not supplied by synthetic radial bounds.**
+
+### Numerical review correction before radial outcomes
+
+Review found that `lo/2+hi/2` for a fixed minimum positive subnormal interval returns0, outside that interval. A mean-value path requires its reference point inside the differentiated box. Add a clamped interval-midpoint primitive and use it in the previous rectangular contractor and the new radial method; test both subnormal signs, adjacent endpoints and extreme finite ranges with exact Fraction comparisons. The radial result explicitly uses that same center for both joint directional and coarse hull radii. This is a numerical-assumption repair, not a changed fixture, error/age target or search control. D14-9's exhaustive solver/default controls remain unchanged. Regress the prior contractor and preserve all existing feasibility/timing evidence.

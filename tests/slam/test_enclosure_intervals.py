@@ -5,7 +5,7 @@ import itertools
 import numpy as np
 import pytest
 
-from src.slam.enclosure_intervals import Interval, IntervalArithmeticError, norm_upper
+from src.slam.enclosure_intervals import Interval, IntervalArithmeticError, interval_midpoint, norm_upper
 
 
 def exact(value):
@@ -43,6 +43,17 @@ def test_square_cancellation_subnormal_and_contact_are_outward():
     # Identical closed endpoints are never made disjoint by an arbitrary epsilon.
     first, second = Interval(0., 1.), Interval(1., 2.)
     assert not (first.hi < second.lo or first.lo > second.hi)
+
+
+def test_mean_value_midpoint_stays_inside_subnormal_and_extreme_boxes():
+    smallest = np.nextafter(0., 1.)
+    largest = np.finfo(float).max
+    for low, high in ((smallest, smallest), (-smallest, -smallest), (smallest, 2 * smallest),
+                      (-largest, largest), (largest, largest), (-largest, -largest), (1., np.nextafter(1., 2.))):
+        interval = Interval(low, high)
+        center = float(interval_midpoint(interval))
+        assert np.isfinite(center)
+        assert Fraction(float(low)) <= Fraction(center) <= Fraction(float(high))
 
 
 @pytest.mark.parametrize('lo,hi', [(True, 1.), ([True, 0.], [1., 1.]),
