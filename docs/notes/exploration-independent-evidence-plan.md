@@ -15,7 +15,9 @@ Oblique evaluation: [texture, worker policy and equivalent TLS](exploration-inde
 
 Reference-input audit: [consistency and capture lifecycle results](exploration-independent-evidence-design.md#d14-8-results-reference-input-consistency-and-capture-lifecycle-audit-november-29-2026). Versioned artifact/supporting-byte, identity, validity, time and replay checks are implemented; complete synthetic metadata still yields unavailable bounds.
 
-Latest: [conditional global pose enclosure](exploration-independent-evidence-design.md#d14-9-results-conditional-global-pose-enclosure-november-29-2026). All three tight-input synthetic cases complete below 2 mm /0.5 mrad; both room hypotheses survive, and wider-input/weak/broad cases exhaust their budgets. The 218-test regression passes. Independently justified inputs/domain/capture evidence and a timely operational source remain absent: complete searches take seconds, beyond the 10 ms age target. All operational bounds stay unavailable; #14 still blocks #12.
+Conditional enclosure: [global outer-set results](exploration-independent-evidence-design.md#d14-9-results-conditional-global-pose-enclosure-november-29-2026). All three tight-input synthetic cases complete below 2 mm /0.5 mrad; both room hypotheses survive, and wider-input/weak/broad cases exhaust their budgets.
+
+Latest: [original-input feasibility and exact ambiguity](exploration-independent-evidence-design.md#d14-10-results-original-input-feasibility-and-a-verified-ambiguity-november-29-2026). Conservative contraction is faster, but an exact feasible pair separated by1.178 mrad proves the +/-0.10 px **coordinate-box model** cannot support a common0.5 mrad attitude bound. This does not disprove the stricter radial model, which remains inconclusive. All50 timed calls miss10 ms (179–454 ms);234 focused tests pass. Independent input/domain/capture evidence remains absent. Keep operational bounds unavailable and #14 blocking #12; preserve justified joint radial information in any next model.
 
 Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
 approval. Native child of #12 and blocking dependency of #12; relationships

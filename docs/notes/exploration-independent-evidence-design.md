@@ -1183,7 +1183,123 @@ Separately propose feasible witness poses using a nominal numerical Jacobian and
 6. Revisit the existing producer inventory for any genuine calibration/survey/capture artifact or independent source added since D14-1, tracing effective producers. Do not substitute nominal simulator truth, metadata consistency, optimizer convergence or rendered maxima. Record which evidence remains absent and whether precision, computation, source trust or domain completeness blocks the current proposal; preserve #14/#12/#13/#9 open.
 7. Commit small changes; run meaningful new tests plus existing interval/enclosure/audit/provider/support/consumer regression, preserving failed reports. Publish/read back partial notes on #14/#12/#9 with unchanged original bodies/checklists/dependencies. No operational integration, seed certification, rank weakening, obstacle/margin or risk-policy change.
 
-- [ ] Implement and test conservative polynomial/interval contraction and exact feasible-witness verification.
-- [ ] Evaluate original-input and newly reserved cases with frozen screens and repeated timing; retain all failure/ambiguity outcomes.
+- [x] Implement and test conservative polynomial/interval contraction and exact feasible-witness verification.
+- [x] Evaluate original-input and newly reserved cases with frozen screens and repeated timing; retain all failure/ambiguity outcomes.
 - [ ] Verify producer evidence gaps and publish a concrete feasibility decision and regression evidence.
 - [ ] Acquire independently justified operational input/domain/capture evidence and timely provider/map integration. **Outside the conditional synthetic result.**
+
+### First D14-10 run and boundary-test correction
+
+`feasibility-tests-01.log` records **14 passed /1 failed in 35.59 s**; its full eleven-case report and456 witness-pair proposals are preserved in `feasibility-test-01/feasibility-report.json`. The failed assertion incorrectly treated binary64 `.002` as exactly the decimal2 mm boundary. It is slightly above that decimal, and the exact squared-distance checker correctly detects the strict excess. Correct the test to check both adjacent binary values around that decimal contract; do not change the checker or any acceptance threshold. All new origin/reserved +/-0.10 px outer boxes are too wide (about3.19 mm /1.165 mrad) and all50 measured calls exceed10 ms. Exact nonlinear projection accepts380/456 pair proposals;143 admitted per-coordinate-box pairs violate the common0.5 mrad attitude target. The largest observed feasible separation is1.178089 mrad. Of81 pairs also passing the stricter0.10 px radial screen, none violates the target in this finite proposal set. This rules out the tested coordinate-box model at the target, **not** the radial model; lack of a radial violating witness remains inconclusive. No fixture, input interval or control is revised after these outcomes.
+
+The two-test correction selection records1 pass /1 failure in4.10 s: a newly added huge-point fixture remained numerically representable and was correctly excluded by the initial projection check, so it did not exercise arithmetic failure as intended. Replace that diagnostic fixture with overflowing Gibbs coordinates to test the unavailable numerical-failure path. This changes neither the solver nor the frozen feasibility cases; preserve `feasibility-correction-tests-01.log`.
+
+## D14-10 results: original-input feasibility and a verified ambiguity (November 29, 2026)
+
+**Partial #14/#12 work; a negative feasibility result for the tested per-coordinate input model.** Criteria were committed at `8e06ba8` before outcomes; validated implementation/test revision is local `dff284902a782ca5f6ac5587058dedd1a61e2a74` (unpushed). The new conditional contractor preserves all known feasible poses and substantially reduces computation relative to exhaustive subdivision, but every original-input case misses the 2 mm /0.5 mrad outer-radius screens and every timed call misses10 ms. More decisively, exact nonlinear witnesses show that the +/-0.10 px **per-coordinate boxes themselves admit attitude ambiguity larger than the target**. This is not a claim that the earlier0.10 px radial screen is impossible: its coupling is stricter, and no violating radial witness was found in this finite proposal set. Independent input/domain/capture evidence remains missing and all operational bounds remain null/unavailable.
+
+### Explain it to me like I'm 10: before and after
+
+The faster calculation tightens each box of possible camera locations without throwing away a location that could explain the picture. We also found two different camera tilts that both explain the same picture within the allowed horizontal and vertical pixel errors. Those tilts are too far apart for one0.5 mrad allowance to cover both. More computing cannot remove a possibility that the input rules allow. A circular pixel-error limit is stricter than allowing the full horizontal-and-vertical square; this result applies to the square, and we must keep that distinction.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) needs a justified ruler for pose errors. This identifies an input model that cannot supply the requested attitude ruler, even if its solver becomes fast. #14 still needs genuine independently bounded inputs and complete domain/capture evidence. #12 still owns an operational provider; #13 owns old maps/body/future motion; #9 owns the unchanged risk contract and useful-navigation gate.
+
+| Ordered event | Before (`20fa7c9`) | After (`dff2849`, actual synthetic results) |
+| --- | --- | --- |
+| 1. Investigate original +/-0.10 px inputs | Exhaustive search exhausts200k boxes; overestimation and genuine ambiguity unresolved | **Polynomial interval contraction processes every supplied root without splitting and keeps all feasible witnesses** |
+| 2. Test whether the target itself is possible | No verified nonlinear pair at these inputs | **143 exact feasible pair proposals violate a common0.5 mrad ball under coordinate boxes; maximum observed separation1.178089 mrad** |
+| 3. Interpret earlier radial-error evidence | Coordinate boxes explicitly relax radial coupling | **81 checked pairs also pass the radial screen; none violates the target in this proposal set, leaving radial feasibility inconclusive** |
+| 4. Measure computation | Completed tight-input exhaustive searches take seconds | **50 complete original-input contractor calls take179–454 ms; all still exceed10 ms** |
+| 5. Identify independent sources | Nominal simulator/model inputs and missing calibration/attestation | **Producer re-audit confirms the same gaps and unchanged source paths; no independent bounded source is delivered** |
+| 6. Admit navigation | Unavailable evidence stops; rank loss permanent; seed uncertified | Unchanged; **all eleven new diagnostic cases remain metric-unavailable** |
+
+### How the current system works and code changes (TL;DR)
+
+Existing RGB/depth capture, nominal camera/mount configuration, simulator-assisted seed, ICP, unavailable evidence provider and navigation consumer are unchanged. New modules are standalone and unregistered. Local `dff2849` adds three files; no public implementation URL is claimed while unpushed.
+
+- `src/slam/pose_contraction.py::polynomial_observations()`: forms denominator-cleared quaternion/pinhole equations and analytic interval Jacobians for all six pose parameters. `outward_sum()` uses explicit pairwise outward addition, including odd tails. `contract_domain()` uses the mean-value equation and coordinate isolation, retaining axes when a diagonal interval contains zero. The preconditioner only selects fixed equation-combination coefficients; even an inaccurate/rank-deficient or arbitrary finite matrix cannot supply unsupported information. Its products/sums are enclosed separately with interval arithmetic.
+- `solve_pose_contraction()`: visits every supplied chart/association root, rejects proven inconsistency, contracts up to the frozen eight passes and returns a conditional outer set via the existing summary machinery. No root is selected by best fit. Completion here means every original domain is covered by contraction/exclusion, **not** feasibility, uniqueness, optimal radii or exhaustive terminal-width subdivision. The original D14-9 solver/settings/tests remain unchanged.
+- `scripts/pose_input_feasibility.py`:76 nominal LP objectives propose456 symmetric pose pairs at the frozen scale factors. Exact `Fraction` quaternion projection checks both poses, every pixel interval, positive depth and chosen nuisance witnesses. Exact squared translation distance and a rational angular lower bound test whether a common target ball is impossible. Optimizer convergence/numerical derivatives never supply a certificate; failed proposals are retained as rejected diagnostics. The script also scores the separate radial screen exactly.
+- `tests/slam/test_pose_contraction.py`:16 new tests cover exact cubic-stencil derivative identities, sum/contact/zero-crossing/overflow handling,64 feasible poses with simultaneous common calibration/survey perturbations, uninformative/arbitrary/invalid preconditioners, all frozen and new reserved cases, weak/room/full-rotation witnesses and unchanged consumer refusal. A five-point stencil evaluated with exact rational arithmetic is an identity for these cubic equations; it is not a floating-difference error tolerance.
+
+Representative actual intersection in `contract_domain()`; abridged existing-code excerpt, enclosing interval construction and unsupported-axis handling omitted:
+
+```python
+low = np.maximum(p.lo, np.where(usable, candidate.lo, p.lo))
+high = np.minimum(p.hi, np.where(usable, candidate.hi, p.hi))
+```
+
+The derivation and numerical assumptions remain conditional and require independent implementation/platform review. [NumPy's pseudoinverse documentation](https://numpy.org/doc/stable/reference/generated/numpy.linalg.pinv.html) and [SciPy's LP documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html) describe the proposal/coefficient-selection APIs; neither API supplies the outward enclosure or exact feasibility proof.
+
+### Verified counterexample and its scope
+
+For the frozen origin observations, choose one camera pose below and its exact negation for the second pose. Both use the same admitted midpoint survey/intrinsic nuisance assignment, inside the supplied intervals, and the same identity-chart pose domain. Every actual rational projection coordinate of both poses lies in the supplied +/-0.10 px observation intervals. These are two hypotheses for one observation, not a claimed physical motion between poses.
+
+| Coordinate | Pose A | Pose B |
+| --- | ---: | ---: |
+| Translation X (m) | 0.001369014284122849 | -0.001369014284122849 |
+| Translation Y (m) | -0.0003436565267349692 | 0.0003436565267349692 |
+| Translation Z (m) | 0.0004379846734035711 | -0.0004379846734035711 |
+| Gibbs X | 0.00006760161702140975 | -0.00006760161702140975 |
+| Gibbs Y | 0.0002524593157186448 | -0.0002524593157186448 |
+| Gibbs Z | 0.0001357856293719552 | -0.0001357856293719552 |
+
+For symmetric Gibbs coordinates, separation is `4*atan(||g||)` in this small-angle domain. With a rational `h<=||g||`, `4*(h-h^3/3)` is an exact rational lower bound. For this witness that bound is strictly greater than0.001 rad (diagnostic separation **1.1780894149 mrad**). By the angular triangle inequality, any center covering both needs radius at least about **0.589045 mrad**, above0.5 mrad. The report stores the exact lower-bound fraction and exact per-pose feasibility checks; the conclusion does not depend on rounded display values or optimizer accuracy. No translation impossibility is proved: maximum found translation separation is3.351622 mm, below twice the2 mm target, while the contractor's larger translation hull can still overestimate the feasible set.
+
+The illustrated pair's maximum radial pixel errors are **0.138839 /0.138865 px**, so it fails the earlier0.10 px radial screen. Across all456 proposals,380 pairs pass coordinate boxes,143 violate the common attitude ball,81 also pass the radial screen, and **zero of those81** violate either common target ball. These dependent proposals reuse one fixture and are not independent trials. Zero found radial violations is **inconclusive**, not a proof that a sufficiently small common ball exists. Do not equate the box result with failure of the earlier radial model or turn a rendered maximum into a justified radial envelope.
+
+### Validation and completion evidence
+
+**234 focused tests passed in100.40 s**, no failures/skips:16 new tests and the218 prior interval/enclosure/audit/analysis/provider/support/consumer tests. The frozen exhaustive baseline is rerun unchanged and retains its prior statuses/counts. The initial14-pass/1-fail boundary assertion and subsequent1-pass/1-fail misconstructed overflow fixture are preserved above; the corrected two-test selection passes in4.64 s. No numerical solver/checker logic or acceptance target was changed to fix those test expectations.
+
+The final eleven-case contraction report processes all supplied roots. Five original-input poses use +/-0.10 px coordinates and the unchanged +/-0.0001 px intrinsic /+/-1 micrometre survey premises and root domains; C/D were reserved before outcomes. These are hypothetical calibrated inputs, not acquired measurements. Outer radii are relative to the returned center, not certified errors of ICP/PnP.
+
+| Case | Outer-set result | Conditional translation radius (mm) | Conditional attitude radius (mrad) | Roots processed /excluded | Passes |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Origin, +/-0.10 px | Too wide | 3.190179 | 1.165364 | 4 /3 | 8 |
+| Reserved A | Too wide | 3.191401 | 1.165570 | 4 /3 | 8 |
+| Reserved B | Too wide | 3.190703 | 1.165294 | 4 /3 | 8 |
+| Newly reserved C | Too wide | 3.191363 | 1.165388 | 4 /3 | 8 |
+| Newly reserved D | Too wide | 3.191844 | 1.165550 | 4 /3 | 8 |
+| Tight origin, +/-0.005 px | Bounded conditional | 0.172277 | 0.062776 | 4 /3 | 8 |
+| Two rooms, +/-0.10 px | Too wide, both rooms kept | 3002.223915 | 1.165364 | 8 /6 | 16 |
+| Repeated identical points | Too wide, endpoint witnesses kept | 10.000000 | 5.000000 | 1 /0 | 1 |
+| Full four-chart rotations | Too wide; no chart silently selected | 17.320508 | 4000.000000 | 4 /0 | 4 |
+| Impossible image intervals | Inconsistent, no conditional radius | Unavailable | Unavailable | 4 /4 | 0 |
+| Points behind camera | Inconsistent, no conditional radius | Unavailable | Unavailable | 1 /1 | 0 |
+
+All known feasible origin/reserved poses, both room poses and weak-case boundary witnesses are retained. A broad retained root is not a feasible-pose existence proof. Every snapshot serializes with `allow_nan=False`; metric availability is **0/11** diagnostic cases. No physical error exceedance/frequency is available, and none is reported as zero.
+
+Each five-case timing benchmark performs one warm call followed by ten externally timed complete API calls, including the preconditioner, all roots/passes and returned summary; fixture generation and JSON writing are excluded. All ten outputs for a fixed problem match exactly. Timings are observations without a deadline guarantee; image extraction, exposure, transport and provider/map work are also excluded.
+
+| Original-input case | Median complete call (ms) | Observed range (ms) | >10 ms calls |
+| --- | ---: | ---: | ---: |
+| Origin | 249.303 | 181.915–300.484 | 10/10 |
+| Reserved A | 253.765 | 228.847–307.086 | 10/10 |
+| Reserved B | 251.919 | 189.186–453.815 | 10/10 |
+| Newly reserved C | 196.620 | 179.411–221.563 | 10/10 |
+| Newly reserved D | 202.521 | 182.286–237.602 | 10/10 |
+
+Runtime: Python3.12.16, NumPy2.4.3, SciPy1.17.1, Windows11; `OMP_NUM_THREADS=1`, inherited `OPENBLAS_NUM_THREADS=2`, `MKL_NUM_THREADS=2`, OpenCV workers16 unchanged. BLAS's actual worker count was not measured. This method is faster in these observations than the preserved seconds-long subdivision run, but the full original-input model has no successful accuracy case, and50/50 calls miss the10 ms target. Timing variation and excluded acquisition work prevent a latency guarantee.
+
+Re-audited the actual producers: `sim_bridge.py` /`multi_bridge.py::_capture_frame()` still render RGB/depth and read camera simulator truth; time is still `step_count*dt`. `SensorFrame` still has nominal mount and optional simulated IMU fields, without bounded calibration or trusted exposure attestation. `evaluation/episode.py::from_scenario()` still passes default-FOV `CameraIntrinsics.from_fov()` to SLAM. `DepthOnlyEvidenceProvider` retains the same missing-evidence list and explicitly uncertified simulator-assisted seed. Existing camera-calibration validation documents finite rendered geometry tests and a principal-point correction, not independent depth/ray/mount/fault bounds. No new independently bounded source is connected. `feasibility-producer-audit.json` records ten unchanged producer/protection source hashes and the repository-search scope; it does not assert that no external artifact could exist.
+
+All existing runtime sources are unchanged from `20fa7c9`; no new module is imported by production. There are zero physical trials, fresh renders or live exploration attempts, so no exploration video is required or missing. Rank-loss protection, obstacles, map history, clearance margins and the risk contract are preserved.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `feasibility-tests-01.log`, `feasibility-test-01/feasibility-report.json`, both `feasibility-correction-tests-01/02.log`, `feasibility-regression-tests-02.log`, `feasibility-test-02/feasibility-report.json`, `enclosure-test-04/pose-enclosure-report.json`, `feasibility-producer-audit.json` and `feasibility-verification.json`. The final report preserves every proposal/scale, accepted/rejected checks, exact lower fractions, original inputs, contracted roots and all50 timings. Verification records validated source/artifact SHA-256 values. No public code/artifact URL is invented for unpushed/local evidence.
+
+### Design decision D14-10 and remaining implementation plan
+
+**Retain #9's absolute deterministic contract and operational stop. Do not promote the current +/-0.10 px rectangular model to a0.5 mrad provider:** it admits a verified counterexample even with fixed nominal nuisance values. Optimizing that model cannot establish the missing bound. The tested contractor also misses timing by a large factor. This is a concrete rejection of this tested provider route, not a changed risk contract or a claim that all landmark/localization designs are impossible.
+
+1. Under [#14](https://github.com/ThePyProgrammer/argus/issues/14), the next proposed model must preserve any **independently justified joint radial constraint** rather than discard it into coordinate boxes, or obtain an additional independently bounded attitude/reference input or a justified smaller acquisition envelope. The radial model remains unresolved; freeze its analytical criteria before further evaluation. No hardware or smaller envelope is selected or certified here.
+2. Genuine depth/ray/intrinsic/mount/survey calibration, source fault/domain coverage, complete physical pose/association coverage and capture/exposure/clock trust remain prerequisites regardless of the mathematical model. Hashes, simulator truth, finite rendered maxima and repeated fitting cannot supply these. The audit/provider must retain unavailable behavior when any premise is missing.
+3. [#12](https://github.com/ThePyProgrammer/argus/issues/12) still owns a timely real provider and actual-estimate/reference disagreement. [#13](https://github.com/ThePyProgrammer/argus/issues/13) still owns historical maps/body/future motion. [#9](https://github.com/ThePyProgrammer/argus/issues/9) still owns useful-navigation integration and any separately explicit risk-policy decision; [#11](https://github.com/ThePyProgrammer/argus/issues/11) retains broader evaluation. No issue is closed or criterion narrowed; original #14 checklist remains2 checked /4 unchecked.
+
+| Original #14 criterion | Updated status |
+| --- | --- |
+| Inventory sources /freeze proposal | Prior two completed investigation items retained; producer gaps confirmed and new criteria frozen before outcomes |
+| Supply versioned genuine evidence/runtime validity | **Incomplete**: no independent bounded source/artifacts acquired |
+| Distinguish ambiguity /fault/rank cases | **Partial**: exact coordinate-box counterexample and conservative contractor tests pass; physical identity/domain/fault evidence absent |
+| Reserved outcomes /runtime /dependencies | **Partial**: five frozen synthetic poses reported, all50 timing failures preserved, radial model inconclusive; no independent physical calibration/exceedance evidence |
+| Deliver usable evidence to #12 | **Incomplete**: coordinate model fails attitude feasibility and tested implementation misses freshness; keep #14 blocking #12 |
