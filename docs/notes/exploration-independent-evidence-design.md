@@ -181,14 +181,14 @@ used to widen them. No fresh live evaluation is authorized by satisfying these.
 
 ## Implementation plan and completion criteria
 
-- [ ] Commit this provenance inventory, bundle decision and numerical criteria
+- [x] Commit this provenance inventory, bundle decision and numerical criteria
   before new evaluation; preserve the original #14 operational checklist.
-- [ ] Add an offline-only reproducible analytical report and meaningful tests
+- [x] Add an offline-only reproducible analytical report and meaningful tests
   for triangle enclosures, ambiguity separation, bias and restricted-domain
   budget. Label all positive inputs synthetic; never emit a live certificate.
-- [ ] Run focused existing provider/support/consumer regressions; report actual
+- [x] Run focused existing provider/support/consumer regressions; report actual
   results, timing, failures and exclusions. No all-stop live rerun is needed.
-- [ ] Publish partial #14 evidence and D14-1 under #9, verify saved checklists
+- [x] Publish partial #14 evidence and D14-1 under #9, verify saved checklists
   and open states, retain #14 -> #12 blocker and all parent dependencies.
 - [ ] Obtain genuine versioned independent calibration/reference/capture/domain
   artifacts, then implement runtime validity and usable provider delivery under
@@ -199,3 +199,84 @@ bundle functions with justified bounds. Next work must acquire those artifacts
 and demonstrate their domain/fault checks, or explicitly decide a different
 risk contract under #9. A design document or synthetic passing fixture cannot
 complete #14/#12/#9. No simulator truth may be promoted into this bundle.
+
+## Analytical results (after criteria commit `7e1fc4f`)
+
+Implementation/test revision: `f9e107b`. The offline report
+`outputs/exploration-planning/independent-evidence-14/analytical-01.json`
+contains 13 conditional distinctions and 13/13 unavailable production records,
+with all three metric bounds null. The provider calls use synthetic lifecycle
+events, not a raw-sensor replay or a physical reference. Existing counterexample
+generation invokes the real ICP solver on controlled depth arrays, without a
+simulator. All positive independent inputs in the new report are hypothetical.
+
+The restricted-domain screen computes **2.1002 mm** point error,
+**13.10019964 mm** one-scan placement, **6.599999964 mm** body-origin error,
+and **19.700199604 mm** combined, leaving **30.299800396 mm** of the unchanged
+50 mm comparison budget. Body heading is separately **0.0017 rad**. This
+screen excludes prior maps, future motion, stopping and scene-domain verification;
+it is insufficient to authorize motion. None of these are measured capabilities.
+
+The predeclared boundary cases pass: touching closed balls remain ambiguous;
+SO(3) enclosures handle angles at/near pi and noncommuting rotations; depth limits
+0.2/3.5 m enclose jointly perturbed rays/depth; clock error counts toward the
+inclusive 10 ms age target; just-over-age is outside it; invalid assumed bounds
+raise rather than produce numbers. A repeated shared 100 mm bias defeats a
+claimed 2 mm source radius; retaining an honest 100 mm radius covers it without
+averaging. This demonstrates a violated independence premise, not its automatic
+detection in real hardware. Floating-point checks are not outward-rounded
+certification of arbitrary inputs.
+
+Focused command (unit tests, no live attempt):
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+.venv/Scripts/python.exe -m pytest tests/slam/test_independent_evidence_analysis.py tests/slam/test_uncertainty.py tests/slam/test_pose_support.py tests/exploration/test_pose_uncertainty.py -q -p no:cacheprovider --basetemp outputs/exploration-planning/independent-evidence-14/pytest-focused-01
+```
+
+**76 passed in 15.37 s**, no failures/skips; log `focused-01.log` under the same
+local-only artifact root. Selection includes provider lifecycle/rejections,
+seed/reset identity, actual full-rank and planar ICP counterexamples, permanent
+rank-loss insertion protection, consumer refusal of missing/invalid/stale/
+empirical bounds, and historical-map retention. Windows IPC subprocess tests,
+full exploration episodes and physical sensing are outside this selection.
+No runtime source changed, so no expensive episode regression or new all-stop
+matrix was run. Existing live results/videos are historical evidence only.
+
+Reproduce the analytical report into a fresh filename:
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+.venv/Scripts/python.exe scripts/independent_evidence_analysis.py --output NEW_REPORT.json
+```
+
+Observed report wall time: **0.2394727 s**, including controlled ICP fixture
+generation, excluding interpreter startup. This is no sensor-latency guarantee.
+There are **zero physical trials**; physical exceedances, real reserved sensing
+results, calibration coverage, independent-source latency and operational
+accuracy remain **not available**, rather than zero exceedances. The constructed
+cases and their boundary variants share code/parameters; they are not independent
+calibration trials and not globally unseen held-out sensor data.
+
+Original #14 checklist: inventory and frozen proposal/targets are supported;
+genuine artifacts/runtime validity, full acquired-input fault validation, real
+reserved evaluation and usable delivery remain incomplete. Do not close #14.
+
+## Verified GitHub publication
+
+Saved the partial field notes and checked only the original first two criteria
+on [#14](https://github.com/ThePyProgrammer/argus/issues/14); original problem,
+reproduction, implementation plan and criterion wording are preserved. Published
+[D14-1 on #9](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7248901037).
+Read both records back and verified exact saved text, 2 checked / 4 unchecked
+original #14 criteria, open states for #9/#12/#13/#14, native #14 parent/blocker
+links to #12, #12 blocking #13, and #9's existing children. No issue was closed.
+`publication-result.json`, `issue-14-after.json` and
+`issue-9-decision-after.json` preserve local verification snapshots.
+
+`verification-01.json` records the validated full revision
+`f9e107bb72338b31e08e3c4f3732a2e9ff810774`, source SHA-256 values, test result,
+and unchanged runtime sources relative to `f37c4d7`. The first publication
+invocation stopped at sandbox-denied credential lookup before any mutation;
+the authorized elevated invocation completed and verified publication. No
+credential was printed or saved. Commits remain local and unpushed.
