@@ -1,0 +1,201 @@
+# Independent evidence: provenance, design decision and frozen analysis (#14)
+
+November 28, 2026. Starting HEAD verified as
+`f37c4d76e7c6445be515b59c632433ea3f6b5137`. Git reported no changes,
+with unreadable ignored `.pytest_cache/` and `outputs/pytest-ipc-issue7-01/`.
+Read AGENTS.md, the independent-evidence plan, pose-evidence validation/field
+notes, and current GitHub #9/#12/#13/#14 bodies and comments. All four are open;
+comments were empty; #14 is the native child and blocking dependency of #12.
+All 14 existing issues were checked; no duplicate sensing issue is needed.
+Snapshots are local-only under `outputs/exploration-planning/independent-evidence-14/`.
+
+## Explain it to me like I'm 10
+
+The robot has a camera and a drawing of where that camera is attached. Those
+are useful inputs, but neither tells us how wrong the measurements could be.
+A second ruler must itself have a checked accuracy and must not copy the first
+ruler's mistake. Another picture of an identical room cannot tell the rooms apart.
+
+One possible solution is an independent system that identifies the camera's
+location and tilt every time we use a picture. We can compare the robot's
+estimate with that location, without changing its estimate. We also need to
+check the camera's ruler, mounting and capture time separately. These inputs
+do not exist here with justified error limits. This document proposes what to
+obtain; it does not certify a sensor or make exploration operational.
+
+Parent: [#12](https://github.com/ThePyProgrammer/argus/issues/12).
+**How this helps the parent issue (like I'm 10):** this defines which independent
+rulers #12 would need and tests the arithmetic they could support. #12 still
+owns the production provider; #13 owns saved map errors and future motion;
+#9 owns their combined useful-navigation demonstration. #14 remains blocking.
+
+## How the current system works: producer inventory
+
+Inspected repository producers, not only type declarations. Classes below mean:
+**nominal/model** is a configured value; **empirical** is a measured finite-case
+check; **conditional analytical** is mathematics with stated premises;
+**unavailable** means no supporting independent enclosure. No current entry is
+a certified runtime error bound. Statistical independence is not required for
+worst-case addition; independence of provenance must exclude the demonstrated
+shared-fault hypotheses.
+
+| Quantity | Actual producer and consumer | Evidence class / checkable facts | Gap and ambiguity left |
+| --- | --- | --- | --- |
+| Translation | `sim_bridge.py::_capture_frame()` / `multi_bridge.py::_capture_frame()` read `data.cam_xpos`; `SLAMPipeline.process_frame()` copies `ground_truth_pose` only at the first frame, then chains ICP | Simulator truth; seed provenance explicitly uncertified in `DepthOnlyEvidenceProvider`; no independent absolute position input | No initial or later independently bounded camera position; translated-world and wrong-room alternatives remain |
+| Attitude | Same producers read `cam_xmat`; ICP chains relative rotations | Simulator truth / nominal seed; numerical support is separate | No external heading/tilt envelope; rotated-world ambiguity; IMU alone leaves heading and bias assumptions |
+| Depth scale/offset/noise | Both bridges call MuJoCo `Renderer.render()` in depth mode; `clean_metric_depth()` invalidates nonfinite, nonpositive, >=99% far-plane or >20 m samples; pipeline filters >10 m | Nominal axial metres, float32. Installed MuJoCo 3.6.0 `rendering/classic/renderer.py::render()` unprojects reversed OpenGL Z in float64 then casts float32; no second depth conversion in bridge | No independently measured scale/offset, quantization/raster/surface/fault enclosure. Units and finite filtering do not distinguish scaled-room/biased-wall hypotheses |
+| Intrinsics / rays | `CameraIntrinsics.from_fov()` uses height / (2*tan(fovy/2)), square pixels and principal point `(size-1)/2`; `MultiRobotBridge.camera_intrinsics()` reads compiled `cam_fovy` | Nominal/model. `ExplorationEpisode.from_scenario()` actually constructs SLAM intrinsics with the default 70 degrees; platform `Go2Platform.camera_spec()` authors 70 degrees. Existing oblique-plane regression is empirical, not a global bound | No bounded focal/principal-point/distortion/ray calibration. Generic `src/main.py` call sites also use default FOV. Non-70/asymmetric cameras are not certified by the bridge helper |
+| Mounting | `fixed_camera_mount()` reads compiled `cam_quat/cam_pos`; requires direct root-body attachment and fixed mode; frame carries `body_from_camera`; navigation inverts it | Nominal fixed transform; topology check rules out unsupported attachment types | No metrology/flex/thermal/installation envelope. Exact camera localization alone does not establish body pose |
+| Freshness / synchronization | Both captures call `update_scene()`, RGB render, depth render without intervening physics step; timestamp is `step_count * dt`; `dt=timestep*sim_steps_per_frame`; settling precedes time zero | Synchronous program order / simulation clock. Provider checks finite strictly increasing observation times, not exposure provenance | No exposure counter, packet binding, independent capture-clock/receive time or clock-error bound. A relabelled frozen packet can have increasing timestamps |
+| Correspondence / scene | `depth_to_pointcloud()` unprojects; cloud configuration 1 flips Y/Z; `surface_odometry.align_surfaces()` uses local nearest-neighbor ICP; `PoseChainSupport` latches accepted rank loss | Numerical rank/fitness/residual and fixed coordinate convention; no global association evidence. Other robots also exist in live multi-robot scenes | No unique surveyed landmark identity, global feasible-set enclosure or independently bounded motion/scene domain. Wrong-room, tangential wall motion and moving surfaces remain possible |
+| Accumulated bias | Pipeline composes accepted relative transforms, retaining last accepted reference on rejection; provider counts increments, never supplies error magnitudes | Conditional rigid-transform mathematics in the previous validation note; common-bias fixtures show linear accumulation | No bounded seed/increments, joint bias/fault model or external re-anchor. Repetitions cannot remove shared bias; no historical-map certificate |
+| Independent motion | Single-robot `MuJoCoBridge.step()` optionally reads named `accelerometer`/`gyro` from `sensordata` each physics substep; `MultiRobotBridge._capture_frame()` leaves `imu_readings=[]`; ICP ignores IMU. OpenVINS may forward IMU to its subprocess | Simulated sensor channel, no calibration/fault envelope. `Go2Platform.extract_state()` reads `qpos/qvel` for locomotion; these are truth, not independent localization evidence. Buffered velocity commands are requested motion | No bounded independent odometry, slip envelope, measured exposure-to-decision travel or angular travel. An IMU availability flag does not certify scale, position or correspondence |
+
+The raw ICP cloud is diagnostic; navigation-map insertion and motion still
+require the separate unavailable pose/map contract. No runtime truth is added
+by this investigation; the historical simulator-assisted seed stays explicit.
+
+## Design decision D14-1: proposed minimum bundle by function
+
+**Decision for investigation, not an approved hardware choice:** retain #9's
+absolute deterministic contract. Do not fit a covariance or finite maximum and
+rename it certified. Prefer evaluating independent per-capture pose enclosures
+before attempting global nonlinear ICP certification. There is no uniquely
+minimal hardware set: a source may supply multiple functions, but none can be
+silently omitted. No hardware purchase, installation or backend change occurs.
+
+1. **Versioned metric camera calibration**, tied to camera serial, resolution,
+   axis convention, preprocessing, implementation versions and operating domain.
+   Bound axial scale, offset, noise, rasterization/quantization and outliers over
+   every admitted pixel/range/material/environment. Two independently known,
+   separated distances identify affine scale/offset only under an affine model;
+   they do not establish nonlinear/noise bounds. Oblique surveyed targets at
+   different pixels constrain rays; a frontal plane alone does not calibrate
+   focal/principal-point error. Include calibrated reference uncertainty and
+   conservative common bias, rather than averaging it away.
+2. **Versioned mount metrology** bounding camera-to-body translation and rotation,
+   including permitted flex and installation conditions. Bind to the robot and
+   calibration revision. This distinguishes identical camera images/poses with
+   different body mounting, which camera pose evidence cannot resolve.
+3. **An independent pose enclosure at every admitted capture, including the
+   first**, in an externally identified metric frame. A surveyed, uniquely
+   identified landmark system or external tracker is a candidate, not a selected
+   device. Its entire feasible pose set must be enclosed, including survey,
+   extrinsics, occlusion, false identification and common bias. It must exclude
+   wrong-room identities independently of ICP/depth scale. A second estimator
+   using the same uncalibrated images is insufficient. This distinguishes global
+   translation/attitude gauge, wrong-room motion, wall-tangential motion and
+   accumulated drift. An initial anchor alone does not cover later increments.
+4. **Capture/decision binding and domain evidence:** authenticated or otherwise
+   justified image identity, exposure counter, camera/reference clock relation,
+   capture/receive/decision times, calibration validity, and conservative travel
+   envelopes across synchronization error and exposure-to-decision delay.
+   The exposure identity must bind image bytes, not just a host timestamp.
+   Reject duplicates/replayed exposures and independently unverified static-scene
+   conditions; another moving robot cannot simply be called static. This
+   distinguishes frozen packets and bounds delay error. Clock checks alone do
+   not detect a frozen image producer falsely claiming a new exposure.
+
+For co-temporal independent pose center `(p_ref,R_ref)` with genuine error
+envelopes `(t_ref,a_ref)`, the *existing* estimate `(p_hat,R_hat)` satisfies:
+
+```text
+t_capture <= ||p_hat-p_ref|| + t_ref
+a_capture <= min(pi, angle(R_ref.T R_hat) + a_ref)
+t_decision <= t_capture + exposure_to_decision_translation_envelope
+a_decision <= min(pi, a_capture + exposure_to_decision_rotation_envelope)
+```
+
+These are triangle inequalities, independent of ICP's correspondences and
+entire accumulated drift. They bound the unchanged estimate, without correcting
+it or replacing its backend. Large disagreement must reject, never snap pose.
+Shared error between ICP and the independent source is safe only if that source's
+enclosure already covers it. Surveying with the same biased depth camera fails
+this premise. Losing a reference makes evidence unavailable immediately; no
+dead reckoning through dropout without a separately justified increment bound.
+Independent evidence does not clear the permanent accepted-rank-loss latch.
+
+With `p=z*q`, axial error `ez`, nominal ray norm `Q`, and ray error `eq`:
+`point_error <= ez*Q + (abs(z_hat)+ez)*eq`. Calibration must cover preprocessing
+and actual admitted points. Mount inverse translation error `ec` and camera
+attitude `a` add `2*||c_hat||*sin(a/2)+ec` to body-origin error; mount attitude
+error also affects body heading and future paths. #13 still owns that propagation,
+all old map content, floors/trajectory free space, stopping and future motion.
+There is no fabricated zero historical allowance in this proposal.
+
+Alternative sparse anchors require a globally bounded relative-motion feasible
+set and bias accumulation between anchors; IMU/wheel/leg odometry without a slip,
+bias and fault envelope does not suffice. A relative/joint-clearance or
+probabilistic alternative requires a new explicit #9 risk decision with a joint
+model/domain/confidence. No such policy is adopted here.
+
+## Frozen quantitative analytical criteria (before new evaluation)
+
+This section is committed before running new analytical fixtures/tests. These
+are **synthetic feasibility targets**, not calibration results, live criteria or
+an assertion any available device can meet them. No observed outcome may be
+used to widen them. No fresh live evaluation is authorized by satisfying these.
+
+1. Preserve all 13 existing paired-world mechanisms. For supplied synthetic
+   independent measurements, disjoint closed error sets must reject the alternate
+   hypothesis when separation is strictly greater than the sum of their radii.
+   Equality must remain ambiguous. Test 3D translation, SO(3) attitude, scalar
+   depth/rays/mounts and exposure identity. Require numerical enclosure error
+   <= `1e-12 m/rad` on deterministic constructed cases, including angles near pi.
+   These cases are mathematical fixtures, not independent physical trials.
+2. For a proposed restricted feasibility domain use axial depth `0.2..3.5 m`,
+   nominal ray norm <= `1.4`, Euclidean nominal point range <= `5 m`, camera/body
+   offset <= `0.5 m`. Target total axial error <= `0.001 m` and ray-vector error
+   <= `0.0002`. Scale/offset/noise contributions add worst case, with no square-root
+   discount. A 3.5 m target and ray bound do not expand the actual production
+   domain, which currently allows depth to 10 m.
+3. Target external position/attitude envelopes <= `0.002 m / 0.0005 rad` and
+   estimate-to-reference disagreement <= `0.002 m / 0.0005 rad`, giving capture
+   error <= `0.004 m / 0.001 rad`. Target mount inverse-translation/rotation error
+   <= `0.001 m / 0.0005 rad`. These must come from checked metrology, not nominal
+   model constants. Mount rotation remains separately required by #13.
+4. Target exposure-to-decision age <= `0.010 s` including clock uncertainty;
+   separate independently justified travel envelopes <= `0.001 m / 0.0002 rad`
+   over that interval. Thus decision pose targets are `0.005 m / 0.0012 rad`.
+   This does not certify commanded speeds, braking, settling, future motion or
+   source latency. Expiry, future/backward time, nonfinite values, missing
+   initial reference, missing binding or any unchecked premise => unavailable.
+5. In this restricted domain compute point, body and one-scan placement
+   allowances using worst-case addition. Require body + one-scan allowance
+   <= `0.025 m`, reserving at least half the existing `0.050 m` comparison
+   budget for other contributions. Report the actual computed slack. This is
+   only a necessary feasibility screen: #13 must prove the complete combined
+   map/motion budget, including prior maps and mounting heading, before motion.
+6. Verify with every existing ambiguity that production remains unavailable;
+   synthetic distinguishing inputs never enter the live provider. Verify
+   rejection of missing/invalid/stale/empirical records and persistent rank loss
+   with existing focused SLAM/consumer regressions. Do not change runtime outputs,
+   geometry, obstacles, margins, rank gates or controller thresholds.
+7. Reserve analytical boundary cases before outcomes: closed intervals exactly
+   touching; attitude centers spanning pi; domain axial limits 0.2 and 3.5 m;
+   age exactly 10 ms and just over; nonfinite/negative/boolean error inputs;
+   100 identical biased increments; repeated pose samples with shared bias.
+   Report analytical exceedances and unavailable frequency separately. Real
+   reserved sensor trials, empirical calibration exceedances, latency guarantees
+   and useful-motion performance remain **not available**, not zero failures.
+
+## Implementation plan and completion criteria
+
+- [ ] Commit this provenance inventory, bundle decision and numerical criteria
+  before new evaluation; preserve the original #14 operational checklist.
+- [ ] Add an offline-only reproducible analytical report and meaningful tests
+  for triangle enclosures, ambiguity separation, bias and restricted-domain
+  budget. Label all positive inputs synthetic; never emit a live certificate.
+- [ ] Run focused existing provider/support/consumer regressions; report actual
+  results, timing, failures and exclusions. No all-stop live rerun is needed.
+- [ ] Publish partial #14 evidence and D14-1 under #9, verify saved checklists
+  and open states, retain #14 -> #12 blocker and all parent dependencies.
+- [ ] Obtain genuine versioned independent calibration/reference/capture/domain
+  artifacts, then implement runtime validity and usable provider delivery under
+  #12/#14. **Unavailable and not completed by this analytical work.**
+
+The operational blocker is concrete: no producer currently supplies the four
+bundle functions with justified bounds. Next work must acquire those artifacts
+and demonstrate their domain/fault checks, or explicitly decide a different
+risk contract under #9. A design document or synthetic passing fixture cannot
+complete #14/#12/#9. No simulator truth may be promoted into this bundle.
