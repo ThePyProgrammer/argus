@@ -106,20 +106,21 @@ def depth_calibration_checks():
     return rows
 
 
-def panel_model(width=640, height=480):
+def panel_model(width=640, height=480, *, marker_pixels=128, offsamples=4):
     """Textured surveyed panels; the image pipeline must detect actual markers."""
     assets, textures, materials, geoms = {}, [], [], []
     dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
     for identity, center in enumerate(CENTERS):
-        marker = cv2.aruco.generateImageMarker(dictionary, identity, 128)
-        texture = np.pad(marker, 32, constant_values=255)
+        marker = cv2.aruco.generateImageMarker(dictionary, identity, marker_pixels)
+        texture = np.pad(marker, marker_pixels // 4, constant_values=255)
         ok, encoded = cv2.imencode('.png', texture)
         assert ok
         assets[f'marker{identity}.png'] = encoded.tobytes()
         textures.append(f'<texture name="tex{identity}" type="2d" file="marker{identity}.png"/>')
         materials.append(f'<material name="mat{identity}" texture="tex{identity}" texuniform="false" emission="1" reflectance="0" specular="0" shininess="0"/>')
         geoms.append(f'<geom type="mesh" mesh="panel" pos="{" ".join(map(str, center))}" material="mat{identity}"/>')
-    xml = f'''<mujoco><visual><global offwidth="{width}" offheight="{height}"/><quality shadowsize="0"/><map znear=".01" zfar="10"/></visual>
+    quality_samples = '' if offsamples == 4 else f' offsamples="{offsamples}"'
+    xml = f'''<mujoco><visual><global offwidth="{width}" offheight="{height}"/><quality shadowsize="0"{quality_samples}/><map znear=".01" zfar="10"/></visual>
       <statistic extent="1"/><asset>{''.join(textures)}{''.join(materials)}
       <!-- A thin closed backing satisfies MuJoCo's 3D mesh hull requirement.
            The surveyed/textured front face remains exactly at local z=0. -->

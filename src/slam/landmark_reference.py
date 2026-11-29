@@ -146,10 +146,12 @@ def estimate_rgb(rgb, survey, intrinsics, *, corner_method='subpix'):
     """Decode DICT_4X4_50 IDs from RGB, then estimate a diagnostic candidate.
 
     The default retains OpenCV subpixel corners. Opt-in ``edge_lines`` refines
-    every decoded marker and refuses the frame if any refinement fails; it
-    never silently falls back to the seed or omits an unsupported marker.
+    every decoded marker and refuses the frame if any refinement fails.
+    ``edge_lines_half`` decodes on a half-size image, maps pixel centers back
+    exactly, and measures edges on the full-size grayscale image. Neither
+    opt-in method falls back to seeds or omits an unsupported marker.
     """
-    if not isinstance(corner_method, str) or corner_method not in ('subpix', 'edge_lines'):
+    if not isinstance(corner_method, str) or corner_method not in ('subpix', 'edge_lines', 'edge_lines_half'):
         return LandmarkCandidate(None, 'invalid_corner_method')
     if (not isinstance(rgb, np.ndarray) or rgb.dtype != np.uint8
             or rgb.ndim != 3 or rgb.shape[2] != 3):
@@ -161,13 +163,19 @@ def estimate_rgb(rgb, survey, intrinsics, *, corner_method='subpix'):
         detector = cv2.aruco.ArucoDetector(
             cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50), parameters)
         gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-        corners, identities, _ = detector.detectMarkers(gray)
+        half_decode = corner_method == 'edge_lines_half'
+        if half_decode and (gray.shape[0] % 2 or gray.shape[1] % 2):
+            return LandmarkCandidate(None, 'half_decode_requires_even_dimensions')
+        detection_image = cv2.resize(gray, (gray.shape[1] // 2, gray.shape[0] // 2),
+                                     interpolation=cv2.INTER_AREA) if half_decode else gray
+        corners, identities, _ = detector.detectMarkers(detection_image)
         observations = [] if identities is None else [
-            (int(identity), np.asarray(points).reshape(4, 2))
+            (int(identity), (2 * (np.asarray(points).reshape(4, 2) + .5) - .5)
+             if half_decode else np.asarray(points).reshape(4, 2))
             for identity, points in zip(identities.flatten(), corners)]
         seeds = {str(identity): points.tolist() for identity, points in observations}
         edge_diagnostics = {}
-        if corner_method == 'edge_lines':
+        if corner_method in ('edge_lines', 'edge_lines_half'):
             from src.slam.landmark_edges import refine_marker_edges
             refined = []
             for identity, points in observations:
@@ -184,8 +192,10 @@ def estimate_rgb(rgb, survey, intrinsics, *, corner_method='subpix'):
         # Pixel observations are diagnostics, not corners projected from truth.
         diagnostics = {**result.diagnostics, 'corner_method': corner_method,
                        'observed_corners': {str(identity): points.tolist() for identity, points in observations}}
-        if corner_method == 'edge_lines':
+        if corner_method in ('edge_lines', 'edge_lines_half'):
             diagnostics.update(seed_observed_corners=seeds, edge_refinement=edge_diagnostics)
+        if half_decode:
+            diagnostics.update(decode_scale=2, detection_image_shape=list(detection_image.shape))
         return LandmarkCandidate(result.pose, result.reason, diagnostics)
     except (ValueError, TypeError, AttributeError, cv2.error):
         return LandmarkCandidate(None, 'invalid_observation_or_nominal_calibration')
