@@ -863,7 +863,9 @@ class ExplorationLoop:
 
             self._bridge.set_velocity(linear_vel, angular_vel)
 
-            if metrics.terminated and step >= 50:
+            if metrics.terminated and (step >= 50 or self._blocked.state == 'failed'):
+                # The initial frontier warmup cannot postpone an explicit
+                # safety/uncertainty failure or report it as max_steps.
                 # Determine specific termination reason from frontier state
                 if self._blocked.state == "failed":
                     terminated_reason = "navigation_failed"

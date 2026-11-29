@@ -3,8 +3,8 @@
 Validates that ExplorationLoop runs through the full exploration pipeline
 with a mock MuJoCo bridge (no real MuJoCo required). Tests cover:
 - CLI argument parsing for explore mode
-- Full exploration loop with max_steps termination
-- Voxel production during exploration
+- Explicit uncertainty failure before the frontier warmup ends
+- Separation of diagnostic ICP cloud from the withheld navigation map
 - run_explore_mode function existence and callability
 """
 
@@ -80,8 +80,8 @@ class TestExploreModeParsing:
 class TestExplorationLoopIntegration:
     """Integration tests running ExplorationLoop with mock bridge + real SLAM/OctoMap."""
 
-    def test_exploration_loop_max_steps(self, mock_mujoco_bridge, mock_intrinsics) -> None:
-        """ExplorationLoop terminates with 'max_steps' and correct step count."""
+    def test_uncertainty_failure_ends_loop_before_frontier_warmup(self, mock_mujoco_bridge, mock_intrinsics) -> None:
+        """A missing certificate must not be reported as a successful warmup."""
         slam = SLAMRegistry.create("icp", intrinsics=mock_intrinsics)
         octomap = OctoMapBuilder(resolution=0.1)
 
@@ -100,8 +100,7 @@ class TestExplorationLoopIntegration:
             config=config,
         )
 
-        # Patch path planner to always return a valid path so loop reaches max_steps
-        # (real planner may return None for frontiers in synthetic voxel data)
+        # Even a nominally successful planner cannot authorize uncertain motion.
         def fake_plan(start, goal, grid):
             return [start, goal]
 
@@ -109,11 +108,13 @@ class TestExplorationLoopIntegration:
             result = loop.run()
 
         assert isinstance(result, ExplorationResult)
-        assert result.terminated_reason == "max_steps"
-        assert abs(result.total_steps - 50) <= 1
+        assert result.terminated_reason == "navigation_failed"
+        assert result.total_steps == 1 and mock_mujoco_bridge.step_count == 0
+        assert loop.measurement_state['navigation']['reason'] == 'pose_uncertainty_unavailable'
+        assert not mock_mujoco_bridge._linear_vel.any() and mock_mujoco_bridge._angular_vel == 0.
 
-    def test_exploration_loop_produces_voxels(self, mock_mujoco_bridge, mock_intrinsics) -> None:
-        """Exploration loop produces occupied voxels (map grows)."""
+    def test_uncertified_icp_cloud_does_not_populate_navigation_map(self, mock_mujoco_bridge, mock_intrinsics) -> None:
+        """Raw diagnostic observations cannot bypass the metric consumer gate."""
         slam = SLAMRegistry.create("icp", intrinsics=mock_intrinsics)
         octomap = OctoMapBuilder(resolution=0.1)
 
@@ -134,7 +135,11 @@ class TestExplorationLoopIntegration:
 
         loop.run()
 
-        assert octomap.num_occupied > 0, "Exploration should produce occupied voxels"
+        assert octomap.num_occupied == 0
+        assert len(slam.get_global_cloud()[0]) > 0
+        assert not loop._robot_positions and not loop._observed_floor_cells
+        assert loop._floor_filter.plane is None
+        assert loop.measurement_state['navigation']['reason'] == 'pose_uncertainty_unavailable'
 
     def test_exploration_result_has_valid_fields(self, mock_mujoco_bridge, mock_intrinsics) -> None:
         """ExplorationResult has all required fields populated."""
@@ -162,7 +167,7 @@ class TestExplorationLoopIntegration:
         assert isinstance(result.final_coverage_pct, float)
         assert isinstance(result.final_bbox_coverage_pct, float)
         assert isinstance(result.final_frontier_count, int)
-        assert result.terminated_reason in ("no_frontiers", "max_steps", "all_unreachable")
+        assert result.terminated_reason == 'navigation_failed'
         assert isinstance(result.history, list)
 
 
