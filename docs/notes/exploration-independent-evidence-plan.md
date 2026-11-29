@@ -13,7 +13,9 @@ Renderer response: [half decoding and phase/roll sweep](exploration-independent-
 
 Oblique evaluation: [texture, worker policy and equivalent TLS](exploration-independent-evidence-design.md#d14-6-and-d14-7-results-oblique-response-rejected-worker-policy-and-equivalent-tls-november-29-2026). Larger textures pass all finite pixel/ray/pose screens across sixteen poses. The one-worker hypothesis is rejected; opt-in analytic TLS preserves accuracy but still misses the measured deadline in 19/48 calls.
 
-Latest: [reference-input consistency and capture audit](exploration-independent-evidence-design.md#d14-8-results-reference-input-consistency-and-capture-lifecycle-audit-november-29-2026). Versioned artifact/supporting-byte, identity, validity, time and replay checks are implemented; complete synthetic metadata still yields unavailable bounds. Genuine independent calibration/survey/capture evidence and global pose enclosure remain missing; #14 still blocks #12.
+Reference-input audit: [consistency and capture lifecycle results](exploration-independent-evidence-design.md#d14-8-results-reference-input-consistency-and-capture-lifecycle-audit-november-29-2026). Versioned artifact/supporting-byte, identity, validity, time and replay checks are implemented; complete synthetic metadata still yields unavailable bounds.
+
+Latest: [conditional global pose enclosure](exploration-independent-evidence-design.md#d14-9-results-conditional-global-pose-enclosure-november-29-2026). All three tight-input synthetic cases complete below 2 mm /0.5 mrad; both room hypotheses survive, and wider-input/weak/broad cases exhaust their budgets. The 218-test regression passes. Independently justified inputs/domain/capture evidence and a timely operational source remain absent: complete searches take seconds, beyond the 10 ms age target. All operational bounds stay unavailable; #14 still blocks #12.
 
 Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
 approval. Native child of #12 and blocking dependency of #12; relationships

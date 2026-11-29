@@ -1062,9 +1062,9 @@ Split remaining boxes into two closed halves covering their parent. Terminate at
 
 ### Implementation plan and completion criteria
 
-- [ ] Implement reviewed outward elementary interval primitives and rational rotation/projection box tests without unsafe pruning operations.
-- [ ] Implement complete domain/association branch-and-bound with explicit frontier retention, conditional radii and conservative failure states.
-- [ ] Evaluate frozen positive/reserved/ambiguity/budget/invalid fixtures and independent arithmetic/feasible-witness tests; report all outcomes without fitted thresholds.
+- [x] Implement reviewed outward elementary interval primitives and rational rotation/projection box tests without unsafe pruning operations. Independent implementation/platform verification remains missing.
+- [x] Implement complete domain/association branch-and-bound with explicit frontier retention, conditional radii and conservative failure states.
+- [x] Evaluate frozen positive/reserved/ambiguity/budget/invalid fixtures and independent arithmetic/feasible-witness tests; report all outcomes without fitted thresholds, including the initial two-room completion failure and labelled budget supplement.
 - [ ] Run focused regressions and publish verified partial evidence with exact revision/artifact provenance and unchanged runtime protection.
 - [ ] Supply independently justified input-error/domain/capture evidence and operational provider/map integration. **Not supplied by a conditional synthetic enclosure.**
 
@@ -1077,3 +1077,80 @@ The first full D14-9 invocation reached the repository's default 30-second per-t
 The complete initial report is `enclosure-test-02/pose-enclosure-report.json`; `enclosure-tests-02.log` records **23 passed, 1 failed in 52.09 s**. Origin and both reserved poses complete in 105,798 /100,950 /101,300 boxes and meet the unchanged quantitative targets. The original two-room test expected completed `too_wide` status, but its two associations exhaust 200,000 evaluated boxes with 10,000 frontier boxes, both room identities retained and a 3.000547 m conditional translation radius. This **fails that original completion expectation**; it is a conservative computational limit, not room disambiguation or an unsafe certificate. The +/-0.10 px and repeated-point cases also exhaust their original budgets; impossible/behind-camera cases are inconsistent.
 
 Before any extended outcome, add one **separate** two-room diagnostic using maximum400,000 boxes, otherwise identical inputs, root domains, terminal widths, observations and targets. Require completion as `too_wide`, preserve both association identities and their known feasible scoring witnesses, and retain a conditional translation radius >=3 m. Keep the original 200,000-box result/case and assert its explicit incomplete frontier and both witnesses; do not relabel it a completed search or hide its failed initial expectation. Default solver controls and positive/reserved-case controls stay at200,000. No accuracy, physical premise or latency target is relaxed. This extra computation tests whether completion preserves reference ambiguity; it cannot make the prototype timely or operational.
+
+## D14-9 results: conditional global pose enclosure (November 29, 2026)
+
+**Partial #14/#12 analytical work; no operational certificate.** Criteria were committed at `c57edc2`, and the separately declared two-room budget extension at `2799a79`, before their respective outcomes. Validated implementation/test revision is local `11a2cd3450b1b90b5d9d236b4b8079f457578597` (unpushed). The three tight-input cases complete with conditional translation radii **0.642–0.686 mm** and attitude radii **0.232–0.244 mrad**, below the unchanged 2 mm /0.5 mrad screens. These are bounds around the returned outer-hull center under supplied mathematical premises, not certified errors of the existing ICP/PnP estimate. Input bounds, domain completeness, capture trust and implementation/platform soundness still require independent justification. Every result has null operational bounds and `metric_status='unavailable'`.
+
+### Explain it to me like I'm 10: before and after
+
+Instead of picking the location that fits a picture best, the new experiment starts with boxes covering all the locations we supplied. It splits each box and throws it away only when bounded arithmetic proves that it cannot explain the picture. It keeps every other box, including unfinished work. If two identical rooms both explain the picture, both stay possible. This helps check the mathematics, but it cannot prove that our camera ruler is accurate or that we remembered every possible room. Those facts must come from independent evidence.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) needs a justified ruler for position errors. This supplies a conditional way to calculate the ruler's size from bounded reference observations, rather than treating a good-looking fit as proof. #12 still needs genuine input evidence and an operational provider; #13 still owns old maps/body/future-motion propagation, and #9 still owns useful navigation under the unchanged risk contract.
+
+| Ordered event | Before (`1e5fbe7`) | After (`11a2cd3`, actual synthetic execution) |
+| --- | --- | --- |
+| 1. Describe uncertainty inputs | Conditional budget derivations and provenance audit; no global pose solver | **Explicit pixel/intrinsic/survey intervals and a supplied union of pose/association domains** |
+| 2. Search pose possibilities | RGB/PnP returns local candidates; audit cannot enclose all poses | **Four rational rotation charts and exhaustive box partition over every supplied hypothesis** |
+| 3. Reject possibilities | No global interval exclusion | **Outward elementary interval projection; reject only proven inconsistency; retain endpoint contact and positive-depth subsets** |
+| 4. Summarize uncertainty | No computed global outer set | **Retain leaves and unfinished frontier, return conditional hull/radii; empty completion means inconsistent, never zero error** |
+| 5. Handle another matching room | Missing association/domain evidence remains a blocker | **Keep both 6 m-separated hypotheses; extended completed search remains too wide** |
+| 6. Authorize navigation | Missing evidence stops; uncertified seed and permanent rank-loss latch | Unchanged; **even a completed tight conditional enclosure is rejected by the existing consumer** |
+
+### How the current system works and code changes (TL;DR)
+
+The existing depth/unprojection/ICP/uncertified-seed path and unavailable evidence provider are unchanged. The new modules are standalone and unregistered; no production source imports them. The prior reference-input audit still does not trust artifact labels or hashes. Four new files are committed at local `11a2cd3`; no public implementation URL is claimed while unpushed.
+
+- `src/slam/enclosure_intervals.py`: closed finite binary64 intervals; explicitly outward addition, multiplication, reciprocal/division, square and norm accumulation. Unsupported arithmetic refuses; wider-than-binary64 endpoints are rejected instead of narrowed. Exact rational arithmetic tests cover products/division, cancellation, subnormals, overflow and boundary contact.
+- `src/slam/pose_enclosure.py::possible_pose_boxes()`: rational quaternion rotation and pinhole projection over interval inputs. A behind-camera interval or strict projected separation can exclude a box; zero-crossing depth cannot exclude its positive subset. Shared calibration/survey nuisance intervals are conservatively relaxed per observation, with no independence or averaging claim.
+- `solve_pose_enclosure()`: partitions every supplied chart/association domain, retains all leaves/frontier and computes conditional hull-center radii. Complete bounded, complete too-wide, budget/resolution exhausted, inconsistent, invalid and numerical-failure outcomes remain metric-unavailable. A retained box does not prove a feasible pose exists. A complete search covers the supplied domain union only.
+- `tests/slam/test_enclosure_intervals.py` and `test_pose_enclosure.py`: **25 tests**, including 64 constructed feasible poses with simultaneous calibration/survey/pose perturbations, exact quaternion action at chart boundaries, all frozen and supplemental cases, both room witnesses, weak-case boundary witnesses, JSON-safe results, consumer rejection and permanent rank-loss behavior. Scoring poses never enter the solver; root domains are fixed independently of those poses.
+
+Representative literal return from `possible_pose_boxes()`; abridged existing-code excerpt, construction of the interval projections and incompatibility mask omitted:
+
+```python
+return ~np.any((z.hi <= 0) | (positive & incompatible), axis=1)
+```
+
+The enclosure argument is conditional on correct elementary binary64 operations and outward rounding, without BLAS/trigonometric pruning. The angular bound uses the normalized-quaternion map's Lipschitz/path-length bound `angle <=2*||g-g0||` within one chart; multiple charts use 4 rad conservatively. Four `[-1,1]^3` charts cover rotations, but finite translation/association completeness still needs external justification. Tests and a self-review do not constitute independent formal verification of arithmetic/platform soundness. [NumPy's `nextafter` documentation](https://numpy.org/doc/stable/reference/generated/numpy.nextafter.html) describes the adjacent representable endpoint operation used here.
+
+### Validation and completion evidence
+
+Final focused regression: **218 tests passed in 37.69 s**, no failures/skips: 25 new tests plus the existing 193 audit/analysis/provider/support/consumer tests. Python3.12.16 /NumPy2.4.3 on the recorded Windows platform; exact versions/hashes are in `enclosure-verification.json`. All existing runtime sources, including bridge, estimator/provider, exploration consumer, controller, obstacles, margins and rank protection, are unchanged from `1e5fbe7`. There are **zero physical trials, new renders and live exploration attempts**. This is a synthetic mathematical unit-test experiment; no exploration video is required or missing.
+
+Final `enclosure-test-03` outcomes below use the frozen 200,000-box maximum except the labelled 400,000-box supplement and 16-box all-rotation probe. Runtimes exclude interpreter startup and report writing; they are observations, not latency bounds. The original 30-second harness timeout and first complete invocation's **23 passes /1 failure in 52.09 s** remain preserved and explained above. The original two-room completion expectation failed at its budget; the supplement does not overwrite that result or silently change default controls.
+
+| Case | Search status | Conditional translation radius (mm) | Conditional attitude radius (mrad) | Evaluated /frontier boxes | Time (s) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Tight-input origin | Complete bounded | 0.685544 | 0.238409 | 105,798 /0 | 4.166516 |
+| Reserved A | Complete bounded | 0.666356 | 0.244141 | 100,950 /0 | 2.182901 |
+| Reserved B | Complete bounded | 0.641862 | 0.232126 | 101,300 /0 | 2.294595 |
+| +/-0.10 px premise | Budget exhausted | 4.739297 | 1.769492 | 200,000 /42,032 | 4.797547 |
+| Two rooms, original budget | Budget exhausted | 3000.546937 | 0.279815 | 200,000 /10,000 | 4.715613 |
+| Two rooms, supplemental 400k budget | Complete too wide | 3000.468792 | 0.238409 | 227,764 /0 | 6.128291 |
+| Weak repeated points | Budget exhausted | 10.000000 | 5.000000 | 200,000 /62,143 | 7.155473 |
+| Four-chart full rotations, 16-box probe | Budget exhausted | 17.320508 | 4000.000000 | 16 /20 | 0.008798 |
+| Impossible image intervals | Complete inconsistent | Unavailable | Unavailable | 4 /0 | 0.004073 |
+| Points behind camera | Complete inconsistent | Unavailable | Unavailable | 1 /0 | 0.004016 |
+
+Every tight-input scoring pose is contained in the returned outer set; all other supplied charts are excluded in those cases. Both room hypotheses and their known feasible scoring poses survive at both budgets. The weak repeated-point case retains its Z-translation/optical-axis-rotation boundary witnesses. Counts obey parent/child coverage identities; closed children cover the parent and every unevaluated box is included in the reported frontier. Complete inconsistent cases have no conditional radius. Operational evidence availability is **0/10**, not a physical exceedance statistic; physical calibration/exceedances remain unavailable.
+
+The tight +/-0.005 px image premise is **20 times narrower per coordinate** than the earlier +/-0.10 px acquisition comparison and is not established by the rendered or physical evidence. Per-coordinate pixel boxes are not silently equated with the earlier radial corner-error screen. Survey +/-1 micrometre and focal/principal +/-0.0001 px are also hypothetical premises, not independently acquired calibration. Successful synthetic bounds therefore do not establish that current images can supply useful bounds. The measured complete positive searches cost 2.18–4.17 s in the final run, far beyond the unchanged **10 ms capture-age target**, before image extraction/transport/provider work. No real-time feasibility or useful motion is demonstrated.
+
+| Original #14 completion criterion | New evidence / remaining status |
+| --- | --- |
+| 1. Inventory independent inputs and ambiguity coverage | Prior inventory remains complete; the solver does not acquire an independent input |
+| 2. Freeze bundle/domain/age/error/latency targets | Prior proposal complete; D14-9 and its labelled supplemental budget are committed before outcomes; original targets retained |
+| 3. Supply genuine artifacts and runtime validity | **Incomplete**: audit and conditional solver exist, but independently justified calibration/survey/capture/fault-domain evidence is absent |
+| 4. Distinguishing/invalid/common-bias/rank validation | **Partial**: interval/witness, repeated-room/weak geometry, invalid/budget and unchanged consumer/rank tests pass; physical provenance and complete physical association-domain coverage are not established |
+| 5. Reserved outcomes/dependence/runtime | **Partial**: both predeclared synthetic reserved cases pass, all failed/budget cases and timings retained; no independent physical trials, established input envelopes or timely end-to-end source |
+| 6. Deliver usable evidence to #12 | **Incomplete**: standalone conditional math cannot authorize a production pose/map certificate |
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `enclosure-unit-tests-01.log`, `enclosure-tests-01.log` (timeout), `enclosure-tests-02.log` and `enclosure-test-02/pose-enclosure-report.json` (initial failure preserved), `enclosure-regression-tests-03.log`, `enclosure-test-03/pose-enclosure-report.json` (ten final cases, complete inputs/settings/counters/hulls), and `enclosure-verification.json` (validated revision, source/report/log SHA-256 values and unchanged-runtime check). Reports retain every supplied domain/association and summarized hull/counters; raw leaf/frontier boxes are available in the returned object but are not serialized in these summary artifacts. No public artifact URLs are invented.
+
+### Implementation plan, follow-ups and remaining limits
+
+1. Under [#14](https://github.com/ThePyProgrammer/argus/issues/14), obtain independently supported image/ray/depth/intrinsic, survey and mount envelopes, capture/exposure/clock attestation and a justified complete translation/association domain. Exact appearance still permits two rooms; unique independently grounded identity or a bounded external reference/domain must distinguish them. Smaller input boxes chosen for a synthetic demonstration cannot stand in for those measurements.
+2. Evaluate a justified enclosure method/source that can meet the actual end-to-end age contract. This exhaustive prototype is seconds too slow, and the wider +/-0.10 px input does not complete or meet the screen at the tested budget. Any contractor/precomputed domain/alternative reference must preserve all feasible branches and receive separately frozen criteria. No sensing purchase or changed policy is selected here.
+3. [#12](https://github.com/ThePyProgrammer/argus/issues/12) owns real provider delivery and transfer from a conditional reference-center bound to the actual estimator's error, including estimate/reference disagreement. [#13](https://github.com/ThePyProgrammer/argus/issues/13) owns historical map/body/future motion. The prototype supplies neither depth/mount calibration nor repaired maps.
+4. [#9](https://github.com/ThePyProgrammer/argus/issues/9) retains the absolute deterministic contract and useful nonzero-navigation gate; [#11](https://github.com/ThePyProgrammer/argus/issues/11) retains broader evaluation. Simulator truth remains scoring-only, the seed remains explicitly uncertified, and obstacles/margins/rank gates are preserved. Keep #9/#12/#13/#14 open and all original checklists intact. No additional all-stop live attempt answers this mathematical question.
