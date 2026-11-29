@@ -1185,7 +1185,7 @@ Separately propose feasible witness poses using a nominal numerical Jacobian and
 
 - [x] Implement and test conservative polynomial/interval contraction and exact feasible-witness verification.
 - [x] Evaluate original-input and newly reserved cases with frozen screens and repeated timing; retain all failure/ambiguity outcomes.
-- [ ] Verify producer evidence gaps and publish a concrete feasibility decision and regression evidence.
+- [x] Verify producer evidence gaps and publish a concrete feasibility decision and regression evidence.
 - [ ] Acquire independently justified operational input/domain/capture evidence and timely provider/map integration. **Outside the conditional synthetic result.**
 
 ### First D14-10 run and boundary-test correction
@@ -1303,3 +1303,7 @@ Local-only artifacts under `outputs/exploration-planning/independent-evidence-14
 | Distinguish ambiguity /fault/rank cases | **Partial**: exact coordinate-box counterexample and conservative contractor tests pass; physical identity/domain/fault evidence absent |
 | Reserved outcomes /runtime /dependencies | **Partial**: five frozen synthetic poses reported, all50 timing failures preserved, radial model inconclusive; no independent physical calibration/exceedance evidence |
 | Deliver usable evidence to #12 | **Incomplete**: coordinate model fails attitude feasibility and tested implementation misses freshness; keep #14 blocking #12 |
+
+### Verified D14-10 publication
+
+Published and read back the exact [#14 feasibility/counterexample field notes](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7260422934), [#12 provider-feasibility handoff](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7260423236) and [#9 model decision/blocker note](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7260423538). Original bodies, prose formatting and checklists remain unchanged; #14 retains2 checked /4 unchecked original criteria. Open states for #9/#12/#13/#14 and the native parent/blocker relationships were verified intact. `feasibility-publication-result.json` preserves exact saved comments and verification results. No issue was created/closed, no formatting-only helper files were created, and commits remain local/unpushed.
