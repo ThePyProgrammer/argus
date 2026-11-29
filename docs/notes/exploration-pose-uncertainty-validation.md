@@ -65,6 +65,103 @@ misses height, attitude, and observation range. Independently adding each
 historical maximum is conservative; cancellation and correlation cannot be
 assumed. A low current residual cannot relocate an older accumulated obstacle.
 
-## Results
+## Implemented consumer
 
-Pending implementation, offline audit, regression checks, and frozen live matrix.
+Runtime `4949248` preserves `icp_observability_chain_v1` and adds an independent
+`absolute_pose_map_upper_bound_v1` consumer check. Bounds must explicitly declare
+`certified_upper_bound`, complete absolute camera-chain/map scope, the current
+observation timestamp, and a stable frame/lifecycle identifier. The translation
+and attitude bounds include seed/calibration/chain error; a separate mandatory
+`point_measurement_bound_m` covers measured-point error. A provider must justify
+these bounds and their assumptions externally: validating the declaration does
+not prove the certificate. No current backend supplies one. ICP explicitly
+reports unavailable bounds, including at its simulator-assisted initial seed.
+
+Insertion adds measurement error to the rigid-placement inequality. The consumer
+keeps the maximum of the previous allowance, provider history allowance, current
+point-placement allowance, and body-origin allowance for trajectory free space.
+It commits this history only after admission, including frames with only
+trajectory evidence. A new frame identifier permanently invalidates that map
+lifecycle. The execution guard also budgets camera offset and maximum projected
+path distance, keeping the real observation anchor in hypothetical forecasts.
+Nothing converts fitness, rank, or observed development extrema into a bound.
+
+Missing or invalid metric evidence produces explicit failed navigation; scans,
+floor filtering, and trajectory free-space insertion are withheld. The raw ICP
+global cloud remains a diagnostic map subject to the unchanged rank-loss gate;
+it does not populate the exploration consumer map. This implementation does not
+certify arbitrary-drift safety, sensor completeness, floor labels, or actuation.
+An evidence-producing backend and its calibration remain open work. Other
+backends retain their previous behavior and are outside this ICP-specific scope.
+
+## Preserved-baseline empirical audit
+
+`scripts/audit_pose_uncertainty.py` checked all **6,944 archived scans** and
+**92,503,497 points**, verifying archive hashes. It computes 3D camera translation,
+geodesic attitude, maximum camera-relative observation range, actual paired
+placement error, and a running maximum of the diagnostic pose-induced envelope.
+The following are separate observed maxima; they need not occur on one frame.
+The final column is the maximum of current camera translation plus the running
+historical envelope. It excludes additional mount/stopping-path and measurement
+allowances, so it is only a partial diagnostic budget. All figures use truth
+offline and are **empirical measurements, not certified live bounds**.
+
+| Case / robot | Camera translation mm | Attitude degrees | Range m | Attitude/range term mm | Actual point error mm | Camera + history mm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Connected 101 A | 5.295 | 0.16930 | 10.443 | 30.589 | 26.033 | 41.169 |
+| Connected 101 B | 2.486 | 0.08668 | 8.487 | 11.483 | 10.197 | 16.456 |
+| Clutter 101 A | 4.062 | 0.25040 | 10.606 | 44.706 | 39.575 | 52.536 |
+| Clutter 101 B | 0.060 | 0.00163 | 5.783 | 0.164 | 0.142 | 0.271 |
+| Clutter 102 A | 7.674 | 0.20211 | 10.606 | 36.922 | 14.115 | 50.501 |
+| Clutter 102 B | 5.523 | 0.15267 | 8.894 | 18.289 | 11.175 | 29.248 |
+
+Clutter-101 A exceeds 50 mm on this partial diagnostic sum for 11 scans,
+starting at 15.89 s; clutter-102 A exceeds it on 23 supported scans, starting
+at 10.95 s, before rank loss at 11.44 s. This does not mean actual clearance
+was breached or that those times could be detected from live ICP metrics.
+Clutter-101 and connected-101 retain full rank throughout their admitted scans.
+Observation range can exceed the 10 m axial depth limit because it is a 3D norm.
+No criterion or clearance parameter was selected from these observed outcomes.
+
+The full per-frame report is
+`outputs/exploration-planning/pose-uncertainty/preserved-empirical-audit-final.json`.
+Reproduce with the three preserved `pose-support/*-live-01` directories and a
+new `--output` path. This audit scores all inserted samples at insertion;
+the previous note's retained-map replay remains the distinct retained-map
+measurement. The conservative history maximum deliberately does not assume
+removed old points can lower uncertainty.
+
+## Regression evidence
+
+The first focused selection passed 102 tests (129.17 s). Its earlier prototype
+run had 77 passes and one fixture failure: a hypothetical 1 m pose jump hit the
+existing velocity guard before reaching the intended uncertainty assertion.
+Correcting the fixture retained that guard. The final focused selection passes
+**73 tests in 3.38 s**, including the real full-rank solver accepting a frozen
+biased depth observation with fitness above 0.99, residual below 1 micrometre,
+and over 0.19 m absolute pose error. Numerical support remains observable while
+metric evidence is explicitly unavailable.
+
+Tests also cover 3D translation, attitude/range amplification, sensor allowance,
+history across new goals, frame changes, malformed/empirical/stale bounds,
+per-robot independence, stopping-path extent, forecast isolation, withheld
+trajectory insertion, and the original persistent rank-loss tests. Real episode
+tests preserve exact command/body equality both for the production-default
+early stop and for motion conditional on clearly labeled synthetic certificates.
+Synthetic certificates are test inputs, never calibration or a production mode.
+
+The zero-duration video regression passes **21 tests in 2.60 s**. Before fresh
+live testing, video validation was extended to accept a single measured state
+with a terminal stop record, replay that state, and render its recorded coverage
+without dividing the coverage chart by zero or inventing elapsed time.
+
+`video-regression-01/02.log` preserve sandbox temporary-directory errors
+(14 passes / 7 setup errors each); `video-regression-03.log` is the passing run
+with usable filesystem access. The first broad run was interrupted after the
+same inaccessible pytest-directory issue; `regression-01.log` is preserved.
+The broad rerun is pending. Windows ZeroMQ subprocess tests are excluded, as in
+the preceding validation. All logs are in the `pose-uncertainty` output root.
+
+## Frozen live matrix
+
+Pending the broad check, committed runtime, and three fresh recorded attempts.
