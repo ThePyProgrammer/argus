@@ -237,3 +237,10 @@ evidence; it does not restore useful autonomous mobility. A calibrated or
 certified evidence source and broader held-out/long-horizon evaluation remain
 necessary. Geometric blockage, floor-label limitations, unseen obstacles,
 actuator uncertainty, and other backends' undeclared contracts are unresolved.
+
+The remaining implementation is tracked in two linked subissues of #9:
+[#12: justified absolute pose and sensor uncertainty evidence](https://github.com/ThePyProgrammer/argus/issues/12)
+and [#13: map-history and motion-check propagation](https://github.com/ThePyProgrammer/argus/issues/13).
+Production integration in #13 depends on #12. Issue #9 retains the combined
+focused acceptance gate and remains open; #11 retains the broader evaluation
+campaign. Creating this breakdown does not change the measured results above.
