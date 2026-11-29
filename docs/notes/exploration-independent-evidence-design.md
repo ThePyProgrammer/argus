@@ -948,8 +948,89 @@ November 29, 2026. Starting `27711843e39d455d8da61f30cd48783e1e191bdf` verified 
 
 ### Implementation plan and completion criteria
 
-- [ ] Implement immutable audit context/results, content/identity/validity checks and a stateful capture/replay lifecycle without emitting a positive certificate.
-- [ ] Verify every missing role, corrupt/malformed/mismatched record, conservative time/expiry boundary, replay/reset behavior and false trust/false freshness counterexample.
-- [ ] Verify JSON-safe unavailable results and unchanged provider/rank/consumer rejection; run focused regressions without unnecessary rendering/live attempts.
-- [ ] Record exact source/artifact provenance and publish/read back partial field notes with all operational blockers intact.
+- [x] Implement immutable audit context/results, content/identity/validity checks and a stateful capture/replay lifecycle without emitting a positive certificate.
+- [x] Verify every missing role, corrupt/malformed/mismatched record, conservative time/expiry boundary, replay/reset behavior and false trust/false freshness counterexample.
+- [x] Verify JSON-safe unavailable results and unchanged provider/rank/consumer rejection; run focused regressions without unnecessary rendering/live attempts.
+- [x] Record exact source/artifact provenance and publish/read back partial field notes with all operational blockers intact.
 - [ ] Acquire independently reviewed calibration/survey/capture/domain artifacts and a verified global pose enclosure, then integrate usable evidence under #12/#13. **Not delivered by an input-consistency audit.**
+
+## D14-8 results: reference-input consistency and capture lifecycle audit (November 29, 2026)
+
+**Partial #14/#12 evidence-contract work.** Criteria were committed at `b968c32` before new tests. Validated implementation/test revision is local `a5fcc0443a8d5cc5c8967c4fa57fb1824d378905` (unpushed). The audit now checks content, identities, validity and declared capture chronology while explicitly refusing to turn those checks into a certificate. Complete synthetic metadata/supporting documents remain **unavailable**, missing inputs remain **unavailable/incomplete**, and malformed/mismatched/expired/stale/replayed inputs latch **invalid**. Genuine independent calibration/survey/capture evidence and global pose enclosure are still absent. Original #14 criteria remain 2 complete /4 incomplete.
+
+### Explain it to me like I'm 10: before and after
+
+The robot now has a way to check that an evidence packet names the right camera and drawing, points to the exact documents it says it does, and belongs to the stated picture and time. A checksum is like a fingerprint for a file: it can reveal that the file changed, but it cannot prove the file's claims are true. Likewise, a new picture number cannot prove the camera took a new picture. Even a complete, tidy packet therefore does not let the robot move until its error limits and sources are independently justified.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) needs usable pose/sensor evidence. This child now supplies concrete input-consistency/lifecycle checks that a future provider could use, without treating them as the accuracy ruler itself. #12 still needs the trusted derivation/provider; #13 owns map history/body/future motion and #9 owns combined useful navigation and risk policy.
+
+| Ordered event | Before (`2771184`) | After (`a5fcc04`, actual tested behavior) |
+| --- | --- | --- |
+| 1. Describe reference inputs | Missing provenance and timing assumptions listed in diagnostics | **Versioned six-role artifact metadata, supporting-document digests and explicit audit context** |
+| 2. Bind contents | No common reference-input inspector | **Hash actual RGB plus shape/type/convention; check metadata and supporting bytes against content digests** |
+| 3. Bind source context | Nominal camera/survey/configuration labels | **Check camera, world frame, lifecycle, domain, clock, effective-config identity and dimensions consistently across headers** |
+| 4. Check freshness | Observation timestamps alone do not attest exposure | **Audit declared exposure/receive/decision times, clock-error interval, exact 10 ms boundary and replay counters/IDs**; physical exposure trust stays missing |
+| 5. Handle bad input | Missing independent evidence stays unavailable | **Malformed/binding/time/replay faults permanently invalidate this audit instance; missing documents remain incomplete** |
+| 6. Authorize map/motion | Unavailable evidence stops; seed uncertified and rank loss permanent | Unchanged; **even complete metadata and claimed bounds remain unavailable** |
+
+### How the current system works and code changes (TL;DR)
+
+Existing bridge depth/RGB plus nominal calibration still feed the current SLAM estimator and simulator-assisted uncertified seed. `DepthOnlyEvidenceProvider` continues to publish unavailable metric evidence; the navigation consumer and permanent rank-loss latch remain unchanged. The new module is not imported by that production path and has no pose, truth, residual, fitness, motion-command or map input.
+
+`src/slam/reference_evidence.py` introduces frozen `ReferenceAuditContext` and `ReferenceInputAudit` records plus stateful `ReferenceEvidenceAuditor.inspect()`. The input is a raw JSON bundle, SHA-256-addressed metadata/supporting byte payloads, actual uint8 RGB and a declared decision timestamp. No network, file or key lookup occurs in the inspector. It is a receipt/metadata consistency audit, **not an artifact authority, scientific validator or capture-attestation verifier**.
+
+The six roles are camera calibration (including depth/rays), mounting calibration, surveyed reference, image-error/domain evidence, capture/time evidence and global pose enclosure. Each metadata record identifies the source/revision, role, declared class, units, validity, camera/world/lifecycle/domain/clock/configuration and supporting-document digest. It validates that referenced bytes are present and unchanged; it does not establish the scientific content or independence of those documents. Nominal, empirical, conditional-analytical, probabilistic and claimed-upper-bound labels remain unreviewed claims. An unsupported `certified_upper_bound` artifact class is rejected, and no class can yield metric permission.
+
+`rgb_sha256()` includes the logical RGB array's dimensions, uint8 type and RGB convention before its canonical C-order bytes. Equal logical arrays with different strides have the same digest; equal raw bytes with different shapes have different digests, and channel/pixel changes break the binding. `configuration_sha256()` identifies a caller-declared effective configuration, not verified hardware state. Consistent camera/frame/configuration labels may still be false; that unresolved trust boundary is deliberately retained.
+
+Capture checks use exact rational arithmetic for declared JSON decimal seconds, with external float decision times interpreted through their shortest decimal representation. This avoids adding an arbitrary tolerance at 10 ms. It does **not** certify source-clock accuracy or bound computation/transport time. The checked interval is `exposure-clock_error >=0`, `exposure+clock_error <= receive <= decision`, and `decision-exposure+clock_error <=0.010 s`; every artifact validity interval must cover earliest possible exposure through decision. `declared_age_upper_s` is only a diagnostic of these declared values.
+
+Schema/version, integrity, binding, chronology, expiry and replay faults latch invalid for the auditor instance; a later good-looking packet cannot clear that fault. IDs/counters/exposure times are remembered once the capture header passes, even if artifact data is later missing. Retrying an incomplete packet as a new capture therefore trips replay checks; missing evidence needs a new capture or explicit audit lifecycle handling. A new auditor does not reset SLAM support or map history. Capture IDs use O(number of captures) memory within an instance; this is not a bounded-memory production design.
+
+Representative actual final return; abridged diff, validation and fault handling omitted:
+
+```diff
++            return result('unavailable', 'incomplete' if issues else 'consistent',
++                          issues or ('input_integrity_is_not_independent_evidence',))
+```
+
+`tests/slam/test_reference_evidence.py` adds 117 deterministic synthetic tests, including supporting-document binding, all artifact roles/classes, every context identity, corruption, expiry, conservative age limits, replay/latching/reset, malformed/nonfinite/duplicate-key JSON, RGB identity, self-claimed bounds and indistinguishable frozen/stationary observations. Audit records cannot be constructed with positive metric bounds, an authorizing kind or nonfinite/out-of-range age diagnostics. Every inspected snapshot is serialized with `allow_nan=False`.
+
+### Validation and completion evidence
+
+Final focused run: **193 tests passed in 2.87 s**, no failures/skips: **117 new audit tests plus 76 existing analysis/provider/support/consumer regressions**. The earlier development runs pass 100 new tests in 2.03 s and an intermediate 181-test selection in 3.01 s; all logs/snapshots are preserved. Only `reference-audit-test-03` corresponds to the final supporting-document schema. Earlier prototype snapshots predate that completed input contract and must not be treated as final artifacts. No failing test invocation occurred in this stage.
+
+| Frozen requirement | Supporting test evidence / remaining limit |
+| --- | --- |
+| Six roles, source/config identities, units and schema | Every missing role/payload/supporting document stays incomplete; wrong version/role/units/fields and all six cross-identities are invalid |
+| Content integrity and RGB identity | Corrupt metadata/supporting bytes invalid; correct rehashed metadata with wrong camera/frame/etc remains invalid; dimensions/dtype/channel binding tested |
+| Strict validity /10 ms age including clock error | Exact inclusive boundaries pass; just-over, future/receive-order, backward/nonfinite/bool times and validity that excludes earliest exposure/decision fail |
+| Capture lifecycle | Non-increasing sequence/exposure, repeated IDs including nonadjacent reuse and latched recovery refusal tested; new context ID cannot reuse old bundle |
+| Claimed evidence classes | All five declared classes remain metric-unavailable, including a complete claimed-upper-bound bundle with matching supporting bytes |
+| False freshness /shared bias | Fresh labels on the same image and shared unreviewed source can remain structurally consistent; attestation/independence stay explicitly missing |
+| Existing navigation protection | Complete audit snapshot is refused by the existing consumer; no navigation/map state is acquired, provider seed stays uncertified and accepted rank loss remains permanent |
+| Actual independent evidence /operational provider | **Still absent**: metadata integrity, validity and completeness establish neither calibrated bounds nor global pose enclosure |
+
+The saved synthetic report demonstrates four outcomes: complete claimed-bound metadata => **unavailable/consistent**; no bundle => **unavailable/incomplete**; corrupt camera-calibration payload => **invalid**; fresh-label identical RGB => **unavailable/consistent**. The last case can describe a genuinely stationary camera or a producer relabelling a frozen image. The audit cannot distinguish them from those inputs and does not claim that it can. Same source labels/digests also do not exclude shared calibration/survey bias. These tests demonstrate conservative refusal and limitations, not failure prevalence or calibrated safety bounds.
+
+The current map consumer rejects even the complete audit snapshot with `pose_uncertainty_unavailable`; it retains no navigation or frame state. No historical-map allowance is manufactured. Existing SLAM/evidence/landmark/control/bridge sources are unchanged relative to `2771184`; only the new unregistered audit module and tests are added. Calibration/domain documents, capture identity, source-clock uncertainty, global enclosure and caller-declared configuration truth must still be independently established before #12 could integrate positive evidence.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `reference-audit-tests-01.log`, `reference-audit-regression-tests-01.log`, `reference-audit-regression-tests-02.log`, `reference-audit-test-01/02/03/` (synthetic input/snapshot reports) and `reference-audit-verification.json` with validated revision/source/report SHA-256 values, test counts and unchanged runtime-source verification. The reports contain explicitly synthetic metadata/support documents, not acquired calibration certificates. There are zero physical trials, new renders and fresh live exploration attempts. No expensive image matrix or all-stop live run was repeated; no exploration video is required or missing.
+
+Reproduce into fresh output names (no renderer/live simulator):
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+$env:ARGUS_REFERENCE_AUDIT_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_REFERENCE_AUDIT_ARTIFACTS'
+.venv/Scripts/python.exe -m pytest tests/slam/test_reference_evidence.py tests/slam/test_independent_evidence_analysis.py tests/slam/test_uncertainty.py tests/slam/test_pose_support.py tests/exploration/test_pose_uncertainty.py -q -p no:cacheprovider --basetemp outputs/exploration-planning/independent-evidence-14/NEW_REFERENCE_AUDIT_PYTEST_TEMP
+```
+
+### Implementation plan, follow-ups and remaining limits
+
+[#14](https://github.com/ThePyProgrammer/argus/issues/14) now defines checkable packet/artifact prerequisites, but still needs independently reviewed, versioned calibration/survey/capture/domain evidence and a mathematically enclosed global reference pose. A real acquisition adapter must bind actual producer/exposure/configuration identities and a justified clock relation; a self-reported counter, hash or metadata class is insufficient. Scientific supporting documents need independent derivation/domain/fault review, and that review is not implemented by this audit. Positive evidence requires a separately defined trusted provider contract and #12 implementation; this unavailable-only audit must not be relabelled as that provider.
+
+[#12](https://github.com/ThePyProgrammer/argus/issues/12) remains open for operational bounds and provider-to-map delivery; [#13](https://github.com/ThePyProgrammer/argus/issues/13) owns historical maps/body/future-motion checks, and [#9](https://github.com/ThePyProgrammer/argus/issues/9) retains the absolute deterministic contract and useful-motion gate. Broader evaluation remains #11. Original #14 criteria 3–6 remain incomplete; implementing schema/lifecycle checks alone does not satisfy genuine-artifact acquisition, acquired-source fault validation, real reserved calibration or operational delivery. All four issue states/dependencies must stay open. No risk-policy change, positive certificate, simulator-truth correction, rank weakening, obstacle deletion or reduced margin is adopted.
+
+### Verified D14-8 publication
+
+Published and read back the exact [#14 reference-input audit field notes](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7259033500), [#12 provider-prerequisite handoff](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7259033837) and [#9 outcome/blocker note](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7259034140). All original issue bodies, prose formatting and checklists remain unchanged; #14 retains 2 checked /4 unchecked original criteria. Open states for #9/#12/#13/#14, native #14-to-#12 parent/blocker, #12-to-#13 blocker and #9 children were verified intact. `reference-audit-publication-result.json` preserves exact saved comments and verification results. No issue was created or closed; commits remain local and unpushed.

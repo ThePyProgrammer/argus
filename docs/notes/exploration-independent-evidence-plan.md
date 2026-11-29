@@ -11,7 +11,9 @@ Edge refinement: [geometric comparison](exploration-independent-evidence-design.
 
 Renderer response: [half decoding and phase/roll sweep](exploration-independent-evidence-design.md#d14-5-results-half-decoding-and-renderer-response-characterization-november-29-2026). Half decoding improves paired timing but still misses the deadline and adds one corner-limit failure. Larger textures have no observed failures in this restricted sweep.
 
-Latest: [oblique texture, worker policy and equivalent TLS](exploration-independent-evidence-design.md#d14-6-and-d14-7-results-oblique-response-rejected-worker-policy-and-equivalent-tls-november-29-2026). Larger textures pass all finite pixel/ray/pose screens across sixteen poses. The one-worker hypothesis is rejected; opt-in analytic TLS preserves accuracy but still misses the measured deadline in 19/48 calls. Independent calibration/survey/capture evidence and global pose enclosure remain missing; #14 still blocks #12.
+Oblique evaluation: [texture, worker policy and equivalent TLS](exploration-independent-evidence-design.md#d14-6-and-d14-7-results-oblique-response-rejected-worker-policy-and-equivalent-tls-november-29-2026). Larger textures pass all finite pixel/ray/pose screens across sixteen poses. The one-worker hypothesis is rejected; opt-in analytic TLS preserves accuracy but still misses the measured deadline in 19/48 calls.
+
+Latest: [reference-input consistency and capture audit](exploration-independent-evidence-design.md#d14-8-results-reference-input-consistency-and-capture-lifecycle-audit-november-29-2026). Versioned artifact/supporting-byte, identity, validity, time and replay checks are implemented; complete synthetic metadata still yields unavailable bounds. Genuine independent calibration/survey/capture evidence and global pose enclosure remain missing; #14 still blocks #12.
 
 Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
 approval. Native child of #12 and blocking dependency of #12; relationships
