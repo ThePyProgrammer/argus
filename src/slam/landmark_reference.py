@@ -164,3 +164,109 @@ def estimate_rgb(rgb, survey, intrinsics):
         return LandmarkCandidate(result.pose, result.reason, diagnostics)
     except (ValueError, TypeError, AttributeError, cv2.error):
         return LandmarkCandidate(None, 'invalid_observation_or_nominal_calibration')
+
+
+def _assumed_error(value):
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+        raise ValueError('Assumed errors must be finite, nonnegative, and not boolean')
+    return float(value)
+
+
+@dataclass(frozen=True)
+class RayErrorAssumptions:
+    """Hypothetical marginal limits, not calibrated evidence or a joint model.
+
+    Focal/principal-point errors are shared calibration errors in pixels.
+    Distortion/numeric terms are Euclidean errors of normalized 3D rays.
+    """
+    corner_error_px: float
+    principal_x_error_px: float
+    principal_y_error_px: float
+    focal_x_error_px: float
+    focal_y_error_px: float
+    distortion_ray_error: float
+    numeric_ray_error: float
+
+    def __post_init__(self):
+        for value in vars(self).values():
+            _assumed_error(value)
+
+
+def ray_error_requirements(pixels, intrinsics, assumptions: RayErrorAssumptions):
+    """Conditional pinhole inequality; never a global pose enclosure.
+
+    For x=(u-cx)/fx, split numerator perturbation from the focal denominator:
+    |dx| <= (ep+ecx)/(fx-efx) + |u-cx|*efx/(fx*(fx-efx)).
+    A Euclidean pixel ball is enclosed by using ep on both axes. Shared
+    calibration errors are not independent samples and are never averaged.
+    Floating-point evaluation is diagnostic, not outward-rounded certification.
+    """
+    camera_matrix(intrinsics, (intrinsics.height, intrinsics.width))
+    if not isinstance(assumptions, RayErrorAssumptions):
+        raise ValueError('Explicit ray-error assumptions are required')
+    pixels = np.asarray(pixels, dtype=np.float64)
+    if (pixels.ndim != 2 or pixels.shape[1] != 2 or len(pixels) == 0
+            or not np.isfinite(pixels).all() or (pixels < 0).any()
+            or (pixels[:, 0] > intrinsics.width - 1).any()
+            or (pixels[:, 1] > intrinsics.height - 1).any()):
+        raise ValueError('Pixels must lie within the declared image domain')
+    focal = np.array([intrinsics.fx, intrinsics.fy])
+    focal_error = np.array([assumptions.focal_x_error_px, assumptions.focal_y_error_px])
+    principal_error = np.array([assumptions.principal_x_error_px, assumptions.principal_y_error_px])
+    lower = focal - focal_error
+    if (lower <= 0).any():
+        raise ValueError('Focal uncertainty interval must remain strictly positive')
+    with np.errstate(over='ignore', divide='ignore', invalid='ignore'):
+        axes = ((assumptions.corner_error_px + principal_error) / lower
+                + (np.abs(pixels - [intrinsics.cx, intrinsics.cy]) / focal) * (focal_error / lower))
+        bounds = np.linalg.norm(axes, axis=1) + assumptions.distortion_ray_error + assumptions.numeric_ray_error
+    if not np.isfinite(bounds).all():
+        raise ValueError('Conditional ray arithmetic overflow')
+    return dict(version='pinhole_ray_requirements_v1', kind='conditional_error_requirements',
+                metric_status='unavailable', calibration_provenance='not_available',
+                ray_error_per_corner=bounds.tolist(), axis_error_per_corner=axes.tolist(),
+                assumed_limits=vars(assumptions).copy(),
+                translation_bound_m=None, attitude_bound_rad=None,
+                missing_evidence=['independent_joint_pixel_intrinsic_distortion_numeric_error_evidence',
+                                  'global_pose_feasible_set_enclosure'])
+
+
+@dataclass(frozen=True)
+class SurveyErrorAssumptions:
+    """Local point error plus correlated rigid survey-frame error, in m/rad."""
+    local_error_m: float
+    common_translation_m: float
+    common_attitude_rad: float
+    origin: tuple[float, float, float] = (0., 0., 0.)
+
+    def __post_init__(self):
+        for value in (self.local_error_m, self.common_translation_m, self.common_attitude_rad):
+            _assumed_error(value)
+        if self.common_attitude_rad > math.pi:
+            raise ValueError('Survey attitude error must be <= pi')
+        origin = np.asarray(self.origin, dtype=float)
+        if origin.shape != (3,) or not np.isfinite(origin).all():
+            raise ValueError('Survey origin must be a finite 3D point')
+
+
+def survey_error_requirements(points, assumptions: SurveyErrorAssumptions):
+    """Rigid displacement inequality; more points do not reduce common bias."""
+    if not isinstance(assumptions, SurveyErrorAssumptions):
+        raise ValueError('Explicit survey-error assumptions are required')
+    points = np.asarray(points, dtype=np.float64)
+    if (points.ndim != 2 or points.shape[1] != 3 or len(points) == 0
+            or not np.isfinite(points).all()):
+        raise ValueError('Expected finite nonempty 3D surveyed points')
+    with np.errstate(over='ignore', invalid='ignore'):
+        ranges = np.linalg.norm(points - assumptions.origin, axis=1)
+        bounds = (assumptions.local_error_m + assumptions.common_translation_m
+                  + 2 * ranges * math.sin(assumptions.common_attitude_rad / 2))
+    if not np.isfinite(bounds).all():
+        raise ValueError('Conditional survey arithmetic overflow')
+    return dict(version='survey_point_requirements_v1', kind='conditional_error_requirements',
+                metric_status='unavailable', survey_provenance='not_available',
+                point_error_per_corner_m=bounds.tolist(),
+                assumed_limits=vars(assumptions).copy(),
+                translation_bound_m=None, attitude_bound_rad=None,
+                missing_evidence=['independent_survey_metrology_and_world_frame_identity',
+                                  'global_pose_feasible_set_enclosure'])

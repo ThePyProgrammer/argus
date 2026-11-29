@@ -106,7 +106,7 @@ def depth_calibration_checks():
     return rows
 
 
-def panel_model():
+def panel_model(width=640, height=480):
     """Textured surveyed panels; the image pipeline must detect actual markers."""
     assets, textures, materials, geoms = {}, [], [], []
     dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
@@ -119,7 +119,7 @@ def panel_model():
         textures.append(f'<texture name="tex{identity}" type="2d" file="marker{identity}.png"/>')
         materials.append(f'<material name="mat{identity}" texture="tex{identity}" texuniform="false" emission="1" reflectance="0" specular="0" shininess="0"/>')
         geoms.append(f'<geom type="mesh" mesh="panel" pos="{" ".join(map(str, center))}" material="mat{identity}"/>')
-    xml = f'''<mujoco><visual><global offwidth="640" offheight="480"/><quality shadowsize="0"/><map znear=".01" zfar="10"/></visual>
+    xml = f'''<mujoco><visual><global offwidth="{width}" offheight="{height}"/><quality shadowsize="0"/><map znear=".01" zfar="10"/></visual>
       <statistic extent="1"/><asset>{''.join(textures)}{''.join(materials)}
       <!-- A thin closed backing satisfies MuJoCo's 3D mesh hull requirement.
            The surveyed/textured front face remains exactly at local z=0. -->
