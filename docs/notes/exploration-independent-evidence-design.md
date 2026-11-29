@@ -585,8 +585,94 @@ This method assumes straight outer borders, black interiors, white quiet zones, 
 
 ### Implementation plan and completion criteria
 
-- [ ] Implement the opt-in edge-integral/TLS intersection refinement with explicit quality rejections and unchanged default behavior.
-- [ ] Validate known-image-formation rectangle phases and the incompatible point-sampling counterexample; test malformed/unsupported inputs and no-fallback behavior.
-- [ ] Compare both methods on all ten frozen camera poses, preserving every unavailable case and corner/ray/pose/timing failure.
-- [ ] Run focused regressions, record code revision/artifacts and publish verified partial evidence while retaining #14's operational blocker.
+- [x] Implement the opt-in edge-integral/TLS intersection refinement with explicit quality rejections and unchanged default behavior.
+- [x] Validate known-image-formation rectangle phases and the incompatible point-sampling counterexample; test malformed/unsupported inputs and no-fallback behavior.
+- [x] Compare both methods on all ten frozen camera poses, preserving every unavailable case and corner/ray/pose/timing failure.
+- [x] Run focused regressions, record code revision/artifacts and publish verified partial evidence while retaining #14's operational blocker.
 - [ ] Supply an independently justified operational image/calibration/survey/capture model and globally bounded reference pose. **Not completed by a finite fitter comparison.**
+
+## D14-4 results: geometric edge refinement comparison (November 29, 2026)
+
+**Partial #14 investigation.** Criteria and algorithm/quality parameters were committed at `b93ee48` before new evaluation. Validated implementation/test revision is local `ab99f8d2d866f4559720e7eec9c5517303e21152` (unpushed). Comparing both methods on the same ten 1920x1440 images reduces empirical corner-requirement exceedances from **132/160 to 6/160** and conditional ray-allowance exceedances from **17/160 to 0/160**. All ten images are accepted by both methods; no case or corner was removed to obtain those counts. Both meet the empirical pose target in 10/10 cases. The edge method still fails the unchanged 0.10 px corner requirement in four cases and exceeds the 10 ms target in all ten estimator-only calls. No operational certificate or new original #14 checklist completion is justified.
+
+### Explain it to me like I'm 10: before and after
+
+Instead of guessing a corner from the nearby light and dark pattern, the new method follows each straight outer edge and finds where the edges meet. That helped on our pictures. But a few corners are still outside the requested error limit, the new method is slower, and we have not proved that real or simulated pictures always obey its assumptions. The method therefore remains an experiment, not permission for the robot to move.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) needs a trustworthy ruler for pose/sensor errors. This work reduces a demonstrated measurement error and identifies exactly which pixel, timing and image-model requirements remain unsupported. #12 still needs genuine calibrated evidence; #13 still owns maps/body/motion, and #9 owns the risk policy and useful-navigation gate.
+
+| Ordered event | Before (`46ae4ea`) | After (`ab99f8d`, actual tested behavior) |
+| --- | --- | --- |
+| 1. Decode signs | ArUco IDs and default subpixel corners | Same explicit default; **opt-in edge method uses the same decoded seed observations** |
+| 2. Refine corners | Local OpenCV subpixel estimates | **Integrate outward grayscale profiles, fit four TLS edge lines and intersect them** |
+| 3. Handle unsupported edges | No edge-profile method | **Refuse clipped/weak/inconsistent/degenerate support without seed fallback or marker omission** |
+| 4. Compare measurement accuracy | Baseline 132 pixel /17 conditional-ray failures on this ten-case set | **Edge method: 6 pixel /0 conditional-ray failures, all 160 corners scored** |
+| 5. Compare timing | Baseline one of ten measured calls >10 ms | **All ten opt-in calls >10 ms**; no timing guarantee |
+| 6. Authorize navigation | Missing evidence stops; seed uncertified and accepted rank loss permanent | Same production policy; diagnostic pose and refinement accuracy bounds remain unavailable |
+
+### How it works and code changes (TL;DR)
+
+`src/slam/landmark_edges.py::refine_marker_edges()` receives only a uint8 grayscale image and four observed seed corners. It samples each edge's central 60% along outward normals, estimates black-to-white crossing positions from profile integrals, fits total-least-squares lines and intersects adjacent lines. It checks the frozen contrast, support, consistency, clipping, geometry and movement limits and returns explicit failure diagnostics. Its area-integral identity requires suitable straight-edge image formation; passing the checks does not attest to that premise or to a pixel-error bound. It receives no survey, intrinsics, simulator state, depth or pose.
+
+`src/slam/landmark_reference.py::estimate_rgb(..., corner_method='edge_lines')` opts into this method. The default `corner_method='subpix'` retains the previous detector and estimator. Every decoded marker must refine successfully; failure returns `edge_refinement_unavailable` with seed/edge diagnostics and no pose. Successfully refined corners go through the existing PnP candidate/quality checks. Both paths retain `metric_status='unavailable'`, null metric bounds and missing calibration/survey/capture/global-enclosure evidence. This unregistered experimental path does not change any production navigation, controller, obstacle, margin, seed or rank gate.
+
+`tests/slam/test_landmark_edges.py` adds the independently defined area-raster rectangle phases, point-sampling ambiguity construction, unsupported/malformed/no-fallback cases, same-image method comparison, all per-corner bias vectors and calibration/frame/freshness negative controls. It reuses the authored panel scene and frozen poses. No packages, hardware or exploration scenarios changed.
+
+Representative actual additions; abridged diff, surrounding normalization/validation omitted:
+
+```diff
++            integral = .25 * ((normalized[:, :-1] + normalized[:, 1:]) * .5).sum(axis=1)
++            crossing_offsets = 3.5 - integral
++            crossings = seeds[valid] + crossing_offsets[:, None] * normal
+```
+
+### Validation and completion evidence
+
+The known-image-model/refusal selection passes **8 tests, 1 deselected in 1.88 s**, before the new rendered comparison. Five predeclared ideal pixel-area rectangle phases satisfy the frozen 0.01 px unit-test error screen with seeds displaced by 0.25 px; these are synthetic known-image-formation cases, not a certificate for MuJoCo or physical cameras. Flat/low-contrast, clipped, malformed/nonconvex/degenerate and inconsistent edge inputs are refused, and an injected decoded marker with unsupported edge profiles cannot fall back to the seed corners.
+
+Under a separately defined integer-center point-sampling raster, rectangle phases **0.1 and 0.8 px** generate **exactly identical uint8 images**, although their corresponding corners differ by `sqrt(0.7^2+0.7^2) = 0.98995 px`. Any estimator receiving the same image/metadata must produce the same output, so it cannot be within 0.10 px of both corner hypotheses. This is an image-formation ambiguity, not an assertion about MuJoCo's actual filtering/MSAA or a frequency estimate. It establishes why the area-response premise needs independent evidence rather than merely a good line fit.
+
+Final focused regression: **118 tests passed in 6.46 s**, no failures/skips. Selection includes the new edge tests and all previously selected conditional-model/reference/evidence/support/consumer/camera-calibration/mount tests. An earlier full invocation passes **118 in 5.78 s**. After code review, an explicit out-of-image/huge-coordinate seed guard and regression input were added; the final invocation preserves exactly the same comparison image hashes and candidate poses. No experiment parameter or target was changed. Relative to D14-3, all eight reused image hashes and every default detected corner/candidate pose remain exactly equal. Only source docstrings changed after the final test run, before the validated commit.
+
+| 1920x1440 case | Subpixel /edge max corner error (px) | Subpixel /edge corners >0.10 px | Subpixel /edge conditional-ray failures | Edge translation (mm) | Edge attitude (mrad) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Development origin | 0.2243 /0.0705 | 14 /0 | 4 /0 | 0.1043 | 0.0157 |
+| Development X | 0.1903 /0.1098 | 16 /2 | 1 /0 | 0.2620 | 0.0932 |
+| Development Y | 0.2148 /0.1280 | 14 /1 | 1 /0 | 0.2980 | 0.1058 |
+| Development Z | 0.1927 /0.0529 | 9 /0 | 1 /0 | 0.0392 | 0.0202 |
+| Reused reserved A | 0.1833 /0.1136 | 12 /1 | 1 /0 | 0.1183 | 0.0666 |
+| Reused reserved B | 0.1986 /0.1116 | 12 /2 | 1 /0 | 0.1040 | 0.0562 |
+| Reused new-reserved A | 0.2011 /0.0467 | 12 /0 | 1 /0 | 0.0178 | 0.0041 |
+| Reused new-reserved B | 0.1861 /0.0998 | 14 /0 | 1 /0 | 0.0875 | 0.0191 |
+| Newly reserved edge A | 0.2031 /0.0561 | 14 /0 | 3 /0 | 0.0485 | 0.0281 |
+| Newly reserved edge B | 0.2053 /0.0576 | 15 /0 | 3 /0 | 0.0298 | 0.0166 |
+
+Six of ten cases satisfy the edge method's all-corner 0.10 px screen; failures occur in development X/Y and reused reserved A/B. Both newly reserved cases pass the finite pixel/ray/pose screens, but were repeated after the input-validation guard; they remain reserved-for-this-change simulator fixtures, not globally unseen physical trials. All ten cases pass the frozen smoke screen and unchanged 2 mm /0.5 mrad empirical pose targets with both methods. The opt-in maximum reprojection residual is **0.111121 px** versus **0.224203 px** for the default. No error sample is dropped.
+
+Per-image mean corner bias vectors are retained alongside every individual error vector in `edge-comparison-report.json`; aggregates do not replace the six failures or the per-image maxima. The edge method's zero conditional-ray allowance exceedances do not validate the D14-3 pixel premise: that premise still fails in six observations. The conservative ray inequality has slack, and actual simulator intrinsics are nominal. Passing the output comparison does not establish the missing input assumption or an operational/global pose bound.
+
+Negative controls remain failures of evidence, despite good candidates: a nominal survey shifted 6 m gives **5.99998 m** wrong translation; frozen origin RGB evaluated at the moved camera gives **0.100024 m /0.0300097 rad** error; a +2 px principal-point bias gives **0.3403 mm /1.8746 mrad** error. The edge method does not independently identify those faults, and all metric evidence stays unavailable. Extra corner accuracy cannot establish world identity, calibration bias or capture freshness.
+
+Timing also remains a blocker. In the final run, the default complete-estimator calls cost **8.3541–11.7179 ms**, with **1/10** >10 ms; opt-in edge calls cost **12.3710–15.6683 ms**, with **10/10** >10 ms, including grayscale conversion, decoding, refinement and PnP. The comparison report costs **1.32985 s**, excluding interpreter startup. Methods run sequentially on identical images and timing is order/cache/machine dependent, not a calibrated benchmark or upper bound. Image capture/render/transport and exposure-to-decision travel are excluded, so no end-to-end freshness or timing guarantee follows.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `edge-unit-tests-01.log`, `edge-regression-tests-01.log`, `edge-regression-tests-02.log`, `edge-test-01/` and `edge-test-02/` (each with ten PNGs and `edge-comparison-report.json`), plus `edge-verification.json` recording source/report SHA-256 values, exact baseline equality and all acceptance/failure totals. Existing regression artifacts `joint-model-test-03/04` and `landmark-test-07/08` are preserved. No physical trial or live exploration attempt was run. All rendering is unit-test-only; no exploration video is required or missing.
+
+Reproduce into fresh artifact names:
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+$env:ARGUS_LANDMARK_EDGE_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_EDGE_ARTIFACTS'
+$env:ARGUS_LANDMARK_MODEL_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_JOINT_ARTIFACTS'
+$env:ARGUS_LANDMARK_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_BASELINE_ARTIFACTS'
+.venv/Scripts/python.exe -m pytest tests/slam/test_landmark_edges.py tests/slam/test_landmark_error_model.py tests/slam/test_landmark_reference.py tests/slam/test_independent_evidence_analysis.py tests/slam/test_uncertainty.py tests/slam/test_pose_support.py tests/exploration/test_pose_uncertainty.py tests/bridge/test_camera_calibration.py tests/bridge/test_camera_mount.py -q -p no:cacheprovider --basetemp outputs/exploration-planning/independent-evidence-14/NEW_EDGE_PYTEST_TEMP
+```
+
+### Implementation plan, follow-ups and remaining limits
+
+The opt-in method is a useful empirical improvement, but the current acquisition requirement remains unmet. The next source-design work under [#14](https://github.com/ThePyProgrammer/argus/issues/14) must characterize the actual straight-edge/texture/filtering response and remaining phase/orientation bias against independent geometry before any bound is issued. A finite area-raster test or observed maximum cannot establish that response. Execution must also meet the unchanged timing contract; any reduced-resolution decoding/ROI/faster profile implementation needs separately frozen accuracy/latency evaluation and fresh reserved cases. No such optimization or detector-parameter tuning is included here.
+
+Original #14 criteria remain two complete /four incomplete: genuine versioned independent calibration/survey/capture artifacts, full acquired-source fault validity, real reserved evaluation and usable evidence delivery are unresolved. [#12](https://github.com/ThePyProgrammer/argus/issues/12) still needs the operational provider, [#13](https://github.com/ThePyProgrammer/argus/issues/13) still owns old-map/body/future-motion propagation, and [#9](https://github.com/ThePyProgrammer/argus/issues/9) retains the current absolute deterministic risk contract and useful-motion integration gate. Broader evaluation remains #11. No probabilistic/relative policy, reduced margin, weakened rank gate, obstacle removal or truth-based runtime correction is adopted; all four issues and dependencies must remain open.
+
+### Verified D14-4 publication
+
+Published and read back the exact [#14 edge-refinement field notes](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7252204218) and [#9 outcome/blocker note](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7252204458). All original issue bodies, prose formatting and checklists remain unchanged; #14 still has 2 checked /4 unchecked original criteria. Open states for #9/#12/#13/#14, the #14-to-#12 native parent/blocker, #12-to-#13 blocker and #9 children were verified intact. `edge-publication-result.json` preserves exact saved comments and verification results. No issue was created or closed; implementation commits remain local and unpushed.

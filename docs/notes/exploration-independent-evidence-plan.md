@@ -7,6 +7,8 @@ Initial RGB experiment: [rendered landmark reference results](exploration-indepe
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.
 
+Latest: [geometric edge-refinement comparison](exploration-independent-evidence-design.md#d14-4-results-geometric-edge-refinement-comparison-november-29-2026). Across ten identical images, opt-in refinement reduces corner-limit failures from 132/160 to 6/160 and conditional ray failures from 17/160 to zero, but remains over the pixel and timing requirements. Production evidence remains unavailable.
+
 Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
 approval. Native child of #12 and blocking dependency of #12; relationships
 and open issue states verified after publication. No implementation scope or
