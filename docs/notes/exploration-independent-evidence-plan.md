@@ -1,4 +1,9 @@
-# Independent calibration and localization evidence — proposed follow-up
+# Independent calibration and localization evidence — Issue #14
+
+Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
+approval. Native child of #12 and blocking dependency of #12; relationships
+and open issue states verified after publication. No implementation scope or
+acceptance criteria changed during publication.
 
 Parent: [#12](https://github.com/ThePyProgrammer/argus/issues/12), which is an
 open child of [#9](https://github.com/ThePyProgrammer/argus/issues/9).

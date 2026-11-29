@@ -1,4 +1,4 @@
-# Issue #12 partial field notes — publication draft
+# Issue #12 partial field notes
 
 November 28, 2026. **Issue #12 remains open.** This investigation explains why
 the current depth-only inputs cannot support the required absolute accuracy
@@ -6,11 +6,10 @@ contract. It implements typed evidence availability and reproducible
 counterexamples, not an operational provider of certified accuracy bounds.
 #9's integration gate and #13's dependency on #12 remain unresolved.
 
-These notes and the proposed independent-evidence child issue are **local
-drafts**. Automatic approval review rejected publishing the proposed child and
-dependency relationships; no GitHub changes were made. Publication requires
-approval of the prepared public text and relationship changes. Local artifacts
-below have no invented public URLs. Implementation commits are local, unpushed.
+Published with user approval. Independent-evidence follow-up [#14](https://github.com/ThePyProgrammer/argus/issues/14)
+is a native child of #12 and blocks #12. Existing #12-to-#13 and #9 parent
+relationships remain intact. Local validation artifacts below have no invented
+public URLs. Implementation commits remain local, unpushed.
 
 ## Explain it to me like I'm 10: before and after
 
@@ -86,8 +85,8 @@ selected rerun has no failures or skips. An earlier focused selection passed
 100 tests in 29.14 s. These are unit-test invocations, not live validation
 attempts requiring separate videos.
 
-Original #12 checklist, in its original order (publication draft checks only
-criteria fully supported by this investigation):
+Original #12 checklist, in its original order (checked items have only
+the evidence supported by this investigation and follow-up publication):
 
 | Criterion | Evidence and status |
 | --- | --- |
@@ -98,7 +97,7 @@ criteria fully supported by this investigation):
 | 5. Distinguish evidence classes; no truth/labels in live provider | Complete for current unavailable-only schema and consumer rejection tests; no probabilistic/calibrated estimator claimed |
 | 6. Frozen and reserved-case calibration/exceedance report | **Partial**: availability and empirical diagnostic report; no calibration or accuracy bounds to score. Exceedances are not applicable, not zero |
 | 7. Certified provider-to-map interface with #13 | **Incomplete**: unavailable-only adapter; map history stays null; certified ledger integration awaits real evidence |
-| 8. Blocking evidence and concrete follow-up if infeasible | Blocking evidence documented; independent-evidence child draft prepared; **GitHub publication/dependency links pending approval** |
+| 8. Blocking evidence and concrete follow-up if infeasible | Complete investigation/follow-up record: [#14](https://github.com/ThePyProgrammer/argus/issues/14) is a native child and blocker of #12; operational evidence is still missing |
 
 Offline replay verifies all **6,944 preserved scans / 92,503,497 points** and
 exactly reproduces every previous empirical per-frame value. It accounts for
@@ -139,10 +138,10 @@ is supported. Missing accuracy bounds have no meaningful exceedance count.
 ## Follow-ups and remaining limits
 
 - [#12](https://github.com/ThePyProgrammer/argus/issues/12) stays open for the
-  operational provider and real uncertainty evidence. The prepared independent
-  evidence follow-up scopes calibration/reference/freshness/association evidence
-  before any new sensor/backend selection. Proposed native parent: #12; proposed
-  dependency: #12 blocked by that child. Publication is pending approval.
+  operational provider and real uncertainty evidence. [#14](https://github.com/ThePyProgrammer/argus/issues/14) scopes
+  calibration/reference/freshness/association evidence before any new sensor or
+  backend selection. It is a native child of #12 and a blocking dependency.
+  Its publication documents missing inputs; it does not complete #12.
 - [#13](https://github.com/ThePyProgrammer/argus/issues/13) still depends on #12
   for real evidence and owns map history, mounting/body conversion and complete
   motion/stopping propagation. No zero historical allowance was fabricated.

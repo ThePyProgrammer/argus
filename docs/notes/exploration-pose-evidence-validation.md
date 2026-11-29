@@ -364,14 +364,22 @@ an explicit #9 contract decision; they are not implemented here.
 
 All existing issues were checked: #9/#12/#13 cover integration/provider/history,
 #10 classification, #11 evaluation; none separately owns acquiring the missing
-independent evidence. A concrete proposed child of #12 is prepared in
+independent evidence. A concrete child of #12 is documented in
 [the independent-evidence plan](exploration-independent-evidence-plan.md).
 It scopes evidence acquisition/validation before choosing hardware or a backend.
-**It has not been published.** Automatic approval review rejected creation of
-the public issue and native dependency changes because the exact public payload
-and relationship mutations were not considered explicitly authorized. No issue
-or dependency was changed. The #12 partial field-note/checklist update is also
-prepared locally for review; GitHub remains unchanged and #9/#12/#13 remain open.
+Publication was initially rejected by automatic approval review; the user then
+explicitly approved the prepared public text and relationship changes.
+Published and verified [#14](https://github.com/ThePyProgrammer/argus/issues/14)
+as a native child and blocker of #12. The
+[#12 partial field-note/checklist update](https://github.com/ThePyProgrammer/argus/issues/12)
+is saved and verified: five of eight original criteria are checked, including
+the blocking-evidence/follow-up record. Operational bounds, calibration and
+certified provider-to-map integration remain incomplete. The original problem,
+plan and all criterion wording are preserved. #9/#12/#13/#14 remain open;
+existing #9 parent links and #12-to-#13 dependency were verified intact.
+Publication snapshots and `publication-result.json` are local artifacts under
+`outputs/exploration-planning/pose-evidence/`. Implementation commits remain
+local, unpushed. This documentation-only publication reruns no live validation.
 
 No parent acceptance criteria are narrowed. The operational provider,
 certificate-to-ledger handoff, positive-motion case and justified accuracy
