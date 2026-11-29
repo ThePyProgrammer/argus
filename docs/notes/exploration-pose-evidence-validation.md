@@ -89,3 +89,141 @@ Evidence classes are distinct: empirical measurements describe recorded cases;
 probabilistic statements need a declared joint model, confidence and operating
 domain; certified upper bounds need a derivation and checked assumptions.
 Unavailable/invalid evidence belongs to none of these accuracy classes.
+
+## Feasibility and conditional derivation
+
+Depth-only ICP can estimate a relative rigid transform and report the numerical
+support of its local equations. This implementation minimizes point-to-plane
+residuals after nearest-neighbor matching. Its reported RMSE is final
+nearest-neighbor Euclidean distance, which is also not absolute accuracy.
+The following derivations are conditional mathematics, **not implemented
+certificates**. Current inputs cannot establish their premises.
+
+For fixed correct correspondences, known normals, and a bounded neighborhood,
+write the local linearized model as `b = A x_true + e`, where
+`x = [L * rotation_vector_rad, translation_m]` and `L` is an explicit positive
+length scale in metres. Scale the rotational columns of the actual Jacobian
+`[cross(p-origin,n), n]` by `1/L`. If `A` has full column rank and the **total**
+error, including sensor/calibration error, normal error and nonlinear remainder,
+satisfies `||e||_2 <= E`, then the least-squares solution obeys
+`||x_hat-x_true||_2 <= E / sigma_min(A)`. With per-row error `eta_i`, one may
+use `E = sqrt(sum(eta_i^2))` without assuming independence. This is a norm
+inequality, not statistical square-root averaging. Residual size cannot supply
+the missing `eta_i`: a systematic error can lie in the columns of `A` and
+produce a wrong solution with zero residual. Numerical rank uses mixed-unit
+columns today; its threshold is not a metric bound either.
+
+A local inverse does not exclude another association basin. One defensible
+route would bound the **entire** set of nonlinear transforms consistent with
+all independently bounded observations and a justified prior domain. Only if
+that feasible set is globally enclosed could a relative translation/attitude
+envelope be issued. Correct correspondences, scene rigidity, a bounded
+remainder and an independent domain/unique-association argument are absent.
+Our repeated-room example shows why a full-rank local solution is insufficient.
+Changing the solver or adding a Hessian inverse does not supply those premises.
+
+For already justified absolute bounds `(t,a)` and relative bounds `(d,b)`,
+compose `T_new = T_old * Delta`. Let `u_hat` be the estimated relative
+translation expressed in the previous camera frame. Triangle inequality gives:
+
+```text
+t_new <= t + d + 2*||u_hat||*sin(a/2)
+a_new <= min(pi, a+b)
+```
+
+This includes the starting reference and does not assume independent
+increments. Per-step uncertainty includes both current and reference sensor
+errors and calibration bias; reusing a reference does not make them independent.
+With missing seed or increment bounds, composition remains unavailable, not
+zero. Upon rejected registration, the reference timestamp is retained; the
+current physical pose additionally needs a displacement/attitude bound since
+that reference. Holding an estimate is not evidence of physical immobility.
+Accepted rank loss remains permanently disabling even if later matches are
+full rank. Current provider counts accepted increments but performs no numerical
+error propagation because there are no justified operands.
+
+For axial depth `z` and calibrated ray `q`, a camera point is `p=z*q`. Given
+independently established `|z-z_hat|<=eps_z` and `||q-q_hat||<=eps_q`,
+
+```text
+||p-p_hat|| <= eps_z*||q_hat|| + (abs(z_hat)+eps_z)*eps_q
+```
+
+Depth scale/offset/noise, intrinsics, quantization and preprocessing semantics
+must establish these envelopes over the actual range, pixels and operating
+conditions. A depth value labelled metres is not calibration evidence. The
+scaled-room and biased-wall fixtures preserve depth inputs while moving the
+physical points; the focal/principal-point fixtures preserve a uniform wall's
+axial depth while changing lateral point placement. They demonstrate possible
+ambiguities, not measured defects in MuJoCo's nominal calibration.
+
+Mounting also needs a bound for body navigation: if the inverse mount's nominal
+translation is `c_hat` with error `eps_c`, the body-origin allowance is at most
+`t + 2*||c_hat||*sin(a/2) + eps_c`; body attitude adds the inverse mount's angular
+error, capped at pi. A pose-only camera certificate cannot certify this term.
+#13 must account for it, map history and future physical motion separately.
+
+The current rigid point-placement inequality remains valid conditional on its
+inputs: `t + 2*r*sin(a/2) + measurement_error`. Adding map and current-pose
+allowances is conservative even when their errors are correlated; subtracting
+them would need joint relative-error evidence. A world gauge alone can cancel
+in same-frame relative geometry, so the gauge examples do **not** prove unsafe
+relative clearance. Scale, association and calibration ambiguities remain;
+the currently required contract is explicitly absolute. Any change of that
+contract belongs to #9, not a relabelled certificate here.
+
+With a calibrated joint distribution one could instead describe a probability
+of coverage conditional on a declared domain and confidence. Finite observed
+maxima or many overlapping pixels/scans are not such a distribution. Covariance
+is not a deterministic enclosure. No probabilistic or empirical uncertainty
+estimate is produced in this implementation. For context, the primary research
+[Brossard et al.](https://arxiv.org/html/1909.05722v1) explicitly treats prior
+initialization uncertainty, wrong convergence and sensor bias in ICP covariance;
+this supports investigating those assumptions, not certifying this backend.
+
+## Reproducible ambiguity fixtures
+
+Run without a simulator, into a new output file:
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+.venv/Scripts/python.exe scripts/pose_evidence_counterexamples.py --output NEW_REPORT.json
+```
+
+`scripts/pose_evidence_counterexamples.py` contains deterministic box ray
+intersection, paired-world algebra and actual production ICP invocations.
+The small fixture parameters are code, not random samples. The nominal seed
+and calibration delivered to the backend agree between each paired world;
+alternative physical values are offline labels only. Identical measured input
+has identical solver output. For frozen packets, physical motion is concealed
+by the explicitly allowed sensor fault; for repeated rooms, the ambiguity is
+at discrete capture times without an independent displacement prior. The
+6 m example does not establish a feasible 0.1 s robot maneuver.
+
+The correlated-chain example composes prescribed biased rigid increments; it
+does not assert that the actual solver emits them. It exhibits linear drift
+from common bias, separately from the empirical archived drift. The repeated
+measurements example averages 100 identical biased samples: the bias persists.
+No test here estimates how often any counterexample occurs in deployment.
+
+## Production interface and limits
+
+`src/slam/uncertainty.py` adds immutable `PoseSensorEvidence` and
+`DepthOnlyEvidenceProvider`. The provider accepts only observation time,
+acceptance/seed flags and numerical-support state; it cannot read truth, poses,
+map contents, fitness, residuals or calibration labels. It records a stable
+localization lifecycle ID, accepted reference time, accepted increment count,
+simulator-assisted seed provenance, missing assumptions and permanent history
+loss. Invalid/non-increasing times latch an invalid lifecycle; serialized
+timestamps are finite or null. Reset creates a distinct identity. These IDs
+identify localization lifecycles, not external certified coordinate frames.
+
+`SLAMPipeline._update_pose_support()` publishes `pose_sensor_uncertainty`
+separately from numerical support and the existing `pose_map_uncertainty`.
+The latter is an **unavailable-only compatibility adapter**, retaining null
+map history. It is not a completed certified provider-to-ledger integration.
+Consumer refusal and the original rank-loss insertion latch remain intact.
+The legacy consumer returns `pose_uncertainty_unavailable` for this adapter,
+even when provider diagnostics explain an invalid lifecycle more specifically.
+Neither this provider nor an investigation report completes the operational
+deliverable in #12. #13 still needs justified real evidence and map ownership.

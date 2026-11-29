@@ -17,6 +17,7 @@ from src.bridge.sensor_types import CameraIntrinsics, SensorFrame
 from src.slam.depth_to_cloud import depth_to_pointcloud
 from src.slam.surface_odometry import MIN_CORRESPONDENCES, align_surfaces, registration_cloud
 from src.slam.pose_support import PoseChainSupport
+from src.slam.uncertainty import DepthOnlyEvidenceProvider
 
 
 MAX_CLOUD_POINTS = 500_000
@@ -48,6 +49,7 @@ class SLAMPipeline:
         self.registration_metrics: dict = {}
         self.tracking_ok = True
         self.pose_support = PoseChainSupport()
+        self.evidence_provider = DepthOnlyEvidenceProvider()
 
     def reset(self) -> None:
         """Clear all accumulated state for a fresh start."""
@@ -60,6 +62,7 @@ class SLAMPipeline:
         self.registration_metrics = {}
         self.tracking_ok = True
         self.pose_support = PoseChainSupport()
+        self.evidence_provider = DepthOnlyEvidenceProvider()
 
     def process_frame(self, frame: SensorFrame) -> np.ndarray:
         """Process one RGB-D frame. Returns ICP-estimated (4,4) pose.
@@ -186,14 +189,11 @@ class SLAMPipeline:
             rank=self.registration_metrics['observable_rank'],
             seeded=not self._slam_poses and self.tracking_ok)
         self.registration_metrics['pose_map_support'] = self.pose_support.snapshot()
-        # Rank/fitness/residuals cannot certify absolute metric uncertainty.
-        # Keep this explicit and separate from the numerical support contract.
-        self.registration_metrics['pose_map_uncertainty'] = dict(
-            version='absolute_pose_map_upper_bound_v1', kind='unavailable',
-            scope='absolute_camera_pose_chain_and_map', observed_at_s=frame.sim_time,
-            translation_bound_m=None, attitude_bound_rad=None, historical_map_bound_m=None,
-            point_measurement_bound_m=None,
-            reason='no_certified_sensor_calibration_or_accumulated_pose_error_model')
+        evidence = self.evidence_provider.observe(frame.sim_time,
+            accepted=self.tracking_ok, seeded=not self._slam_poses and self.tracking_ok,
+            support_state=self.pose_support.state)
+        self.registration_metrics['pose_sensor_uncertainty'] = evidence.snapshot()
+        self.registration_metrics['pose_map_uncertainty'] = evidence.unavailable_map_contract()
 
     @property
     def global_cloud(self) -> o3d.geometry.PointCloud:
