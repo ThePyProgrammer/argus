@@ -807,10 +807,10 @@ November 29, 2026. Starting revision `3c5477b27067751cd332483d97dee55738760c14` 
 
 ### Implementation plan and completion criteria
 
-- [ ] Profile the development image and retain component/worker provenance without interpreting instrumented time as a deadline test.
-- [ ] Implement and test exception-safe, test-only worker-policy scopes with exact restoration and no production setting change.
-- [ ] Complete the fixed28-image oblique-texture comparison across both methods/worker counts, all three unprofiled timing samples and every accuracy requirement.
-- [ ] Run focused regressions, preserve baseline/worker-output equivalence, record validated revision and publish verified partial evidence.
+- [x] Profile the development image and retain component/worker provenance without interpreting instrumented time as a deadline test.
+- [x] Implement and test exception-safe, test-only worker-policy scopes with exact restoration and no production setting change.
+- [x] Complete the fixed28-image oblique-texture comparison across both methods/worker counts, all three unprofiled timing samples and every accuracy requirement.
+- [x] Run focused regressions, preserve baseline/worker-output equivalence, record validated revision and publish verified partial evidence.
 - [ ] Deliver independently justified operational calibration/survey/capture/error evidence and a global pose enclosure. **Not supplied by this finite benchmark.**
 
 ## D14-7: frozen equivalent 2D TLS optimization
@@ -827,8 +827,108 @@ November 29, 2026. D14-6's development profile identifies repeated edge SVD work
 
 ### Implementation plan and completion criteria
 
-- [ ] Implement an explicit analytic TLS option with the default SVD path and every quality check unchanged.
-- [ ] Verify line/corner equivalence, known-image-model phases, malformed/refusal behavior and no positive metric output before new render interpretation.
-- [ ] Complete the fixed16-case same-image comparison, three-call timing records and all unchanged accuracy/deadline checks.
-- [ ] Run focused regressions, record exact validated revisions and publish/read back combined partial evidence with original blockers intact.
+- [x] Implement an explicit analytic TLS option with the default SVD path and every quality check unchanged.
+- [x] Verify line/corner equivalence, known-image-model phases, malformed/refusal behavior and no positive metric output before new render interpretation.
+- [x] Complete the fixed16-case same-image comparison, three-call timing records and all unchanged accuracy/deadline checks.
+- [x] Run focused regressions, record exact validated revisions and publish/read back combined partial evidence with original blockers intact.
 - [ ] Obtain genuinely independent calibration/survey/capture evidence and a globally enclosed operational reference. **Not supplied by numerical equivalence or finite speed/accuracy success.**
+
+## D14-6 and D14-7 results: oblique response, rejected worker policy and equivalent TLS (November 29, 2026)
+
+**Partial #14 investigation.** D14-6 criteria were committed as `eff86c0`, with development/oblique tests committed as `079a7a7`; the profile then motivated D14-7, whose criteria were committed as `2a52bbe` before optimized outcomes. Validated final code/test revision is local `d0f70539678aeea822ab6ec8bcfa8089f3b0529e` (unpushed). The larger textures meet all finite pixel/ray/pose screens across the sixteen final poses, including oblique views and new reserved cases. The analytic TLS option matches SVD numerically and has a small measured timing gain. It still misses the 10 ms estimator-only target in **19/48 calls**. Independent image/calibration/survey/capture provenance and global pose enclosure remain missing. No new original #14 criterion is complete.
+
+### Explain it to me like I'm 10: before and after
+
+The more finely drawn signs also worked better when the camera was tilted. We checked whether using fewer OpenCV workers would save time; it did not, so we kept that idea out of the application. The profile showed repeated work fitting tiny two-dimensional lines. We added a shorter formula for the same lines and checked that it gives the same corners and camera pose. It saves a little time, but still sometimes misses the deadline. These pictures remain a test of how well the method worked, not proof of how wrong every future picture could be.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) needs a trustworthy ruler for pose/sensor error. This supplies oblique-view measurements, a rejected configuration hypothesis and an equivalent faster computation. It does not supply the missing calibration/capture guarantees. #13 still owns historical maps/body/future motion; #9 retains the risk contract and combined useful-navigation gate.
+
+| Ordered event | Before (`3c5477b`) | After (`d0f7053`, actual tested behavior) |
+| --- | --- | --- |
+| 1. Test larger textures | Restricted phase/roll sweep only | **Fixed oblique-view comparison: all fourteen poses accepted and larger-texture pixel/ray/pose screens pass** |
+| 2. Investigate timing | Paired timings without component profile | **Development cProfile plus controlled 16/1-worker scopes; one-worker policy rejected as slower** |
+| 3. Fit edge lines | SVD for every edge | Default SVD unchanged; **opt-in analytic 2D TLS formula for the same normal/spread** |
+| 4. Check optimization correctness | No analytic option | **Known-image/model tests and sixteen rendered cases meet frozen equivalence tolerances** |
+| 5. Check speed | Reference SVD half-decoded median 9.9620 ms in the final paired run | **Analytic median 9.8378 ms**, but 19/48 calls >10 ms and observed maximum is worse |
+| 6. Authorize navigation | Unavailable evidence, uncertified seed and permanent rank protection | Unchanged; no production worker policy or navigation integration |
+
+### How it works and code changes (TL;DR)
+
+`tests/slam/test_landmark_oblique_performance.py` provides exception-safe, **test-only** OpenCV worker scopes, a twenty-call development profile at each worker count, and the frozen 28-image texture/oblique comparison. Worker state restores after normal and exceptional exits. No global worker setter was added to production code or to `estimate_rgb()`. The isolated D14-6 tests pass **3 in 9.67 s** before the optimization.
+
+The original development profile on the known 128-code origin image records **20 calls /0.25660 s instrumented wall time** with 16 workers versus **0.29139 s** with one. With 16 workers, profiled estimator cumulative time is 0.25265 s; edge refinement accounts for 0.18807 s, including 340 SVD calls with 0.06732 s cumulative time. Detector calls total 0.03989 s. These nested cumulative costs must not be added as independent percentages, and instrumentation is not a deadline benchmark. The unprofiled comparison below also rejects the one-worker hypothesis. No application worker setting changed.
+
+`src/slam/landmark_edges.py::_normal_and_spread()` keeps SVD as default and offers a closed-form TLS normal from the centered 2x2 scatter matrix. `refine_marker_edges(..., line_fit='analytic')` uses that computation while preserving every profile, sample count, normalization, quality check, normal orientation, intersection and rejection. `src/slam/landmark_reference.py::estimate_rgb(..., corner_method='edge_lines_half_tls')` explicitly selects the analytic path with unchanged half-decoding/full-resolution edge/PnP behavior. All other methods retain their existing SVD path and numerical outputs. The experimental module remains unregistered; all metric bounds and accuracy/provenance claims remain unavailable.
+
+Representative actual analytic addition; abridged diff, mode dispatch and validation omitted:
+
+```diff
++    xx, xy, yy = float(x @ x), float(x @ y), float(y @ y)
++    direction = .5 * math.atan2(2 * xy, xx - yy)
++    normal = np.array([-math.sin(direction), math.cos(direction)])
++    spread = math.sqrt(max(0., .5 * (xx + yy + math.hypot(xx - yy, 2 * xy))))
+```
+
+`tests/slam/test_landmark_tls.py` checks analytic/SVD normals, spread and residuals on exact/noisy rotated supports and large coordinate offsets; validates the five known pixel-area phases; retains invalid-mode, malformed/support and no-fallback refusal; and compares sixteen images, three repeated calls per method. Every case and its equivalence result is saved before the final acceptance assertion, preserving a complete report if a mismatch occurs. The pre-render equivalence selection passes **17 tests, 1 deselected in 2.01 s**.
+
+### Validation and completion evidence
+
+Final focused regression: **146 tests passed in 30.54 s**, no failures/skips. It includes the new profiling/worker/oblique/TLS tests and all previously selected image-response, edge, conditional-model, evidence/provider/support/consumer, camera calibration and mount tests. All worker scopes restore the startup count of 16, including an intentional exception test. No failed invocation occurred in these two experiments. Physical sensing, independent joint calibration, global pose enclosure, IPC transport, complete moving-robot behavior and broader #11 evaluation remain excluded.
+
+D14-6 evaluates two texture sizes, fourteen poses (two newly reserved), two seed methods and two worker counts: **28 images /112 configurations /336 unprofiled estimator calls**. All images/configurations are accepted; every configuration scores all 224 corners at its texture/method/worker setting. Worker-count output equivalence passes the frozen numerical checks. The original, pre-optimization D14-6 results are:
+
+| Code-texture pixels | Method | CV workers | Pixel failures /224 | Ray failures /224 | Empirical pose passes | Median estimator (ms) | >10 ms calls /42 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 128 | Full decode /edge | 16 | 8 | 0 | 14/14 | 13.1188 | 42 |
+| 128 | Full decode /edge | 1 | 8 | 0 | 14/14 | 20.9985 | 42 |
+| 128 | Half decode /edge | 16 | 9 | 0 | 14/14 | 8.5910 | 6 |
+| 128 | Half decode /edge | 1 | 9 | 0 | 14/14 | 9.4448 | 15 |
+| 512 | Full decode /edge | 16 | 0 | 0 | 14/14 | 13.2299 | 42 |
+| 512 | Full decode /edge | 1 | 0 | 0 | 14/14 | 20.6727 | 42 |
+| 512 | Half decode /edge | 16 | 0 | 0 | 14/14 | 8.5181 | 3 |
+| 512 | Half decode /edge | 1 | 0 | 0 | 14/14 | 9.3408 | 13 |
+
+Thus the larger-texture hypothesis extends to this finite oblique set: maximum corner error is **0.081981 px** for full decoding and **0.081717 px** for half decoding, below the unchanged 0.10 px target. Smaller textures still fail (worst 0.134791 /0.135361 px). No smaller-texture case is removed from the evidence. Choosing one worker does not improve this run: it is slower and has more deadline misses for the half-decoded method. All settings are test-process scopes; the production application remains untouched. The comparison costs **6.33267 s**, including rendering/scoring/artifact saving and excluding interpreter startup. Timing setup/restoration is outside each estimator call.
+
+D14-7 keeps 512-code textures and 16 test workers and adds two newly reserved poses to the fourteen reused development cases. Both SVD and analytic paths accept **16/16 images**, score **256/256 corners**, and meet every finite pixel, conditional ray and empirical pose screen. All sixteen cases meet frozen analytic/SVD equivalence: corners within 1e-8 px, translation within 1e-10 m, attitude within 1e-10 rad, with exactly repeatable outputs for a fixed image/method. Every reused SVD image/candidate exactly matches the pre-optimization D14-6 record.
+
+| Final same-image metric | SVD half decoding | Analytic TLS half decoding |
+| --- | ---: | ---: |
+| Accepted images /scored corners | 16/16; 256/256 | 16/16; 256/256 |
+| Corner errors >0.10 px | 0/256 | 0/256 |
+| Conditional ray-allowance failures | 0/256 | 0/256 |
+| Empirical 2 mm /0.5 mrad pose passes | 16/16 | 16/16 |
+| Maximum corner error | 0.0817173 px | 0.0817173 px |
+| Complete unprofiled calls | 48 | 48 |
+| Median estimator time | 9.9620 ms | 9.8378 ms |
+| Observed range | 7.2344–11.5999 ms | 6.7267–14.0850 ms |
+| >10 ms calls | 24/48 | 19/48 |
+
+The analytic method's observed translation/attitude errors span **0.0158–0.3297 mm /0.0029–0.1218 mrad**. Both newly reserved TLS cases meet the pixel/ray/pose screen; one of six optimized calls for those two images misses 10 ms. All sixteen cases remain in the report, with every corner vector and timing retained. The analytic median improves only slightly and its observed worst call is **slower** than the SVD worst call; this is not a consistent or bounded latency guarantee. Exposure, rendering, transport, worker-scope setup and future travel are excluded. The final comparison report costs **2.55305 s**, excluding interpreter startup.
+
+These are dependent simulator fixtures and repeated calls, not independent physical calibration trials or a calibrated joint distribution. Zero finite pixel/ray exceedances do not establish the source's error envelope. In particular, nominal camera/survey values are still unbounded by independent metrology, image/capture identity is not attested, dynamic/fault domains are not certified, and a globally feasible pose set is not enclosed. Larger textures and equivalent line arithmetic cannot supply those missing facts. The absolute deterministic contract therefore still requires unavailable evidence and refusal; useful navigation has not been demonstrated.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `oblique-tests-01.log`, `oblique-test-01/development-profile/` (known input image, two `.prof` files and profile JSON), `oblique-test-01/oblique-comparison/` (28 PNGs and complete setting/report JSON), `tls-unit-tests-01.log`, `tls-regression-tests-01.log`, `tls-test-01/` (16 PNGs and complete TLS comparison JSON), and `oblique-tls-verification.json` with validated revision/source/report hashes and exact SVD-baseline equality. The final regression additionally preserves `oblique-test-02`, `image-test-02`, `edge-test-04`, `joint-model-test-06` and `landmark-test-10` records. The decision profile and D14-6 timing table above use the original pre-optimization `oblique-test-01`, not the later rerun. No physical trial or live exploration attempt was run; all rendering is unit-test-only, so no exploration video is required or missing.
+
+Reproduce with fresh paths (unit tests only):
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+$env:ARGUS_LANDMARK_TLS_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_TLS_ARTIFACTS'
+$env:ARGUS_LANDMARK_OBLIQUE_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_OBLIQUE_ARTIFACTS'
+$env:ARGUS_LANDMARK_IMAGE_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_IMAGE_ARTIFACTS'
+$env:ARGUS_LANDMARK_EDGE_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_EDGE_ARTIFACTS'
+$env:ARGUS_LANDMARK_MODEL_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_JOINT_ARTIFACTS'
+$env:ARGUS_LANDMARK_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_BASELINE_ARTIFACTS'
+.venv/Scripts/python.exe -m pytest tests/slam/test_landmark_tls.py tests/slam/test_landmark_oblique_performance.py tests/slam/test_landmark_image_response.py tests/slam/test_landmark_edges.py tests/slam/test_landmark_error_model.py tests/slam/test_uncertainty.py tests/slam/test_pose_support.py tests/slam/test_independent_evidence_analysis.py tests/slam/test_landmark_reference.py tests/exploration/test_pose_uncertainty.py tests/bridge/test_camera_calibration.py tests/bridge/test_camera_mount.py -q -p no:cacheprovider --basetemp outputs/exploration-planning/independent-evidence-14/NEW_TLS_PYTEST_TEMP
+```
+
+### Implementation plan, follow-ups and remaining limits
+
+[#14](https://github.com/ThePyProgrammer/argus/issues/14) now has a finite nominal configuration that meets its proposed acquisition accuracy screens in these views, with an opt-in equivalent arithmetic optimization. The next prerequisite is **independently justified calibration/survey/capture and image-error evidence plus a global pose enclosure**, not another inference from low residual or observed maxima. Timing must either be bounded end-to-end under its declared domain or explicitly rejected when stale; this benchmark does not provide the age/capture attestation or a deadline guarantee. The rejected one-worker hypothesis must not be applied globally as an optimization.
+
+[#12](https://github.com/ThePyProgrammer/argus/issues/12) still owns operational provider delivery, [#13](https://github.com/ThePyProgrammer/argus/issues/13) owns historical maps/body/future-motion propagation and [#9](https://github.com/ThePyProgrammer/argus/issues/9) retains the current absolute deterministic risk contract and useful-motion integration gate. Broader evaluation remains #11. Original #14 criteria remain 2 checked /4 unchecked; no source is connected to navigation, and no seed certification, rank weakening, obstacle deletion, reduced margin, probabilistic/relative policy or truth-based runtime correction is adopted. All four issues/dependencies must remain open.
+
+### Verified D14-6 and D14-7 publication
+
+Published and read back the exact [#14 combined oblique/TLS field notes](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7252492873) and [#9 outcome/blocker note](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7252493082). All original issue bodies, prose formatting and checklists remain unchanged; #14 retains 2 checked /4 unchecked original criteria. Open states for #9/#12/#13/#14, native #14-to-#12 parent/blocker, #12-to-#13 blocker and #9 children were verified. `oblique-tls-publication-result.json` preserves exact saved comments and verification results. No issue was created or closed; implementation commits remain local and unpushed.

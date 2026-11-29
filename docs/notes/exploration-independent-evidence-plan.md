@@ -9,7 +9,9 @@ Continuation: [joint-error requirements and higher-resolution results](explorati
 
 Edge refinement: [geometric comparison](exploration-independent-evidence-design.md#d14-4-results-geometric-edge-refinement-comparison-november-29-2026). Across ten identical images, opt-in refinement reduces corner-limit failures from 132/160 to 6/160 and conditional ray failures from 17/160 to zero, but remains over the pixel and timing requirements. Production evidence remains unavailable.
 
-Latest: [half decoding and renderer-response sweep](exploration-independent-evidence-design.md#d14-5-results-half-decoding-and-renderer-response-characterization-november-29-2026). Half decoding improves paired timing but still misses the deadline and adds one corner-limit failure. Larger textures have no observed failures in a restricted phase/roll sweep; oblique-view evaluation, independent error evidence and global pose enclosure remain unresolved.
+Renderer response: [half decoding and phase/roll sweep](exploration-independent-evidence-design.md#d14-5-results-half-decoding-and-renderer-response-characterization-november-29-2026). Half decoding improves paired timing but still misses the deadline and adds one corner-limit failure. Larger textures have no observed failures in this restricted sweep.
+
+Latest: [oblique texture, worker policy and equivalent TLS](exploration-independent-evidence-design.md#d14-6-and-d14-7-results-oblique-response-rejected-worker-policy-and-equivalent-tls-november-29-2026). Larger textures pass all finite pixel/ray/pose screens across sixteen poses. The one-worker hypothesis is rejected; opt-in analytic TLS preserves accuracy but still misses the measured deadline in 19/48 calls. Independent calibration/survey/capture evidence and global pose enclosure remain missing; #14 still blocks #12.
 
 Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
 approval. Native child of #12 and blocking dependency of #12; relationships
