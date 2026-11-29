@@ -694,8 +694,101 @@ Commit the following before any new evaluation. Keep all existing 0.10 px corner
 
 ### Implementation plan and completion criteria
 
-- [ ] Implement opt-in half-resolution decoding with correct coordinate mapping, unchanged full-resolution measurement, explicit refusal and no fallback.
-- [ ] Verify input/mapping/refusal behavior and compare both methods on all twelve frozen poses with all three timing samples.
-- [ ] Complete the fixed 192-frame renderer-response sweep and report every rejection, failure and setting's measured limits without selecting a certificate.
-- [ ] Run focused regressions, record exact source/artifact provenance and publish verified partial evidence while preserving operational blockers.
+- [x] Implement opt-in half-resolution decoding with correct coordinate mapping, unchanged full-resolution measurement, explicit refusal and no fallback.
+- [x] Verify input/mapping/refusal behavior and compare both methods on all twelve frozen poses with all three timing samples.
+- [x] Complete the fixed 192-frame renderer-response sweep and report every rejection, failure and setting's measured limits without selecting a certificate.
+- [x] Run focused regressions, record exact source/artifact provenance and publish verified partial evidence while preserving operational blockers.
 - [ ] Supply independently justified operational image/calibration/survey/capture evidence and a globally valid pose enclosure. **Not delivered by this finite comparison/sweep.**
+
+## D14-5 results: half decoding and renderer-response characterization (November 29, 2026)
+
+**Partial #14 investigation.** Criteria were committed at `275de81` before new evaluation. Validated code/test revision is local `f59ce2907b8d33988e5d1b5424d299d7e3e38974` (unpushed). The half-decoding path improves paired median estimator time but still exceeds the unchanged 10 ms target in all 36 calls, and adds one 0.10 px corner-limit failure. The independent response sweep finds no observed 0.10 px failures with larger textures across its 96 frames, but covers only a restricted phase/roll family and supplies no global error bound. Production evidence remains unavailable; original #14 criteria stay 2 complete /4 incomplete.
+
+### Explain it to me like I'm 10: before and after
+
+The robot can find the numbered signs in a smaller copy of a picture, then measure their edges in the original large picture. That saves some work, but not enough to meet the timing target here. We also changed how finely the signs were drawn while keeping their physical size fixed. The measured edge errors changed, showing why the picture-making process matters. Success in that small family of pictures does not prove that every camera view or real sign has the same small error.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) still needs a trustworthy error ruler. This work tests a specific speed improvement and separates texture/sampling effects from the fitter's geometry. It provides measurements and source requirements, not operational bounds. #13 still owns old-map/body/motion integration and #9 still owns useful-motion acceptance and risk policy.
+
+| Ordered event | Before (`8e16f8f`) | After (`f59ce29`, actual tested behavior) |
+| --- | --- | --- |
+| 1. Decode marker seeds | Full-resolution grayscale detector | Same default/full-edge behavior; **new opt-in half-resolution decoding** |
+| 2. Place decoded coordinates | Full-resolution seed coordinates | **Explicit pixel-center transform `2*(p+0.5)-0.5`**, then unchanged full-resolution edge measurement |
+| 3. Handle unsupported inputs | Edge-profile refusal without fallback | Same refusal; **half path additionally rejects odd image dimensions** and retains missing/unknown/duplicate-ID checks |
+| 4. Measure timing | Full-edge timing above 10 ms | **Paired median 30.85 ms full vs21.04 ms half**, both above target in 36/36 measured calls |
+| 5. Characterize image formation | One texture/sampling setting | **Fixed 192-frame texture/MSAA/phase/roll sweep**, with all cases retained |
+| 6. Authorize motion | Unavailable metric evidence, uncertified seed and permanent rank protection | Unchanged; no estimator, renderer setting or finite maximum is promoted to a certificate |
+
+### How it works and code changes (TL;DR)
+
+`src/slam/landmark_reference.py::estimate_rgb(..., corner_method='edge_lines_half')` area-averages each 2x2 grayscale block for marker decoding, maps refined detector seeds back to original pixel centers and applies the existing `refine_marker_edges()` on the full-resolution image. PnP uses the unchanged full-resolution intrinsics and survey. It refuses odd dimensions and unsupported markers without silently falling back, skipping a marker or using a prior pose. The default `subpix` and full-resolution `edge_lines` paths are unchanged. All snapshots retain unavailable metric bounds and missing calibration/survey/capture/global-enclosure evidence.
+
+`tests/slam/test_landmark_image_response.py` independently verifies area averaging/pixel-center mapping, full-size measurement, odd-size/profile refusal and missing/unknown/duplicate IDs. It compares both methods on twelve fixed poses, alternates method order by case index and records three complete calls per method/image without a separate warm-up. Repeated candidate diagnostics must be exactly equal. It then runs the separately frozen 192-frame response sweep using the unchanged full-edge fitter. Truth enters only offline scoring, not either image estimator.
+
+`tests/slam/test_landmark_reference.py::panel_model()` accepts texture-code resolution and requested offscreen samples for the isolated fixture. The default XML/assets/images remain identical. Larger texture code size changes the image representation while preserving the physical 0.4 m black-marker corners and all panel/survey geometry. Requested/renderer-context-reported sample counts, texture dimensions/hashes and scene/image hashes are retained. This is not a production exploration-scenario change, physical metrology or proof of the complete GPU image-formation response.
+
+Representative actual coordinate-mapping addition; abridged diff, surrounding detection/validation omitted:
+
+```diff
++            (int(identity), (2 * (np.asarray(points).reshape(4, 2) + .5) - .5)
++             if half_decode else np.asarray(points).reshape(4, 2))
+```
+
+### Validation and completion evidence
+
+The mapping/refusal selection passes **5 tests, 2 deselected in 9.41 s**, before the new renderer evaluations. Full focused regression passes **125 tests in 24.53 s**, no failures/skips. This includes new image-response tests and all prior selected edge/reference/conditional-model/evidence/support/consumer/camera-calibration/mount regressions. No failed invocation occurred in this experiment. Physical sensing, independent joint-error calibration, global pose enclosure, complete moving-robot behavior, IPC transport and broad #11 evaluation remain excluded.
+
+All twelve comparison images are accepted by both methods with all 192 corners scored. Both methods meet the unchanged empirical 2 mm /0.5 mrad pose target in **12/12 cases**, including the two newly reserved poses. Full-edge translation/attitude errors span **0.0178–0.2980 mm /0.0041–0.1058 mrad**; half-decoded errors span **0.0186–0.2977 mm /0.0044–0.1056 mrad**. Every reused full-edge image, candidate pose, corner observation and diagnostic record exactly matches D14-4; no baseline accuracy change was introduced.
+
+| Comparison metric | Full decoding /full edge | Half decoding /full edge |
+| --- | ---: | ---: |
+| Accepted images /scored corners | 12/12; 192/192 | 12/12; 192/192 |
+| Corner errors >0.10 px | 6/192 | 7/192 |
+| Conditional ray-allowance failures | 0/192 | 0/192 |
+| Maximum corner error | 0.128048 px | 0.127695 px |
+| All-corner pixel screen passed | 8/12 cases | 7/12 cases |
+| Complete-estimator calls measured | 36 | 36 |
+| Calls >10 ms | 36/36 | 36/36 |
+| Median estimator-only time | 30.8487 ms | 21.0438 ms |
+| Observed estimator-only range | 23.8934–69.8953 ms | 16.6097–42.3973 ms |
+| Median first-call time | 30.7602 ms | 20.6605 ms |
+
+Half decoding adds one failure in the reused `reserved-new-b` image: its worst corner moves from **0.0998491 to 0.1001741 px**. The six other failing observations remain in development X/Y and reused reserved A/B. No threshold is widened to hide the additional failure. Both newly reserved fast poses satisfy the finite pixel/ray/pose screens, but are dependent simulator fixtures, not globally held-out physical calibration. Three repetitions of an image are timing/repeatability observations, not three independent trials.
+
+The paired timing run is slower than earlier runs even for the unchanged full method. Machine/scheduling/cache conditions are not controlled enough to interpret cross-run times as algorithmic regression or guarantees. The within-run method order is alternated and every first/repeated time is retained. The half method is faster by these paired measurements, but still fails the unchanged deadline in every observed call, even before exposure/render/transport. The comparison report costs **4.36768 s**, excluding interpreter startup; it supplies no end-to-end timing/freshness bound.
+
+The response sweep covers four settings times three rolls times sixteen diagonal reference phases: **192 renders /3,072 scored corners**, all accepted. Requested and renderer-context-reported offscreen sample counts match (0 or 4); texture dimensions are 192x192 for 128 code pixels and 768x768 for 512 code pixels. At a 2 m reference depth, the camera translation induces the declared diagonal phase increment; other panel depths have different projected increments. All four physical panels, FOV, survey, material and full-edge parameters are unchanged.
+
+| Texture code pixels | Offscreen samples (requested/context) | Accepted frames /corners | Corner errors >0.10 px | Conditional ray failures | Observed max corner error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 128 | 0/0 | 48/48; 768/768 | 3/768 | 0/768 | 0.112265 px |
+| 128 | 4/4 | 48/48; 768/768 | 3/768 | 0/768 | 0.112265 px |
+| 512 | 0/0 | 48/48; 768/768 | 0/768 | 0/768 | 0.0771344 px |
+| 512 | 4/4 | 48/48; 768/768 | 0/768 | 0/768 | 0.0771344 px |
+
+The per-roll maxima are **0.112265, 0.0820702, 0.0125837 px** for 128 code pixels and **0.0771344, 0.0155797, 0.0081851 px** for 512 code pixels at rolls 0, 0.02, 0.12 rad respectively. For each smaller-texture setting, roll 0 /phase 0.125 has two corner failures and roll 0 /phase 0.8125 has one. The larger textures remove those observed failures in this controlled sweep. Offscreen-sample changes produce different full-image hashes in all 48 paired frames at each texture size, but the fitted corner results are identical across 0/4 samples for these frames. This establishes neither sample-position equivalence nor which pixels/driver behavior explain the effect.
+
+All 192 frames meet the empirical pose target, with grouped maximum translation/attitude errors <= **0.2448 mm /0.1210 mrad**. Those are empirical outcomes only. The sweep's camera changes are diagonal subpixel translations and rotation about the camera Z axis; it **does not evaluate the oblique yaw/pitch cases with larger textures**, nor arbitrary lighting, distortion, materials, noise, calibration or capture faults. Therefore its finite zero-exceedance result cannot resolve the operational pixel-error requirement or establish a global certificate. The known point-sampling ambiguity and missing independent provenance remain in force.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `image-unit-tests-01.log`, `image-regression-tests-01.log`, `image-test-01/fast-decoding/` (twelve PNGs and `fast-decoding-report.json`), `image-test-01/renderer-response/` (192 PNGs, setting reports and `renderer-response-report.json`), and `image-verification.json` with full validated revision, source/report SHA-256 values, exact old-baseline equality and acceptance/failure/timing counts. The response report costs **13.3577 s** including image generation, estimation, scoring and PNG saving, excluding interpreter startup. Existing `edge-test-03`, `joint-model-test-05` and `landmark-test-09` regressions are preserved. There are zero physical trials and zero fresh live exploration attempts; all rendering is unit-test-only, so no exploration video is required or missing.
+
+Reproduce with fresh output names:
+
+```powershell
+$env:OMP_NUM_THREADS = '1'
+$env:ARGUS_LANDMARK_IMAGE_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_IMAGE_ARTIFACTS'
+$env:ARGUS_LANDMARK_EDGE_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_EDGE_ARTIFACTS'
+$env:ARGUS_LANDMARK_MODEL_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_JOINT_ARTIFACTS'
+$env:ARGUS_LANDMARK_ARTIFACTS = 'outputs/exploration-planning/independent-evidence-14/NEW_BASELINE_ARTIFACTS'
+.venv/Scripts/python.exe -m pytest tests/slam/test_landmark_image_response.py tests/slam/test_landmark_edges.py tests/slam/test_landmark_error_model.py tests/slam/test_landmark_reference.py tests/slam/test_independent_evidence_analysis.py tests/slam/test_uncertainty.py tests/slam/test_pose_support.py tests/exploration/test_pose_uncertainty.py tests/bridge/test_camera_calibration.py tests/bridge/test_camera_mount.py -q -p no:cacheprovider --basetemp outputs/exploration-planning/independent-evidence-14/NEW_IMAGE_PYTEST_TEMP
+```
+
+### Implementation plan, follow-ups and remaining limits
+
+Under [#14](https://github.com/ThePyProgrammer/argus/issues/14), the larger-texture hypothesis needs a separately frozen oblique-view evaluation and independently justified image/calibration/survey/capture error domain. The small-texture phase failures and half-decoding threshold crossing must remain in the record; neither setting nor observed maximum is selected as a certificate. Further speed work needs component profiling on development data, separately frozen accuracy/timing checks and new reserved cases; faster paired timing alone is insufficient. No parameter was fitted to these reserved outcomes.
+
+[#12](https://github.com/ThePyProgrammer/argus/issues/12) still lacks an operational provider, [#13](https://github.com/ThePyProgrammer/argus/issues/13) still owns historical-map/body/future-motion propagation, and [#9](https://github.com/ThePyProgrammer/argus/issues/9) retains its deterministic absolute contract and useful-motion gate. Broader evaluation remains #11. No new original #14 checkbox is justified: criteria 3–6 remain incomplete. All four issues/dependencies must stay open. No source is connected to navigation; seed provenance, permanent rank loss, maps, obstacles, margins and controller remain unchanged. No relative/probabilistic policy, empirical maximum renamed certified or truth-based runtime correction is adopted.
+
+### Verified D14-5 publication
+
+Published and read back the exact [#14 fast-decoding/response field notes](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7252340131) and [#9 outcome/blocker note](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7252340404). All original issue bodies, prose formatting and checklists remain unchanged; #14 retains 2 checked /4 unchecked original criteria. Open states for #9/#12/#13/#14 and native #14-to-#12 parent/blocker, #12-to-#13 blocker and #9 children were verified. `image-publication-result.json` preserves exact saved comments and verification results. No issue was created or closed; implementation commits remain local and unpushed.
