@@ -3,6 +3,7 @@ from dataclasses import replace
 from fractions import Fraction
 import ctypes
 import hashlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -171,6 +172,8 @@ def test_real_profile_audit_neutrality_and_frozen_subpixel_probe(monkeypatch):
         operational_bounds_available=False, profiles=[], probe=None, geometry_pair=None,
         exact_witness=hidden_center_strip_witness(SAMPLES))
     k = CameraIntrinsics.from_fov(320, 240)
+    report['reference_pinhole'] = vars(k)
+    report['versions'] = {name: importlib.metadata.version(name) for name in ('mujoco','numpy','glfw','PyOpenGL')}
     report['full_pixel_ideal_footprint'] = pixel_footprint_budget(k.fx, k.fy)
     report['frozen_pattern_ideal_footprint'] = pixel_footprint_budget(k.fx, k.fy, sample_positions=SAMPLES)
     def save():
@@ -291,6 +294,7 @@ def test_real_profile_audit_neutrality_and_frozen_subpixel_probe(monkeypatch):
     z_pair=[float(a[120,160]) for a in pair_depths]
     report['geometry_pair']=dict(pixel=[160,120], epsilon_m=2.**-35,
         exact_reference_pinhole='nominal_binary64_K_as_exact_rational',reference_center_depths_m=references,
+        exact_reference_front_depth_fraction=[str(front.numerator),str(front.denominator)],
         observed_center_depths_m=z_pair,center_errors_m=[abs(a-b) for a,b in zip(z_pair,references)],
         draw_float32_geometry_identical=minus['draw_float32_box']==plus['draw_float32_box'],
         depth_images_identical=bool(np.array_equal(*pair_depths)),
