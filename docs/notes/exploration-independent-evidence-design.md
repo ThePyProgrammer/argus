@@ -1967,3 +1967,103 @@ Start `8ace9ab57e2ebf8b2c529ef0dcbf85ffc80885a0` verified clean before editing; 
 The original fixed strip probe passes the 1 mm screen on the observed Intel path; it is not retuned or discarded. Source review identifies `glDisable(GL_MULTISAMPLE)` in the depth renderer's segmentation/ID-color pass, even though its framebuffer has four-sample storage. Add explicit rasterization-enable-state observation and paired RGB/depth-mode metadata so storage positions cannot be mislabelled effective depth samples. The four-sample mathematical witness remains conditional and is not asserted to describe that disabled-MSAA depth path.
 
 Before observing any geometry-pair outcome, freeze a distinct visibility-edge probe. Keep 320x240/70 degrees, benchmark-equivalent clips, the4 m background and foreground box front at2 m. Use half-size(.5,.05,.001) m; compute the center-pixel nominal binary64-K ray's exact x at the authored front depth, place the box's right edge there, and move its x center by **+/-2^-35 m** in two separate authored worlds. Keep all other XML/model/camera parameters identical. Verify each reference center-ray/box intersection using exact rational compiled double geometry; separately compare the actual float32 scene box position/size/matrix and both rendered depth images. Expected same draw geometry is a hypothesis until checked. Preserve all pair outputs and any unsupported premise; do not adapt displacement/geometry to observed results. This probes literal reported center-first-surface depth error under an explicit reference pinhole, not identical full model-configuration inputs or an impossibility theorem for every sensor/estimator. No production obstacle, margin, range or target changes.
+
+## D14-18 results: active depth rasterization and a visibility-edge gap
+
+Criteria were committed at `3ae164a`, with the source-specific refinement at `53dfcf8` before geometry-pair outcomes. Implementation is `2183cfe`; final metadata/test revision is `b1743733f5f2df3cafd6b57423d46f65806873d1`. The final report records its actual completion timestamp in `gl-source-verification.json`. This is partial source evidence, not issue completion or a new sensor contract.
+
+### Explain it to me like I'm 10: before and after
+
+A depth pixel is a number describing a surface seen by the camera. Near the edge of a box, a tiny change in where the camera looks can switch that surface from the box to the wall behind it. We checked how the actual renderer draws depth and constructed an edge example. Two slightly different box positions became the same rounded drawing data and produced the same depth image. Under the explicitly stated ideal center-ray reference, one should see the box and the other should see the wall. This prevents calling every depth number accurate to 1 mm relative to that reference over these scenes. It does not show a navigation collision or rule out every useful model of measurement error.
+
+| Ordered event | Before `8ace9ab` | After `b174373` (actual execution unless labelled conditional) |
+| --- | --- | --- |
+| 1. Identify active storage | Pinned source has alternative storage branches | **Query actual Intel GL source/resolve depth attachments and state** |
+| 2. Identify effective depth sampling | Storage sample count could be mistaken for sampling support | **Observe depth multisample rasterization disabled, RGB enabled** |
+| 3. Evaluate the frozen strip | Four-sample mathematical aliasing hypothesis only | **Real depth strip passes both 1 mm screens; retain the negative result** |
+| 4. Evaluate a source-specific visibility edge | No compiled-double/float32 draw pair | **Identical draw geometry/images, different exact reference first surfaces; one 1 mm screen fails** |
+| 5. Admit sensor evidence | Operational bounds unavailable | Still unavailable; **metadata cannot grant metric permission** |
+
+### Code changes (TL;DR)
+
+All commits below are local/unpushed; no public implementation URLs are claimed.
+
+- `src/bridge/gl_readback_audit.py::inspect_classic_gl()` (`2183cfe`) queries an existing classic GLFW renderer without model/data/pose access. It restores the previous current context and read/draw framebuffer/renderbuffer bindings on success and query failure. Missing/unsupported/malformed state fails closed. The snapshot reports diagnostic facts with null total-raw-error and point-measurement bounds; it is not production attestation or a registered provider.
+- `src/slam/pixel_sampling_evidence.py::{pixel_footprint_budget,hidden_center_strip_witness}` (`2183cfe`) uses exact rational premises and outward norm bounds for conditional ideal support budgets and the frozen synthetic sample witness. Neither function establishes actual depth sampling support, visibility or GPU accuracy.
+- `tests/bridge/test_gl_readback_audit.py` (`2183cfe`, metadata `b174373`) covers malformed state, binding/context restoration, unchanged rendered bytes, no trust promotion, exact support mathematics, the static configured benchmark camera, strip and geometry pair. Final metadata includes exact nominal K, dependency versions, the rational reference front depth and archive digests.
+
+Representative actual added snapshot fields, abridged excerpt (validation/context omitted):
+
+```python
+metric_status: str = 'unavailable'
+total_raw_error_upper: None = None
+point_measurement_bound_m: None = None
+```
+
+The current production flow remains nominal calibration/depth -> cloud -> relative ICP -> uncertified seed/chain estimate -> permanent rank-loss gate -> missing metric evidence -> stop. The new audit is an unregistered diagnostic beside that flow. It does not supply an independent pose or repair missing evidence by reading simulator truth.
+
+### Active producer facts and their evidence classes
+
+Installed versions: MuJoCo 3.6.0, NumPy 2.4.3, GLFW 2.10.0, PyOpenGL 3.1.10. The actual driver reports Intel(R) Graphics, OpenGL `4.6.0 - Build 32.0.101.8991`, compatibility profile mask 2, subpixel bits 8. These are observed configuration facts, not precision guarantees.
+
+All five static profiles have complete `GL_DEPTH32F_STENCIL8` source/resolve attachments, depth 32/stencil 8, source samples 4, resolve samples 0, storage 640x480 and viewport 320x240. Requested samples 4 do not establish effective multisample depth rasterization. The depth pass reports `GL_MULTISAMPLE=False`, while the RGB pass reports True. Pinned MuJoCo [render_gl3.c lines997-1004](https://github.com/google-deepmind/mujoco/blob/3cada28be775682d226d5cfcb5a12e0def56e6a5/src/render/render_gl3.c#L997) disables multisampling in the segmentation/ID-color path used by Python depth rendering. This corrects the storage-pattern premise; the four-sample witness is not claimed for that depth pass.
+
+The queried storage positions are `(3/8,1/8),(7/8,3/8),(1/8,5/8),(5/8,7/8)`. [Khronos glGetMultisample](https://registry.khronos.org/OpenGL-Refpages/gl4/html/glGetMultisample.xhtml) does not guarantee that a queried pattern applies everywhere when positions vary. [OpenGL 4.6 compatibility section 18.3.1](https://registry.khronos.org/OpenGL/specs/gl/glspec46.compatibility.pdf) limits resolved depth to the range of sample values; it does not certify equality to a nominal center-first-surface depth. Neither API fact supplies missing transformation/interpolation/visibility/driver/readback error bounds.
+
+All profiles report reversed readDepthMap 1, clip-depth mode 37727 (`GL_ZERO_TO_ONE`) and depth range [0,1]. The observed post-render projection coefficient C is `0.00010001659393310547`, versus host inverse-conversion C `0.00010007619857788086`; the exact observed gap is `2^-24`. D agrees at `0.00800080131739378`. This post-render state discrepancy is not a total raw-buffer error bound and must not be substituted for the unknown delta in D14-16.
+
+| Evidence role | Source / class now available | Checkable premise and remaining gap |
+| --- | --- | --- |
+| Translation / attitude | Existing RGB/interval diagnostics, conditional mathematics | No new pose evidence; actual-input attitude screens still 0.513-0.552 mrad, above 0.5 mrad |
+| Depth scale/offset | Active GL attachments/state plus pinned CPU conversion, observed/conditional | Storage precision alone cannot bound geometry, raster, visibility or total raw error; scalar center-depth screen fails at an edge |
+| Intrinsics / rays | Nominal binary64 K and observed float32 post-render projection | Need a justified joint projection/modelview/ray/domain argument; a state query is not an enclosure |
+| Mounting | Existing nominal model/mount | No new mounting error evidence or certified camera-to-body envelope |
+| Freshness | Prior owned-session receipt in its declared cooperative-writer domain | New audit restores GL state; it does not prove GPU pixels fresh or migrate the production writer boundary |
+| Correspondence ambiguity | Source-specific edge pair; prior room/pose branch tests | Surface identity can change across tiny perturbations; nearest-neighbor fit or depth agreement does not distinguish it |
+| Accumulated/shared bias | Prior independent-reference requirements | No new independent motion/absolute reference; source ownership/querying cannot eliminate common calibration bias |
+
+### Frozen probes and quantitative outcomes
+
+The original strip is retained unchanged: background 4 m, front 2 m, strip halfwidth 1/32 pixel (`0.00036469142615089045 m`), pixel (160,120), 320x240/70 degrees, clips approximately 0.008/80 m. Reported depths are `3.999880790710449 m` and `1.9999700784683228 m`, absolute reference errors 119.2093 and 29.9215 micrometres. **Both pass 1 mm** and the images differ. Thus the original four-sample aliasing prediction is not reproduced on this disabled-MSAA depth path; passing two values does not prove a uniform bound.
+
+The source-specific pair uses a large foreground box, halfsize (.5,.05,.001) m, and x-center perturbations `+/-2^-35 m` (`2.9103830456733704e-11 m`) at its visibility edge. Exact reference means **nominal binary64 K and compiled-double box geometry treated as exact rational inputs**, not a claimed certified physical pinhole. The reference front depth is exactly `2305843009213693825/1152921504606846976 m` (rounds to 2 m). An independent exact rational ray/box slab calculation verifies the first-surface result, including side intersections.
+
+| Pair member | Compiled-double box x center (m) | Nominal reference first depth (m) | Reported depth (m) | Absolute reference error (m) | 1 mm screen |
+| --- | --- | --- | --- | --- | --- |
+| geometry-minus | -0.4941649372106896 | 4 | 3.999880790710449 | 0.00011920928955078125 | Pass |
+| geometry-plus | -0.49416493715248194 | approximately2 (exact fraction above) | 3.999880790710449 | 1.9998807907104492 | **Fail** |
+
+Both actual float32 drawing positions are `[-0.49416494369506836,-0.005835062824189663,-2.000999927520752]`, halfsizes `[.5,.05000000074505806,.0010000000474974513]`, with identity draw matrix. The complete depth images are bit-identical. The authored XML/model configurations differ: this is **not** indistinguishability of all available configuration inputs and not an impossibility result for every estimator. A reviewed model-assisted method might distinguish/refuse them. The 4 m background is inside the actual 10 m depth path, outside D14-1's original restricted 3.5 m proposal; the test does not silently extend that proposal.
+
+This refutes a uniform 1 mm scalar reported-depth error relative to the literal nominal-center first surface across these permitted scenes. It does **not** refute every joint ray/surface/visibility-set contract or a small 3D error relative to some physical surface point: a slightly perturbed ray can see a nearby wall point instead of the box. No collision or live navigation result was observed.
+
+For nominal `fx=fy=171.37776080905377 px`, full-cell ideal radius is `0.0041260124875502025` (dimensionless axial-ray vector); its conditional displacement allowance is 14.4410 mm at 3.5 m and 41.2601 mm at 10 m. The scoped four-position radius is `0.0023065110995438144`, with 8.0728/23.0651 mm allowances. Both exceed the original 0.0002 ray budget **under those support models**. These are sufficient support budgets, not measured/necessary errors of the disabled-MSAA depth pass, a new source certificate or a reason to increase margins/targets silently.
+
+### Validation and completion evidence
+
+**352 tests passed, one unchanged costly RGB landmark campaign deselected, in 8.24 s** (`gl-source-regressions-04.log`): 18 new query/mathematics/render cases plus 334 surrounding source/provider/capture/rank/consumer checks. The same 18 probe tests were rechecked after metadata completion at `b174373`, **18 passed in 7.58 s** (`gl-source-tests-07.log`); these are not 18 additional distinct tests. There are no source changes after the broad regression.
+
+Preserved development records include01 (7 failed/9 passed: missing fake enum plus real wrapper scalar-query mismatch),02 (16 passed 3.73 s),03 (16 passed 4.27 s),05 (18 passed 4.61 s), and06 (1 failed/17 passed 11.92 s: report metadata inserted in the wrong test). The metadata placement was corrected before07. No source accuracy threshold or probe geometry was retuned to those failures. Earlier incomplete artifacts remain intact.
+
+The final five profiles verify exact depth parity before/after inspection, separate read/draw/renderbuffer binding equality, prior foreign-context restoration and injected query-failure restoration. `gl-source-verification.json` independently verifies all archived image/XML digests, bit-identical geometry-pair arrays, exact rational ray/box intersections, norm square/rounding inequalities, primary-source digests and protected-production hashes. All metric fields remain null/unavailable and the production consumer rejects the diagnostic snapshot.
+
+| Original #14 criterion | D14-18 evidence / remaining status |
+| --- | --- |
+| 1. Inventory independent inputs | Existing completed inventory refined with active storage/rasterization facts; nominal/configuration facts remain distinct from certified inputs |
+| 2. Freeze bundle/targets before evaluation | Existing criterion complete as proposal; new diagnostic/probe criteria frozen at 3ae164a/53dfcf8, original targets retained |
+| 3. Genuine calibration/reference artifacts and validity | **Incomplete**: state observations/conditional source math are insufficient for full calibration/domain/freshness artifacts |
+| 4. Paired-world/fault/rank validation | **Partial**: new edge distinction and no-promotion/consumer/rank regressions; no complete acquired-source fault envelope |
+| 5. Reserved results/runtime/dependencies | **Partial**: frozen unit-render outcomes/exceedance and test costs preserved; no independent physical trials or useful live navigation |
+| 6. Usable independent evidence delivered to #12 | **Incomplete**: no positive metric provider; #14 remains blocking |
+
+Local-only artifacts are under `outputs/exploration-planning/independent-evidence-14/`: primary `gl-source-test-07/` report, five NPZ depth archives and four XML scenes; prior01-06 outputs/logs; `gl-source-verification.json`; and pinned `gl-source-provenance-01/` Khronos PDF/reference pages plus URL/digest manifest. Full source snapshots remain in `sensor-source-provenance-01/`. These artifacts/commits are not publicly uploaded. No physics steps, physical trials or live exploration attempts were run for these new unit-render fixtures; no exploration video is required/missing. The configured benchmark inspection is a static compiled camera, not a moving-robot validation.
+
+### D14-18 design decision and concrete next dependency under #14/#9
+
+Do **not** issue an all-pixel scalar center-first-surface certificate from storage precision, finite smooth-plane tests or a fitted raw delta. The demonstrated visibility edge must be handled in the source definition. Keep the source unavailable wherever that definition/justification is absent. This decision preserves the existing deterministic risk contract and changes no operating-domain admission rule.
+
+The next candidate to review is an explicit **joint ray/geometry/surface visibility enclosure**, with unsupported or visibility-unstable pixels unavailable. Its supporting bundle must bind the actual renderer/version/configuration and source clock, enclose nominal-to-rendered projection/modelview and geometry transforms over a declared domain, cover raster/resolve/readback error, and bound or retain every possible visible surface across those uncertainties. A small intensity/depth residual or local continuity test alone cannot prove the absence of an unseen foreground surface. Runtime refusal needs a sound independent support/domain witness; simulator pose truth cannot serve as that witness. Authored geometry is diagnostic here and cannot be silently promoted to trusted runtime map metrology.
+
+Before new implementation/evaluation, freeze that source's exact point/ray/surface semantics, quantitative premises and visibility-change counterexamples; use the current pair as a retained regression. If those inputs cannot be justified, a separately specified alternative simulated sensor or an explicitly proposed risk-contract change is needed under #14/#9. No such source/risk/domain change is adopted by these results. Do not launch another all-stop live matrix to answer this source-definition question.
+
+The D14-16 full 10 m/ray-domain gaps, missing GPU freshness/production owned-boundary integration and D14-13 actual-input attitude failures remain. The seed is explicitly uncertified and truth scoring-only. #12 still needs a real provider; #13 still owns historical map/body/future-motion bounds; #9 still requires useful admitted motion. Original #14 checklist stays 2 checked/4 unchecked, with #9/#12/#13/#14 open. Protected production bridge/session/clock/provider/seed/rank/interval/obstacle/margin/model/dependency sources are unchanged from 8ace9ab.
