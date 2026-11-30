@@ -27,6 +27,9 @@ frontend/tsconfig.tsbuildinfo
 /outputs/exploration-reference/
 /outputs/exploration-planning/
 
+# Local GitHub issue-audit snapshots, drafts and reproduction artifacts
+/outputs/provenance-issues-*/
+
 # Phase 5 (D-01): BoxeR subprocess venv — owns its own torch/DINOv3/BoxerNet stack
 subprocess_venvs/
 
