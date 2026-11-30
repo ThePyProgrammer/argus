@@ -76,10 +76,57 @@ No finite case count becomes a calibrated probability or certificate. No thresho
 
 ## Completion and follow-on work
 
-- [ ] Implement and validate this source-side schema/preflight and current unavailable adapter.
+- [x] Implement and validate this source-side schema/preflight and current unavailable adapter.
 - [ ] Publish verified partial contribution on #14/#19/#21 and coordinate #12/#13.
 - [ ] Validate the dense candidate on actual cameras/meshes with newly frozen reserved transfer cases; bind source configuration and capture lifecycle. This E23 contract does not claim that campaign ran.
 - [ ] Deliver actual independent pose/mount/association/source evidence and explicit empirical admission under #12/#14.
 - [ ] Select/integrate #19's full update model and #13 history/body/future-motion composition; validate useful behaviour under #9.
 
 Only the first two items are the contribution of this change. #14/#19/#21 and parent issues remain open while their full checklists lack evidence.
+
+## Implemented contribution and measured validation
+
+Criteria committed before outcomes at `a3b0cc3`; source/tests/capabilities/provenance implemented at `7c17236`. Commits remain local/unpushed. This is an actual source-side interface contribution, not a completed source-to-map integration. The constructor has no positive actual-source origin and the current adapter preserves provider reason/status/timestamps, uncertified seed and permanent rank-history loss without fabricating capture identity.
+
+### Explain it to me like I'm 10: before and after
+
+A dot on a wall does not tell us whether something is hidden in front of it. We now have separate fields and checks for a surface dot, an empty region and collision geometry, so a future map implementation can ask for the evidence it actually needs. Current camera evidence still cannot answer those operational questions. Hypothetical test answers are clearly labelled.
+
+| Ordered event | Before | After, actual code unless stated synthetic |
+| --- | --- | --- |
+| 1. Describe source claims | Source/conditional/empirical records exist separately | **One source-side contract separates four different geometric claims and their missing roles** |
+| 2. Identify/apply a capture | No mapping-specific preflight schema | **Source/acquisition/localisation/capture/bytes/configuration/clock/frame/domain checks**, synthetic conformance only |
+| 3. Interpret surface proximity | No explicit source-to-map consequence in one API | **Surface support cannot imply empty volume; actual source refuses all updates** |
+| 4. Request free/collision support | Future #19 update design open | **Whole-region and explicit representation-premise checks**, never motion permission |
+| 5. Describe existing voxel store | Historical OctoMapBuilder API/docstring | **Accurate surface-voxel documentation and fresh read-only capability metadata**; legacy identifiers retained |
+| 6. Navigate/update maps | Existing unavailable/rank gates | Same gates; **new preflight is unregistered and grants no operational updates** |
+
+### Code changes (TL;DR)
+
+`source_map_contract.py::{ObservationIdentity,AdmittedDomain,Claim,EmptyVolume,SourceMapHandoff}` define immutable typed local-source records. `current_source_map_handoff()` accepts the existing unavailable `PoseSensorEvidence`, not truth, E22/visibility diagnostics or arbitrary dictionaries. `assess_map_request()` returns ordered refusal reasons or explicitly synthetic `conditional_only` support. Every snapshot denies operational updates and has null accuracy bounds; no historical map zero is invented. The 10 ms age ceiling cannot be enlarged through a request parameter, and the admitted domain cannot expand the actual 10 m cloud limit.
+
+`OctoMapBuilder.capabilities` describes actual surface accumulation, denying probabilistic occupancy, ray clearing, origin use, collision clearance and pose-error propagation. Its prior methods are AST-identical excluding docstrings. All nine protected pipeline/bridge/rank/mapping/guard source inputs compare unchanged against `9110ed9`. This covers code identity, not a new motion success result.
+
+`tests/slam/test_source_map_contract.py` contains 59 final cases: actual-provider availability/seed/rank/reset, empirical/conditional promotion refusal, analytic near-panel/back-wall ambiguity, full-region/gap/endpoint/behind-surface checks, sensing/collision protrusion, every identity field, age/range/pixel/clock boundaries, malformed inputs, floor/trajectory-only refusal, actual voxel origin-independence/empty-insertion behaviour and two static benchmark configurations. Synthetic role assertions remain assumptions. Positive `conditional_only` cases are not acquired-source measurements or tests of map update integration.
+
+The two static inspections compile/forward connected_rooms and cluttered_room with two real Go2 models. They check 70-degree cameras, 320x240 nominal K, actual .008/80 m clips, far-ray norm >1.53, .05 m and 10 m domain applicability, nonorigin camera positions, 66 included visual meshes and 46 excluded nonzero-contact-mask geoms with zero explicit pairs. They do not render, step physics, test pixel visibility/contact activation, calibrate meshes or execute the proposed actual-camera transfer campaign.
+
+### Validation and completion evidence
+
+Final **258 tests pass, one E22 campaign deselected, in 40.77 s**. The selection covers source/preflight/empirical/visibility, actual unavailable provider, pipeline and rank, voxel accumulation, historical-map and metric consumers, floor filter/tracker/diagnosis, frontier/navigation, planner and costmap. The unchanged already-completed E22 reserved campaign is not repeated or counted as new evidence. The initial 257-case regression before final boundary additions passes in 41.30 s; final 59-case conformance passes separately in 5.40 s and is included in the 258-case result. Earlier 53/64-case development runs are retained, not counted as additional independent trials.
+
+Provenance passes **73 components/550 files/54 primary sources**; all **16 checker tests pass in 0.374 s**. Only reviewed `source-map-contract` and `voxels` content receipts were recorded against Git-resolved `a3b0cc3400cc689da596c0aa284d1b0eb2f102cc`. An initial recorder command used a mistyped full revision and was rejected before writing; the corrected command succeeded. PowerShell displayed passing unittest stderr as NativeCommandError formatting; actual process exit is zero and all checker cases report OK. No software test failure occurred.
+
+Primary-source contrast rechecked: [OctoMap's official description](https://octomap.github.io/) explicitly describes probabilistic occupied/free/unknown octree mapping. Argus's capability statement claims none of those missing stages. No dependency install, upstream replacement or numerical mapping/control change occurs.
+
+Local-only artifacts: `outputs/exploration-planning/independent-evidence-14/source-map-contract-01/` contains conformance/regression/provenance logs and `verification.json` with protected source hashes and the voxel AST comparison. These new conformance/static checks use zero render acquisitions/physics steps/live exploration attempts; existing selected floor tests retain their unit-render fixtures. No new live/video result is required or missing. Wall test durations above are local software costs, not source-age certification.
+
+| Issue acceptance area | Contribution here | Still needed |
+| --- | --- | --- |
+| #14 actual independent source / delivery | Versioned refusal schema, actual unavailable adapter, clear geometry/domain roles and boundary tests | Actual validated source/pose/mount/association/capture evidence and delivery to #12; original checklist not cleared |
+| #12 provider publication | Concrete typed handoff and positive-payload requirements, with current unavailable provenance | Reviewed positive verifier/policy and production publication; v1 is opt-in only |
+| #13 history/body/future motion | Explicit ownership and capture/frame/lifecycle refusal boundaries | Transform/uncertainty ledger, map reset/reintegration/dynamics and complete body/stopping/future motion |
+| #19 map information/update model | Implemented source-side prerequisites and conformance fixtures; no proximity-to-free promotion | Select full categorical/probabilistic update model, integrate it, test occupied precedence/conflicts/history/revisits/trajectory/floor and consumers |
+| #21 method fidelity | Accurate voxel docstrings and machine-readable capability property, unchanged legacy identifiers | All seven method decisions, canonical labels/aliases, frontend/API/presets and saved-run migration/conformance |
+
+No original issue checkbox is silently narrowed or marked complete. Actual-camera transfer is still the next source-evaluation gap; its new reserved cases must be frozen before outcomes. #19 need not wait to implement its selected restricted map contract and refusal behaviour, but operational integration still depends on #12/#14 and #13.
