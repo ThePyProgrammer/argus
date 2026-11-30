@@ -2180,3 +2180,80 @@ Continue from `89bc109`. An unrelated untracked `scripts/check_provenance.py` ap
 4. Reuse unchanged D14-18 geometry-minus/plus compiled-double and actual float32 drawing position/size/matrix as diagnostic instance inputs only. Confirm matrix layouts, calculate separate ideal affine discrepancies, independently check exact vertex differences and retain all archive digests. This is dependent archived scoring, not a new reserved source calibration or runtime scene/model truth witness. Do not rerender or tune geometry/risk/targets.
 5. Inventory the selected-surface chain in the result: primitive approximation/mesh representation -> compiled-double to float32 scene data -> GL modelview/projection and camera frame -> clipping/raster interpolation -> resolve/readback -> host inverse depth. Record which part this exact ideal calculation covers and which have no usable envelope. Flat-box ideal conversion does not certify spheres/capsules/meshes or correct numeric processing downstream. Keep the point/free-space distinction from D14-19 and all missing-source/pose/mount/freshness/domain behavior.
 6. Run focused sensor-budget/provider/rank/consumer tests and new exact checks; retain failed logs in fresh directories. No new live exploration or physical/render trial is needed for this source/mathematics question. Publish verified partial #14/#12/#9 notes, correct the narrow broken historical source link without changing its original criteria/results, and keep issues open. No new source/risk/domain/clock/obstacle/margin/seed/rank policy is adopted. Keep unrelated workspace files untouched.
+
+## D14-20 results: exact ideal box transforms and the remaining GPU contract
+
+November 30, 2026. Criteria frozen at `be1da50`; implementation/tests validated at `788f1496430fd79707d02dda6977ad1d1d745e06`. Start `89bc109` verified; existing unrelated provenance-work files are left untouched. This adds an exact mathematical subcomponent to the diagnostic budget, not operational evidence. The new source does not read simulator/model/camera state.
+
+### Explain it to me like I'm 10: before and after
+
+Drawing a box involves several steps. First the renderer rounds its position, size and orientation into drawing data. Then the graphics driver turns that data into pixels. We can now bound how much corresponding points move between two supplied ideal box transforms. We still cannot say the actual graphics driver follows those ideal transforms within a justified total error. A tiny change in geometry can also switch which surface is first, so a tiny corresponding-point bound does not remove the earlier visibility ambiguity.
+
+| Ordered event | Before `89bc109` | After `788f149` (actual conditional analytical execution) |
+| --- | --- | --- |
+| 1. Trace selected-surface inputs | General geometry/raster gap | **Pinned float scene-field conversion and ideal T/R/S order traced** |
+| 2. Bound corresponding box points | No exact transform subcomponent | **Exact corner maximum bounds the whole ideal unit cube** |
+| 3. Interpret archived edge | Two first-surface branches retained | **Ideal corresponding geometry differs by about 0.073 micrometres; both visibility branches still matter** |
+| 4. Assume GPU rounding | No total GPU bound | **Explicitly reject inference from 32F storage to correctly rounded computation** |
+| 5. Admit metric evidence | Unavailable | Still unavailable; no source/pose/calibration premise certified |
+
+### Code changes (TL;DR)
+
+Local/unpushed `788f149` changes `src/slam/simulator_sensor_bounds.py` and adds `tests/slam/test_box_scene_bounds.py`.
+
+`ideal_box_transform_budget()` compares `p=t+R*diag(s)*v` and `pd=td+Rd*diag(sd)*v` for the same local `v in [-1,1]^3`. All supplied coefficients are treated as exact rational numbers in a common chosen affine frame. Drawn coefficients must be finite values exactly representable in float32; matrices are row-major 3x3 and both halfsizes strictly positive. Input references are hypotheses, not certified poses or geometry. General affine matrices are supported mathematically without asserting physical rotation validity.
+
+The difference is affine in v and its squared norm is convex. Every cube point is a convex combination of its eight corners; therefore the maximum at the corners bounds every corresponding point, including all ideal box surfaces. Compute the eight discrepancies exactly and outward-bound the largest norm. This needs neither nearest-neighbor association nor nominal first-surface identity. It does not show that a hardware fragment is a corresponding point of that ideal cube.
+
+`SensorSourceBudget` adds only `conditional_ideal_box_discrepancy_upper_m`, alongside existing conditional depth/frustum fields. Version/kind remain diagnostic; operational point/translation/attitude fields remain null/unavailable. Scope flags explicitly leave reference geometry, GPU affine operations and actual fragment correspondence unverified. Existing typed metric consumer refuses the record, including an ideal zero-discrepancy case.
+
+Representative actual added expressions, abridged excerpt (input validation/loop context omitted):
+
+```python
+delta = [offset[i]+sum(linear[3*i+j]*v[j] for j in range(3)) for i in range(3)]
+squared = sum(value*value for value in delta)
+```
+
+The 22 new tests independently evaluate two complete rational affine maps rather than expanding the implementation's difference formula, enumerate 125 local grid points per each of four cases, compare exact corner maxima, reject malformed/boolean/nonfinite/non-float32/overflowing data, score archived box fields and verify no certification/consumer admission. The four fixtures are exact identity, dyadic translation, simultaneous rotation/scale/translation perturbations and an explicitly nonphysical general affine example.
+
+### Selected-surface producer chain and evidence classes
+
+| Stage / pinned producer | What is established | Remaining gap |
+| --- | --- | --- |
+| Primitive/mesh construction, `render_context.c` | Source describes display-list box/plane, curved tessellation, mesh/height-field vertices | This calculation assumes ideal unit-box correspondence; primitive generation/approximation, mesh/physics-surface semantics and all other shapes are not bounded |
+| `engine_vis_visualize.c::mjv_initGeom()` | Source converts size/position/matrix into float scene fields | New exact ideal affine discrepancy conditional on the supplied reference/scene coefficients; references/configuration are not attested |
+| `render_gl3.c::renderGeom()` | Row-major scene matrix is packed for column-major GL storage, then translation/matrix/scale applied | GL matrix operations/modelview/camera-frame/rounding and actual fragment-to-ideal-point relationship unbounded |
+| Projection/clipping/raster interpolation | D14-18 observes active projection/state and disabled depth multisampling | Queries/storage precision do not establish source ray location, perspective/interpolation or surface correspondence bounds |
+| Resolve/readback | Pinned source/API semantics and format/state observations | Full numeric/source-freshness/error envelope absent |
+| Host inverse-depth / nominal unprojection | D14-16 conditional rational arithmetic bounds retained | Requires a justified upstream raw/fragment/ray/frame domain; these new box bounds cannot supply it |
+
+Pinned [scene conversion](https://github.com/google-deepmind/mujoco/blob/3cada28be775682d226d5cfcb5a12e0def56e6a5/src/engine/engine_vis_visualize.c#L306), [box transform calls](https://github.com/google-deepmind/mujoco/blob/3cada28be775682d226d5cfcb5a12e0def56e6a5/src/render/classic/render_gl3.c#L291) and [primitive construction](https://github.com/google-deepmind/mujoco/blob/3cada28be775682d226d5cfcb5a12e0def56e6a5/src/render/classic/render_context.c#L944) define this source trace. These links support producer behavior, not a scientific accuracy certificate.
+
+[OpenGL 4.6 compatibility section 2.3.4.1](https://registry.khronos.org/OpenGL/specs/gl/glspec46.compatibility.pdf) does not prescribe a floating-point representation or correctly rounded IEEE operations for general computations. Its coarse relative-accuracy requirement cannot be silently replaced with a formal binary32 unit-roundoff model for the full fixed-function path. Storage 32F, float32 API arguments and a post-render query do not supply that missing implementation argument. A more specific reviewed driver/implementation contract might be stronger; none is available here. This does not prove the observed Intel driver is inaccurate or that every possible source/model fails the targets.
+
+### Quantitative outcomes and validation
+
+| Frozen analytical fixture | Uniform ideal corresponding-point radius (m) |
+| --- | --- |
+| Identity | 0 (ideal supplied transforms only) |
+| Dyadic translation | 0.0000010925711858167269 |
+| Simultaneous rotation/scale/translation perturbations | 0.000002925674414249692 |
+| General affine example (not a physical rotation) | 0.000003068385263236231 |
+| Archived geometry-minus | 0.0000000728199129039341 |
+| Archived geometry-plus | 0.00000007282511918636374 |
+
+The archived ideal discrepancies are about 0.072820/0.072825 micrometres; exact independent vertex calculations verify them. They coexist with D14-18's approximately 2 m nominal first-depth discrepancy and D14-19's approximately 0.119211 mm candidate wall-point error. These are distinct quantities; none replaces another. No threshold, geometry, pixel input or target was tuned. This is dependent archived geometry scoring, not independent calibration or a new reserved source trial. No certified 1 mm total depth or original point-placement budget is issued, and no component may spend the same full allowance twice.
+
+**401 selected tests passed, one unchanged expensive RGB acquisition/proof campaign deselected, in 16.24 s.** Selection includes 22 new box cases, existing CPU/frustum/visibility/GL source audits, reference/capture/provider/rank/metric-consumer and map-replay checks. The initial focused sensor/visibility/box run passed 98 tests in 2.87 s. New exact grid checks cover 500 dependent rational local points; the corner convexity argument supplies the conditional uniform bound, not the finite sample count. No test failures in this continuation.
+
+`box-transform-verification.json` independently recomputes exact maxima/archived vertices, checks outward radii, verifies all prior D14-18 image/XML/report digests, pins source/specification hashes and checks protected source identity. Only the conditional diagnostic budget source and its new tests change in code; production bridges/providers/session/seed/rank/clock/model/dependencies/obstacles/margins, prior GL audit and visibility sources remain unchanged.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `box-transform-test-02/` five reports with exact inputs/fractions, initial01 reports, `box-transform-unit-01.log`, `box-transform-regressions-02.log`, fresh surrounding GL/visibility regression outputs and `box-transform-verification.json`. Archived-box checks take 0.005604 s; actual finish timestamp is in the report. These local mathematical/check costs are not a source deadline. New analytical fixtures add no render/physics calls; surrounding tests retain existing unit-render/short-episode fixtures under synthetic test evidence. No physical trials or live exploration attempts; no exploration video required/missing.
+
+### Completion evidence and concrete next source dependency
+
+Original #14 criteria remain 2 checked/4 unchecked. Inventory/analytical criteria are refined, but genuine source/reference/calibration/pose/mount/capture/domain artifacts remain incomplete. Paired-world and fault/rank regressions are partial evidence, not delivery of a usable provider. #14 still blocks #12; #12 blocks #13; #9/#12/#13/#14 remain open. Actual-input attitude screens still miss 0.5 mrad, the seed remains uncertified and truth scoring-only.
+
+The next missing evidence is an actual **selected-fragment correspondence and computation contract**, not another nominal box fit. It must connect the emitted primitive/mesh and frame to a real selected surface, bound modelview/projection/clipping/raster/resolve/readback error over the full declared domain, and bind the actual source/capture/configuration. This exact box subcomponent covers none of those remaining GPU operations by itself. It may be composed only after those envelopes exist; keep unsupported shapes/pixels/sources unavailable without silently narrowing production admission.
+
+If the existing GL source lacks a reviewable numeric/correspondence envelope, the concrete alternative to specify under #14/#9 is an opt-in simulated sensor with inspectable arithmetic and an explicit supported-geometry/fault domain, returning sensor data rather than pose truth. That proposal still needs source/motion/capture/calibration evidence and cannot make the seed or absolute pose trusted. No new sensor, GPU assumption, operating-domain exclusion or risk contract is adopted in this continuation. #13 retains actual floor/free-space/map/body/future-motion obligations.
