@@ -1467,7 +1467,7 @@ November29,2026. Continue from clean `9fafcb165efb7f39bdc3b5f2bd8f33379012d355`,
 
 - [x] Profile the complete existing proof and identify measured costs.
 - [x] Freeze and implement justified opt-in acceleration; verify enclosure and refusal behavior.
-- [ ] Report paired accuracy/runtime, all failures, independent-input blockers and verified publication.
+- [x] Report paired accuracy/runtime, all failures, independent-input blockers and verified publication.
 
 ### Measured profile and frozen optional compiled path
 
@@ -1599,3 +1599,7 @@ Local-only artifacts under `outputs/exploration-planning/independent-evidence-14
 3. [#13](https://github.com/ThePyProgrammer/argus/issues/13) retains historical maps/body/future motion; [#9](https://github.com/ThePyProgrammer/argus/issues/9) retains useful nonzero navigation under the unchanged deterministic policy; [#11](https://github.com/ThePyProgrammer/argus/issues/11) retains broader evaluation. No positive production certificate, sensor/backend selection, seed certification, rank weakening, obstacle deletion or margin reduction is adopted.
 
 Original #14 criteria remain 2 checked /4 unchecked: inventory and proposal freeze remain complete; genuine artifacts, real fault/domain evidence, physical calibration/end-to-end timing and operational delivery remain incomplete or partial. Keep #9/#12/#13/#14 open and native dependencies unchanged.
+
+### Verified D14-12 publication
+
+Published and read back the exact [#14 compiled proof field notes](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7266371077), [#12 timing/evidence handoff](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7266371387) and [#9 optional-proof/operational-stop decision](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7266371652). All four original issue bodies, formatting and checklists remain unchanged; #14 retains 2 checked /4 unchecked original criteria. Open states and native parent/blocker relationships were verified intact. `proof-performance-publication-result.json` preserves exact saved comments and verification results. No issue was created/closed, no formatting-only helper files were created, and all implementation commits remain local/unpushed.
