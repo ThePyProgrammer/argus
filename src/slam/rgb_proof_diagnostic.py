@@ -79,6 +79,17 @@ class DiagnosticCapture:
     acquisition_kind: str  # Descriptive only: simulated/replay/physical are not attestations.
 
 
+@dataclass(frozen=True)
+class SimulationClock:
+    """Explicit caller-declared clock; no capture or writer attestation implied."""
+    clock_id: str
+    read_s: object
+
+    def __post_init__(self):
+        if not isinstance(self.clock_id, str) or not self.clock_id.strip() or not callable(self.read_s):
+            raise ValueError('Named simulation-clock reader required')
+
+
 def measured_model(candidate, premises):
     """Transfer measured pixels in numeric ID/encoded-corner order, never PnP pose."""
     if candidate.pose is None:
@@ -112,14 +123,18 @@ class RGBProofDiagnostic:
     issues: tuple[str, ...]
     acquisition_kind: str | None
     elapsed_wall_s: float | None
-    started_at_s: float | None = None
-    decision_at_s: float | None = None
+    wall_started_at_s: float | None = None
+    wall_finished_at_s: float | None = None
+    simulation_started_at_s: float | None = None
+    simulation_decision_at_s: float | None = None
+    simulation_clock_id: str | None = None
     stage_wall_s: dict = field(default_factory=dict)
     candidate: dict | None = None
     proof: dict | None = None
     audit: dict | None = None
-    declared_age_upper_s: float | None = None
-    declared_freshness: str = 'unavailable'
+    declared_simulation_age_upper_s: float | None = None
+    declared_simulation_freshness: str = 'unavailable'
+    clock_policy: str = 'simulation_age_wall_cost_v1'
     kind: str = 'conditional_rgb_proof_diagnostic'
     metric_status: str = 'unavailable'
     translation_bound_m: None = None
@@ -128,29 +143,35 @@ class RGBProofDiagnostic:
 
     def __post_init__(self):
         if (self.metric_status != 'unavailable' or self.kind != 'conditional_rgb_proof_diagnostic'
+                or self.clock_policy != 'simulation_age_wall_cost_v1'
                 or any(v is not None for v in (self.translation_bound_m, self.attitude_bound_rad,
                                                self.point_measurement_bound_m))):
             raise ValueError('Diagnostic cannot authorize metric permission')
 
     def snapshot(self):
         from dataclasses import asdict
-        return dict(version='rgb_proof_diagnostic_v1', **asdict(self),
+        return dict(version='rgb_proof_diagnostic_v2', **asdict(self),
             numerical_premises_bound_to_artifacts=False, exposure_clock_trusted=False,
-            total_over_10ms=None if self.elapsed_wall_s is None else self.elapsed_wall_s > .010,
+            capture_epoch_verified=False, wall_deadline_s=None,
+            wall_elapsed_over_10ms=None if self.elapsed_wall_s is None else self.elapsed_wall_s > .010,
+            simulation_age_limit_s=.010,
             missing_evidence=['independently_justified_numerical_inputs_and_complete_domain',
                               'trusted_exposure_clock_and_acquisition',
                               'reviewed_arithmetic_and_operational_provider_delivery'])
 
 
-def run_rgb_proof_diagnostic(acquire, premises, weights, auditor, *, clock=time.perf_counter):
+def run_rgb_proof_diagnostic(acquire, premises, weights, auditor, *, simulation_clock=None, clock=time.perf_counter):
     """Measure a synchronous acquisition through proof and final declared-age check.
 
-    Bundle times must use the supplied monotonic clock/context. The caller's
-    acquisition kind and times remain declarations, including for fresh renders.
+    Bundle/validity times use the explicit simulation clock matching the audit
+    context. ``clock`` measures wall cost only, without a wall deadline. Both
+    readers must be nonnegative and monotonic during this call. The caller's
+    acquisition/clock declarations remain untrusted, including for fresh renders.
     No reference result, bound, PnP pose or truth centers the supplied domains.
     """
     stages, issues = {}, []
     started = last = finished = None
+    sim_started = sim_last = sim_finished = None
     capture = candidate = proof = audit = None
     age = None
     freshness = 'unavailable'
@@ -171,18 +192,31 @@ def run_rgb_proof_diagnostic(acquire, premises, weights, auditor, *, clock=time.
         finally:
             stages[name] = stamp() - before
 
+    def simulation_stamp():
+        nonlocal sim_last
+        now = simulation_clock.read_s()
+        if (type(now) not in (int, float) or not math.isfinite(now) or now < 0
+                or (sim_last is not None and now < sim_last)):
+            raise ValueError('Invalid or backward simulation clock')
+        sim_last = now
+        return now
+
     try:
         started = stamp()
         if (not isinstance(premises, DiagnosticPremises) or not isinstance(weights, FixedRadialWeights)
                 or not isinstance(auditor, ReferenceEvidenceAuditor)):
             raise ValueError('Explicit hypothetical premises, weights and audit context required')
+        if (not isinstance(simulation_clock, SimulationClock)
+                or simulation_clock.clock_id != auditor.context.clock_id):
+            raise ValueError('Explicit matching simulation clock required; no wall-clock fallback')
+        sim_started = simulation_stamp()
         camera = premises.nominal_intrinsics
         if (premises.world_frame_id != auditor.context.world_frame_id
                 or (camera.width, camera.height) != (auditor.context.width, auditor.context.height)):
             raise ValueError('Numerical context differs from audit context')
         capture = stage('acquisition', acquire)
-        if not isinstance(capture, DiagnosticCapture) or capture.acquisition_kind not in ('simulated', 'replay', 'physical'):
-            raise ValueError('Explicit acquisition kind and capture required')
+        if not isinstance(capture, DiagnosticCapture) or capture.acquisition_kind != 'simulated':
+            raise ValueError('Simulation clock policy requires a simulated acquisition')
 
         def snapshot():
             if (not isinstance(capture.rgb, np.ndarray) or capture.rgb.dtype != np.uint8
@@ -208,7 +242,7 @@ def run_rgb_proof_diagnostic(acquire, premises, weights, auditor, *, clock=time.
     if isinstance(capture, DiagnosticCapture) and isinstance(auditor, ReferenceEvidenceAuditor):
         try:
             audit = stage('audit', lambda: auditor.inspect(capture.bundle, capture.payloads,
-                capture.rgb, decision_time_s=stamp()))
+                capture.rgb, decision_time_s=simulation_stamp()))
             if audit.consistency != 'consistent':
                 issues.extend(audit.issues)
             if audit.consistency == 'consistent' or 'capture_age_exceeded' in audit.issues:
@@ -231,29 +265,42 @@ def run_rgb_proof_diagnostic(acquire, premises, weights, auditor, *, clock=time.
                     None if proof is None else proof.snapshot(),
                     None if audit is None else audit.snapshot())
         candidate_snapshot, proof_snapshot, audit_snapshot = stage('result_snapshot', result_snapshots)
+    except Exception as error:
+        issues.append('result_snapshot_failed:' + type(error).__name__ + ':' + str(error))
+    try:
+        if sim_started is not None:
+            sim_finished = simulation_stamp()
+    except Exception as error:
+        issues.append('simulation_decision_clock_failed:' + type(error).__name__ + ':' + str(error))
+    try:
         # This boundary includes acquisition, metadata generation, extraction,
         # all proof work, audit hashing/parsing and final deadline parsing.
         finished = stamp()
         elapsed = None if started is None else finished - started
-        if deadlines is not None:
+    except Exception as error:
+        elapsed = None
+        issues.append('wall_decision_clock_failed:' + type(error).__name__ + ':' + str(error))
+    try:
+        if deadlines is not None and sim_finished is not None:
             exposure, error, expiry = deadlines
-            exact_age = _time(finished) - exposure + error
+            exact_age = _time(sim_finished) - exposure + error
             age = float(exact_age)
             if not 0 <= exact_age <= MAX_AGE:
                 issues.append('capture_age_exceeded_after_audit')
                 freshness = 'expired'
-            elif _time(finished) > expiry:
+            elif _time(sim_finished) > expiry:
                 issues.append('artifact_expired_after_audit')
                 freshness = 'expired'
-            else:
+            elif elapsed is not None and capture.acquisition_kind == 'simulated':
                 freshness = 'declared_only_within_10ms'
     except Exception as error:
-        elapsed = None
-        issues.append('decision_clock_failed:' + type(error).__name__ + ':' + str(error))
+        issues.append('simulation_deadline_failed:' + type(error).__name__ + ':' + str(error))
     return RGBProofDiagnostic(
         reason='diagnostic_complete_missing_independent_evidence' if not issues else 'diagnostic_unavailable',
         issues=tuple(issues), acquisition_kind=capture.acquisition_kind if isinstance(capture, DiagnosticCapture) else None,
-        elapsed_wall_s=elapsed, started_at_s=started,
-        decision_at_s=finished if elapsed is not None else None, stage_wall_s=stages,
+        elapsed_wall_s=elapsed, wall_started_at_s=started,
+        wall_finished_at_s=finished if elapsed is not None else None, stage_wall_s=stages,
+        simulation_started_at_s=sim_started, simulation_decision_at_s=sim_finished,
+        simulation_clock_id=simulation_clock.clock_id if isinstance(simulation_clock, SimulationClock) else None,
         candidate=candidate_snapshot, proof=proof_snapshot, audit=audit_snapshot,
-        declared_age_upper_s=age, declared_freshness=freshness)
+        declared_simulation_age_upper_s=age, declared_simulation_freshness=freshness)

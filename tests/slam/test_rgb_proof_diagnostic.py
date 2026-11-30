@@ -22,7 +22,7 @@ from src.slam.reference_evidence import (
     ReferenceAuditContext, ReferenceEvidenceAuditor, configuration_sha256, rgb_sha256,
 )
 from src.slam.rgb_proof_diagnostic import (
-    DiagnosticAssociation, DiagnosticCapture, DiagnosticPremises, RGBProofDiagnostic,
+    DiagnosticAssociation, DiagnosticCapture, DiagnosticPremises, RGBProofDiagnostic, SimulationClock,
     measured_model, run_rgb_proof_diagnostic,
 )
 from tests.slam.test_landmark_reference import observations, survey
@@ -45,11 +45,11 @@ def context():
         configuration_sha256(dict(synthetic_only=True, width=1920, height=1440)), 1920, 1440)
 
 
-def metadata(rgb, *, exposure, received, sequence=0, expiry=None):
+def metadata(rgb, *, exposure, received, sequence=0, expiry=None, clock_error=0.):
     ctx = context()
     capture = dict(version=CAPTURE_VERSION, **ctx.bindings(), image_shape=ctx.image_shape,
         source_id='synthetic-render-only', capture_id=f'capture-{sequence}', sequence=sequence,
-        exposure_at_s=exposure, received_at_s=received, clock_error_s=0., rgb_sha256=rgb_sha256(rgb))
+        exposure_at_s=exposure, received_at_s=received, clock_error_s=clock_error, rgb_sha256=rgb_sha256(rgb))
     case = dict(bundle=dict(version=BUNDLE_VERSION, bundle_id=f'bundle-{sequence}', **ctx.bindings(),
         image_shape=ctx.image_shape, capture=capture, artifacts={}), payloads={})
     for role in ROLES:
@@ -116,9 +116,11 @@ class Clock:
         return self.now
 
 
-def fake_run(monkeypatch, *, finish=100.005, audit_finish=None, expiry=200., fault=None, auditor=None):
-    clock = Clock()
-    capture = metadata(np.zeros((1440, 1920, 3), np.uint8), exposure=100., received=100., expiry=expiry)
+def fake_run(monkeypatch, *, finish=100.005, audit_finish=None, expiry=200., fault=None, auditor=None,
+             wall_finish=None, wall_audit_finish=None, clock_error=0., simulation_reader=None):
+    clock, sim_clock = Clock(), Clock()
+    capture = metadata(np.zeros((1440, 1920, 3), np.uint8), exposure=100., received=100. + clock_error,
+                       expiry=expiry, clock_error=clock_error)
     if fault == 'missing':
         capture = replace(capture, bundle=None)
     elif fault in ('mismatch', 'clock-mismatch'):
@@ -128,13 +130,16 @@ def fake_run(monkeypatch, *, finish=100.005, audit_finish=None, expiry=200., fau
         else:
             document['clock_id'] = 'different-clock'
         capture = replace(capture, bundle=pack(document))
+    elif fault in ('physical', 'replay'):
+        capture = replace(capture, acquisition_kind=fault)
     def extract(*args, **kwargs):
         assert kwargs['corner_method'] == 'edge_lines_half_tls'
         if fault == 'extractor':
             raise RuntimeError('extractor stopped')
         return candidate()
     def proof(*args):
-        clock.now = finish
+        sim_clock.now = finish
+        clock.now = finish if wall_finish is None else wall_finish
         if fault == 'compiler':
             raise ImportError('optional compiler unavailable')
         enclosure = PoseEnclosureResult('bounded', True, 'test_only', 'synthetic-world-A')
@@ -146,15 +151,19 @@ def fake_run(monkeypatch, *, finish=100.005, audit_finish=None, expiry=200., fau
         inspect = auditor.inspect
         def slow(*args, **kwargs):
             result = inspect(*args, **kwargs)
-            clock.now = audit_finish
+            sim_clock.now = audit_finish
+            clock.now = audit_finish if wall_audit_finish is None else wall_audit_finish
             return result
         monkeypatch.setattr(auditor, 'inspect', slow)
     def acquire():
         if fault == 'source':
             raise OSError('capture stopped')
         return capture
+    simulation = None if fault == 'missing-clock' else SimulationClock(
+        'other-clock' if fault == 'reader-clock-mismatch' else 'clock-A',
+        sim_clock if simulation_reader is None else simulation_reader)
     result = run_rgb_proof_diagnostic(acquire, premises(), FixedRadialWeights(Interval.point(np.zeros((866, 32)))),
-                                      auditor, clock=clock)
+                                      auditor, clock=clock, simulation_clock=simulation)
     return result, auditor
 
 
@@ -163,15 +172,19 @@ def assert_unavailable(result):
     assert snapshot['metric_status'] == 'unavailable'
     assert snapshot['translation_bound_m'] is snapshot['attitude_bound_rad'] is snapshot['point_measurement_bound_m'] is None
     assert not snapshot['numerical_premises_bound_to_artifacts'] and not snapshot['exposure_clock_trusted']
+    assert not snapshot['capture_epoch_verified']
+    assert snapshot['clock_policy'] == 'simulation_age_wall_cost_v1' and snapshot['wall_deadline_s'] is None
+    assert snapshot['version'] == 'rgb_proof_diagnostic_v2' and 'total_over_10ms' not in snapshot
     json.dumps(snapshot, allow_nan=False)
 
 
 def test_fresh_synthetic_metadata_and_successful_proof_still_cannot_authorize(monkeypatch):
     result, _ = fake_run(monkeypatch)
     assert_unavailable(result)
-    assert result.issues == () and result.declared_freshness == 'declared_only_within_10ms'
+    assert result.issues == () and result.declared_simulation_freshness == 'declared_only_within_10ms'
     assert result.elapsed_wall_s == pytest.approx(.005)
-    assert result.started_at_s == 100. and result.decision_at_s == 100.005
+    assert result.wall_started_at_s == result.simulation_started_at_s == 100.
+    assert result.wall_finished_at_s == result.simulation_decision_at_s == 100.005
     assert set(result.stage_wall_s) == {'acquisition', 'snapshot', 'extraction', 'model', 'proof', 'audit', 'deadline_inputs', 'result_snapshot'}
     with pytest.raises(ValueError):
         replace(result, metric_status='certified_upper_bound')
@@ -186,15 +199,15 @@ def test_fresh_synthetic_metadata_and_successful_proof_still_cannot_authorize(mo
 def test_exact_decimal_10ms_boundary_without_timing_epsilon(monkeypatch, finish, passed):
     result, _ = fake_run(monkeypatch, finish=finish)
     assert_unavailable(result)
-    assert (result.declared_freshness == 'declared_only_within_10ms') == passed
+    assert (result.declared_simulation_freshness == 'declared_only_within_10ms') == passed
 
 
 def test_audit_overhead_can_expire_an_otherwise_fresh_proof(monkeypatch):
     result, _ = fake_run(monkeypatch, finish=100.009, audit_finish=100.011)
     assert result.audit['consistency'] == 'consistent'
     assert 'capture_age_exceeded_after_audit' in result.issues
-    assert result.declared_freshness == 'expired'
-    assert result.declared_age_upper_s == pytest.approx(.011)
+    assert result.declared_simulation_freshness == 'expired'
+    assert result.declared_simulation_age_upper_s == pytest.approx(.011)
     assert result.elapsed_wall_s == pytest.approx(.011)
     assert_unavailable(result)
 
@@ -203,11 +216,12 @@ def test_artifact_must_cover_the_end_of_audit_as_well_as_the_proof(monkeypatch):
     result, _ = fake_run(monkeypatch, finish=100.004, audit_finish=100.006, expiry=100.005)
     assert result.audit['consistency'] == 'consistent'
     assert 'artifact_expired_after_audit' in result.issues
-    assert result.declared_freshness == 'expired'
+    assert result.declared_simulation_freshness == 'expired'
     assert_unavailable(result)
 
 
-@pytest.mark.parametrize('fault', ['missing', 'mismatch', 'clock-mismatch', 'extractor', 'compiler', 'source'])
+@pytest.mark.parametrize('fault', ['missing', 'mismatch', 'clock-mismatch', 'extractor', 'compiler', 'source',
+                                  'missing-clock', 'reader-clock-mismatch', 'physical', 'replay'])
 def test_missing_metadata_and_source_algorithm_failures_keep_null_bounds(monkeypatch, fault):
     result, _ = fake_run(monkeypatch, fault=fault)
     assert result.issues
@@ -236,7 +250,8 @@ def test_replay_label_does_not_establish_acquisition_or_exposure_trust(monkeypat
     c = metadata(np.zeros((1440, 1920, 3), np.uint8), exposure=100., received=100.)
     monkeypatch.setattr(diagnostic, 'estimate_rgb', lambda *a, **kw: LandmarkCandidate(None, 'blank_replay'))
     result = run_rgb_proof_diagnostic(lambda: replace(c, acquisition_kind='replay'), premises(),
-        FixedRadialWeights(Interval.point(np.zeros((866, 32)))), ReferenceEvidenceAuditor(context()), clock=clock)
+        FixedRadialWeights(Interval.point(np.zeros((866, 32)))), ReferenceEvidenceAuditor(context()), clock=clock,
+        simulation_clock=SimulationClock('clock-A', clock))
     assert result.acquisition_kind == 'replay' and result.proof is None
     assert result.audit['consistency'] == 'consistent'
     assert_unavailable(result)
@@ -246,9 +261,66 @@ def test_mismatched_numerical_world_is_rejected_before_acquisition():
     def forbidden():
         raise AssertionError('Acquisition must not be called')
     result = run_rgb_proof_diagnostic(forbidden, replace(premises(), world_frame_id='other-world'),
-        FixedRadialWeights(Interval.point(np.zeros((866, 32)))), ReferenceEvidenceAuditor(context()))
+        FixedRadialWeights(Interval.point(np.zeros((866, 32)))), ReferenceEvidenceAuditor(context()),
+        simulation_clock=SimulationClock('clock-A', lambda: 100.))
     assert any('Numerical context differs' in issue for issue in result.issues)
     assert result.proof is None and result.audit is None
+    assert_unavailable(result)
+
+
+def test_slow_wall_work_with_zero_simulated_age_is_only_declared_fresh(monkeypatch):
+    result, _ = fake_run(monkeypatch, finish=100., wall_finish=100.060)
+    assert result.issues == ()
+    assert result.declared_simulation_age_upper_s == 0.
+    assert result.declared_simulation_freshness == 'declared_only_within_10ms'
+    assert result.elapsed_wall_s == pytest.approx(.060)
+    assert result.simulation_decision_at_s == 100. and result.wall_finished_at_s == 100.060
+    assert result.snapshot()['wall_elapsed_over_10ms'] is True
+    assert_unavailable(result)
+
+
+def test_fast_wall_work_cannot_make_a_stale_simulation_capture_fresh(monkeypatch):
+    result, _ = fake_run(monkeypatch, finish=100.011, wall_finish=100.002)
+    assert result.declared_simulation_freshness == 'expired'
+    assert result.declared_simulation_age_upper_s == pytest.approx(.011)
+    assert result.elapsed_wall_s == pytest.approx(.002)
+    assert result.snapshot()['wall_elapsed_over_10ms'] is False
+    assert 'capture_age_exceeded' in result.issues
+    assert_unavailable(result)
+
+
+@pytest.mark.parametrize('finish,passed', [(100.009, True), (float(np.nextafter(100.009, np.inf)), False)])
+def test_simulation_clock_error_counts_toward_exact_10ms_limit(monkeypatch, finish, passed):
+    result, _ = fake_run(monkeypatch, finish=finish, wall_finish=100.060, clock_error=.001)
+    assert (result.declared_simulation_freshness == 'declared_only_within_10ms') == passed
+    assert_unavailable(result)
+
+
+@pytest.mark.parametrize('finish', [99., -1., True, float('nan'), float('inf')])
+def test_bad_simulation_clock_never_falls_back_to_valid_wall_time(monkeypatch, finish):
+    result, _ = fake_run(monkeypatch, finish=finish, wall_finish=100.004)
+    assert result.declared_simulation_freshness == 'unavailable'
+    assert result.simulation_decision_at_s is None and result.declared_simulation_age_upper_s is None
+    assert result.elapsed_wall_s == pytest.approx(.004)
+    assert any('simulation' in issue for issue in result.issues)
+    assert_unavailable(result)
+
+
+@pytest.mark.parametrize('value', [-1., True, None, float('nan'), float('inf')])
+def test_invalid_simulation_clock_at_start_prevents_acquisition(monkeypatch, value):
+    result, _ = fake_run(monkeypatch, simulation_reader=lambda: value)
+    assert result.candidate is result.proof is result.audit is None
+    assert result.declared_simulation_freshness == 'unavailable'
+    assert_unavailable(result)
+
+
+def test_only_simulation_time_advancing_during_audit_expires_capture(monkeypatch):
+    result, _ = fake_run(monkeypatch, finish=100.009, audit_finish=100.011,
+                         wall_finish=100.002, wall_audit_finish=100.003)
+    assert result.audit['consistency'] == 'consistent'
+    assert 'capture_age_exceeded_after_audit' in result.issues
+    assert result.elapsed_wall_s == pytest.approx(.003)
+    assert result.declared_simulation_freshness == 'expired'
     assert_unavailable(result)
 
 
@@ -268,9 +340,12 @@ def test_renderer_acquisition_through_conditional_proof_reports_every_timed_outc
     folder = None if folder is None else Path(folder)
     if folder:
         folder.mkdir(parents=True, exist_ok=False)
-    report = dict(kind='D14-13_simulated_synchronous_rgb_proof', criteria_revision='ec710ec',
+    report = dict(kind='D14-15_simulation_age_wall_cost_rgb_proof', criteria_revision='2f237de',
         artifact_complete=False, physical_trials=0, live_exploration_attempts=0,
         operational_bounds=None, calibration_envelopes='hypothetical_unverified',
+        clock_policy='simulation_age_wall_cost_v1',
+        simulation_clock_scope='actual isolated-render data.time; no physics step inside a call',
+        audit_lifecycle_scope='one synthetic auditor per isolated call; no persistent capture-epoch attestation',
         excluded_setup=['scene/renderer construction', 'fixed coefficient preparation', 'compiler warmup'],
         timing_scope='synchronous simulated acquisition including scene update/render/readback, metadata, snapshot, extraction, model, proof, audit and final checks',
         versions=dict(python=platform.python_version(), platform=platform.platform(), numpy=np.__version__,
@@ -313,12 +388,13 @@ def test_renderer_acquisition_through_conditional_proof_reports_every_timed_outc
             sequence = 0
             latest_rgb = None
             latest_capture = None
+            simulation_clock = SimulationClock('clock-A', lambda: float(data.time))
             def acquire():
                 nonlocal sequence, latest_rgb, latest_capture
-                exposure = time.perf_counter()
+                exposure = float(data.time)
                 renderer.update_scene(data, camera='camera')
                 latest_rgb = renderer.render().copy()
-                received = time.perf_counter()
+                received = float(data.time)
                 capture = metadata(latest_rgb, exposure=exposure, received=received, sequence=sequence)
                 sequence += 1
                 latest_capture = capture
@@ -326,7 +402,8 @@ def test_renderer_acquisition_through_conditional_proof_reports_every_timed_outc
             # A separately reported first whole-path call includes initial driver/extractor work.
             mujoco.mj_forward(scene, data)
             before = time.perf_counter()
-            startup = run_rgb_proof_diagnostic(acquire, premises(), weights, ReferenceEvidenceAuditor(context()))
+            startup = run_rgb_proof_diagnostic(acquire, premises(), weights, ReferenceEvidenceAuditor(context()),
+                                               simulation_clock=simulation_clock)
             report['first_whole_path_wall_s'] = time.perf_counter() - before
             report['first_whole_path_result'] = startup.snapshot()
             save()
@@ -339,7 +416,8 @@ def test_renderer_acquisition_through_conditional_proof_reports_every_timed_outc
                 truth[:3, :3] = data.cam_xmat[0].reshape(3, 3)
                 for repetition in range(3):
                     before = time.perf_counter()
-                    result = run_rgb_proof_diagnostic(acquire, premises(), weights, ReferenceEvidenceAuditor(context()))
+                    result = run_rgb_proof_diagnostic(acquire, premises(), weights, ReferenceEvidenceAuditor(context()),
+                                                     simulation_clock=simulation_clock)
                     outer_wall = time.perf_counter() - before
                     row = dict(name=name, repetition=repetition, outer_call_wall_s=outer_wall,
                         result=result.snapshot(), scoring_translation=t, scoring_gibbs=g,
@@ -378,6 +456,10 @@ def test_renderer_acquisition_through_conditional_proof_reports_every_timed_outc
                     save()
                     assert_unavailable(result)
                     assert outer_wall >= result.elapsed_wall_s
+                    assert result.declared_simulation_age_upper_s == 0.
+                    assert result.declared_simulation_freshness == 'declared_only_within_10ms'
+                    assert result.audit['consistency'] == 'consistent'
+                    assert result.audit['integrity_checked_roles'] == ROLES
                     assert proof is not None and proof['search_complete'] and proof['radial']['input_roots'] == 4
                     assert proof['metric_status'] == 'unavailable'
                     if row['radial_premise_empirically_met']:
@@ -402,9 +484,12 @@ def test_renderer_acquisition_through_conditional_proof_reports_every_timed_outc
     report['restored_workers'] = cv2.getNumThreads()
     report['startup_workers'] = initial_workers
     report['all_9_returns_checked'] = len(report['cases']) == 9 and all(c['all_timed_results_checked'] for c in report['cases'])
-    report['over_10ms'] = sum(c['outer_call_wall_s'] > .010 for c in report['cases'])
+    report['wall_calls_over_10ms_informational'] = sum(c['outer_call_wall_s'] > .010 for c in report['cases'])
+    report['simulation_age_over_10ms'] = sum(c['result']['declared_simulation_age_upper_s'] > .010 for c in report['cases'])
+    report['capture_epoch_verified'] = False
     report['artifact_complete'] = True
     save()
     assert report['all_9_returns_checked'] and report['startup_workers'] == report['restored_workers']
     assert all(c['result']['proof'] is not None for c in report['cases'])
-    print(json.dumps({k: report[k] for k in ('over_10ms', 'all_9_returns_checked', 'first_whole_path_wall_s')}), flush=True)
+    print(json.dumps({k: report[k] for k in ('wall_calls_over_10ms_informational', 'simulation_age_over_10ms',
+                                           'all_9_returns_checked', 'first_whole_path_wall_s')}), flush=True)
