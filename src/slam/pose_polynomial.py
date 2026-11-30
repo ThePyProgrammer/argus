@@ -54,7 +54,7 @@ def _poly(value):
     return _Polynomial({ZERO: value if isinstance(value, Interval) else Interval.point(value)})
 
 
-def centered_projection_polynomial(problem, hypothesis, center, chart):
+def _projection_polynomials(problem, hypothesis, center, chart):
     variables = [_Polynomial({tuple(int(i == axis) for i in range(6)): Interval.point(1.)}) for axis in range(6)]
     x, y, z = [variables[i] + center[i] for i in (3, 4, 5)]
     xx, yy, zz = x * x, y * y, z * z
@@ -68,6 +68,11 @@ def centered_projection_polynomial(problem, hypothesis, center, chart):
     fx, fy, cx, cy = (problem.intrinsics[i] for i in range(4))
     horizontal = camera[0] * fx + camera[2] * (cx - problem.pixels[:, 0])
     vertical = camera[1] * fy + camera[2] * (cy - problem.pixels[:, 1])
+    return horizontal, vertical, camera[2]
+
+
+def centered_projection_polynomial(problem, hypothesis, center, chart):
+    horizontal, vertical, _ = _projection_polynomials(problem, hypothesis, center, chart)
     keys = sorted(set(horizontal.terms) | set(vertical.terms))
     columns = []
     n = len(problem.pixels.lo)
