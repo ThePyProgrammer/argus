@@ -1465,8 +1465,8 @@ November29,2026. Continue from clean `9fafcb165efb7f39bdc3b5f2bd8f33379012d355`,
 4. Freeze paired runtime/accuracy equivalence, exact arithmetic/feasible-witness tests and reserved inputs before optimized evaluation. Preserve failures and compile/cache/setup costs separately. Report all end-to-end exclusions. A finite warm benchmark is not a hard deadline or source attestation.
 5. Commit small changes; run meaningful focused regressions and publish/read back verified partial #14/#12/#9 evidence, keeping all original bodies/checklists/open states/dependencies. No live all-stop attempt is needed for this numerical performance question.
 
-- [ ] Profile the complete existing proof and identify measured costs.
-- [ ] Freeze and implement justified opt-in acceleration; verify enclosure and refusal behavior.
+- [x] Profile the complete existing proof and identify measured costs.
+- [x] Freeze and implement justified opt-in acceleration; verify enclosure and refusal behavior.
 - [ ] Report paired accuracy/runtime, all failures, independent-input blockers and verified publication.
 
 ### Measured profile and frozen optional compiled path
@@ -1504,3 +1504,98 @@ Freeze a final dot representation change before new timings: enclose each input 
 The center/radius implementation passes the259-test selected regression (3 unchanged exhaustive fixtures deselected) in227.80 s, including all13 native tests, but its110 native timings worsen to8.222–18.989 ms, median14.88455 ms,109/110 above10 ms. Preserve `proof-performance-test-02` and `proof-performance-regression-tests-02.log`; do not select the earlier faster median as the final result.
 
 Before final layout outcomes, keep the same representation/allowance and process independent output columns in the inner loop, with each column's sum still in the identical input-index order. SIMD across different outputs is permitted; reassociating any reduction or enabling fast math is not. Give exact point intervals their mathematically exact zero radius instead of padding a known zero difference into an artificial subnormal; non-point intervals keep the same outward conversion. This avoids unnecessary work and may improve throughput, but must be measured. Repeat all13 native tests and the full paired11-case/55+110 timings on the final kernel; retain the259-test regression as evidence for unchanged surrounding code, not a new cold/deadline guarantee. No input/model/target/source-trust requirement changes.
+
+## D14-12 results: optional compiled proof fits the measured warm budget (November 29, 2026)
+
+**Partial #14/#12 computation work; operational evidence stays unavailable.** Final implementation is local `6e5edf35a31bebf06df211cfbaffcee896b6e5ee`; strengthened validation is local `26eaeda4e924e33b647f847f46e88d2fcc1434b0` (both unpushed). In the final paired run, all **110 timed compiled calls return verified successful conditional bounds in 3.724–6.618 ms**, median **3.873 ms**, with **0/110 above the unchanged 10 ms proof-call screen**. The same eleven inputs take **195.580–283.842 ms** through the Python reference, median **217.767 ms**: a **56.22x observed median ratio** in this run. All eleven cases still meet 2 mm /0.5 mrad under the unchanged hypothetical input/domain premises. This is neither independent calibration nor a hard or sensor-to-decision deadline guarantee.
+
+### Explain it to me like I'm 10: before and after
+
+The earlier calculation spent most of its time repeatedly creating tiny Python objects. The optional version runs the same full camera equations in compiled loops. It still leaves room for numerical rounding mistakes, keeps all supplied possible rooms and refuses unsupported arithmetic. We checked every timed answer, not only how quickly the function returned. This makes the calculation much faster, but it cannot prove that the real camera ruler, survey, picture time or list of possible locations is trustworthy.
+
+**How this helps the parent issue (like I'm 10):** [#12](https://github.com/ThePyProgrammer/argus/issues/12) needs useful error evidence before navigation can use it. This removes much of the calculation cost for one conditional reference design. #14 still must justify the actual input bounds and complete pose/association domain; #12 still needs a timely complete source/provider and disagreement with the current estimate; #13 owns old maps/body/future motion and #9 owns useful-navigation integration.
+
+| Ordered event | Before (`9fafcb1`) | After (`26eaeda`, actual synthetic validation) |
+| --- | --- | --- |
+| 1. Evaluate interval equations | Python object creation, broadcasting and validation dominate | **Strict optional nopython CPU loops evaluate the shared complete cubic arithmetic tape and full analytic Jacobian** |
+| 2. Bound arithmetic error | Outward rounding on every elementary object operation | **Outward scalar primitives plus an explicitly derived roundoff/underflow allowance for fixed-coefficient dots; unsupported arithmetic refuses** |
+| 3. Cover the supplied domain | All four supplied roots, eight contraction passes, 37 monomials and angular/translation covers | Same coverage and controls; **no hypotheses, directions or polynomial terms removed** |
+| 4. Score warm proof cost | Hundreds of milliseconds per successful proof | **3.724–6.618 ms in all 110 final checked calls; each result matches the corresponding reference and accuracy targets** |
+| 5. Initialize | Cached coefficient preparation already costs seconds | **Fully cold final compiler/proof call costs 49.897 s; preparation and warm-up are explicitly outside the warm benchmark** |
+| 6. Authorize motion/maps | Metric unavailable, seed uncertified, permanent rank-loss protection | Unchanged; **even a fast successful conditional proof is rejected by the production consumer** |
+
+### How the current system works and code changes (TL;DR)
+
+The bridge, nominal FOV/mount configuration, simulator-assisted seed, depth ICP, unavailable provider, map/rank gate, exploration/controller and clearance margins are unchanged. The new solver is standalone, opt-in and unregistered. Ordinary application imports/defaults do not require the optional compiler. No truth, fitness, residual or existing map supplies a proof input.
+
+Small local implementation commits, unpushed; no public implementation URLs are claimed:
+
+- `66b4778`: `pose_polynomial.py::_projection_polynomials()` shares the reference expression with new `interval_tape.py`. The tape contains scalar inputs/constants, addition, exact negation and multiplication. It captures all 37 coefficients, checks all four charts against the reference and caches expression structure only, never prior pose bounds.
+- `9a10df3`: optional `proof` extra in `pyproject.toml` and matching `uv.lock`. Only Numba 0.68.1 and llvmlite 0.50.0 are added; no existing lockfile version changes. Installed NumPy remains 2.4.3. `uv lock --check --offline` passes. The initial `uv` PATH lookup failed; the existing `C:/Users/pgupta453/.local/bin/uv.exe` completed the workspace-environment installation; no new standalone installer or system compiler was introduced.
+- `6e5edf3`: `_compiled_interval_kernels.py` implements strict binary64 primitives, analytic polynomial/Jacobian/depth calculations, joint support, complete cubic coefficients and all root/cover calculations with `fastmath=False`. Approximate inverses select finite coefficients only; every equation residual is enclosed. No unchecked BLAS supplies a pruning or radius bound. Adjacent-float bit operations match NumPy on signed zero, subnormals, finite extremes, infinities and 1,024 random patterns.
+- `6e5edf3`: `compiled_radial.py::solve_compiled_radial_pose()` validates typed input/weights, checks nearest-even/gradual-underflow readiness, processes every supplied root, computes the full proof and constructs explicitly conditional results. Missing compiler, unsupported layout, arithmetic/compilation failure or invalid readiness returns unavailable with no affirmative partial outer set. Fixed cover/tape structure may be cached; frame-dependent proof values are recomputed.
+- `26eaeda`: `test_compiled_radial.py` verifies exact Fraction primitives/dots, shared coefficients and Jacobians, all eleven paired cases, 64 simultaneous common calibration/survey/pose/pixel perturbations, repeated rooms, full rotations, weak endpoints, zero-radius/contact/diagonal exclusion, overflow, changed/zero weights, missing compiler/readiness and successful-result consumer refusal. Every one of the final 55 reference and 110 native timed returns is checked outside its timing interval for matching successful status, hull and radii.
+
+The reference Python solver remains available. The optional test module skips when its declared extra is absent; absence is not reported as a successful native test. [Numba's performance documentation](https://numba.readthedocs.io/en/stable/user/performance-tips.html) describes nopython and fast-math behavior. Independent compiler/kernel/platform review remains a missing premise; this work does not certify the compiler from tests.
+
+### Numerical argument and preserved refusals
+
+For finite binary64 nearest-even operations with gradual underflow, use epsilon = 2^-52 and eta = 2^-1074. A rounded operation's error is at most `epsilon*abs(computed)+eta`. For dot products, a rounded absolute-product accumulator A bounds each rounded partial sum by monotonicity. The documented larger allowance `(2*n+4)*epsilon*A + (4*n+4)*eta`, computed outward for 1 <= n <= 1,000,000, covers products, additions and underflow. Nonfinite inputs, accumulators or allowances refuse. This is an analytical arithmetic allowance, not a covariance, fitted maximum or probability statement.
+
+The final dot uses an outward midpoint/radius enclosure of each interval. It applies the allowance separately to the center sum and nonnegative radius sum, then returns outward center +/- total radius/error. Exact point intervals have zero input radius. Independent output columns may use SIMD, but each reduction remains in input order; no fast math, parallel reduction or omitted term is introduced. Complete polynomial, calibration/survey and equation-coefficient residuals remain enclosed. Runtime readiness checks distinguish nearest-even from directed/toward-zero rounding and reject flushed subnormals.
+
+Both room hypotheses survive, full-rotation domains remain too wide, weak Z/optical-axis endpoints are retained, and inconsistent image/behind-camera cases do not become zero error certificates. All numerical faults and missing optional code remain explicit unavailable behavior. Metric fields are null even for successful accuracy/timing records. The conservative outer-set proof still does not establish pose existence, physical domain completeness or input truth.
+
+### Validation and completion evidence
+
+The surrounding selected regression passes **259 tests, 3 unchanged expensive exhaustive fixtures deselected, in 227.80 s** before the final private-kernel layout change. All surrounding implementation remains unchanged afterward. The final native path is revalidated with **13 passing tests in 81.09 s**, then its strengthened every-timed-return validation passes **13 tests in 26.83 s**; these are rechecks of the same 13 unique tests, not 285 independent tests. Numerical dot changes were independently checked against Fraction arithmetic and the reference interval result, including cancellation, signed values, subnormals, a 37-term underflow example, malformed inputs and overflow.
+
+The final paired inputs are the nine D14-11 development cases plus I/J reserved before native outcomes. All eleven scoring poses remain inside the native outer set and joint balls. Conditional bounds span **1.953632–1.954762 mm translation /0.498796–0.499121 mrad attitude**. Maximum native/reference differences are **5.482e-16 m** in translation radius, **1.715e-16 rad** in angular radius and **7.289e-16** across hull coordinates, within the frozen 1e-9 diagnostic equivalence screen. That tolerance is not used to prune or authorize anything. Every timed result in the final validation agrees exactly with its own untimed same-implementation result.
+
+All inputs retain the original 0.10 px radial upper radius, +/-0.0001 px focal/principal envelopes, +/-1 micrometre survey and supplied +/-1 cm translation /Gibbs +/-0.0025 roots in all four charts. The eleven cases share one authored scene and preparation; they are not independent physical calibration trials. I/J are reserved for this software change only. Complete inputs, both implementations' snapshots and all final 165 timing values are recorded; scoring truth only constructs/checks fixture observations, never enters a solver or centers its domains.
+
+| Final paired case | Native median (ms) | Native maximum (ms) | Native >10 ms |
+| --- | ---: | ---: | ---: |
+| Origin | 3.929 | 4.340 | 0/10 |
+| A | 4.741 | 5.560 | 0/10 |
+| B | 4.552 | 5.270 | 0/10 |
+| C | 3.971 | 5.074 | 0/10 |
+| D | 3.770 | 3.915 | 0/10 |
+| E | 3.918 | 5.485 | 0/10 |
+| F | 3.873 | 4.882 | 0/10 |
+| G | 3.744 | 4.343 | 0/10 |
+| H | 4.121 | 6.618 | 0/10 |
+| Newly reserved I | 3.767 | 3.855 | 0/10 |
+| Newly reserved J | 3.836 | 4.269 | 0/10 |
+| All native calls | **3.873 overall median** | **6.618 overall maximum** | **0/110** |
+
+The paired Python reference has median 217.767 ms (range 195.580–283.842 ms, 55 calls). All calls include argument/array packing, every root/pass, actual input coefficients, joint support, scalar error bounds and result construction. Fixture/model construction, coefficient preparation, compiler/cache setup and benchmark assertions/JSON writing are outside the measured interval. Assertions are performed afterward; a fast failure cannot count as a successful proof. The earlier layout run (`proof-performance-test-03`) records 3.703–8.387 ms with per-pose accuracy checks; the final `test-04` adds every-call verification and is the primary dataset.
+
+Final fully fresh-cache/lazy-compiler-import call: **49.896705 s**, bounded conditional result. Its ten following diagnostic calls cost 3.764–4.608 ms. In the primary paired process, coefficient preparation costs **7.141215 s** and the first cache-loading complete call costs **88.120 ms**, after scalar unit signatures may already be populated. Neither startup path satisfies 10 ms. Future use must initialize before acquisition and still check actual capture-to-decision age. Warm call times are finite observations, not a hard deadline; acquisition/exposure, RGB extraction, transport, model/audit/provider creation and map/motion work remain excluded.
+
+Runtime: Python 3.12.16, NumPy 2.4.3, Numba 0.68.1, llvmlite 0.50.0, Windows 11, `OMP_NUM_THREADS=1`, inherited BLAS/MKL settings 2. No global worker policy changes. No bound is claimed for other platforms, cold starts, adverse scheduling or a complete sensor-to-decision chain. The earlier RGB extractor already had deadline misses; these proof-only timings cannot resolve its acquisition cost.
+
+### Failed development attempts remain evidence
+
+| Preserved variant | Accuracy/numerical result | Timing/completion limitation |
+| --- | --- | --- |
+| First scalar native unit run | 7 passed | 130.75 s including compilation; tuple-helper inlining reduced afterward |
+| First full native fresh cache | Conditional bounds pass | 76.748 s startup; all 10 warm calls 15.473–18.968 ms |
+| Hoisted finite checks | 8 selected checks pass | 71.351 s startup; all 10 warm calls 12.566–16.734 ms |
+| Guarded endpoint dots | 13 native tests pass | 20/110 misses; median 8.645 ms; cannot declare success from its median |
+| Initial center/radius layout | Full 259-test regression passes | 109/110 misses; median 14.885 ms, worse than previous variant |
+| Guarded-dot starred argument | Compilation failure retained | Numba unsupported-call syntax fixed without changing arithmetic; failing log retained |
+
+Intermediate benchmark kernels were uncommitted development variants; their recorded algorithms, criteria, inputs, results and logs are preserved, but they are not presented as the final validated source revision. The final committed source and artifact hashes are in `proof-performance-verification-final.json`. No failed timing is removed or replaced by the best historical sample.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `proof-performance-profile-01/` (profile and JSON), both native unit logs, `proof-performance-cold-01/02.json` and logs, native-stage diagnostics, all three dot-test logs, `proof-performance-test-01/02/03/04/` reports and associated test/regression logs, `proof-performance-final-cold.json`/log, `proof-performance-inputs.json`, and both performance-verification JSONs. Final verification includes source/report hashes, every-timed-result checks, protected production-source hashes and a lockfile comparison showing only two added packages. No public artifact URLs are invented.
+
+### Design decision D14-12 and remaining work
+
+**Keep the compiled proof opt-in and retain the operational stop.** The finite warm proof-call screen is now supported for the tested model/cases. The whole source's trust and capture-to-decision deadline remain unestablished. There are zero physical trials, new renders and live exploration attempts; no exploration video is required or missing. Source/seed/rank/map/obstacle/margin behavior is unchanged.
+
+1. [#14](https://github.com/ThePyProgrammer/argus/issues/14) still needs independently justified camera/depth/ray/intrinsic/mount/survey envelopes, complete physical pose/association domains and trusted capture/exposure/clock evidence. The tighter numerical proof does not supply these sources. Nominal model values, finite rendered maxima, hashes, metadata and an uncertified seed cannot certify them.
+2. [#12](https://github.com/ThePyProgrammer/argus/issues/12) still owns real provider delivery, runtime validity and actual-estimate/reference disagreement. Freeze and evaluate the complete acquisition-to-decision path once genuine evidence exists; proof-only warm calls leave no justified allowance for omitted stages. Reject stale or unsupported evidence rather than reuse a previous bound.
+3. [#13](https://github.com/ThePyProgrammer/argus/issues/13) retains historical maps/body/future motion; [#9](https://github.com/ThePyProgrammer/argus/issues/9) retains useful nonzero navigation under the unchanged deterministic policy; [#11](https://github.com/ThePyProgrammer/argus/issues/11) retains broader evaluation. No positive production certificate, sensor/backend selection, seed certification, rank weakening, obstacle deletion or margin reduction is adopted.
+
+Original #14 criteria remain 2 checked /4 unchecked: inventory and proposal freeze remain complete; genuine artifacts, real fault/domain evidence, physical calibration/end-to-end timing and operational delivery remain incomplete or partial. Keep #9/#12/#13/#14 open and native dependencies unchanged.
