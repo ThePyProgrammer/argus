@@ -1782,3 +1782,85 @@ Starting `37d9bc407d26e3a3e73dc60375ec4b85a20bae46` verified before editing; req
 ### D14-16 actual-config supplement, frozen before its numerical evaluation
 
 Static compilation of the existing three benchmark scenes at development seed 101 (no physics/renderer/episode) finds extent 8, near `0.00800000037997961 m`, far `80 m`, 70-degree cameras and 320x240 SLAM intrinsics. This is provenance, not a passing calibration trial. The original numerical grid above remains unchanged. Add **six separately labelled development calculations**, using these actual clips with the same delta={0,2^-24,2^-20} at [.2,3.5] and [.2,10] m, and independently check their exact interior/endpoint conversions before interpreting the new results. Retain <=1 mm as a necessary screen. The longer calculation describes the current 10 m upper cutoff only; it does not authorize expanding D14-1's restricted domain, change production filters, cover depths below .2 m, prove sample/ray-domain coverage or supply a GPU error premise. Record nominal viewport ray norms as configuration diagnostics rather than assuming the full viewport satisfies the original ray-norm<=1.4 restriction. No threshold is fitted to these inspected clips or earlier numerical outcomes.
+
+## D14-16 results: conditional CPU depth and ideal frustum bounds (November 29, 2026)
+
+**A checkable subcomponent derivation is implemented; total sensor evidence remains unavailable.** Frozen criteria are `2f5384b` and actual-config supplement `6cad4f1`; implementation/test revision is local, unpushed `440a3cc`. Exact rational arithmetic bounds coefficient mismatch, CPU inverse-depth arithmetic and final float32 rounding conditional on an explicit bound for the upstream normalized depth-buffer error. A separate calculation bounds nominal-K versus ideal-frustum rays. Missing upstream error evidence returns unavailable with no total numerical depth bound; no caller assumption becomes a certificate.
+
+### Explain it to me like I'm 10: before and after
+
+The simulated camera first draws a depth-buffer number, then converts it to metres. We have now bounded what that last conversion can do under a stated limit on the earlier number's error. We also checked the ideal camera rays against the configured focal length. We have not proved how accurate the graphics card's drawing is or which surface a pixel represents. A small conversion error cannot repair an incorrectly drawn or associated measurement.
+
+| Ordered event | Before (`37d9bc4`) | After (`440a3cc`, actual execution) |
+| --- | --- | --- |
+| 1. Identify implementation | Nominal parameters and inspected Python conversion | **Installed Python source matches six Git-verified upstream source blobs; source/binary hashes pinned** |
+| 2. Account for depth arithmetic | Finite rendered plane checks | **Uniform exact-rational conversion budget** with an explicit upstream-error premise and IEEE rounding allowances |
+| 3. Interpret missing upstream bound | Missing sensor evidence | **Explicit unavailable/no numerical total** rather than an assumed zero raw error |
+| 4. Account for rays | Nominal FOV formula | **Actual supplied float32 frustum fields**, viewport arithmetic and convex corner bound for ideal rays |
+| 5. Check domain | Restricted analytical targets versus broad runtime filters | **Actual clips and range/ray-domain gaps recorded**, with failed screens retained |
+| 6. Admit evidence | Unavailable; uncertified seed and permanent rank loss | Same null operational bounds, production behavior, obstacles, margins and clock policy |
+
+### Source trace and scope
+
+The installed MuJoCo 3.6.0 `rendering/classic/renderer.py` is byte-identical to the pinned source; its SHA256 is `c2b792bec4e0072cced1f402fdda10f46f49a4c0dbf524f0f162ca47692321bc`. Six source files were verified against Git tree `3cada28be775682d226d5cfcb5a12e0def56e6a5`. The local manifest also hashes `mujoco.dll` and `_render` binding; those hashes do not prove the binaries were built from these sources. Unsupported installed Python source/version fails the provenance test explicitly.
+
+The Python renderer requests reversed-Z readback, computes C/D using ordered float32 expressions, converts raw32 to float64, evaluates `D/(raw64+C)` and casts back to float32. [Pinned Python renderer](https://github.com/google-deepmind/mujoco/blob/3.6.0/python/mujoco/rendering/classic/renderer.py).
+
+The C++ path selects depth32F or depth24 depending on GL support and resolves multisampled depth before readback. Actual GPU matrix, interpolation, visibility/surface, sample position, resolve and driver errors are not bounded by merely observing a float32 output array. This report does not inspect a current GL capability/buffer-format snapshot or prove either active path's full error. [Framebuffer creation](https://github.com/google-deepmind/mujoco/blob/3.6.0/src/render/classic/render_context.c), [readback/resolve](https://github.com/google-deepmind/mujoco/blob/3.6.0/src/render/classic/render_gl2.c).
+
+`mjv_cameraFrustum()`/`mjv_updateCamera()` construct float32 frustum/camera fields; camera position/direction and geometry conversions also require a world-magnitude/modelview error domain. The mono renderer averages camera fields and forms a float32 viewport halfwidth before `glFrustum()`. Our ray function uses supplied frustum bits only; it takes no world/camera pose and makes no GPU or intended-camera-frame guarantee. [Camera/frustum construction](https://github.com/google-deepmind/mujoco/blob/3.6.0/src/engine/engine_vis_visualize.c), [projection setup](https://github.com/google-deepmind/mujoco/blob/3.6.0/src/render/classic/render_gl3.c).
+
+Argus `clean_metric_depth()` invalidates missing/far/out-of-range samples without a second inverse conversion. SLAM admits positive depth through 10 m; its float32 depth reaches Open3D's float-depth branch, where metres are preserved and integer pixel coordinates are unprojected. The active cloud convention then flips Y/Z. A regression independently checks these units and axes. [Open3D v0.19.0 implementation](https://github.com/isl-org/Open3D/blob/v0.19.0/cpp/open3d/geometry/PointCloudFactory.cpp). This unprojection consistency check is not a point/surface-association certificate.
+
+### Code changes (TL;DR) and analytical argument
+
+`src/slam/simulator_sensor_bounds.py` adds unregistered `depth_conversion_budget()`, `ideal_frustum_ray_budget()` and a typed `SensorSourceBudget`. All operational metric fields are fixed unavailable/null. The depth calculation uses exact `Fraction` arithmetic and upward conversion of final bounds; malformed/nonfinite/boolean inputs, unsupported coefficient arithmetic, a denominator reaching zero and potential output overflow fail unavailable/invalid. Subnormals are included under the stated nearest-rounding/gradual-underflow premise, not silently discarded.
+
+Let n/f be the effective float32 clips, C0=n/(f-n), D0=fn/(f-n), and C/D the actual inspected float32 coefficient bits. For ideal depth z in [a,b], assume `raw32=D0/z-C0+e`, `|e|<=delta`. Delta must cover the **entire** upstream error, including correlations with the conversion coefficients; it is not inferred from the data type, finite maxima or independence assumptions. Define:
+
+```text
+s_min = D0/b - |C-C0| - delta > 0
+E_model = (|D-D0| + b*(|C-C0| + delta)) / s_min
+B = D/s_min
+k = u64 + eta64/s_min < 1
+E64 = B*(k + u64)/(1-k) + eta64
+E32 = u32*(B + E64) + eta32
+|reported_depth - z| <= E_model + E64 + E32
+```
+
+Here u64=2^-53, u32=2^-24, eta64=2^-1074 and eta32=2^-149; the full minimum subnormal allowance is conservative. The first inequality follows directly by subtracting `z` from `D/(raw32+C)`. The remaining terms cover the float64 denominator sum/division and float32 cast without overflow. Exact endpoint/Fraction tests verify jointly adverse errors; no observed maximum supplies this formula.
+
+For rays, the ideal frustum gives affine axial rays at integer pixel centers after the image Y flip. Their difference from nominal-K rays is affine in pixel coordinates. The Euclidean norm is convex, so its maximum over the rectangular image domain is bounded by its four corners. Each squared discrepancy is exact rational; the returned float radius is checked against it by exact squared comparison. This is an **ideal mapping discrepancy only**, excluding GPU projection, actual subpixel samples, modelview/camera-frame errors, distortion, landmark decoding and extractor errors.
+
+### Frozen numerical outcomes and domain gaps
+
+All entries below are sufficient conditional budget results in millimetres; none is a measured/certified sensor error. Failure of a conservative budget screen does not prove that every method or coupled error model must fail.
+
+| Near/far clips (m), z in [.2,3.5] m | delta=0 ideal premise | delta=2^-24 premise | delta=2^-20 premise |
+| --- | ---: | ---: | ---: |
+| .01 /10 | 0.000965 | 0.073910 | **1.168438, misses 1 mm** |
+| .1 /20 | 0.002999 | 0.010264 | 0.119244 |
+| .005 /50 | 0.016414 | 0.162439 | **2.354265, misses 1 mm** |
+
+Static compilation of branching corridor, cluttered room and connected rooms at development seed 101 identifies the actual benchmark profile: extent 8, model-product near **0.00800000037997961 m**, far **80 m**, 70-degree cameras and 320x240 SLAM intrinsics. Its separately frozen calculations are:
+
+| Actual clips, diagnostic axial domain | delta=0 ideal premise (mm) | delta=2^-24 premise (mm) | delta=2^-20 premise (mm) |
+| --- | ---: | ---: | ---: |
+| [.2,3.5] m | 0.101934 | 0.193202 | **1.562796, misses** |
+| [.2,10] m | 0.829064 | **1.574226, misses** | **12.765003, misses** |
+
+Thus the same hypothetical raw requirement that fits the restricted 3.5 m budget does **not** pass this sufficient 1 mm budget at the current 10 m upper cutoff. Delta=0 means a hypothetical ideal readback, not a claim that GPU error vanishes. The formula retains coefficient mismatch; it does not assume GPU/CPU errors cancel or average away. These are development calculations selected/frozen after static configuration inspection, not reserved trials or justification to reduce near/far/range values.
+
+The intended 70-degree ideal-frustum ray discrepancies are **5.816516e-8, 5.916607e-8, 5.890414e-8 and 5.905809e-8** at 64x48, 65x49, 320x240 and 1920x1440. These fit the necessary 0.0002 ideal-ray screen, but exclude all upstream/frame/sample errors. A 63-degree frustum interpreted as 70 degrees yields **0.145168**, failing that screen; asymmetric input is retained as a discrepancy and unsupported orthographic/stereo domains are refused, not silently corrected.
+
+The nominal full 320x240 viewport has maximum axial-ray norm **1.533754**, above D14-1's <=1.4 restricted-domain assumption. Runtime also admits depths below .2 m and through 10 m, whereas the original analytical domain was .2–3.5 m. No proof or filter currently binds runtime points to that smaller range/ray domain. Neither budget can become a whole-provider bound without covering or explicitly rejecting the remaining inputs. Production ranges/FOV/obstacles/margins are unchanged.
+
+### Validation and remaining work
+
+Final selection: **279 passed, 1 unchanged full RGB acquisition campaign deselected, in 5.57 s**. It includes 43 new source-budget tests plus existing dual-clock, metadata, provider, permanent-rank-loss, metric-depth, camera calibration/mount and navigation consumer tests. Independent tests exercise exact Fraction ideal ratios and adverse errors at 33 interior/endpoints, run the actual pinned Python conversion with only GPU/readback calls mocked, verify subnormal/singular/overflow/invalid refusal, check independent frustum-ray grids and refuse these subcomponent outputs at the navigation consumer. Source tests require no GPU rendering. The surrounding existing oblique-plane regression performs three isolated unit renders; no exploration episode is run and no video is required/missing.
+
+Earlier logs remain: initial 36 tests pass in 2.41 s; a command mistakenly referenced nonexistent `test_depth.py` and ran zero tests, then was corrected to `test_metric_depth.py`; the first broader selection passed 273 tests in 5.02 s before the six actual-clip tests were added. Counts are repeated/development checks, not independent calibration trials; no failed numerical result or threshold was hidden.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: `sensor-source-provenance-01/` (six Apache-licensed MuJoCo source snapshots, MIT Open3D reference and hash manifest), `sensor-source-test-01/03/04/` reports, all four test/collection logs, `sensor-source-runtime-inventory.json`, `sensor-source-issues-before.json` and `sensor-source-verification.json`. Final report records nine original plus six actual-clip development budgets and five ray cases, retaining all misses and unavailable fields. Source/protected-code/artifact hashes and version match are verified. No GPU capabilities, full raster/readback error, physical calibration trials or source-binary build equivalence are claimed.
+
+**Decision:** retain these derivations as diagnostic subcomponents. Next #14 work must justify the raw buffer's total error and image/sample/modelview domain or construct a supported alternative source; runtime calibration/domain identity must bind the exact numerical premises. Enforced capture/epoch/byte binding remains separate and missing. The existing 0.513–0.552 mrad measured-pixel pose regions still miss 0.5 mrad; this sensor decomposition does not resolve that limit. #12 provider delivery and #13 historical map/body/future-motion requirements remain open. Truth stays scoring-only, the seed remains uncertified, and #14's original checklist stays 2 checked /4 unchecked. No issue is completed by these conditional subcomponent bounds.

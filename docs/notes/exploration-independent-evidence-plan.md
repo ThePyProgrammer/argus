@@ -29,6 +29,8 @@ Source acquisition: [D14-14 simulator-only intake specification](#d14-14-simulat
 
 Current approved clock contract: [D14-15](#d14-15-approved-simulation-age-and-separate-wall-cost) applies the 10 ms limit to simulation-world observation age, including declared clock uncertainty, and reports wall-clock cost separately. The user explicitly approved this recommendation after the D14-14 proposal. The v2 diagnostic requires a matching simulation-clock reader and retains null operational bounds. Historical wall-time failures above remain historical; source/capture/domain and attitude requirements are unchanged.
 
+Sensor-source derivation: [D14-16 conditional depth/frustum budgets](exploration-independent-evidence-design.md#d14-16-results-conditional-cpu-depth-and-ideal-frustum-bounds-november-29-2026) pins the installed renderer and derives conversion bounds without fitting observed errors. All 279 selected tests pass (one unchanged RGB campaign deselected). Missing GPU/modelview/raster/resolve/readback evidence still prevents a total sensor bound. At actual benchmark clips, a hypothetical raw error of 2^-24 fits the restricted 3.5 m budget but misses the 1 mm screen at 10 m; the whole viewport also exceeds D14-1's nominal ray-norm<=1.4 restriction. No production filters or source bounds change.
+
 Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
 approval. Native child of #12 and blocking dependency of #12; relationships
 and open issue states verified after publication. No implementation scope or
