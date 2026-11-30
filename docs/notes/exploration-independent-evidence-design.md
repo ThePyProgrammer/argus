@@ -2091,3 +2091,77 @@ Before evaluation, fix the exact oracle grid: each slope axis uses one of `[-1/2
 Current `ExplorationLoop.planning_grid()` / `occupancy_grid.project_voxels_to_2d()` label planning free space from observed floor and estimated trajectories, not from this proposed axial-ray prefix. Complete nearer-occupancy cover is a premise of this **first-surface/free-prefix method**, not a newly imposed universal requirement for a returned-point error bound. #13 still owns the actual map/free-space semantics. A proof that a returned point is near some real surface may avoid determining the nominal center ray's first surface; it still needs a source-to-surface/ray/frame error argument. Do not force an independent complete-map oracle into #14 merely because this optional method uses one.
 
 Before calculating the following reused-fixture result, freeze a limited contrast: retain the existing archived measured z, exact nominal q and authored4 m background; construct candidate wall point `4*q` and reconstructed point `z_hat*q` in each world. Independently check exact squared distance `(4-z_hat)^2 * (qx^2+qy^2+1)`, outward norm radius and the original1 mm screen. Both points lying on/near the authored background are a diagnostic existential surface witness only, even if that wall is hidden along the nominal center ray. This is not source attestation, a new reserved case, a claim of empty foreground, or proof of actual GPU sampling/geometry accuracy. No new parameter, target or geometry tuning follows from this additional scoring.
+
+## D14-19 results: conditional visibility unions and the point/free-space distinction
+
+November 30, 2026. Criteria `099f372` / exact grid `4a0581a`; additional reused-point scoring criteria `7067171`. Mathematical implementation `79fcf7a`, final test/metadata revision `737f9d27ae4961027ad3247c0093bb8e780c5d02`. All commits remain local/unpushed. This is a conditional subcomponent and a narrower source-design decision, not delivery of an operational evidence provider.
+
+### Explain it to me like I'm 10: before and after
+
+Two different questions need different evidence. "Is this measured point close to a real wall?" can be true even when "Is everything before that wall clear?" is false. A box might sit in front of the wall. The new calculation keeps all possible first surfaces instead of picking the wall just because the returned number is near 4 m. It also shows why demanding a complete independent map for every point-error proof would be unnecessarily strong.
+
+| Ordered event | Before `b2c7999` | After `737f9d2` (actual analytical execution, conditional premises) |
+| --- | --- | --- |
+| 1. State visibility inputs | Source-edge ambiguity documented | **Exact ray rectangle and outer/inner occupancy enclosures with explicit complete-cover premise** |
+| 2. Resolve edge alternatives | No joint outer-set calculation | **Retain foreground near 2 m and background 4 m as separate branches** |
+| 3. Claim clear space | No proposed prefix proof | **Open prefix only below earliest possible occupancy; missing cover => no claim** |
+| 4. Interpret large center-depth error | Already distinguished from every point-error model | **Exact reused-fixture contrast: about 0.119211 mm to a candidate wall point in both worlds** |
+| 5. Apply to production | Bounds unavailable | Still unavailable; **no renderer/source/geometry premise is attested** |
+
+### Code changes (TL;DR) and mathematical justification
+
+`src/slam/visibility_enclosure.py` (`79fcf7a`) adds immutable rational `OccupancyEnvelope` and `VisibilityEnclosure` records plus `joint_visibility_enclosure()`. Rays are `(qx*z,qy*z,z)` in a fixed optical frame, with positive axial depth. Each hypothetical closed occupied set lies inside its outer box and contains its optional inner box. These are input assumptions, not learned/certified scene geometry. Coordinate intervals are exact rationals; malformed/nonboolean/invalid domains fail closed. Missing complete cover returns unavailable with no finite first-depth or clear-prefix result. Even explicit assumed cover keeps `complete_cover_verified=False`, metric status unavailable and pose/point bounds null.
+
+For a possible x intersection at depth z, exact constraints are `qlo*z <= xmax` and `qhi*z >= xmin`. For all rays to lie in an inner x interval at a common depth, require `qlo*z >= xmin` and `qhi*z <= xmax`; use the analogous y constraints and intersect the z slab. Each is a linear inequality over z. Every actual first hit must belong to an outer box. A depth occupied inside an inner box for every ray caps every first hit. Therefore the union of all outer-hit depth intervals up to that cap encloses every first depth; retain every disjoint branch. The product of this union with the ray rectangle relaxes correlations safely; it is not the exact joint feasible set or a surface-identity solver.
+
+Only the open axial prefix below the earliest possible occupied depth is conditionally clear across all rays. Report its length rounded down, depth interval endpoints outward, and preserve exact rational strings. No inner witness means a hit is not guaranteed by this sufficient method; it does not prove there exists a miss. Multiple inner boxes can collectively cover rays without an individually sufficient witness. The result is deliberately conservative and incomplete. Axial depth is not a body clearance, Euclidean path length, complete stopping volume or map-history certificate.
+
+Representative actual added expression, abridged excerpt (validation/constraints omitted):
+
+```python
+intervals = _union((lo, min(hi, cap if cap is not None else limit))
+                   for lo, hi in possible if cap is None or lo <= cap)
+```
+
+`tests/slam/test_visibility_enclosure.py` (`79fcf7a`, contrast `737f9d2`) covers optional hidden foreground, stable foreground, definite misses, uncertain depth/inner support, collective coverage, no hit, signed/zero slopes, grazing and adjacent binary64 endpoints, exact rounding, malformed input, consumer refusal and archived geometry. Tests use an independent per-world exact ray/box slab oracle. No simulator pose or model state enters the new calculation; archived authored geometry is scoring-only.
+
+### Quantitative results and limits of each claim
+
+In the optional-foreground fixture, the exact first-depth union is `{2 m,4 m}`, with a conditional open clear prefix below 2 m. A fixed foreground covering every ray reduces the union to `{2 m}`. Without assumed complete cover, every first-depth/free-prefix field is absent, regardless of which known objects were supplied. A smooth 4 m wall point alone does not exclude the 2 m branch.
+
+For the unchanged D14-18 authored pair, the envelope's outward binary64 first-depth union is `[1.9999999999999998,2.000000009975492] m UNION {4 m}`. Exact independent first hits are `2305843009213693825/1152921504606846976 m` and 4 m; both remain enclosed. The reported conditional open prefix is below `1.9999999999999998 m`, with guaranteed hit by 4 m under the fixture premises. The hull/intersection encloses the two authored boxes only, not actual GPU draw/transform uncertainty or a production scene. All original archive digests/images are unchanged.
+
+A single scalar depth radius spanning those two worlds in the common hypothetical envelope must be at least `2305843009213694079/2305843009213693952 m` (approximately 1 m), far above 1 mm. This is not an impossibility for an estimator allowed to distinguish their different full authored configurations.
+
+The independently frozen contrast scores each archived reconstruction against the authored wall point `4*q`, not the nominal ray's first surface. Both exact squared-distance calculations yield outward radius **0.00011921030425468649 m (0.1192103 mm)**, below 1 mm, despite one approximately 2 m nominal center-first-depth discrepancy. This is a dependent reused fixture and an existential candidate surface witness only. It does not attest that a real GPU fragment is always near such a surface, that it is the first surface on the nominal ray, or that the foreground is empty. The calculation does not use the measured depth to prune first-surface alternatives; the source-return relationship is still missing.
+
+The exact predeclared grid checks **1,690 world/ray pairs** across 25 slope-domain pairs and 10 foreground-present/absent worlds per sampled ray. All actual first hits are inside the outer union; none lies before the claimed open prefix, and every cap encloses the actual hit. All grid worlds have a covering background, so zero no-hit cases here is a fixture property, not a measured miss rate; dedicated empty/missed/collective-coverage tests handle no-hit behavior. These dependent rational cases check the implementation; the analytical argument supplies the conditional enclosure, not a finite empirical maximum.
+
+### Validation and completion evidence
+
+**361 selected tests passed, one unchanged costly RGB acquisition/proof campaign deselected, in 14.88 s** at `79fcf7a`: 33 new cases plus 328 source/reference/capture/provider/rank/map-consumer/replay checks. After adding the archived-point contrast, the same 33 new cases passed again in 1.95 s at `737f9d2`; no runtime source changed after the broad regression. The initial 33-case run passed in 2.57 s. Do not add these rechecks to the distinct test count.
+
+Preserved environment failures:02 had 358 passed /3 pytest temporary-directory setup errors in 6.17 s;03 again hit fixture/cleanup directory permissions and has no reliable final summary. The04 run passed with a fresh verified workspace-local pytest temporary directory outside the restricted sandbox. No source/threshold change fixed those environment failures. No failed attempt directory/log was deleted.
+
+Final new analytical fixtures perform no physics steps or render calls. Existing surrounding tests include their own isolated renderer and short episode fixtures under synthetic test evidence; these are unit invocations, not live exploration. There are zero new physical trials or live exploration attempts and no required/missing exploration video. Grid math/check time is 0.037459 s and final archive/point checks 0.004114 s as recorded in the final report (local costs, not source latency or a deadline guarantee). Exact actual finish timestamps are in the reports.
+
+Local-only evidence: `outputs/exploration-planning/independent-evidence-14/visibility-test-05/{grid-validation.json,archive-validation.json}`, broad regression04 reports, earlier01-03 artifacts/logs, `visibility-unit-05.log`, `visibility-regressions-04.log` and `visibility-verification.json`. Verification independently rechecks archived digests, rational depth/point rounding, branch enclosure, source hashes and unchanged protected production/GL-audit sources. No uploaded artifact or implementation URL is invented.
+
+| Original #14 completion criterion | D14-19 evidence / remaining status |
+| --- | --- |
+| 1. Inventory inputs | Existing completed inventory refined: observed points do not constitute complete nearer-occupancy cover |
+| 2. Freeze bundle/targets | Existing completed proposal retained; current conditional semantics/grid/contrast frozen before outcomes |
+| 3. Genuine artifacts/runtime validity | **Incomplete**: no independently verified source ray/geometry/return relationship or new calibration/reference artifact |
+| 4. Paired-world/fault/rank checks | **Partial**: both archived branches retained, missing premises unavailable, consumer/rank regressions pass; full acquired-source faults unresolved |
+| 5. Reserved outcomes/runtime/dependencies | **Partial**: all rational/archived results and costs preserved; no new independent calibration or useful motion |
+| 6. Deliver usable evidence to #12 | **Incomplete**: conditional math only; no production evidence provider |
+
+### D14-19 design decision: pursue the returned-point contract without a map oracle
+
+The complete-cover bundle is sufficient for the optional first-depth/free-prefix calculation; it is **not** a universal minimum requirement for useful point-error evidence. Current `ExplorationLoop.planning_grid()` / `occupancy_grid.project_voxels_to_2d()` use observed floor and estimated trajectories, not this prefix. Keep that map/free-space contract under #13. Do not add this hypothetical complete-map requirement to #14's original criteria or silently adopt its domain/model.
+
+For the existing point-placement contract, the next source derivation should target **a bounded relationship to some actual selected surface point**, allowing surface identity/nominal first-surface depth to change at occlusions. If a source can justify `||p_fragment-p_surface|| <= eg`, axial error `ez` relative to that fragment, and ray error `eq`, D14-1's point inequality extends to `point_error <= eg + ez*Q + (abs(z_hat)+ez)*eq`. This is a conditional triangle inequality; no values for these actual GPU/source premises are supplied by the new fixtures. Complete empty foreground is unnecessary for this point-only claim, but missing/false surface association or unbounded transforms cannot be ignored.
+
+Concrete next work: trace selected geometry -> modelview/projection -> raster fragment -> resolve/readback -> host inverse depth; declare source/frame/range and numeric/fault premises, then determine whether each has an independently reviewable envelope. Post-render matrix observations, authored geometry, depth agreement and existing uncertain maps cannot substitute for that argument. Preserve all visibility alternatives when the claim actually requires first-hit/free-space information. Only if a reviewed source/error bundle supports the original budgets may #12 consume positive evidence; otherwise specify an alternative simulated sensor or explicit #9 risk decision separately. No source/risk/clock/domain change is adopted here.
+
+The optional visibility subcomponent is implemented and tested; the operational blocker remains full source/pose/mount/capture/domain evidence, including actual-input attitude radii 0.513-0.552 mrad versus 0.5 mrad. The seed remains uncertified, truth scoring-only, production providers unavailable and accepted rank loss permanent. #14 continues to block #12; #13 depends on #12 and owns historical maps/body/future motion; #9 retains useful admitted-motion criteria. All four issues remain open, with #14's original 2 checked/4 unchecked criteria. No production bridge/session/provider/clock/model/dependency/GL-audit/interval/rank/obstacle/margin changes from `b2c7999`.
