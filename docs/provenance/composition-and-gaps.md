@@ -107,6 +107,15 @@ gaps. The useful deterministic bound is not established, rather than disproved;
 a replacement depth sensor is not required by that finding. The existing renderer
 and unavailable operational evidence are retained.
 
+The user subsequently approved pursuing [empirical simulator evidence](../notes/exploration-empirical-evidence-contract.md).
+Its first source campaign measures finite-fixture surface consistency and preserves
+a default-profile failure alongside a predeclared dense-profile reserved-case pass.
+Those results are not a population confidence claim, selected-face proof or a
+certificate. The current consumer rejects the new empirical record; complete
+source/pose/mount/capture/map evidence and a distinct empirical admission policy
+remain prerequisites of experimental motion. The prior deterministic scope and
+failures stay visible rather than being declared satisfied under the new basis.
+
 The pose-box work belongs to the interval set-inversion family described by
 [Jaulin and Walter](sources.md#sivia). The mean-value, polynomial, support-function
 and direction-cover constructions combine standard mathematics with Argus-specific
