@@ -1496,6 +1496,11 @@
       "sha256": "76abee1ed1250f50f366369bc2072d5892c401f073736f5fc0cf42ebd0f678fe",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "src/slam/empirical_sensor_validation.py": {
+      "component": "empirical-source-validation",
+      "sha256": "ec793e6691a524dbe6d82679eec672a9164a4566a3676647480a052c853359c7",
+      "reviewed_revision": "bcd661692848ab7a301b35e5119eb1cbbca5a9bc"
+    },
     "src/slam/enclosure_intervals.py": {
       "component": "interval-arithmetic",
       "sha256": "3554cbc7b4578068f04273b45596e6d7b59157d4233fccb2a219ab398f2513ca",
@@ -2470,6 +2475,11 @@
       "component": "verification",
       "sha256": "7e380a2728c86694469ebb1dd68c7f13f8330981f2b4f60633c65a3ef55a313c",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_empirical_sensor_validation.py": {
+      "component": "empirical-source-validation",
+      "sha256": "ad99596b3f40d9081c53f534c674833a02b99492d87c0050fb46775aa55da031",
+      "reviewed_revision": "bcd661692848ab7a301b35e5119eb1cbbca5a9bc"
     },
     "tests/slam/test_enclosure_intervals.py": {
       "component": "verification",

@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-546 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+548 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -6929,3 +6929,49 @@ Owner: [dependency-configuration](catalogue.md#dependency-configuration).
 ### [uv.lock](../../uv.lock)
 
 Owner: [dependency-configuration](catalogue.md#dependency-configuration).
+
+
+## Empirical simulator source fixture validation
+
+### [src/slam/empirical_sensor_validation.py](../../src/slam/empirical_sensor_validation.py)
+
+Owner: [empirical-source-validation](catalogue.md#empirical-source-validation).
+
+- [`_number`](../../src/slam/empirical_sensor_validation.py#L19)
+- [`_vector`](../../src/slam/empirical_sensor_validation.py#L28)
+- [`ReferencePlane`](../../src/slam/empirical_sensor_validation.py#L36)
+- [`ReferencePlane.__post_init__`](../../src/slam/empirical_sensor_validation.py#L40)
+- [`ReferencePlane.distances`](../../src/slam/empirical_sensor_validation.py#L48)
+- [`ReferenceSphere`](../../src/slam/empirical_sensor_validation.py#L53)
+- [`ReferenceSphere.__post_init__`](../../src/slam/empirical_sensor_validation.py#L57)
+- [`ReferenceSphere.distances`](../../src/slam/empirical_sensor_validation.py#L64)
+- [`ReferenceBox`](../../src/slam/empirical_sensor_validation.py#L69)
+- [`ReferenceBox.__post_init__`](../../src/slam/empirical_sensor_validation.py#L74)
+- [`ReferenceBox.distances`](../../src/slam/empirical_sensor_validation.py#L86)
+- [`_segment_distance`](../../src/slam/empirical_sensor_validation.py#L93)
+- [`ReferenceTriangles`](../../src/slam/empirical_sensor_validation.py#L100)
+- [`ReferenceTriangles.__post_init__`](../../src/slam/empirical_sensor_validation.py#L103)
+- [`ReferenceTriangles.distances`](../../src/slam/empirical_sensor_validation.py#L116)
+- [`EmpiricalCaseAssessment`](../../src/slam/empirical_sensor_validation.py#L142)
+- [`EmpiricalCaseAssessment.__post_init__`](../../src/slam/empirical_sensor_validation.py#L150)
+- [`EmpiricalCaseAssessment.snapshot`](../../src/slam/empirical_sensor_validation.py#L155)
+- [`assess_surface_case`](../../src/slam/empirical_sensor_validation.py#L163)
+
+### [tests/slam/test_empirical_sensor_validation.py](../../tests/slam/test_empirical_sensor_validation.py)
+
+Owner: [empirical-source-validation](catalogue.md#empirical-source-validation).
+
+- [`Fixture`](../../tests/slam/test_empirical_sensor_validation.py#L37)
+- [`_numbers`](../../tests/slam/test_empirical_sensor_validation.py#L73)
+- [`fixture_xml_and_references`](../../tests/slam/test_empirical_sensor_validation.py#L77)
+- [`test_plane_and_sphere_oracles_at_known_surface_and_displacements`](../../tests/slam/test_empirical_sensor_validation.py#L111)
+- [`test_rotated_box_oracle_uses_distance_to_boundary_inside_and_outside`](../../tests/slam/test_empirical_sensor_validation.py#L119)
+- [`test_triangle_oracle_checks_interior_edges_vertices_and_transform`](../../tests/slam/test_empirical_sensor_validation.py#L128)
+- [`test_invalid_reference_geometry_is_rejected`](../../tests/slam/test_empirical_sensor_validation.py#L143)
+- [`test_missing_points_and_foreground_cannot_be_hidden_by_background_fit`](../../tests/slam/test_empirical_sensor_validation.py#L147)
+- [`test_outliers_are_counted_and_nearest_surface_does_not_prove_association`](../../tests/slam/test_empirical_sensor_validation.py#L159)
+- [`test_invalid_fixture_inputs_do_not_emit_success`](../../tests/slam/test_empirical_sensor_validation.py#L174)
+- [`test_zero_empirical_error_cannot_authorize_or_become_certified`](../../tests/slam/test_empirical_sensor_validation.py#L178)
+- [`test_surface_consistency_does_not_detect_tangential_or_common_reference_bias`](../../tests/slam/test_empirical_sensor_validation.py#L190)
+- [`test_frozen_fixture_models_compile_and_reference_rays_are_in_range`](../../tests/slam/test_empirical_sensor_validation.py#L201)
+- [`test_frozen_empirical_source_campaign`](../../tests/slam/test_empirical_sensor_validation.py#L216)

@@ -586,6 +586,17 @@
       "read": "All six release-note pages inspected for the observed driver version. Release/version information is not an end-to-end selected-surface or numeric error envelope.",
       "verified_on": "2026-11-30",
       "verification": "Unmodified release-note PDF archived with SHA256; targeted bounded review, not an exhaustive search of all vendor implementation guarantees."
+    },
+    "trimesh-proximity": {
+      "title": "Trimesh closest-point proximity API",
+      "authors": "Trimesh maintainers",
+      "year": "5.2.0 implementation / maintained documentation",
+      "kind": "Official software API documentation",
+      "peer_reviewed": false,
+      "url": "https://trimesh.org/trimesh.proximity.html",
+      "read": "closest_point_naive compares query points with every triangle. Used as an independent implementation check of the new triangle oracle, not by the source scorer or navigation.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary API and installed 5.2.0 source inspected; full archived fixture points crosschecked with implementation/source digest. This is not mathematical peer review or a sensor guarantee."
     }
   },
   "components": [
@@ -3531,6 +3542,58 @@
       ],
       "depends_on": [],
       "lineage": "Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried."
+    },
+    {
+      "id": "empirical-source-validation",
+      "title": "Empirical simulator source fixture validation",
+      "basis": "project",
+      "runtime": "offline",
+      "files": [
+        "src/slam/empirical_sensor_validation.py",
+        "tests/slam/test_empirical_sensor_validation.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/empirical_sensor_validation.py",
+          "symbol": "assess_surface_case"
+        }
+      ],
+      "summary": "Measure all admitted fixture points against independently evaluated authored plane/box/sphere/triangle surfaces; use frozen development/profile selection and reserved-case validation.",
+      "differences": "Project-authored finite-case protocol with standard double-precision reference geometry. Surface consistency is not actual selected-face identity, first visibility, empty foreground or independent absolute pose. No population confidence or certified bound is inferred.",
+      "assumptions": "Authored reference geometry and nominal camera conventions are correct for the declared fixtures; reference computations have finite double precision. Shared model/driver/calibration bias and case dependence remain. Limits and case/profile selection are frozen before outcomes.",
+      "gaps": "Validation fixtures do not cover all production meshes/scenes or physical sensing-to-collision coverage. Full source/pose/mount/capture/map evidence and an explicit empirical admission policy are needed before motion; current metric consumer rejects these records.",
+      "references": [
+        {
+          "source": "mujoco-geometry",
+          "relation": "upstream",
+          "note": "Existing simulated camera/geometry definitions; authored geometry is scoring input, not runtime pose truth."
+        },
+        {
+          "source": "projection",
+          "relation": "background",
+          "note": "Nominal pinhole reconstruction through the existing point-cloud path."
+        },
+        {
+          "source": "gl-compat",
+          "relation": "background",
+          "note": "Actual rendering semantics; empirical performance is not a full error certificate."
+        },
+        {
+          "source": "trimesh-proximity",
+          "relation": "background",
+          "note": "Separate implementation oracle used only for independent archived triangle-distance checks; not the scorer implementation."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_empirical_sensor_validation.py",
+        "docs/notes/exploration-empirical-evidence-contract.md"
+      ],
+      "depends_on": [
+        "simulation",
+        "gl-audit",
+        "metric-evidence"
+      ],
+      "lineage": "Reference-distance equations are standard geometric projections; the E22 protocol and implementation are locally authored. No exact paper reproduction, scientific peer review or operational guarantee is claimed."
     }
   ]
 }

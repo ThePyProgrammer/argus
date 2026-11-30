@@ -79,6 +79,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Regression tests and test fixtures](#verification) | engineering | infrastructure |
 | [Scene fixtures, robot model XML and pipeline presets](#scenes-models-presets) | engineering | infrastructure |
 | [Dependency locks and build/runtime configuration](#dependency-configuration) | engineering | infrastructure |
+| [Empirical simulator source fixture validation](#empirical-source-validation) | project | offline |
 
 <a id="simulation"></a>
 
@@ -1738,3 +1739,29 @@ Dependency declarations/locks, build entrypoints and frontend tool configuration
 - Existing evidence: [pyproject.toml](../../pyproject.toml)
 - Existing evidence: [LICENSES.md](../../LICENSES.md)
 - Files: [`.github/workflows/provenance.yml`](../../.github/workflows/provenance.yml), [`Makefile`](../../Makefile), [`flake.lock`](../../flake.lock), [`flake.nix`](../../flake.nix), [`frontend/package-lock.json`](../../frontend/package-lock.json), [`frontend/package.json`](../../frontend/package.json), [`frontend/tsconfig.json`](../../frontend/tsconfig.json), [`frontend/vite.config.ts`](../../frontend/vite.config.ts), [`frontend/vitest.config.ts`](../../frontend/vitest.config.ts), [`pyproject.toml`](../../pyproject.toml), [`run.sh`](../../run.sh), [`uv.lock`](../../uv.lock)
+
+<a id="empirical-source-validation"></a>
+
+## Empirical simulator source fixture validation
+
+Measure all admitted fixture points against independently evaluated authored plane/box/sphere/triangle surfaces; use frozen development/profile selection and reserved-case validation.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Reference-distance equations are standard geometric projections; the E22 protocol and implementation are locally authored. No exact paper reproduction, scientific peer review or operational guarantee is claimed.
+
+**Implementation differences:** Project-authored finite-case protocol with standard double-precision reference geometry. Surface consistency is not actual selected-face identity, first visibility, empty foreground or independent absolute pose. No population confidence or certified bound is inferred.
+
+**Assumptions:** Authored reference geometry and nominal camera conventions are correct for the declared fixtures; reference computations have finite double precision. Shared model/driver/calibration bias and case dependence remain. Limits and case/profile selection are frozen before outcomes.
+
+**Remaining evidence:** Validation fixtures do not cover all production meshes/scenes or physical sensing-to-collision coverage. Full source/pose/mount/capture/map evidence and an explicit empirical admission policy are needed before motion; current metric consumer rejects these records.
+
+- Code: [`assess_surface_case`](../../src/slam/empirical_sensor_validation.py#L163)
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (upstream): Existing simulated camera/geometry definitions; authored geometry is scoring input, not runtime pose truth.
+- Reading: [projection](sources.md#projection) (background): Nominal pinhole reconstruction through the existing point-cloud path.
+- Reading: [gl-compat](sources.md#gl-compat) (background): Actual rendering semantics; empirical performance is not a full error certificate.
+- Reading: [trimesh-proximity](sources.md#trimesh-proximity) (background): Separate implementation oracle used only for independent archived triangle-distance checks; not the scorer implementation.
+- Existing evidence: [tests/slam/test_empirical_sensor_validation.py](../../tests/slam/test_empirical_sensor_validation.py)
+- Existing evidence: [docs/notes/exploration-empirical-evidence-contract.md](../../docs/notes/exploration-empirical-evidence-contract.md)
+- Conceptual inputs: [simulation](#simulation), [gl-audit](#gl-audit), [metric-evidence](#metric-evidence)
+- Files: [`src/slam/empirical_sensor_validation.py`](../../src/slam/empirical_sensor_validation.py), [`tests/slam/test_empirical_sensor_validation.py`](../../tests/slam/test_empirical_sensor_validation.py)

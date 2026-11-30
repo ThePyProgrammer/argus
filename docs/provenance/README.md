@@ -27,13 +27,13 @@ content against that baseline, before its implementation commit.
 | --- | --- |
 | What should I read first? | [Reading path](reading-path.md) |
 | What does each implemented method actually do? | [Component catalogue](catalogue.md) |
-| Which paper, book, standard, model or software project? | [53 primary sources and reading notes](sources.md) |
+| Which paper, book, standard, model or software project? | [54 primary sources and reading notes](sources.md) |
 | Which file/function implements it? | [Complete file and Python symbol index](code-index.md) |
 | Which pieces fit together, and where does evidence break? | [Composition and gaps](composition-and-gaps.md) |
 | What must change when we edit an algorithm? | [Maintenance workflow](#keeping-the-provenance-current) |
 
-The catalogue has 71 component records, including engineering and verification
-groups. These are **not 71 independently validated research algorithms**.
+The catalogue has 72 component records, including engineering and verification
+groups. These are **not 72 independently validated research algorithms**.
 Every in-scope file has one explicit owner, including interface glue, UI code,
 tests, scenes, model XML, presets and dependency locks. Individual method records
 include implementation entrypoints, source relationships, assumptions,

@@ -637,3 +637,15 @@ Intel Corporation (2026-08-25). Official implementation release notes. **Peer-re
 **Read for:** All six release-note pages inspected for the observed driver version. Release/version information is not an end-to-end selected-surface or numeric error envelope.
 
 **Verification:** Unmodified release-note PDF archived with SHA256; targeted bounded review, not an exhaustive search of all vendor implementation guarantees. Checked 2026-11-30.
+
+<a id="trimesh-proximity"></a>
+
+## trimesh-proximity: Trimesh closest-point proximity API
+
+Trimesh maintainers (5.2.0 implementation / maintained documentation). Official software API documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://trimesh.org/trimesh.proximity.html).
+
+**Read for:** closest_point_naive compares query points with every triangle. Used as an independent implementation check of the new triangle oracle, not by the source scorer or navigation.
+
+**Verification:** Primary API and installed 5.2.0 source inspected; full archived fixture points crosschecked with implementation/source digest. This is not mathematical peer review or a sensor guarantee. Checked 2026-11-30.
