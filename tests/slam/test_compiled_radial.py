@@ -155,12 +155,25 @@ def compiled_cases():
         native=solve_compiled_radial_pose(model,weights)
         results[name]=(model,reference,native)
         rt,nt=[],[]
+        timed_reference,timed_native=[],[]
         for _ in range(5):
-            started=time.perf_counter();solve_refined_radial_pose(model,weights,polynomial=True);rt.append(time.perf_counter()-started)
+            started=time.perf_counter();call=solve_refined_radial_pose(model,weights,polynomial=True);rt.append(time.perf_counter()-started)
+            timed_reference.append(call)
         for _ in range(10):
-            started=time.perf_counter();solve_compiled_radial_pose(model,weights);nt.append(time.perf_counter()-started)
+            started=time.perf_counter();call=solve_compiled_radial_pose(model,weights);nt.append(time.perf_counter()-started)
+            timed_native.append(call)
+        # Check after the measured interval, so failures cannot look like fast
+        # successful proofs and assertion work does not contaminate runtimes.
+        for calls,expected in ((timed_reference,reference),(timed_native,native)):
+            for call in calls:
+                assert call.enclosure.enclosure_status==expected.enclosure.enclosure_status
+                for field in ('conditional_translation_radius_m','conditional_attitude_radius_rad','parameter_hull_lower','parameter_hull_upper'):
+                    assert getattr(call.enclosure,field)==getattr(expected.enclosure,field)
         record=dict(reference=reference.snapshot(),compiled=native.snapshot(),reference_timings_s=rt,compiled_timings_s=nt,
                     compiled_over_10ms=sum(t>.01 for t in nt),scoring_translation=t,scoring_gibbs=g,
+                    all_timed_results_verified=True,
+                    compiled_statuses=[r.enclosure.enclosure_status for r in timed_native],
+                    reference_statuses=[r.enclosure.enclosure_status for r in timed_reference],
                     scoring_witness_enclosed=witness_in_outer(native.enclosure,t,g),
                     inputs=dict(centers=model.centers.lo.tolist(),radius_px=model.radius_px,
                                 intrinsic_lower=model.coordinate_problem.intrinsics.lo.tolist(),intrinsic_upper=model.coordinate_problem.intrinsics.hi.tolist()))
