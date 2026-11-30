@@ -31,6 +31,8 @@ Current approved clock contract: [D14-15](#d14-15-approved-simulation-age-and-se
 
 Sensor-source derivation: [D14-16 conditional depth/frustum budgets](exploration-independent-evidence-design.md#d14-16-results-conditional-cpu-depth-and-ideal-frustum-bounds-november-29-2026) pins the installed renderer and derives conversion bounds without fitting observed errors. All 279 selected tests pass (one unchanged RGB campaign deselected). Missing GPU/modelview/raster/resolve/readback evidence still prevents a total sensor bound. At actual benchmark clips, a hypothetical raw error of 2^-24 fits the restricted 3.5 m budget but misses the 1 mm screen at 10 m; the whole viewport also exceeds D14-1's nominal ray-norm<=1.4 restriction. No production filters or source bounds change.
 
+Owned capture binding: [D14-17](exploration-independent-evidence-design.md#d14-17-results-owned-capture-and-single-use-decision-transactions-november-29-2026) adds an opt-in source that owns model/data/renderers, freezes RGB/depth bytes, binds camera/robot/lifecycle/configuration/epoch and consumes each capture once under the same lock. All 334 selected tests pass (55 new binding tests; one unchanged RGB campaign deselected). Binding is verified within that owned cooperative-writer session only. The production bridge remains unchanged; GPU stale readback, calibration/domain/attitude limits and genuine provider adoption remain open. No metric permission is issued.
+
 Published as [#14](https://github.com/ThePyProgrammer/argus/issues/14) with user
 approval. Native child of #12 and blocking dependency of #12; relationships
 and open issue states verified after publication. No implementation scope or

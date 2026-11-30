@@ -1879,3 +1879,70 @@ Starting `46a662a041ed2834ba41294351d7cd02e68442a9` verified clean before editin
 4. Preserve all images/obstacles/margins/seed/rank/clock/calibration behavior in production. Source receipts may report binding verified **only within the owned-session writer domain**, with all operational error bounds null, no calibration/GPU correctness claim and no automatic map/motion admission. The existing RGB diagnostic remains explicitly untrusted when used alone; integration is a controlled callback receiving the owned immutable capture. Future production adoption needs actual ownership/writer integration and #12/#13 checks, not a boolean copied from a receipt.
 5. Freeze deterministic tests before outcomes: legitimate equal stationary-image bytes with distinct captures; per-camera supersession; successful consume once and consume-on-callback-failure; old lifecycle/session/camera/robot/configuration/changed-byte/relabelled token rejection; physics/control update even if time is unchanged; failed/partial render and writer paths; reset/close; invalid arrays/configuration/step/control inputs; two-camera independence and all-camera writer invalidation. Test same-thread reentrancy and two-thread event ordering with <=5 s bounded waits, not timing-dependent speed assertions. A source that returns stale bytes under a real render call is **not** distinguishable by token hashes and must remain an explicit renderer-fault exclusion.
 6. Unit integration constructs a tiny owned MuJoCo scene with two fixed cameras and a static plane, captures/consumes repeated images around controlled steps/resets, and records all receipts/hashes/results in a fresh output directory. No live navigation episode: this is a unit render, so no exploration video is required/missing. Use synthetic/mocked renderer/writer fault tests without promoting them into physical/source accuracy trials. Run relevant existing metadata, dual-clock, source-budget, rank-loss/provider/consumer/bridge regressions; preserve any failures. Publish verified partial results under #14/#12/#9 and keep original criteria/open dependencies intact. No certificate or issue completion follows from this binding subcomponent alone.
+
+## D14-17 results: owned capture and single-use decision transactions (November 29, 2026)
+
+**Capture/decision binding is implemented for an opt-in owned source, not the existing production bridge or a complete sensor certificate.** Criteria were committed at `19dff6e`; implementation/tests are local unpushed `d0fb239`. `OwnedCaptureSession` owns its compiled model, data and renderers, invokes actual RGB/depth acquisition, freezes bytes and mints a source-owned in-memory capability. Every supported state writer invalidates pending captures before mutation. `decide()` validates the exact source capability and epoch, consumes it once and holds the same lock through the consumer and receipt construction. All operational error bounds remain null.
+
+### Explain it to me like I'm 10: before and after
+
+Instead of trusting a timestamp attached to a picture, this experimental source takes the picture itself and keeps track of which simulation state produced it. A decision can use that picture once while the source prevents the simulation from stepping. A reset or later step makes the old picture unusable. Identical pictures can still be legitimate new observations of a stationary scene. This checks the program's handling of captures; it cannot prove that a faulty graphics driver returned the right pixels.
+
+| Ordered event | Before (`46a662a`) | After (`d0fb239`, actual execution in the new owned source) |
+| --- | --- | --- |
+| 1. Own simulation writers | Production bridge exposes mutable model/data | **Separate opt-in source owns private model/data/renderers**; production bridge unchanged |
+| 2. Acquire pixels | Caller supplies diagnostic image/time declarations | **Source calls update_scene and both RGB/depth renders under its lock**, then freezes byte-backed snapshots |
+| 3. Identify capture | Metadata/counters can be relabelled | **Exact source-owned capability** binds session/lifecycle/epoch/sequence/camera/robot/configuration/time/digests; serialized copies cannot redeem it |
+| 4. Change simulation | No enforced acquisition/decision writer domain | **Step/control/reset invalidate all pending captures before mutation**; failures fault the source |
+| 5. Decide | Naked diagnostic clock is declared/untrusted | **Single-use validation and consumer under the same lock**, including consume-on-callback-failure and no reentrant writes |
+| 6. Claim bounds | No certified source/pose/domain evidence | Same unavailable metric fields; **binding receipt is scoped to owned writer order**, with GPU freshness/calibration/production integration false |
+
+### How the source works and code changes (TL;DR)
+
+`src/bridge/capture_session.py` adds `OwnedCaptureSession`, immutable-byte-backed `OwnedCapture`, `CaptureDecisionBinding`, `BoundDecision` and `CaptureBindingError`. The constructor copies XML/assets/camera registry, rejects external includes/unbound host file lookup/plugins/camera aliases/unsupported attachment modes, and compiles its own model/data. Configuration hashes identify declared XML/asset bytes, viewport, camera registry and engine/NumPy versions; they do not certify model correctness or the entire GPU/platform configuration. Robot names are configured registry identities, not independently derived physical-world localization.
+
+There is no public mutable model/data/renderer accessor, arbitrary writer callback or pose/truth field in a capture or consumer argument. Pixel properties create fresh array views over immutable byte backing: callers cannot change the bytes or mutate a shared array header. Captures expose canonical RGB/depth digests and metadata for review, but only the exact still-pending source-owned object can be consumed. Replacing fields, copying/serializing a capability, presenting another camera/robot/session or reusing a consumed capability fails. A new capture attempt supersedes the pending capture for that camera even if rendering fails; another camera's pending capture remains independent until a supported state writer invalidates all cameras.
+
+Abridged symbolic algorithm, not a literal diff:
+
+```text
+capture under lock:
+  supersede this camera's previous capability
+  update_scene -> RGB render -> depth render -> sanitize metric depth
+  freeze bytes; bind source/lifecycle/camera/configuration/epoch/time; store capability
+writer under lock:
+  invalidate pending capabilities and advance epoch BEFORE any state mutation
+decision under same lock:
+  validate exact pending capability, caller camera/robot and unchanged epoch/time
+  consume once -> run consumer -> recheck state -> construct scoped binding receipt
+```
+
+The epoch counts supported writer operations, including control changes that do not advance time; it is not a physics-substep count. Reset changes lifecycle/clock identity, resets sequence, closes prior renderers and creates new simulator data, so equal timestamps/sequence numbers cannot revive old capabilities. Partial step/control/reset or capture failure cannot mint positive results; the session faults until reset. Close is terminal even after cleanup failure. A failed consumer still spends its token. Another thread's physics waits for the whole decision; same-thread nested decisions/captures/writes/reset/close are refused.
+
+The final review also identifies global MuJoCo callback APIs as a mutable-data escape route. All eight known callback getters are checked at construction and source boundaries; active/missing callback APIs fault/refuse the owned source, and callback registration inside a consumer cannot mint a receipt. This does not prevent hostile concurrent callback replacement, native/driver faults, Python private-attribute introspection or monkeypatching. Those are explicit exclusions of this cooperative in-process ownership domain, not a security/authentication claim.
+
+`tests/bridge/test_capture_session.py` adds 55 tests for immutable pixels/headers, real acquisition invocation, configuration-copy/hash binding, legitimate identical images, camera independence/supersession, controls and physics, old/wrong/forged capabilities, reset/close/partial failures, callback failure, reentrancy, event-ordered concurrent writers and global callbacks. Direct navigation-consumer checks reject every successful binding receipt as metric evidence. A deliberately cached-renderer test documents that real method invocations plus counters/hashes cannot detect a renderer returning old pixels; `gpu_pixel_freshness_verified` remains false.
+
+### Validation and completion evidence
+
+Final selection: **334 passed, one unchanged full RGB acquisition campaign deselected, in 7.06 s**. This includes all 55 new binding tests plus 279 existing source-budget/dual-clock/metadata/provider/permanent-rank-loss/consumer/metric-depth/camera-calibration/mount tests. The two-thread test uses explicit events and bounded <=5 s waits to establish ordering, not machine-speed assertions. Earlier development runs remain preserved: 48 mocked-source tests passed in 6.66 s; 331 tests passed in 12.47 s before global-callback checks; the same final 334 tests passed in 6.09 s before archived-pixel/direct-consumer verification was strengthened. These are repeated checks, not additional independent trials.
+
+The actual unit integration owns a 32x24 scene with two fixed cameras and a static plane, performs four RGB/depth captures, one controlled 0.002 s physics step and a reset. It records three successful decisions plus two explicit old-epoch/lifecycle refusals. RGB/depth snapshots before and after the step are byte-identical, but capture identities/epochs are distinct; the reset returns to time zero with a new lifecycle/clock. The archived snapshots' canonical RGB and depth digests are independently recomputed from NPZ bytes.
+
+| Recorded real decision | Epoch /sequence | Source simulation time (s) | Decision time (s) | Binding scope |
+| --- | --- | ---: | ---: | --- |
+| Initial A | 0 /1 | 0 | 0 | Verified within owned source only |
+| A after controlled step | 1 /3 | 0.002 | 0.002 | Verified within owned source only; same stationary pixels |
+| A after reset | 2 /1 | 0 | 0 | Verified in new lifecycle; old capability rejected |
+
+The first actual capture takes **0.812807 s** wall time including lazy renderer/context creation and both reads; this is a finite startup observation, not throughput or a deadline guarantee. Simulation age is zero inside the held owned transaction, consistent with approved D14-15; wall cost is separate. No wall-time limit is introduced or optimized. Additional surrounding tests include the existing three isolated oblique-plane renders; all are unit-test invocations. There is **no live exploration/navigation episode**, physical trial, coverage/moving-robot safety result or required/missing exploration video.
+
+The integration runs the existing RGB diagnostic as a consumer under the source lock using only immutable pixels, configuration/clock identity and the clock reader. The plain plane lacks landmark/reference evidence, so that diagnostic correctly returns `insufficient_distinct_landmarks` and `reference_bundle_missing`, metric status unavailable. Its standalone `capture_epoch_verified=False` is unchanged: the separate owner receipt supplies the scoped binding, and copying a boolean into metadata does not establish a genuine provider. No pose/truth oracle is passed to the consumer.
+
+Local-only evidence under `outputs/exploration-planning/independent-evidence-14/`: `capture-binding-test-02/03/04/` (reports; final 04 also has `initial.npz`, `after-step.npz`, `after-reset.npz`), `capture-binding-unit-01.log`, all three full-regression logs, issue snapshot and `capture-binding-verification.json`. Verification hashes source/tests/artifacts/protected files and independently checks every archived digest and scoped receipt. Existing production bridge/frame/coordinator/pipeline/provider/seed/rank/clearance/clock/interval/source-budget code, model/data assets and dependencies are unchanged from `46a662a`.
+
+### Follow-ups and remaining limits
+
+This resolves a binding **subcomponent in the owned-session domain**. The current production bridge still exposes mutable simulator handles and is not migrated. Production #12 adoption must actually use an owned/enforced writer boundary, bind the real source/configuration/lifecycle to evidence and preserve all rank-loss/unavailable behavior; a serialized receipt or `verified` flag alone cannot authorize it. #13 still owns historical maps/body/future motion and any command execution after the receipt's decision boundary. The owned source itself applies no navigation decision or motion policy.
+
+GPU stale readback and full camera/depth/image/modelview/domain evidence remain missing; the D14-16 10 m/ray-domain gaps and 0.513–0.552 mrad attitude-screen failures remain unresolved. Source geometry and calibration are not certified by owning the simulation. The seed remains explicitly uncertified and truth scoring-only. #14 still blocks #12; #9/#12/#13/#14 stay open with #14's original 2 checked /4 unchecked criteria. No original operational criterion is silently narrowed or cleared, and no margin/obstacle/rank/controller protection changes.
