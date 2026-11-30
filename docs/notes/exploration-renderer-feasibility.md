@@ -142,7 +142,7 @@ New work is the two predeclared numerical questions, exact fraction/adjacent-end
 
 Local-only artifacts are under `outputs/exploration-planning/independent-evidence-14/renderer-feasibility-01/`: `numerical-feasibility.json`, `configured-surface-inventory.json`, specific GL section extracts and unmodified source/specification references, driver release notes/digests, PDF-reader provenance, original issue snapshots and verification/publication records. Do not interpret saved tool metadata or a content hash as source accuracy or independent mathematical review.
 
-Original #14 checklist remains 2 checked/4 unchecked, with #9/#12/#13/#14 open. Inventory/criteria refinement is complete; actual calibration/reference/source validity and usable provider delivery are not. Fault/paired-world/reserved-source checks remain partial. #14 still blocks #12; #12 still blocks #13. The bounded renderer feasibility review is complete when its verification, provenance checks and issue publication/readback below are recorded.
+Original #14 checklist remains 2 checked/4 unchecked, with #9/#12/#13/#14 open. Inventory/criteria refinement is complete; actual calibration/reference/source validity and usable provider delivery are not. Fault/paired-world/reserved-source checks remain partial. #14 still blocks #12; #12 still blocks #13. The bounded renderer feasibility review is complete, with verification, provenance checks and issue publication/readback recorded below.
 
 ### Local verification and provenance results
 
@@ -155,4 +155,8 @@ Reviewed the unchanged `sensor-budget` and `gl-audit` implementations against th
 - [x] Preserve and independently verify the two frozen numerical questions and static configuration inventory.
 - [x] State the precise feasibility classification, missing evidence, and conditions that could change it.
 - [x] Keep runtime/domain/risk/seed/rank/obstacle/margin/clock behavior unchanged; run required provenance checks.
-- [ ] Publish/read back the review under existing issues and preserve their original checklists/open states. This is a review-publication checkbox, not an operational #14 completion criterion.
+- [x] Publish/read back the review under existing issues and preserve their original checklists/open states. This is a review-publication checkbox, not an operational #14 completion criterion.
+
+### Verified GitHub publication
+
+Published and read back exact [#14 feasibility decision](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7289285999), [#12 dependency update](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7289286703) and [#9 source decision](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7289287328). Saved original bodies/checklists/open states for #9/#12/#13/#14 remain unchanged by this publication. Verified native relationships: #14 child of and blocking #12, #12 blocking #13, #12/#13 children of #9. #14 retains 2 checked/4 unchecked criteria; no issue created/closed or original criterion narrowed. Local-only `publication-result.json` retains exact saved notes and checks. No implementation commits or local artifacts were pushed/uploaded.
