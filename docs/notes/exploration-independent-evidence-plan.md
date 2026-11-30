@@ -3,6 +3,12 @@
 Investigation continuation: [producer inventory, proposed evidence bundle and
 frozen analytical criteria](exploration-independent-evidence-design.md).
 
+Mapping handoff: [E23 source-to-map contract](exploration-source-to-map-contract.md)
+separates sensing proximity, first visibility, empty 3D regions and physical
+collision clearance for #12/#13/#19, with distinct synthetic conformance and
+actual-source refusal. The #21 capability contribution preserves existing APIs.
+Actual-camera transfer and positive source/provider integration remain open.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.

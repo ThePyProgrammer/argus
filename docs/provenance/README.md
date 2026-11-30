@@ -32,7 +32,7 @@ content against that baseline, before its implementation commit.
 | Which pieces fit together, and where does evidence break? | [Composition and gaps](composition-and-gaps.md) |
 | What must change when we edit an algorithm? | [Maintenance workflow](#keeping-the-provenance-current) |
 
-The catalogue has 72 component records, including engineering and verification
+The catalogue has 73 component records, including engineering and verification
 groups. These are **not 72 independently validated research algorithms**.
 Every in-scope file has one explicit owner, including interface glue, UI code,
 tests, scenes, model XML, presets and dependency locks. Individual method records

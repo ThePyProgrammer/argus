@@ -116,6 +116,17 @@ source/pose/mount/capture/map evidence and a distinct empirical admission policy
 remain prerequisites of experimental motion. The prior deterministic scope and
 failures stay visible rather than being declared satisfied under the new basis.
 
+The [source-to-map handoff](../notes/exploration-source-to-map-contract.md) now
+separates proximity to a sensing surface, first visibility, empty sensing volume
+and collision-free support. Its unregistered v1 preflight accepts only unavailable
+actual-source records or explicitly synthetic premises; every result denies
+operational updates. A point near some surface does not authorise clearing its
+prefix, and a line does not establish a free voxel. #19 still owns the selected
+occupied/free/unknown update model; #13 retains placement/history/body/future
+motion. The legacy voxel accumulator exposes truthful capabilities (surface
+samples, without ray clearing, probabilities or clearance), contributing to #21
+without completing its broader naming/compatibility work.
+
 The pose-box work belongs to the interval set-inversion family described by
 [Jaulin and Walter](sources.md#sivia). The mean-value, polynomial, support-function
 and direction-cover constructions combine standard mathematics with Argus-specific

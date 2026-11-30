@@ -875,10 +875,10 @@
           "symbol": "OctoMapBuilder.insert_scan"
         }
       ],
-      "summary": "Accumulate non-floor point observations and obtain occupied cube centers through Open3D voxelization, caching queries and optionally removing raw floor-plane inliers.",
+      "summary": "Accumulate non-floor surface samples and obtain occupied cube centers through Open3D voxelization, caching queries and optionally removing raw floor-plane inliers. A read-only capabilities property explicitly denies ray/probability/clearance and pose-error features; the legacy API name is preserved.",
       "differences": "No occupancy probabilities, log-odds, octree, sensor ray traversal or ray-based free-space clearing. sensor_origin is unused. The OctoMap name is not algorithmic provenance.",
       "assumptions": "Accepted observations already have correct world placement; floor reclassification must not erase actual low obstacles. Voxel origin follows accumulated cloud bounds.",
-      "gaps": "No certified occupancy or free-space model; dynamic clearing and pose-error propagation are not supplied by Open3D voxelization.",
+      "gaps": "No validated occupied/free/unknown update model, dynamic clearing, sensing/collision transfer or pose-error propagation. E23 source-side preflight is unregistered, not a completed #19 map update path or #21 migration.",
       "references": [
         {
           "source": "open3d-cloud",
@@ -893,7 +893,9 @@
       ],
       "evidence": [
         "tests/slam/test_octomap_builder.py",
-        "docs/exploration-data-flow.md"
+        "docs/exploration-data-flow.md",
+        "tests/slam/test_source_map_contract.py",
+        "docs/notes/exploration-source-to-map-contract.md"
       ],
       "depends_on": [
         "camera-geometry"
@@ -3594,6 +3596,52 @@
         "metric-evidence"
       ],
       "lineage": "Reference-distance equations are standard geometric projections; the E22 protocol and implementation are locally authored. No exact paper reproduction, scientific peer review or operational guarantee is claimed."
+    },
+    {
+      "id": "source-map-contract",
+      "title": "Source-side occupied/free evidence preflight",
+      "basis": "project",
+      "runtime": "offline",
+      "files": [
+        "src/slam/source_map_contract.py",
+        "tests/slam/test_source_map_contract.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/source_map_contract.py",
+          "symbol": "assess_map_request"
+        },
+        {
+          "file": "src/slam/source_map_contract.py",
+          "symbol": "current_source_map_handoff"
+        }
+      ],
+      "summary": "Separate sensing-surface proximity, first-visible returns, explicit empty sensing volumes and collision-free support. Check identity/domain/age and refuse all actual-source operational updates in v1; synthetic positive cases are labelled conditional-only.",
+      "differences": "Project information contract, not an inverse sensor model, accuracy estimator, map writer or motion guard. Whole query regions must fit within one declared empty region; line/proximity/floor/trajectory evidence cannot create free volume. Metadata and synthetic premises do not attest the actual source.",
+      "assumptions": "Positive conformance cases explicitly assume per-role evidence, conservative local empty regions and valid identity/domain. No current actual source verifier or empirical admission policy exists. Geometry/camera state appears only in static test inspection, never as provider evidence.",
+      "gaps": "Actual independent pose/source/mount/association/capture evidence, real-camera transfer and #12 positive publication are unavailable. #19 full map updates/conflict semantics and #13 placement/history/dynamics/body/future-motion remain open; #21 broader labels/aliases remain separate.",
+      "references": [
+        {
+          "source": "projection",
+          "relation": "background",
+          "note": "Existing nominal axial-depth/pixel convention; no calibration claimed."
+        },
+        {
+          "source": "octomap",
+          "relation": "contrast",
+          "note": "Explicitly does not implement probabilistic octree or ray inverse sensor updates."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_source_map_contract.py",
+        "docs/notes/exploration-source-to-map-contract.md"
+      ],
+      "depends_on": [
+        "metric-evidence",
+        "empirical-source-validation",
+        "visibility-enclosure"
+      ],
+      "lineage": "Locally authored source-to-map interface and refusal policy. No paper reproduction or scientific/operational guarantee; does not transfer upstream library properties to assembled navigation."
     }
   ]
 }

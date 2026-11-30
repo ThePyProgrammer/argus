@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-548 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+550 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -197,16 +197,17 @@ Owner: [metric-evidence](catalogue.md#metric-evidence).
 
 Owner: [voxels](catalogue.md#voxels).
 
-- [`OctoMapBuilder`](../../src/slam/octomap_builder.py#L11)
-- [`OctoMapBuilder.__init__`](../../src/slam/octomap_builder.py#L18)
-- [`OctoMapBuilder.reset`](../../src/slam/octomap_builder.py#L23)
-- [`OctoMapBuilder.insert_scan`](../../src/slam/octomap_builder.py#L28)
-- [`OctoMapBuilder.get_occupied_voxels`](../../src/slam/octomap_builder.py#L41)
-- [`OctoMapBuilder.remove_plane_inliers`](../../src/slam/octomap_builder.py#L51)
-- [`OctoMapBuilder._occupied_voxels`](../../src/slam/octomap_builder.py#L70)
-- [`OctoMapBuilder._voxelize`](../../src/slam/octomap_builder.py#L75)
-- [`OctoMapBuilder.resolution`](../../src/slam/octomap_builder.py#L92)
-- [`OctoMapBuilder.num_occupied`](../../src/slam/octomap_builder.py#L97)
+- [`OctoMapBuilder`](../../src/slam/octomap_builder.py#L12)
+- [`OctoMapBuilder.__init__`](../../src/slam/octomap_builder.py#L19)
+- [`OctoMapBuilder.capabilities`](../../src/slam/octomap_builder.py#L25)
+- [`OctoMapBuilder.reset`](../../src/slam/octomap_builder.py#L32)
+- [`OctoMapBuilder.insert_scan`](../../src/slam/octomap_builder.py#L37)
+- [`OctoMapBuilder.get_occupied_voxels`](../../src/slam/octomap_builder.py#L50)
+- [`OctoMapBuilder.remove_plane_inliers`](../../src/slam/octomap_builder.py#L60)
+- [`OctoMapBuilder._occupied_voxels`](../../src/slam/octomap_builder.py#L79)
+- [`OctoMapBuilder._voxelize`](../../src/slam/octomap_builder.py#L84)
+- [`OctoMapBuilder.resolution`](../../src/slam/octomap_builder.py#L101)
+- [`OctoMapBuilder.num_occupied`](../../src/slam/octomap_builder.py#L106)
 
 ## Optional ORB-SLAM3 wrapper
 
@@ -6975,3 +6976,52 @@ Owner: [empirical-source-validation](catalogue.md#empirical-source-validation).
 - [`test_surface_consistency_does_not_detect_tangential_or_common_reference_bias`](../../tests/slam/test_empirical_sensor_validation.py#L190)
 - [`test_frozen_fixture_models_compile_and_reference_rays_are_in_range`](../../tests/slam/test_empirical_sensor_validation.py#L201)
 - [`test_frozen_empirical_source_campaign`](../../tests/slam/test_empirical_sensor_validation.py#L216)
+
+## Source-side occupied/free evidence preflight
+
+### [src/slam/source_map_contract.py](../../src/slam/source_map_contract.py)
+
+Owner: [source-map-contract](catalogue.md#source-map-contract).
+
+- [`_finite`](../../src/slam/source_map_contract.py#L19)
+- [`_text`](../../src/slam/source_map_contract.py#L24)
+- [`_digest`](../../src/slam/source_map_contract.py#L28)
+- [`ObservationIdentity`](../../src/slam/source_map_contract.py#L33)
+- [`ObservationIdentity.__post_init__`](../../src/slam/source_map_contract.py#L50)
+- [`AdmittedDomain`](../../src/slam/source_map_contract.py#L62)
+- [`AdmittedDomain.__post_init__`](../../src/slam/source_map_contract.py#L72)
+- [`AdmittedDomain.admits`](../../src/slam/source_map_contract.py#L82)
+- [`EmptyVolume`](../../src/slam/source_map_contract.py#L91)
+- [`EmptyVolume.__post_init__`](../../src/slam/source_map_contract.py#L100)
+- [`EmptyVolume.contains`](../../src/slam/source_map_contract.py#L109)
+- [`Claim`](../../src/slam/source_map_contract.py#L116)
+- [`Claim.__post_init__`](../../src/slam/source_map_contract.py#L121)
+- [`SourceMapHandoff`](../../src/slam/source_map_contract.py#L130)
+- [`SourceMapHandoff.__post_init__`](../../src/slam/source_map_contract.py#L148)
+- [`SourceMapHandoff.snapshot`](../../src/slam/source_map_contract.py#L175)
+- [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L182)
+- [`MapPreflight`](../../src/slam/source_map_contract.py#L198)
+- [`MapPreflight.__post_init__`](../../src/slam/source_map_contract.py#L205)
+- [`MapPreflight.snapshot`](../../src/slam/source_map_contract.py#L213)
+- [`assess_map_request`](../../src/slam/source_map_contract.py#L219)
+
+### [tests/slam/test_source_map_contract.py](../../tests/slam/test_source_map_contract.py)
+
+Owner: [source-map-contract](catalogue.md#source-map-contract).
+
+- [`synthetic`](../../tests/slam/test_source_map_contract.py#L26)
+- [`request`](../../tests/slam/test_source_map_contract.py#L36)
+- [`test_actual_provider_seed_rank_loss_rejection_reset_are_unavailable_not_zero_bounds`](../../tests/slam/test_source_map_contract.py#L45)
+- [`test_empirical_and_conditional_diagnostics_cannot_be_promoted_to_actual_evidence`](../../tests/slam/test_source_map_contract.py#L78)
+- [`test_synthetic_surface_support_is_neither_full_cell_occupancy_nor_motion_permission`](../../tests/slam/test_source_map_contract.py#L101)
+- [`test_occluded_back_wall_surface_match_does_not_clear_foreground`](../../tests/slam/test_source_map_contract.py#L113)
+- [`test_empty_region_contains_whole_cell_and_excludes_endpoint_behind_surface_and_gaps`](../../tests/slam/test_source_map_contract.py#L132)
+- [`test_sensing_collision_mismatch_never_turns_sensing_free_into_physical_free`](../../tests/slam/test_source_map_contract.py#L151)
+- [`test_every_capture_identity_and_frame_field_is_checked`](../../tests/slam/test_source_map_contract.py#L183)
+- [`test_age_boundary_includes_declared_clock_uncertainty`](../../tests/slam/test_source_map_contract.py#L198)
+- [`test_full_viewport_and_actual_axial_domain_no_invented_point_two_metre_gate`](../../tests/slam/test_source_map_contract.py#L215)
+- [`test_far_sanitisation_and_configuration_binding_are_not_optional`](../../tests/slam/test_source_map_contract.py#L222)
+- [`test_floor_trajectory_missing_return_and_unsupported_probability_cannot_clear`](../../tests/slam/test_source_map_contract.py#L235)
+- [`test_surface_store_capabilities_match_actual_origin_independence_and_accumulation`](../../tests/slam/test_source_map_contract.py#L247)
+- [`test_malformed_contract_records_are_rejected`](../../tests/slam/test_source_map_contract.py#L279)
+- [`test_actual_static_benchmark_domain_and_visual_collision_split`](../../tests/slam/test_source_map_contract.py#L285)

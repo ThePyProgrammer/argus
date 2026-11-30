@@ -1523,8 +1523,8 @@
     },
     "src/slam/octomap_builder.py": {
       "component": "voxels",
-      "sha256": "7bd9afa61949f4b4867a771b56fe3b85be02ae995ed537bfef0710aab157fd17",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "sha256": "4f69c2ec7e0e7bc8d8addfb5e29aa61d6d05af4d24af1c3f1c71276a0a312344",
+      "reviewed_revision": "a3b0cc3400cc689da596c0aa284d1b0eb2f102cc"
     },
     "src/slam/pixel_sampling_evidence.py": {
       "component": "pixel-support",
@@ -1590,6 +1590,11 @@
       "component": "pose-chain",
       "sha256": "5c4020f04654817dace8d502e6a94054078ac94462c9a7a7a80cbecccb6ee433",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "src/slam/source_map_contract.py": {
+      "component": "source-map-contract",
+      "sha256": "953cc66897a671950d7059b2f50b870ee44102f4e9d62b10ea3e61feaac9e8ff",
+      "reviewed_revision": "a3b0cc3400cc689da596c0aa284d1b0eb2f102cc"
     },
     "src/slam/surface_odometry.py": {
       "component": "surface-icp",
@@ -2600,6 +2605,11 @@
       "component": "verification",
       "sha256": "1d53ff4d42e32fbc416a0acc4ff00c020604e8018f9ba98825002040bad1ab58",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_source_map_contract.py": {
+      "component": "source-map-contract",
+      "sha256": "56f17b1b773a7e52bbb43f2a3176100f227ee8d643eb860d9b5e371f6707bcab",
+      "reviewed_revision": "a3b0cc3400cc689da596c0aa284d1b0eb2f102cc"
     },
     "tests/slam/test_subprocess_bridge.py": {
       "component": "verification",

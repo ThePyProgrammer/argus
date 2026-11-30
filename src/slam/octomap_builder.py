@@ -1,7 +1,8 @@
-"""OctoMap-style occupancy grid builder using Open3D VoxelGrid.
+"""Accumulated surface voxels using Open3D; historical OctoMapBuilder API.
 
-Uses Open3D's VoxelGrid as backend. Provides insert point cloud scans,
-query occupied voxels, and control resolution.
+No probabilistic occupancy, octree, ray traversal or free-space clearing is
+implemented. A voxel query reports discretized samples, not full physical
+occupancy or clearance. See the source-to-map contract for evidence limits.
 """
 
 import numpy as np
@@ -9,7 +10,7 @@ import open3d as o3d
 
 
 class OctoMapBuilder:
-    """Occupancy grid builder using Open3D voxel discretization.
+    """Surface sample accumulator using Open3D voxel discretization.
 
     Accumulates point cloud scans and provides occupied voxel queries.
     Resolution controls the voxel edge length in meters.
@@ -19,6 +20,14 @@ class OctoMapBuilder:
         self._resolution = resolution
         self._accumulated_cloud = o3d.geometry.PointCloud()
         self._occupied_cache: np.ndarray | None = None
+
+    @property
+    def capabilities(self) -> dict:
+        """Describe implemented operations without changing legacy identifiers."""
+        return dict(information_contract='surface_voxel_accumulator_v1',
+                    occupied_surface_samples=True, probabilistic_occupancy=False,
+                    ray_free_space=False, uses_sensor_origin=False,
+                    physical_collision_clearance=False, pose_error_propagation=False)
 
     def reset(self) -> None:
         """Clear all accumulated voxel data for a fresh start."""
@@ -30,8 +39,8 @@ class OctoMapBuilder:
 
         Args:
             points: (N, 3) float64 array of 3D points in global frame.
-            sensor_origin: (3,) float64 sensor position (stored for future
-                ray-casting support but not used in voxel-only mode).
+            sensor_origin: (3,) float64 sensor position, accepted for legacy
+                compatibility but neither stored nor used.
         """
         scan = o3d.geometry.PointCloud()
         scan.points = o3d.utility.Vector3dVector(points.astype(np.float64))

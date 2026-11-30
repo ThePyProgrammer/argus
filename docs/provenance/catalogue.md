@@ -80,6 +80,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Scene fixtures, robot model XML and pipeline presets](#scenes-models-presets) | engineering | infrastructure |
 | [Dependency locks and build/runtime configuration](#dependency-configuration) | engineering | infrastructure |
 | [Empirical simulator source fixture validation](#empirical-source-validation) | project | offline |
+| [Source-side occupied/free evidence preflight](#source-map-contract) | project | offline |
 
 <a id="simulation"></a>
 
@@ -237,7 +238,7 @@ The production depth-only provider deliberately reports unavailable bounds. The 
 
 ## Occupied-voxel accumulator (OctoMapBuilder name)
 
-Accumulate non-floor point observations and obtain occupied cube centers through Open3D voxelization, caching queries and optionally removing raw floor-plane inliers.
+Accumulate non-floor surface samples and obtain occupied cube centers through Open3D voxelization, caching queries and optionally removing raw floor-plane inliers. A read-only capabilities property explicitly denies ray/probability/clearance and pose-error features; the legacy API name is preserved.
 
 **Classification:** adaptation; **wiring:** exploration.
 
@@ -247,13 +248,15 @@ Accumulate non-floor point observations and obtain occupied cube centers through
 
 **Assumptions:** Accepted observations already have correct world placement; floor reclassification must not erase actual low obstacles. Voxel origin follows accumulated cloud bounds.
 
-**Remaining evidence:** No certified occupancy or free-space model; dynamic clearing and pose-error propagation are not supplied by Open3D voxelization.
+**Remaining evidence:** No validated occupied/free/unknown update model, dynamic clearing, sensing/collision transfer or pose-error propagation. E23 source-side preflight is unregistered, not a completed #19 map update path or #21 migration.
 
-- Code: [`OctoMapBuilder.insert_scan`](../../src/slam/octomap_builder.py#L28)
+- Code: [`OctoMapBuilder.insert_scan`](../../src/slam/octomap_builder.py#L37)
 - Reading: [open3d-cloud](sources.md#open3d-cloud) (upstream): Actual point-cloud/voxel machinery.
 - Reading: [octomap](sources.md#octomap) (contrast): Read to understand features absent from Argus.
 - Existing evidence: [tests/slam/test_octomap_builder.py](../../tests/slam/test_octomap_builder.py)
 - Existing evidence: [docs/exploration-data-flow.md](../../docs/exploration-data-flow.md)
+- Existing evidence: [tests/slam/test_source_map_contract.py](../../tests/slam/test_source_map_contract.py)
+- Existing evidence: [docs/notes/exploration-source-to-map-contract.md](../../docs/notes/exploration-source-to-map-contract.md)
 - Conceptual inputs: [camera-geometry](#camera-geometry)
 - Files: [`src/slam/octomap_builder.py`](../../src/slam/octomap_builder.py)
 
@@ -1765,3 +1768,28 @@ Measure all admitted fixture points against independently evaluated authored pla
 - Existing evidence: [docs/notes/exploration-empirical-evidence-contract.md](../../docs/notes/exploration-empirical-evidence-contract.md)
 - Conceptual inputs: [simulation](#simulation), [gl-audit](#gl-audit), [metric-evidence](#metric-evidence)
 - Files: [`src/slam/empirical_sensor_validation.py`](../../src/slam/empirical_sensor_validation.py), [`tests/slam/test_empirical_sensor_validation.py`](../../tests/slam/test_empirical_sensor_validation.py)
+
+<a id="source-map-contract"></a>
+
+## Source-side occupied/free evidence preflight
+
+Separate sensing-surface proximity, first-visible returns, explicit empty sensing volumes and collision-free support. Check identity/domain/age and refuse all actual-source operational updates in v1; synthetic positive cases are labelled conditional-only.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Locally authored source-to-map interface and refusal policy. No paper reproduction or scientific/operational guarantee; does not transfer upstream library properties to assembled navigation.
+
+**Implementation differences:** Project information contract, not an inverse sensor model, accuracy estimator, map writer or motion guard. Whole query regions must fit within one declared empty region; line/proximity/floor/trajectory evidence cannot create free volume. Metadata and synthetic premises do not attest the actual source.
+
+**Assumptions:** Positive conformance cases explicitly assume per-role evidence, conservative local empty regions and valid identity/domain. No current actual source verifier or empirical admission policy exists. Geometry/camera state appears only in static test inspection, never as provider evidence.
+
+**Remaining evidence:** Actual independent pose/source/mount/association/capture evidence, real-camera transfer and #12 positive publication are unavailable. #19 full map updates/conflict semantics and #13 placement/history/dynamics/body/future-motion remain open; #21 broader labels/aliases remain separate.
+
+- Code: [`assess_map_request`](../../src/slam/source_map_contract.py#L219)
+- Code: [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L182)
+- Reading: [projection](sources.md#projection) (background): Existing nominal axial-depth/pixel convention; no calibration claimed.
+- Reading: [octomap](sources.md#octomap) (contrast): Explicitly does not implement probabilistic octree or ray inverse sensor updates.
+- Existing evidence: [tests/slam/test_source_map_contract.py](../../tests/slam/test_source_map_contract.py)
+- Existing evidence: [docs/notes/exploration-source-to-map-contract.md](../../docs/notes/exploration-source-to-map-contract.md)
+- Conceptual inputs: [metric-evidence](#metric-evidence), [empirical-source-validation](#empirical-source-validation), [visibility-enclosure](#visibility-enclosure)
+- Files: [`src/slam/source_map_contract.py`](../../src/slam/source_map_contract.py), [`tests/slam/test_source_map_contract.py`](../../tests/slam/test_source_map_contract.py)
