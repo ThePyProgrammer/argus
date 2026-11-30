@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 
 from src.slam.visibility_enclosure import OccupancyEnvelope, joint_visibility_enclosure
+from src.slam.simulator_sensor_bounds import _norm_upper
 
 
 ZERO = ((0, 0), (0, 0))
@@ -250,12 +251,29 @@ def test_archived_geometry_pair_retains_visibility_branches_without_rendering():
     assert not evaluate([fixed(WALL), OccupancyEnvelope(outer, inner)], slopes, complete=False).first_depth_outer_union
     arrays = [np.load(folder/(p['label']+'.npz'))['before'] for p in report['profiles'][-2:]]
     assert np.array_equal(*arrays)
+    wall_point_radii = []
+    wall_point_squared = []
+    for image in arrays:
+        measured = F(float(image[120, 160]))
+        # A candidate occupied surface point, not necessarily the nominal
+        # ray's first surface and not an independent source-return witness.
+        delta = ((measured-4)*qx, (measured-4)*qy, measured-4)
+        squared = sum(component**2 for component in delta)
+        radius = _norm_upper(squared)
+        assert squared == (measured-4)**2 * (qx*qx+qy*qy+1)
+        assert F(radius)**2 >= squared and F(radius) <= F(1, 1000)
+        assert -4 <= 4*qx <= 4 and -4 <= 4*qy <= 4
+        wall_point_squared.append(str(squared))
+        wall_point_radii.append(radius)
     optional = evaluate([fixed(WALL), OccupancyEnvelope(FOREGROUND)])
     save_report('archive-validation.json', dict(criteria_revision='099f372',
         source_archive=str(folder), source_report_sha256=hashlib.sha256(report_path.read_bytes()).hexdigest(),
         all_archived_digests_verified=True, reference_depths_exact=list(map(str, reference)),
         joint_visibility=result.snapshot(), optional_unseen_foreground=optional.snapshot(),
         actual_rendered_depths_m=report['geometry_pair']['observed_center_depths_m'],
+        candidate_wall_point_error_upper_m=wall_point_radii,
+        exact_candidate_wall_point_squared_error_m2=wall_point_squared,
+        candidate_wall_point_scope='reused_authored_fixture_existential_point_only_not_source_attestation_or_free_space',
         authored_geometry_diagnostic_only=True, operational_bounds_available=False,
         live_exploration_attempts=0, new_render_calls=0, physical_trials=0,
         finished_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
