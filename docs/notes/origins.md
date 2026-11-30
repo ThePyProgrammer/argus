@@ -1,5 +1,9 @@
 # Origins and influences
 
+For implementation-specific sources, differences from these influences, current
+wiring and evidence gaps, use the [research provenance guide](../provenance/README.md).
+The influences below do not establish faithful implementation of complete methods.
+
 ## Name and starting point
 
 Argus takes its name from Argus Panoptes, the hundred-eyed figure in Greek mythology. The connection is distributed observation: several robots and cameras contribute different views of the same environment.

@@ -15,7 +15,7 @@ Argus connects robot simulation, perception, mapping, exploration, and locomotio
 | Locomotion evaluation | Analytical trot baseline, seeded terrain and disturbance scenarios, tracking/stability metrics, and structured exports. |
 | Extensibility | Protocols and registries for backends, robot platforms, and controllers; MCP tools for simulation queries and commands. |
 
-**Scope:** Simulation only, with CPU-oriented defaults. Map fusion uses simulator ground-truth poses as a shared reference; this does not establish localization robustness on hardware. Go2 assets are included. The AGIBOT X2 adapter requires external licensed assets and a walking controller. Learned locomotion, MPC, and WBC remain unimplemented controller placeholders.
+**Scope:** Simulation only, with CPU-oriented defaults. Simulator truth assistance varies by pipeline; the current ICP exploration path estimates subsequent motion and withholds navigation-map/motion permission because absolute pose/map evidence is unavailable. See the [provenance and wiring assessment](docs/provenance/composition-and-gaps.md). This does not establish localization robustness on hardware. Go2 assets are included. The AGIBOT X2 adapter requires external licensed assets and a walking controller. Learned locomotion, MPC, and WBC remain unimplemented controller placeholders.
 
 **Stack:** Python, MuJoCo, Open3D, FastAPI, React, TypeScript, Three.js, and React Flow.
 
@@ -57,6 +57,7 @@ Next proposed milestone: [multi-robot exploration evaluation plan](docs/plans/ex
 
 ## Documentation
 
+- [Algorithm provenance, research reading path, and evidence gaps](docs/provenance/README.md)
 - [Architecture](docs/ARCHITECTURE.md) and [design decisions](docs/adr/README.md)
 - [Research methodology](docs/notes/research-method.md)
 - [Systems design rationale](docs/notes/systems-design.md)

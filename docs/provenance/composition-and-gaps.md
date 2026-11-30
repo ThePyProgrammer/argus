@@ -1,0 +1,158 @@
+# How the methods fit together, and what remains unsupported
+
+Argus has a coherent *architectural* decomposition: acquisition, pose estimation,
+mapping, goals, route search, following, guarding and joint control have explicit
+interfaces. Its *scientific* validity must be assessed at those interfaces as well
+as inside each method. No single paper establishes correctness of the combined
+stack, and this audit does not supply such a proof.
+
+The relationships below describe inspected code and declared contracts, not an
+observed new live run. Exact source content/revision is recorded in
+[inventory.json](inventory.json).
+
+## The intended exploration chain
+
+```mermaid
+flowchart TD
+    SIM[MuJoCo physics and RGB/depth capture] --> GEO[Pinhole unprojection and local surface cloud]
+    SEED[Simulator initial pose] --> ICP
+    GEO --> ICP[Point-to-plane relative odometry]
+    ICP --> EST[Estimated camera pose and accepted scan]
+    EST --> DISPLAY[Diagnostic accumulated global cloud]
+    ICP --> NUM[Numerical chain support]
+    EST --> PERMIT[Navigation map admission]
+    NUM --> PERMIT
+    EVID[Absolute pose, sensor and historical map evidence] --> PERMIT
+    PERMIT --> FLOOR[Floor extraction and occupied voxels]
+    FLOOR --> GRID[Free / occupied / unknown XY planning grid]
+    GRID --> FRONT[Frontiers and reachable candidate cells]
+    TEAM[Two-robot region preference] --> FRONT
+    GRID --> ASTAR[Inflation, A* and checked smoothing]
+    FRONT --> ASTAR
+    ASTAR --> FOLLOW[Lookahead proportional heading follower]
+    FOLLOW --> GUARD[Motion and stopping-tail guard]
+    GRID --> GUARD
+    GUARD --> GAIT[Analytical joint-waveform trot]
+    GAIT --> SIM
+    FLOOR --> UNION[Team voxel union output]
+    SIM --> SCORE[Passive truth-assisted coverage/contact evaluation]
+```
+
+The arrows into map admission are requirements, not evidence that the required
+inputs exist. The optional pose/ray/visibility experiments do **not** currently
+populate an operational certificate at that gate. Team union is an output
+branch; it does not become the two robots' common planning map.
+
+## The current operational break
+
+The ICP backend advertises `icp_observability_chain_v1` support. In
+`ExplorationLoop._update_slam`, this makes the numerical support check and the
+absolute pose/map check relevant to navigation-map admission. The current
+`DepthOnlyEvidenceProvider` produces `kind='unavailable'`, with null metric
+bounds; it cannot produce `kind='certified_upper_bound'`. `PoseMapUncertainty.check`
+therefore refuses permission even if relative registration was accepted and
+full-rank. Map insertion and motion remain gated.
+
+This is deliberate refusal to claim missing evidence. It is **not useful
+exploration**, and it does not mean the pose estimator or its diagnostic cloud
+has disappeared. Optional backends and teleoperation/random-control paths can
+have different capability checks; this finding is about the inspected ICP
+exploration wiring, not a certification of every runtime mode.
+
+Historical movement/coverage videos and notes remain valuable records of their
+own revisions. They cannot establish that a later, stricter branch both obeys
+the gate and still achieves nonzero useful navigation. Existing documentation
+that narrates the full loop must be read with this current gate in mind.
+
+Code: [evidence provider](../../src/slam/uncertainty.py),
+[consumer](../../src/exploration/pose_uncertainty.py),
+[wiring](../../src/exploration/exploration_loop.py),
+[capabilities](../../src/slam/backends/icp_backend.py).
+Evidence: [pose-evidence investigation](../notes/exploration-pose-evidence-validation.md),
+[independent-evidence field notes](../notes/exploration-independent-evidence-field-notes.md).
+Those notes discuss existing issues #9, #12, #13 and #14; this audit does not
+change their state or replace their acceptance criteria.
+
+## Boundary-by-boundary assessment
+
+| Boundary | What is consistent with established techniques | What does not follow automatically |
+| --- | --- | --- |
+| Image/depth to points | Pinhole projection and rigid frame transforms | Nominal intrinsics and depth sanitation do not establish sensor calibration error or center-ray surface association. |
+| Points to motion | Point-to-plane least squares and weak-direction suppression | Full rank, overlap and tiny residual do not establish correct global correspondences, absolute accuracy or bounded chain drift. |
+| Relative poses to map | Rigid composition and scan accumulation | Drift and common bias do not vanish with repeated samples; old scans are not automatically corrected. |
+| Plane to free space | Orthogonal plane fitting | The height/support/history rules can mistake a low surface for floor; a fitted plane is not a traversability proof. |
+| Voxels to planning grid | Height projection and categorical occupancy are understandable design choices | No probabilistic inverse sensor model, full free-ray evidence, dynamic clearing or uncertainty enclosure is supplied. |
+| Grid to goals | The frontier definition is directly recognizable in Yamauchi's work | Distance/region preferences are not calibrated information gain, completeness or team-optimal assignment. |
+| Grid to route | A* with octile heuristic on a defined weighted graph | Smoothed continuous route optimality, low-level tracking and legged dynamic executability are separate properties. |
+| Route to following | Lookahead is an established idea | Proportional heading control is not the exact pure-pursuit curvature algorithm; neither supplies a validated tracking tube here. |
+| Proposal to stopped motion | Checking a stopping tail resembles the admissibility motivation of DWA | Argus is not implementing DWA, verified MPC or reachability; empirical braking/drift parameters do not bound arbitrary errors. |
+| Joint envelope to gait | Kinematic bounding volumes can enclose geometry | Collision containment does not prove balance, contact force limits, measured stopping distance or pose correctness. |
+| Robot maps to team output | Union/deduplication is well-defined given a shared frame | A common initial seed does not prevent later map misalignment; union does not register or correct maps. |
+| PGO solver to corrected map | Open3D/iSAM2 are established optimizers | A correct solver cannot turn spawn/identity fallback factors into measured loop closures or repair wrongly framed scan inputs. |
+| Detections to objects | Unprojection, DBSCAN, PCA and assignment are established primitives | Largest-cluster and fixed-size-box heuristics do not establish full-object geometry; detection scores are not fused calibrated probabilities. |
+| Fused boxes to semantic persistence | A TTL cache is understandable engineering | Fresh fusion IDs per call do not establish persistent physical-object identities; the claim graph is a separate prototype. |
+| Evaluation to a result | A fixed denominator and passive observations avoid some circular scoring | Visibility tolerances, scene eligibility and contact policies remain project definitions; artifact completion is not behavior success. |
+
+## What the enclosure experiments can establish
+
+Under their declared mathematical inputs, the experiments can exclude impossible
+parameter boxes, retain an outer set, contract necessary equations, bound joint
+disk support and calculate restricted ideal ray/geometry discrepancies. The
+latest ideal box-transform helper bounds corresponding ideal points by evaluating
+cube corners; that is another subcomponent, not the full rendering chain.
+
+The pose-box work belongs to the interval set-inversion family described by
+[Jaulin and Walter](sources.md#sivia). The mean-value, polynomial, support-function
+and direction-cover constructions combine standard mathematics with Argus-specific
+derivations. A matching reviewed paper for their **complete combination and exact
+implementation** was not identified. That is recorded as a review gap rather
+than hidden behind a generic interval-analysis citation.
+
+For a conditional result to become operational evidence, all relevant premises
+must connect to the actual capture and use:
+
+```mermaid
+flowchart LR
+    INPUT[Acquired image, depth and independently surveyed reference] --> ERR[Justified joint error and association model]
+    ERR --> DOM[Complete pose/domain hypotheses]
+    DOM --> MATH[Sound arithmetic and conditional solver]
+    MATH --> ABS[Actual-source absolute pose/sensor evidence]
+    ABS --> HISTORY[Historical map and body/mount/future-motion composition]
+    HISTORY --> DECISION[Fresh bound for the actual navigation decision]
+```
+
+The solver cannot establish the upstream error model or completeness by itself.
+A hash/receipt can check identity without proving truth. An owned capture
+transaction can strengthen association within its declared writer domain without
+bounding GPU error. A PnP optimum is an estimate for nominal inputs, not a true
+pose enclosure. A retained outer set need not prove a feasible pose exists.
+
+The visibility work adds another distinction: a reported point near **some**
+surface, the **first surface** on a particular ray, and an **open free prefix**
+are different contracts. An ideal sampling counterexample or nearest archived
+surface probe must be interpreted against the contract it actually tests.
+`joint_visibility_enclosure` assumes a complete cover of all potentially nearer
+occupancy; detector boxes do not establish that cover. A declared positive-depth
+prefix is axial optical-frame geometry, not robot-clearance permission.
+
+## Prioritized evidence and provenance work
+
+These are findings and suggested starting points, not new issues or frozen
+replacement completion criteria. Existing issue/design notes own the operational
+work. No behavior is changed merely to make this audit appear successful.
+
+| Priority | Work | Evidence needed to improve the claim |
+| --- | --- | --- |
+| 1 | Establish actual-source pose/sensor/association evidence and finish historical-map/body/future-motion composition, or explicitly choose a different risk contract through the existing design process | Independent versioned error/domain/clock/association artifacts, checked failure handling, complete composition, and useful-motion validation under predeclared criteria. Existing #12/#13/#14 work is described in linked field notes. |
+| 2 | Independently review novel conditional geometry/pose proofs and numerical implementation | Formula-level derivations, all-domain/association coverage, arithmetic premises, independent oracles/counterexamples, failure/budget behavior and reviewer attribution. Source papers alone are insufficient. |
+| 3 | Align public algorithm names with actual fidelity | Explicit naming/compatibility decisions for OctoMap, ICP union, ByteTrack, pure pursuit, Raibert and SVO labels; truthful docs/UI without implying unavailable features. |
+| 4 | Complete model/artifact identity | Expected weight/export digests, exact nested model/code/tokenizer versions, preprocessing/configuration and native-harness build/run records. `EXPECTED_SHA256` currently starts empty; YOLO uses a filename. |
+| 5 | Check soft-cost and association heuristics against independent references | Exact-distance/Voronoi/tie/border fixtures; tracker pre/post-gating comparisons and identity tests; fusion order/identity churn and object-occlusion evaluation. These are potential weaknesses inferred from code, not newly measured failure prevalence. |
+| 6 | Validate optional backend claims before comparisons | Real native ORB/OpenVINS/DSO/PGO runs, pose/scale/calibration conventions, disclosed truth assistance and declared fallback factors; mocked wrappers are insufficient. |
+| 7 | Run the coordination comparison only after the operational stack supports it | Frozen scene/seed/denominator/horizon/input policies, baseline/independent/Voronoi/joint methods, failures included, uncertainty/statistical reporting and required videos. No speedup claim is established here. |
+
+The development notes already contain many actual tests, counterexamples and
+failed live attempts. Their existence is stronger than a citation list, but each
+supports only its stated claim, revision and operating domain. The maintenance
+check protects traceability; scientific judgment and meaningful validation remain
+necessary.

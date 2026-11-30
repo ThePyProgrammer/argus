@@ -6,6 +6,12 @@
 - After each live attempt finishes, tell the user where its video is with a clickable path. Include the latest video links in the final response.
 - Commit changes in small, logical commits. Keep validation notes clear about actual end times, coverage, and remaining failures.
 
+# Algorithm provenance
+
+- Maintain [the research provenance catalogue](docs/provenance/README.md) when changing algorithms, numerical assumptions, maps, sensing, control, metrics, models, or their wiring. Record actual primary sources, implementation differences, assumptions and missing evidence; label project heuristics and conditional derivations honestly. A related paper does not certify the implementation or its composition.
+- Assign new in-scope files explicitly in `docs/provenance/catalogue.json`. After reviewing changed components, record their current content with `scripts/check_provenance.py --record-review COMPONENT --reviewed-revision FULL_COMMIT --render`; repeat the component flag for multiple affected records. Do not refresh receipts merely to silence drift without reviewing the change and dependent assumptions.
+- Run `python scripts/check_provenance.py --check` and `python -m unittest tests.test_provenance -v` before completing relevant work. Use the supported project Python interpreter. Keep actual validation results separate from links to existing tests; never equate inventory coverage with peer review, successful behavior or a safety guarantee.
+
 # Issue writing
 
 - When creating or substantially rewriting an issue, include these sections:
