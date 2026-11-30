@@ -1,0 +1,83 @@
+# Source-to-map evidence handoff (E23 / #14, #12, #13, #19, #21)
+
+November 30, 2026. Start `9110ed9a841e85e2011570cf06aa2c2244491f90`, clean working tree apart from inaccessible ignored caches. Read AGENTS.md, the independent-evidence plan, pose-evidence validation, current #9/#12/#13/#14 and #19/#21 records. The user prioritised an implementable mapping contract over another isolated numerical refinement. The previously proposed actual-camera transfer campaign remains necessary but is not run or claimed here. No new sensor is required by this decision.
+
+## Decision and claim separation
+
+This contribution defines and implements a **source-side preflight contract**, not #19's complete map representation, an inverse sensor model, a new navigation policy or a completed #12 provider. Current production admission and the approved empirical direction remain unchanged. The new API is initially unregistered; current source records explicitly refuse all operational updates. Synthetic positive cases exercise interface conformance only.
+
+| Claim | Meaning | Evidence actually available | Permitted consequence |
+| --- | --- | --- | --- |
+| Sensing-surface proximity | A returned point is close to at least one sensing surface | E22 finite fixture surface consistency; dense candidate passed its reserved fixtures | Diagnostic sample/support only, within those fixtures; no production error bound |
+| First-visible surface | The return corresponds to the nearest relevant surface for the admitted ray/sample footprint, allowing all occlusion/resolve alternatives | Conditional visibility mathematics exists; actual source relationship and complete nearer cover remain unestablished | Unavailable for actual-source mapping |
+| Observed empty volume | A specified **3D region** contains no relevant sensing geometry under the declared evidence basis and uncertainty | Not established for actual source; E22 proximity is insufficient | No ray clearing, no free voxel/column from proximity or missing returns |
+| Physical collision clearance | Relevant physical collision volumes, robot body, history and future swept motion remain separated | Sensing/collision transfer and complete #13 composition unavailable | No movement permission; #13 retains ownership |
+
+These are different claims, not successively stronger names for the same measured distance. A first return on one ideal line says nothing about the rest of a finite voxel. An empty sensing region need not be empty of collision geometry. An existential nearby surface can be behind an unseen occluder. A floor sample and a past body centre do not establish an empty body-height column or future stopping corridor.
+
+## Actual sensor-to-decision path and admitted domain
+
+`MultiRobotBridge._capture_frame()` renders RGB/depth, calls `clean_metric_depth()`, attaches nominal mounting, simulator camera truth and a relative simulation timestamp. It exposes mutable model/data and has no owned-session receipt. `SLAMPipeline.process_frame()` uses `depth_to_pointcloud(..., max_depth=10.0)`, prepares a cloud, runs relative ICP and seeds once from explicitly uncertified simulator truth. `DepthOnlyEvidenceProvider` returns unavailable. `ExplorationLoop._update_slam()` checks rank/absolute evidence before floor classification and navigation insertion. `OctoMapBuilder.insert_scan()` accumulates surface samples; `sensor_origin` is unused. `project_voxels_to_2d()` gives occupied columns precedence over floor/trajectory support and leaves the rest unknown. These are current operations, not a probabilistic OctoMap inverse sensor model.
+
+Actual configured benchmark domain: 320x240, nominal vertical FOV 70 degrees, `fx=fy=height/(2*tan(35 degrees))`, `cx=159.5`, `cy=119.5`, cloud configuration `1` (camera X right, Y up, negative Z forward). Depth is **axial metres**, not Euclidean range. Bridge validity is finite `z>0`, `z<0.99*far_clip`, `z<=20`; cloud admission further requires `z<=10`. Zero means invalid/missing, never measured empty. Near clipping is about .008 m and far clipping about 80 m for extent 8; no implemented .2 m lower admission exists. Nominal ray norms reach about 1.533754; the old restricted `<=1.4`, .2--3.5 m derivation does not cover this viewport/range. Actual reference/empirical support must bind this full domain or reject unsupported samples explicitly; this contract adds no silent masking or threshold change.
+
+The current benchmark draws robot visual meshes and environment boxes. Render group inclusion, per-pixel visibility and physical collision activation are distinct. The prior static review found 66 included meshes/11 boxes, 46 nonzero-contact-mask shapes excluded from drawing, and no explicit contact pairs. That is not a measured visual/collision offset or a proof of active collision behaviour. Preserve these shapes and obstacles; configuration hashes alone cannot establish their relationship.
+
+## Implementable v1 interface and trust boundary
+
+`src/slam/source_map_contract.py` will define immutable, JSON-safe records and `assess_map_request()`. It accepts no simulator truth, estimated pose or map writer. This version has only two origins: `actual_source_unavailable` and `synthetic_premises`. No string/boolean can select an established positive actual-source origin. A future positive provider needs a separate reviewed verifier/admission policy and version; serialised metadata is never an acquisition capability.
+
+| Field/group | Units / meaning | Validity / refusal |
+| --- | --- | --- |
+| `ObservationIdentity` | Source, localisation lifecycle, capture ID/sequence, robot, camera, configuration SHA256, clock ID, camera frame ID, target map frame ID; exposure time in simulation seconds | All must match the expected observation, including time/sequence. Different frame/lifecycle/capture/configuration/clock is refused, never silently transformed/relabelled. IDs describe identity, not accuracy or freshness proof. |
+| `AdmittedDomain` | Width/height pixels; intrinsics digest; configuration digest; cloud convention; near/far clips and inclusive maximum axial depth in metres | Require valid pixel indices, finite positive axial depth, depth below the sanitiser far threshold, at/below bridge/cloud maxima and at/above near clip. A domain record is a declared applicability check, not a certified renderer calibration. |
+| Claim levels | Separate `capture_binding`, `absolute_pose`, `surface_proximity`, `first_visible_surface`, `empty_sensing_volume`, `collision_representation`; level `unavailable`, `empirical_fixture` or `synthetic_assumption`, with evidence artifact/reference ID | No implicit promotion across claims/classes. Current actual-source record has all roles unavailable. An owned-session binding alone supplies no metric/ray/geometry role. E22 empirical fixture metadata is not bound to actual production capture. |
+| `surface_support_radius_m` | Nonnegative local-camera 3D support radius, including admitted point/intrinsic error | Synthetic value only in v1. Not an occupied-cell certainty, pose bound or `point_measurement_bound_m`. Actual metric fields remain null. |
+| `empty_sensing_volumes`, `empty_collision_volumes` | Explicit closed, positive-volume axis-aligned boxes in this capture's camera frame, metres; source has already accounted for its uncertainty and boundary exclusions | A request must be wholly contained in one supplied region; no bounding-box union that fills gaps. A line/open ray prefix cannot certify a finite cell. Endpoint/occluded/behind-surface cells outside the volume are refused. |
+| Geometry IDs | Versioned sensing/collision representation identities, plus explicit collision-transfer claim | Equal-looking names are not evidence of containment. Sensing-free region alone refuses collision-free requests. A collision-free region is still not body/motion clearance. |
+| Decision time, uncertainty, max age | Simulation seconds, same clock; default maximum age .010 s | Require `0 <= now-exposure`, and age plus declared clock uncertainty <= limit. Backwards/nonfinite/wrong-clock/stale cases refuse. Wall cost reported separately, never used to disguise age. |
+| Result | `refused` or `conditional_only`; explicit refusal reasons, source support kind | `operational_updates_allowed=false`, all accuracy bounds null. `conditional_only` means synthetic premises meet preflight, not a map update or navigation capability. |
+
+Every positive synthetic role must retain its artifact ID. Actual-source builder consumes the existing typed unavailable `PoseSensorEvidence` and publishes its seed/rank/lifecycle reason along with missing capture/domain/geometry roles. It must not accept E22, a conditional visibility record or an arbitrary dictionary as an actual verified source. No fabricated capture identity or zero historical bound is supplied.
+
+## What #12 publishes; what #19/#13 consume
+
+Proposed source-side operation semantics, **pseudocode, not production mapping**:
+
+```text
+missing/invalid/stale/mismatched source -> no update; new space stays unknown
+point + surface + pose + capture applicability -> occupied surface SUPPORT only
+first-visible relationship + explicit empty 3D sensing region -> sensing-free SUPPORT
+that support + collision transfer + explicit collision-empty region -> collision-free SUPPORT
+#13 placement/history + #19 selected update model -> eventual map evidence
+#13 body/mount/stopping/future-motion + existing guards -> eventual motion decision
+```
+
+For occupied evidence, #19 must identify occupied **sample support/candidate cells**, accounting for measurement and placement error, rather than claim every point of a voxel is physically occupied. An existential surface witness does not establish unique object identity or a complete obstacle cover. This contribution does not select #19's full categorical/probabilistic update model. Conservative support obstacles must not delete existing obstacles or erase contradictory returns.
+
+For free evidence, absent samples, invalid/no-return pixels, a good ICP fit, floor labels, trajectory stamps and E22 proximity alone are insufficient. Selected ray mapping would need an actual first-return/ray-footprint relationship and uncertainty-aware volume evidence; nominal pixel-centre rays cannot be assumed. Provider-local boxes are already conservative claimed empty regions, not boxes enclosing possible occupied surfaces. #19 must map them into entire target cells/columns with #13 placement uncertainty; intersection of a cell with an empty region is insufficient. Preserve occupied precedence and retain conflict history; refusal does not erase earlier occupied support or relabel a persistent map without #13's expiry policy.
+
+#12 owns independent absolute pose (metres/radians), seed/reference/association/domain applicability, capture binding and pose/point evidence publication. The v1 handoff deliberately **cannot** publish a positive actual source. #13 owns uncertain camera-to-map placement, retained observation allowances/correlations, mount-to-body conversion, old/imported map identity, reset/reintegration, dynamics/expiry and future body/stopping motion. #19 owns selected map semantics, full-cell coverage, occupied/free conflicts and unknown handling. #10 owns floor/low-feature ambiguity. #21 owns accurate public names/capabilities and aliases; this is a contribution, not all seven method migrations.
+
+On a refused observation, do not add new occupied/free operational evidence, infer free from absence, clear obstacles, reset the rank-loss latch or assume an empty old map. `unknown` describes the unsupported new query/update; it is not an instruction to overwrite the existing map.
+
+## Frozen conformance criteria before implementation outcomes
+
+1. Current actual unavailable provider (seed, missing depth, rank loss, reset) produces no operational updates and preserves null accuracy fields, no invented capture/configuration, and the original provider reason. Empirical/conditional diagnostics cannot be supplied as typed actual-source evidence or promoted to a certificate.
+2. Synthetic positive conformance cases have explicit per-role assumptions/artifact IDs, identity/domain and finite region/radius data. They may return `conditional_only`, always `operational_updates_allowed=false`; actual and synthetic outputs remain machine-distinguishable.
+3. Occluded foreground/back wall fixture: exact point-on-back-wall proximity must not clear any region before the wall without first-visible AND explicit empty-volume evidence. A first-hit assertion alone, missing return, zero/negative/nonfinite depth, empty/zero-volume support, or a cell intersecting but not contained in support cannot grant free support. Behind-surface and endpoint-crossing boxes refuse. Never drop nearer occlusion alternatives based on a good surface fit.
+4. Match every identity field independently; refuse mismatches, stale age, backward time and malformed values. Test exactly .010 s inclusive and just beyond, with clock uncertainty included. Test viewport/range boundaries (0/319 columns, 0/239 rows, 10 m inclusive, above 10 m refused; no false .2 m minimum). Test sanitiser far-boundary exclusion separately.
+5. Sensing-free synthetic support without collision transfer refuses physical-free support; differing visual/collision extents produce a concrete gap even for exact sensing geometry. Even synthetic collision-free support cannot authorise `motion_clearance`. Floor/trajectory-only evidence cannot supply an empty sensing volume.
+6. Validate actual compiled benchmark camera/intrinsics/clips/groups without new render outcomes or stepping. Record exactly what that static check establishes. Run source/map/consumer/rank/floor/frontier regressions and required provenance checks; no redundant live all-stop attempt.
+
+No finite case count becomes a calibrated probability or certificate. No thresholds, obstacles, clearance margins, permanent rank-loss, seed provenance or clock policy change. If later production behaviour changes, freeze its criteria and follow the required live video workflow.
+
+## Completion and follow-on work
+
+- [ ] Implement and validate this source-side schema/preflight and current unavailable adapter.
+- [ ] Publish verified partial contribution on #14/#19/#21 and coordinate #12/#13.
+- [ ] Validate the dense candidate on actual cameras/meshes with newly frozen reserved transfer cases; bind source configuration and capture lifecycle. This E23 contract does not claim that campaign ran.
+- [ ] Deliver actual independent pose/mount/association/source evidence and explicit empirical admission under #12/#14.
+- [ ] Select/integrate #19's full update model and #13 history/body/future-motion composition; validate useful behaviour under #9.
+
+Only the first two items are the contribution of this change. #14/#19/#21 and parent issues remain open while their full checklists lack evidence.
