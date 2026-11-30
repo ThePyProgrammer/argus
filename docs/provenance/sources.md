@@ -601,3 +601,39 @@ SciPy maintainers; algorithm reference Dieter Kraft (maintained / 1988 algorithm
 **Read for:** Sequential least-squares programming, equality constraints and numerical termination tolerances. Argus uses this to propose weights, not to certify them.
 
 **Verification:** Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed. Checked 2026-11-30.
+
+<a id="gl-compat"></a>
+
+## gl-compat: The OpenGL Graphics System: Version 4.6 Compatibility Profile
+
+Khronos Group; Mark Segal, Kurt Akeley; editor Jon Leech (2022 revision). Technical specification. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://registry.khronos.org/OpenGL/specs/gl/glspec46.compatibility.pdf).
+
+**Read for:** Specific sections 2.3.4.1,14.3.1,14.6.1,18.2 and 18.3.1 reviewed against the classic renderer. Disabled multisample coverage does not force identical sample depths. Format/resolve rules are not a complete selected-surface metric envelope.
+
+**Verification:** Full unmodified 1027-page PDF archived/digested; targeted normative sections read. Traceability review, not independent proof of the driver or sensor accuracy. Checked 2026-11-30.
+
+<a id="mujoco-geometry"></a>
+
+## mujoco-geometry: MuJoCo 3.6 geometry visibility, contact filtering and representation
+
+MuJoCo maintainers (3.6.0 documentation). Official software documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://mujoco.readthedocs.io/en/3.6.0/XMLreference.html#body-geom).
+
+**Read for:** Geom groups select visualization independently of runtime automatic contact masks; explicit contact pairs have separate rules. A rendered surface is not automatically the collision surface used by motion validation.
+
+**Verification:** Versioned primary reference inspected with a static configured-model inventory. No new collision/live experiment or surface-transfer bound established. Checked 2026-11-30.
+
+<a id="intel-driver-8991"></a>
+
+## intel-driver-8991: Intel Graphics driver 32.0.101.8991 WHQL release notes
+
+Intel Corporation (2026-08-25). Official implementation release notes. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://downloadmirror.intel.com/927121/ReleaseNotes_101.8991_WHQL.pdf).
+
+**Read for:** All six release-note pages inspected for the observed driver version. Release/version information is not an end-to-end selected-surface or numeric error envelope.
+
+**Verification:** Unmodified release-note PDF archived with SHA256; targeted bounded review, not an exhaustive search of all vendor implementation guarantees. Checked 2026-11-30.

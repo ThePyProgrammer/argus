@@ -101,6 +101,12 @@ disk support and calculate restricted ideal ray/geometry discrepancies. The
 latest ideal box-transform helper bounds corresponding ideal points by evaluating
 cube corners; that is another subcomponent, not the full rendering chain.
 
+The [existing-renderer feasibility review](../notes/exploration-renderer-feasibility.md)
+records the exact missing source/correspondence terms and configured geometry/domain
+gaps. The useful deterministic bound is not established, rather than disproved;
+a replacement depth sensor is not required by that finding. The existing renderer
+and unavailable operational evidence are retained.
+
 The pose-box work belongs to the interval set-inversion family described by
 [Jaulin and Walter](sources.md#sivia). The mean-value, polynomial, support-function
 and direction-cover constructions combine standard mathematics with Argus-specific

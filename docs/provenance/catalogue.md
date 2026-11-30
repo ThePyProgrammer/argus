@@ -524,9 +524,9 @@ Use exact rational bookkeeping and outward conversion for inspected MuJoCo host 
 
 **Implementation differences:** Subcomponent budgets only. The ideal box bound maximizes a convex squared affine norm at cube corners; it does not establish actual raster fragment correspondence or GPU transformation error. Depth conversion still assumes an independent upstream raw-buffer error bound.
 
-**Assumptions:** Specific classic renderer mapping, near/far domain, IEEE rounding and independently justified upstream error and sample-frame model.
+**Assumptions:** Depth conversion assumes inspected mapping, clips/domain, declared IEEE host operations and independently justified upstream raw error. Ideal ray/box budgets instead treat supplied frustum/affine coefficients as exact. None attests source/frame/geometry validity.
 
-**Remaining evidence:** Total GPU/raster/resolve/readback error and selected-surface association are missing; a tiny host conversion error cannot fill that gap.
+**Remaining evidence:** A complete existing-renderer selected-surface/numeric envelope is not established; full admitted domain and sensing-to-collision use still need justified composition. A sufficient CPU-bound delta threshold is not actual GPU error or a hardware impossibility limit.
 
 - Code: [`depth_conversion_budget`](../../src/slam/simulator_sensor_bounds.py#L154)
 - Code: [`ideal_frustum_ray_budget`](../../src/slam/simulator_sensor_bounds.py#L207)
@@ -535,8 +535,11 @@ Use exact rational bookkeeping and outward conversion for inspected MuJoCo host 
 - Reading: [convex](sources.md#convex) (background): Convex squared affine norm has a cube-corner maximum for the ideal box comparison.
 - Reading: [mujoco](sources.md#mujoco) (upstream): Actual renderer whose operation order is analyzed.
 - Reading: [gl](sources.md#gl) (background): Upstream raster pipeline differs from ideal rays.
+- Reading: [gl-compat](sources.md#gl-compat) (background): Operation-specific source semantics and numeric limitations; no full renderer error proof.
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Sensing surface and contact geometry need an explicit relationship for physical use.
 - Existing evidence: [tests/slam/test_simulator_sensor_bounds.py](../../tests/slam/test_simulator_sensor_bounds.py)
 - Existing evidence: [tests/slam/test_box_scene_bounds.py](../../tests/slam/test_box_scene_bounds.py)
+- Existing evidence: [docs/notes/exploration-renderer-feasibility.md](../../docs/notes/exploration-renderer-feasibility.md)
 - Files: [`src/slam/simulator_sensor_bounds.py`](../../src/slam/simulator_sensor_bounds.py)
 
 <a id="pixel-support"></a>
@@ -620,15 +623,17 @@ Inspect the active classic GLFW renderer context for framebuffer, depth/readback
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** State inspection and edge probes are diagnostic observations. They do not establish a uniform pixel-center or selected-surface metric error bound.
+**Implementation differences:** State observations only. MULTISAMPLE=False does not force identical per-sample depths under the compatibility specification; no zero resolve or total selected-surface bound follows.
 
 **Assumptions:** Supported active context and query APIs; queried sample patterns may not apply identically at every pixel.
 
-**Remaining evidence:** Need source-specific selected-surface or first-hit relationship and total geometry/raster/readback envelope appropriate to the chosen contract.
+**Remaining evidence:** Existing-renderer feasibility is not established, not disproved. Need actual sample/selected-surface/numeric envelope over the admitted domain; a replacement sensor is a separate design choice.
 
 - Code: [`inspect_classic_gl`](../../src/bridge/gl_readback_audit.py#L136)
-- Reading: [gl](sources.md#gl) (implements): API state queries with explicit context handling.
+- Reading: [gl-compat](sources.md#gl-compat) (implements): Classic compatibility API state queries and explicit context handling; not a metric certificate.
+- Reading: [intel-driver-8991](sources.md#intel-driver-8991) (contrast): Versioned release notes inspected; they do not provide a renderer accuracy contract.
 - Existing evidence: [tests/bridge/test_gl_readback_audit.py](../../tests/bridge/test_gl_readback_audit.py)
+- Existing evidence: [docs/notes/exploration-renderer-feasibility.md](../../docs/notes/exploration-renderer-feasibility.md)
 - Conceptual inputs: [simulation](#simulation)
 - Files: [`src/bridge/gl_readback_audit.py`](../../src/bridge/gl_readback_audit.py)
 

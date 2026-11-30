@@ -879,7 +879,7 @@
     "src/bridge/gl_readback_audit.py": {
       "component": "gl-audit",
       "sha256": "f79097604e8bfb3b57b5ce8801030c6b93fbc31ab1d5f00108a723e70372089c",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "91d44eff554b680fc3ccbfe95918f3c067e97774"
     },
     "src/bridge/multi_bridge.py": {
       "component": "simulation",
@@ -1579,7 +1579,7 @@
     "src/slam/simulator_sensor_bounds.py": {
       "component": "sensor-budget",
       "sha256": "6df8d1bfac1785d11ef6f9cbc08805db3e91b6a73275dbdafa72b427e90b8283",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "91d44eff554b680fc3ccbfe95918f3c067e97774"
     },
     "src/slam/slam_pipeline.py": {
       "component": "pose-chain",

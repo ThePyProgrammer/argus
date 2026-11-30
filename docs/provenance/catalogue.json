@@ -553,6 +553,39 @@
       "read": "Sequential least-squares programming, equality constraints and numerical termination tolerances. Argus uses this to propose weights, not to certify them.",
       "verified_on": "2026-11-30",
       "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "gl-compat": {
+      "title": "The OpenGL Graphics System: Version 4.6 Compatibility Profile",
+      "authors": "Khronos Group; Mark Segal, Kurt Akeley; editor Jon Leech",
+      "year": "2022 revision",
+      "kind": "Technical specification",
+      "peer_reviewed": false,
+      "url": "https://registry.khronos.org/OpenGL/specs/gl/glspec46.compatibility.pdf",
+      "read": "Specific sections 2.3.4.1,14.3.1,14.6.1,18.2 and 18.3.1 reviewed against the classic renderer. Disabled multisample coverage does not force identical sample depths. Format/resolve rules are not a complete selected-surface metric envelope.",
+      "verified_on": "2026-11-30",
+      "verification": "Full unmodified 1027-page PDF archived/digested; targeted normative sections read. Traceability review, not independent proof of the driver or sensor accuracy."
+    },
+    "mujoco-geometry": {
+      "title": "MuJoCo 3.6 geometry visibility, contact filtering and representation",
+      "authors": "MuJoCo maintainers",
+      "year": "3.6.0 documentation",
+      "kind": "Official software documentation",
+      "peer_reviewed": false,
+      "url": "https://mujoco.readthedocs.io/en/3.6.0/XMLreference.html#body-geom",
+      "read": "Geom groups select visualization independently of runtime automatic contact masks; explicit contact pairs have separate rules. A rendered surface is not automatically the collision surface used by motion validation.",
+      "verified_on": "2026-11-30",
+      "verification": "Versioned primary reference inspected with a static configured-model inventory. No new collision/live experiment or surface-transfer bound established."
+    },
+    "intel-driver-8991": {
+      "title": "Intel Graphics driver 32.0.101.8991 WHQL release notes",
+      "authors": "Intel Corporation",
+      "year": "2026-08-25",
+      "kind": "Official implementation release notes",
+      "peer_reviewed": false,
+      "url": "https://downloadmirror.intel.com/927121/ReleaseNotes_101.8991_WHQL.pdf",
+      "read": "All six release-note pages inspected for the observed driver version. Release/version information is not an end-to-end selected-surface or numeric error envelope.",
+      "verified_on": "2026-11-30",
+      "verification": "Unmodified release-note PDF archived with SHA256; targeted bounded review, not an exhaustive search of all vendor implementation guarantees."
     }
   },
   "components": [
@@ -1294,8 +1327,8 @@
       ],
       "summary": "Use exact rational bookkeeping and outward conversion for inspected MuJoCo host depth arithmetic, ideal frustum-versus-intrinsics ray discrepancy, and corresponding ideal box-point discrepancy between two affine transforms.",
       "differences": "Subcomponent budgets only. The ideal box bound maximizes a convex squared affine norm at cube corners; it does not establish actual raster fragment correspondence or GPU transformation error. Depth conversion still assumes an independent upstream raw-buffer error bound.",
-      "assumptions": "Specific classic renderer mapping, near/far domain, IEEE rounding and independently justified upstream error and sample-frame model.",
-      "gaps": "Total GPU/raster/resolve/readback error and selected-surface association are missing; a tiny host conversion error cannot fill that gap.",
+      "assumptions": "Depth conversion assumes inspected mapping, clips/domain, declared IEEE host operations and independently justified upstream raw error. Ideal ray/box budgets instead treat supplied frustum/affine coefficients as exact. None attests source/frame/geometry validity.",
+      "gaps": "A complete existing-renderer selected-surface/numeric envelope is not established; full admitted domain and sensing-to-collision use still need justified composition. A sufficient CPU-bound delta threshold is not actual GPU error or a hardware impossibility limit.",
       "references": [
         {
           "source": "floating",
@@ -1316,11 +1349,22 @@
           "source": "gl",
           "relation": "background",
           "note": "Upstream raster pipeline differs from ideal rays."
+        },
+        {
+          "source": "gl-compat",
+          "relation": "background",
+          "note": "Operation-specific source semantics and numeric limitations; no full renderer error proof."
+        },
+        {
+          "source": "mujoco-geometry",
+          "relation": "background",
+          "note": "Sensing surface and contact geometry need an explicit relationship for physical use."
         }
       ],
       "evidence": [
         "tests/slam/test_simulator_sensor_bounds.py",
-        "tests/slam/test_box_scene_bounds.py"
+        "tests/slam/test_box_scene_bounds.py",
+        "docs/notes/exploration-renderer-feasibility.md"
       ],
       "depends_on": [],
       "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
@@ -1452,18 +1496,24 @@
         }
       ],
       "summary": "Inspect the active classic GLFW renderer context for framebuffer, depth/readback, multisample and sample-pattern facts while restoring context/bindings.",
-      "differences": "State inspection and edge probes are diagnostic observations. They do not establish a uniform pixel-center or selected-surface metric error bound.",
+      "differences": "State observations only. MULTISAMPLE=False does not force identical per-sample depths under the compatibility specification; no zero resolve or total selected-surface bound follows.",
       "assumptions": "Supported active context and query APIs; queried sample patterns may not apply identically at every pixel.",
-      "gaps": "Need source-specific selected-surface or first-hit relationship and total geometry/raster/readback envelope appropriate to the chosen contract.",
+      "gaps": "Existing-renderer feasibility is not established, not disproved. Need actual sample/selected-surface/numeric envelope over the admitted domain; a replacement sensor is a separate design choice.",
       "references": [
         {
-          "source": "gl",
+          "source": "gl-compat",
           "relation": "implements",
-          "note": "API state queries with explicit context handling."
+          "note": "Classic compatibility API state queries and explicit context handling; not a metric certificate."
+        },
+        {
+          "source": "intel-driver-8991",
+          "relation": "contrast",
+          "note": "Versioned release notes inspected; they do not provide a renderer accuracy contract."
         }
       ],
       "evidence": [
-        "tests/bridge/test_gl_readback_audit.py"
+        "tests/bridge/test_gl_readback_audit.py",
+        "docs/notes/exploration-renderer-feasibility.md"
       ],
       "depends_on": [
         "simulation"
