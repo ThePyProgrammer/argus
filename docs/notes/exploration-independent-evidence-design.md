@@ -1614,3 +1614,82 @@ Starting revision `bc70baac6dbb780e984ff6c6cd42766e0a723478`, clean visible work
 4. Unit regressions cover measured-corner/order transfer against a separately built model, no PnP/truth-derived roots, all supplied room branches, post-proof/post-audit expiry, 10 ms boundary, invalid/backward clocks, missing/expired/mismatched metadata and source/extractor/compiler failures. Use deterministic clocks for boundary/failure tests; no timing assertion depends on machine speed. Existing consumer and permanent rank-loss tests must still pass.
 5. The isolated renderer integration uses the original authored 1920x1440, 512-code panel scene, 16 OpenCV workers restored afterward, and three scoring poses: origin and the already frozen D14-12 I/J. Before observing results, freeze **three timed synchronous simulated acquisitions per pose (nine total)** plus a separately reported startup call. Each call includes `update_scene`, render/readback/copy, declared metadata construction, extraction, model, proof and audit. Model/renderer construction and fixed coefficient preparation happen before acquisition and are reported separately. Keep per-stage samples and all output snapshots; check every timed return after its measured interval. Score actual corner errors offline against <=0.10 px and pose membership/accuracy only where premises hold. A numerical miss or >10 ms sample is a reported failure, never an excuse to change inputs, omit stages or claim useful exploration. These repeated simulated samples are dependent, not physical calibration trials or newly reserved poses.
 6. This is a unit-test render experiment, not live exploration; no navigation episode or video is required. Production providers/backends, rank-loss protection, seed, maps, obstacles and margins remain unchanged. Publish verified partial evidence on #14/#12/#9 with original issue bodies/checklists and blockers preserved. If total timing fails, record a concrete source-latency decision and stop optimizing against synthetic timing until independently justified acquisition/error/domain evidence exists.
+
+## D14-13 results: the complete simulated source misses age and attitude targets (November 29, 2026)
+
+**Partial integration is implemented; the proposed RGB source still cannot deliver operational evidence.** Criteria were committed before evaluation at `ec710ec`; implementation and tests are local, unpushed `a66e69f2c1a8a9702211477d4ea77026f4ab686d`. The final nine measured calls take **47.413–54.682 ms**, median **52.747 ms** including caller input/context construction. All nine exceed the unchanged 10 ms target. Their exact-decimal declared exposure-to-decision ages are **46.642–53.848 ms**; every capture is rejected as stale. Conditional attitude enclosures also miss the original 0.5 mrad screen in all three poses, despite measured corner errors below the finite 0.10 px screen. No operational bound is produced.
+
+### Explain it to me like I'm 10: before and after
+
+Previously we timed the mathematical checking step using made-up corner measurements. That check was fast. We now connect it to pictures and include obtaining the picture, finding its marker corners and checking the supplied records. The whole process takes too long for the existing rule that the picture be at most one hundredth of a second old. Small changes in measured corners also make the mathematical tilt region slightly larger than the requested limit. The true test pose is still inside that region; this is a failed useful-size screen, not evidence that the interval calculation lost the pose or that every possible method must fail.
+
+| Ordered event | Before (`bc70baa`) | After (`a66e69f`, actual execution) |
+| --- | --- | --- |
+| 1. Acquire an image | Separate RGB experiments; proof timings start after synthetic pixel construction | **One synchronous diagnostic call includes scene update, render/readback, RGB copy and synthetic metadata construction** |
+| 2. Build numerical inputs | Analytically generated pixel centers | **Actual extractor corners transferred in numeric marker-ID and encoded-corner order**; PnP pose does not center domains |
+| 3. Compute the outer set | Compiled proof over supplied hypothetical domains | **Same proof applied to measured corners**, preserving all four roots and every supplied association branch |
+| 4. Check time and metadata | Standalone audit; proof-only timings exclude it | **Audit after proof, then exact declared-age and artifact-deadline checks through audit and snapshot construction** |
+| 5. Assess useful bounds | Eleven ideal-pixel conditional cases fit 2 mm/0.5 mrad | **Three rendered-pixel cases retain the scoring poses but have 0.513–0.552 mrad conditional attitude radii**; all nine calls are stale |
+| 6. Supply evidence to navigation | Unavailable; uncertified seed and permanent rank-loss latch | Same unavailable production provider; no backend registration, source trust, certified seed or motion admission |
+
+### How the diagnostic path works and code changes (TL;DR)
+
+`src/slam/rgb_proof_diagnostic.py` adds explicit `DiagnosticAssociation`, `DiagnosticPremises` and `DiagnosticCapture` types; `measured_model()` transfers the measured corners to `RadialPoseProblem`; `run_rgb_proof_diagnostic()` times acquisition through the result-snapshot/decision boundary. `RGBProofDiagnostic` fixes all operational metric fields to unavailable/null and labels numerical-input/artifact binding and exposure-clock trust false. The nominal survey midpoint is supplied only to the existing diagnostic PnP estimator. Its fitted pose never restricts the independently supplied roots or association union.
+
+Abridged symbolic pseudocode, not a literal code diff:
+
+```text
+acquire RGB + raw declared capture/artifact bytes
+snapshot -> existing edge_lines_half_tls extractor/PnP -> measured corners
+measured corners + explicit hypothetical survey/K/radial/domain union -> compiled proof
+audit actual RGB and raw metadata at current time
+parse declared deadlines -> snapshot diagnostic results -> sample decision time
+check exact age/validity through that boundary -> always unavailable operational bounds
+```
+
+The last timestamp includes audit hashing/parsing, deadline parsing and candidate/proof/audit snapshot construction. Comparing that timestamp with deadlines and constructing the final small dataclass occurs immediately afterward; the separate outer-call measurement includes those operations and caller premise/context construction. Both measurements are retained. Capture time assertions use the declared audit-context clock, not an authenticated physical clock. A replay is explicitly labelled replay and cannot establish acquisition latency or exposure identity. Synchronous simulation-render times are local wall-clock measurements, not robot/sensor deadlines.
+
+`tests/slam/test_rgb_proof_diagnostic.py` adds 25 tests covering measured ordering and all supplied room branches, rejection of incomplete/unknown/aliased/malformed corners, PnP independence of roots, the exact 10 ms boundary, expiry during audit, artifact expiry before return, missing/expired/mismatched/replayed metadata, failed acquisition/extraction/compiler, invalid/backward clocks, replay labelling, mismatched numerical world identity, direct consumer refusal and the real isolated-render integration. The renderer test checks every timed return and compares each distinct measured-pixel problem against the original Python proof outside timing. Complete raw synthetic bundles/supporting bytes and all numerical premises are preserved in its final report; hashes remain integrity checks only.
+
+Neither production nor interval-proof implementation changes in this stage. Source hashes and Git comparison against `bc70baa` verify unchanged provider, pipeline, ICP backend, permanent rank-loss support, exploration loop, clearance code and compiled proof/kernel. Existing obstacles, margins and the simulator-assisted **uncertified** seed remain intact.
+
+### Frozen outcomes and validation evidence
+
+The final regression is **205 passed in 14.61 s**: the 25 new diagnostic tests plus existing reference-audit, unavailable-provider, permanent-rank-loss and exploration consumer/integration checks. The first diagnostic development pass was 23 tests in 61.90 s; final tests add replay/context checks and more complete evidence recording. These are repeated software checks, not independent sensing trials, and their counts are not added together.
+
+Final evaluation uses the original authored 1920x1440/512-code four-panel scene, 16 OpenCV workers, the same 0.10 px radial /+/-0.0001 px intrinsic /+/-1 micrometre survey premises, and the original +/-1 cm /Gibbs +/-0.0025 roots in all four charts. Truth sets the unit-test render pose and is read only by scoring afterward; it never enters the adapter, supplies projected corners or recenters domains. Three repetitions per pose are repeated deterministic images. I/J were already evaluated in D14-12 and are **not newly reserved or physically independent cases**.
+
+| Final pose (3 repeated calls each) | Outer call range (ms) | Max measured corner error (px) | Conditional translation radius (mm) | Conditional attitude radius (mrad) | Accuracy /age screen |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Origin | 52.895–54.682 | 0.055395 | 1.954423 | 0.512580 | Attitude fails; 3/3 stale |
+| Prior I | 48.406–52.747 | 0.059442 | 1.953603 | 0.546337 | Attitude fails; 3/3 stale |
+| Prior J | 47.413–53.287 | 0.058149 | 1.954672 | 0.552309 | Attitude fails; 3/3 stale |
+
+All nine proofs completely process the four supplied roots. Every scoring pose lies in the returned coarse outer boxes and joint translation/attitude balls. The Python reference agrees on all three `too_wide` statuses; maximum hull difference is **5.287e-16**, below the existing 1e-9 diagnostic equivalence screen. That tolerance never prunes or authorizes anything. The observed 0.055–0.059 px maxima do not replace the original 0.10 px premise or certify the sensor. The larger enclosures do not prove impossibility under the radial contract: this implementation's sufficient bound misses the target on these measured images. Preparing different weights, reducing the pixel radius or narrowing domains after seeing these failures would be a new design/evaluation decision, not completion here.
+
+| Final timed stage | Minimum (ms) | Median (ms) | Maximum (ms) |
+| --- | ---: | ---: | ---: |
+| Synchronous simulated acquisition + synthetic metadata | 25.728 | 27.535 | 29.110 |
+| RGB snapshot | 1.339 | 1.984 | 2.847 |
+| Existing corner extraction and diagnostic PnP | 7.089 | 8.566 | 10.647 |
+| Numerical model construction | 0.161 | 0.171 | 0.307 |
+| Complete compiled proof | 3.996 | 4.337 | 5.089 |
+| Audit through stale-capture rejection | 6.216 | 7.827 | 8.847 |
+| Final declared deadline parsing | 0.107 | 0.115 | 0.159 |
+| Candidate/proof/audit result snapshots | 0.027 | 0.030 | 0.060 |
+
+These per-stage ranges cannot be summed to invent a joint maximum. The audit actually rejects stale captures after image hashing/time checks, before a complete six-artifact integrity audit; final deadline parsing reads declared deadlines for diagnostics only. No failed audit becomes a claim of completed artifact verification or fresh evidence. A fresh successful full audit could cost more. All nine operational outputs are unavailable; physical bound exceedances remain **not available**, not zero.
+
+Separate final-run setup: coefficient preparation **7.579857 s**, first proof/cache-loading call **303.741 ms**, scene construction **17.410 ms**, renderer construction **195.289 ms**, and first whole diagnostic path **254.616 ms**. The earlier run recorded a **49.563861 s** first proof call and **331.115 ms** first whole path; it was not run against a deliberately cleared cache, so no new fresh-cache claim is made. Setup never counts toward a successful 10 ms call. Runtime versions: Python 3.12.16, NumPy 2.4.3, OpenCV 5.0.0, MuJoCo 3.6.0, Numba 0.68.1, Windows 11; OMP workers 1, inherited BLAS/MKL workers 2, scoped/restored OpenCV workers 16. No global application worker policy changes.
+
+Preserved initial `rgb-proof-test-01` development outcomes: 55.589–65.224 ms, 9/9 >10 ms, the same three attitude failures and enclosed scoring poses. The final `rgb-proof-test-02` adds raw capture/payload retention, explicit start/decision timestamps, post-audit age reporting even for already stale inputs, reference comparisons and stronger result-preservation checks. It is the validated dataset; earlier failures remain in place rather than being replaced by faster final times. There is no timing/accuracy tuning between these runs.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/`: both `rgb-proof-test-01/02/` JSON reports and images, `rgb-proof-tests-01.log`, `rgb-proof-regressions-02.log`, `rgb-proof-issues-before.json` and `rgb-proof-verification.json` (source/protected-file/report/log/image hashes and all-return checks). All implementation commits remain local/unpushed. There are **zero physical trials and live exploration attempts**. Isolated unit renders follow the unit-test exemption; no exploration video is required or missing. No coverage or moving-robot safety claim is made.
+
+### Design decision D14-13 and remaining operational work
+
+**Keep the RGB adapter diagnostic-only and preserve the 10 ms/2 mm/0.5 mrad contract and operational stop. Do not continue tuning against these synthetic cases before independently justified acquisition/error/domain inputs exist.** D14-12 established a fast conditional numerical check, not a complete timely or useful evidence source. D14-13 demonstrates the missing integration limits; its failed screens must accompany any subsequent #12 handoff.
+
+1. #14 needs a concrete independently supported source bundle: camera/depth/ray and distortion envelopes, surveyed metric coordinates and unique physical frame/marker identities, mounting metrology, complete physical pose/association domains, and exposure/clock/configuration attestation. The 0.10 px, 0.0001 px intrinsic and 1 micrometre survey premises remain hypothetical. A model-authored survey, metadata class or matching hash cannot supply these justifications. The existing uncertified seed cannot establish the local root union's physical completeness.
+2. Any source proposed under the retained contract must establish **whole acquisition/exposure-to-decision age <=10 ms including clock uncertainty** and support useful conditional bounds on actual measured inputs, not just ideal projected centers. This simulated synchronous RGB design has not met either age or attitude screen. An acquisition architecture, independently bounded motion propagation for older observations, or changed risk/latency policy requires a separately supported #14/#9 design decision and frozen validation. No new sensor purchase, altered risk contract or unsupported propagation is adopted here.
+3. #12 still owns genuine provider delivery, estimate/reference disagreement, lifecycle and failure behavior; #13 still owns historical maps/body/future-motion accounting. #9 retains useful nonzero navigation; #11 retains broader evaluation. No live all-stop matrix is useful for these unregistered changes. Keep #9/#12/#13/#14 open, native dependencies intact and #14's original 2 checked /4 unchecked criteria unchanged. Integration/tests are partial evidence for criteria 4/5; genuine source artifacts and operational delivery remain incomplete.
