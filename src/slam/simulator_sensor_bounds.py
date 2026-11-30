@@ -6,6 +6,7 @@ and the inspected host arithmetic under explicit IEEE rounding premises.
 """
 from dataclasses import asdict, dataclass, field
 from fractions import Fraction
+from itertools import product
 import math
 
 import numpy as np
@@ -69,6 +70,7 @@ class SensorSourceBudget:
     conditional_depth_error_upper_m: float | None = None
     conditional_ideal_ray_discrepancy_upper: float | None = None
     diagnostics: dict = field(default_factory=dict)
+    conditional_ideal_box_discrepancy_upper_m: float | None = None
     metric_status: str = 'unavailable'
     kind: str = 'conditional_simulator_sensor_subcomponents'
     translation_bound_m: None = None
@@ -81,7 +83,8 @@ class SensorSourceBudget:
                 or any(v is not None for v in (self.translation_bound_m, self.attitude_bound_rad,
                                                self.point_measurement_bound_m))):
             raise ValueError('Subcomponent analysis cannot authorize navigation')
-        for value in (self.conditional_depth_error_upper_m, self.conditional_ideal_ray_discrepancy_upper):
+        for value in (self.conditional_depth_error_upper_m, self.conditional_ideal_ray_discrepancy_upper,
+                      self.conditional_ideal_box_discrepancy_upper_m):
             if value is not None and (type(value) is not float or not math.isfinite(value) or value < 0):
                 raise ValueError('Finite nonnegative conditional subcomponent bound required')
 
@@ -90,6 +93,62 @@ class SensorSourceBudget:
             missing_evidence=['reviewed_total_gpu_geometry_raster_resolve_readback_error',
                               'reviewed_image_sample_and_camera_frame_domain',
                               'trusted_capture_and_complete_pose_association_domain'])
+
+
+def _affine_values(values, shape, *, scene=False):
+    array = np.asarray(values, dtype=object)
+    if array.shape != shape:
+        raise ValueError('Affine position/size/matrix shape mismatch')
+    exact = tuple(_q(value) for value in array.flat)
+    if scene:
+        with np.errstate(over='ignore', invalid='ignore'):
+            if any(not np.isfinite(np.float32(float(value))) or
+                   Fraction(float(np.float32(float(value)))) != value for value in exact):
+                raise ValueError('Exactly represented float32 scene coefficients required')
+    return exact
+
+
+def ideal_box_transform_budget(*, reference_position, reference_matrix, reference_halfsize,
+                               scene_position, scene_matrix, scene_halfsize):
+    """Uniform corresponding-point discrepancy for two ideal box transforms.
+
+    Matrices are row-major3x3. The reference and scene maps are respectively
+    t+R*diag(s)*v and td+Rd*diag(sd)*v for the SAME v in [-1,1]^3. The squared
+    norm of their affine difference is convex; its maximum over the cube is
+    attained at a corner. Exact corner arithmetic plus outward norm conversion
+    bounds every ideal corresponding point, including all surface points.
+
+    No supplied pose/geometry is attested. Scene inputs must be exactly float32
+    values. GL matrix arithmetic, primitive approximation, camera-frame error,
+    clipping/raster/resolve/readback and actual fragment correspondence remain
+    unbounded. General affine inputs do not assert physical rotation validity.
+    """
+    try:
+        t = _affine_values(reference_position, (3,))
+        r = _affine_values(reference_matrix, (3, 3))
+        s = _affine_values(reference_halfsize, (3,))
+        td = _affine_values(scene_position, (3,), scene=True)
+        rd = _affine_values(scene_matrix, (3, 3), scene=True)
+        sd = _affine_values(scene_halfsize, (3,), scene=True)
+        if min(*s, *sd) <= 0:
+            raise ValueError('Strictly positive reference/scene halfsizes required')
+        offset = tuple(b-a for a, b in zip(t, td))
+        linear = tuple(rd[3*i+j]*sd[j]-r[3*i+j]*s[j] for i in range(3) for j in range(3))
+        corners = []
+        for v in product((-1, 1), repeat=3):
+            delta = [offset[i]+sum(linear[3*i+j]*v[j] for j in range(3)) for i in range(3)]
+            squared = sum(value*value for value in delta)
+            corners.append(dict(unit_corner=list(v), exact_squared_discrepancy_m2=str(squared)))
+        maximum = max(Fraction(c['exact_squared_discrepancy_m2']) for c in corners)
+        return SensorSourceBudget('conditional', 'ideal_box_only_missing_fragment_gpu_and_frame_evidence',
+            conditional_ideal_box_discrepancy_upper_m=_norm_upper(maximum),
+            diagnostics=dict(scope='ideal_corresponding_box_points_not_total_sensor_error',
+                matrix_layout='row_major_3x3', reference_geometry_verified=False,
+                gpu_affine_operations_verified=False, actual_fragment_correspondence_verified=False,
+                maximum_justification='convex_squared_affine_norm_on_cube_has_a_corner_maximum',
+                exact_maximum_squared_discrepancy_m2=str(maximum), corners=corners))
+    except (ValueError, TypeError, OverflowError, ZeroDivisionError) as error:
+        return SensorSourceBudget('invalid', str(error))
 
 
 def depth_conversion_budget(near_m, far_m, axial_domain_m, *, raw_error_upper=None):
