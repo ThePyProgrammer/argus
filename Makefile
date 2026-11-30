@@ -11,3 +11,8 @@ download-models-rtdetrv2:
 
 download-models-boxer:
 	uv run python scripts/setup_boxer_subprocess.py
+
+.PHONY: check-provenance
+check-provenance:
+	python scripts/check_provenance.py --check
+	python -m unittest tests.test_provenance -v

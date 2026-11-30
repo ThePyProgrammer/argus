@@ -1,0 +1,3486 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-11-30",
+  "baseline_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92",
+  "scope": "Complete explicit inventory of configured first-party source/config/test roots; retrospective algorithm-family traceability, not independent mathematical verification or historical authorship reconstruction.",
+  "sources": {
+    "mujoco": {
+      "title": "MuJoCo simulation and sensor documentation",
+      "authors": "MuJoCo maintainers; original engine: Todorov, Erez, Tassa",
+      "year": "2012 / maintained documentation",
+      "kind": "Official software documentation; original engine paper IROS 2012",
+      "peer_reviewed": false,
+      "url": "https://mujoco.readthedocs.io/en/stable/overview.html",
+      "read": "Computation, camera rendering, model geometry, contacts, and position actuators. Simulation fidelity is a separate question from engine provenance.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "projection": {
+      "title": "Perspective-n-Point pose computation and pinhole camera model",
+      "authors": "OpenCV maintainers",
+      "year": "maintained",
+      "kind": "Official mathematical/API documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html",
+      "read": "Projection equation, coordinate conventions, positive depth, and available pose solvers. Inverse projection needs axial depth and a calibrated camera.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "open3d-cloud": {
+      "title": "PointCloud geometry API",
+      "authors": "Open3D maintainers",
+      "year": "0.19 documentation",
+      "kind": "Official implementation documentation",
+      "peer_reviewed": false,
+      "url": "https://www.open3d.org/docs/release/python_api/open3d.geometry.PointCloud.html",
+      "read": "Voxel downsampling, neighborhood covariance/normals, statistical outlier removal, PCA oriented boxes. An oriented box fitted to visible samples need not contain the hidden object.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "icp": {
+      "title": "ICP registration: point-to-point and point-to-plane objectives",
+      "authors": "Open3D maintainers; references Besl and McKay, Chen and Medioni",
+      "year": "1992 foundations / maintained tutorial",
+      "kind": "Official implementation tutorial with primary research references",
+      "peer_reviewed": false,
+      "url": "https://open3d.org/html/tutorial/t_pipelines/t_icp_registration.html",
+      "read": "Alternating nearest-neighbor correspondences and rigid updates; distinguish point-to-plane residuals from Euclidean correspondence RMSE. Follow the tutorial references for the original reviewed papers.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "besl-mckay": {
+      "title": "A Method for Registration of 3-D Shapes",
+      "authors": "Paul J. Besl, Neil D. McKay",
+      "year": "1992",
+      "kind": "IEEE Transactions on Pattern Analysis and Machine Intelligence paper",
+      "peer_reviewed": true,
+      "url": "https://ieeexplore.ieee.org/abstract/document/121791",
+      "read": "Classical iterative nearest-shape registration. Background for the ICP family; Argus uses point-to-plane equations rather than reproducing this entire method.",
+      "verified_on": "2026-11-30",
+      "verification": "Indexed IEEE publisher record and academic-hosted paper text checked; direct publisher fetch returned 418. Accessible paper copy: https://graphics.stanford.edu/courses/cs348a-21-winter/Handouts/Besl92.pdf. No algorithm reproduction performed."
+    },
+    "chen-medioni": {
+      "title": "Object Modelling by Registration of Multiple Range Images",
+      "authors": "Yang Chen, Gerard Medioni",
+      "year": "1992",
+      "kind": "Image and Vision Computing 10(3), 145-155 journal paper",
+      "peer_reviewed": true,
+      "url": "https://www.sciencedirect.com/science/article/pii/026288569290066C",
+      "read": "Range-view registration and surface/normal-distance formulation. Compare the mathematical residual with the custom Argus body-origin and truncated-solve implementation.",
+      "verified_on": "2026-11-30",
+      "verification": "Indexed publisher abstract/metadata and the official Open3D point-to-plane reference checked. Direct full-page fetch returned 403; no full-text implementation reproduction claimed."
+    },
+    "icp-variants": {
+      "title": "Efficient Variants of the ICP Algorithm",
+      "authors": "Szymon Rusinkiewicz, Marc Levoy",
+      "year": "2001",
+      "kind": "3DIM conference paper, author project",
+      "peer_reviewed": true,
+      "url": "https://www.graphics.stanford.edu/papers/fasticp/",
+      "read": "Sampling, matching and minimization choices, and the need for a good initial estimate. Argus does not implement the paper normal-space sampling method.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "degeneracy": {
+      "title": "On Degeneracy of Optimization-Based State Estimation Problems",
+      "authors": "Ji Zhang, Michael Kaess, Sanjiv Singh",
+      "year": "2016",
+      "kind": "ICRA conference paper",
+      "peer_reviewed": true,
+      "url": "https://frc.ri.cmu.edu/~zhangji/publications/ICRA_2016.pdf",
+      "read": "Abstract and geometric constraint/degenerate-direction analysis. Argus uses truncated least squares; this is a retrospective relationship, not a verified reproduction of the paper.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "octomap": {
+      "title": "OctoMap: An Efficient Probabilistic 3D Mapping Framework Based on Octrees",
+      "authors": "Armin Hornung, Kai M. Wurm, Maren Bennewitz, Cyrill Stachniss, Wolfram Burgard",
+      "year": "2013",
+      "kind": "Autonomous Robots journal paper and official project",
+      "peer_reviewed": true,
+      "url": "https://octomap.github.io/",
+      "read": "Probabilistic occupancy, ray updates, octrees, and free/unknown/occupied distinctions. Read as a comparison: Argus does not implement this algorithm.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "occupancy": {
+      "title": "Using Occupancy Grids for Mobile Robot Perception and Navigation",
+      "authors": "Alberto Elfes",
+      "year": "1989",
+      "kind": "IEEE Computer article",
+      "peer_reviewed": true,
+      "url": "https://www.sci.brooklyn.cuny.edu/~parsons/courses/3415-fall-2011/papers/elfes.pdf",
+      "read": "Probabilistic sensor models and occupancy updating; contrasts with Argus categorical floor/trajectory stamping.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "frontier": {
+      "title": "A Frontier-Based Approach for Autonomous Exploration",
+      "authors": "Brian Yamauchi",
+      "year": "1997",
+      "kind": "CIRA conference paper",
+      "peer_reviewed": true,
+      "url": "https://www.cs.cmu.edu/~motionplanning/papers/sbp_papers/integrated1/yamauchi_frontiers.pdf",
+      "read": "Definition and detection of boundaries between known open and unexplored space. The sonar model and complete experimental algorithm are not implemented in Argus.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "astar": {
+      "title": "A Formal Basis for the Heuristic Determination of Minimum Cost Paths",
+      "authors": "Peter E. Hart, Nils J. Nilsson, Bertram Raphael",
+      "year": "1968",
+      "kind": "IEEE Transactions on Systems Science and Cybernetics paper",
+      "peer_reviewed": true,
+      "url": "https://ai.stanford.edu/~nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf",
+      "read": "Evaluation f=g+h and assumptions on heuristic and graph costs. Graph optimality is separate from smoothed-path optimality and dynamic executability.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "planning": {
+      "title": "Planning Algorithms",
+      "authors": "Steven M. LaValle",
+      "year": "2006",
+      "kind": "Cambridge University Press textbook, author-hosted",
+      "peer_reviewed": false,
+      "url": "https://lavalle.pl/planning/",
+      "read": "Chapters 2-4: discrete search, rigid transformations, configuration-space obstacles; chapter 13 for dynamics. Read to understand why inflation and feasible motion are different checks.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "edt": {
+      "title": "Euclidean distance transform",
+      "authors": "SciPy maintainers",
+      "year": "maintained",
+      "kind": "Official implementation documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.ndimage.distance_transform_edt.html",
+      "read": "Meaning and units of distance to occupied cells. This does not certify the correctness of Argus obstacle-label propagation.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "gvg": {
+      "title": "Sensor Based Planning, Part II: Incremental Construction of the Generalized Voronoi Graph",
+      "authors": "Howie Choset, J. Burdick",
+      "year": "1995",
+      "kind": "ICRA conference paper",
+      "peer_reviewed": true,
+      "url": "https://publications.ri.cmu.edu/sensor-based-planning-part-ii-incremental-construction-of-the-generalized-voronoi-graph",
+      "read": "Maximum-clearance roadmap motivation; comparison only, not the specific raster gradient Argus computes.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "coverage-control": {
+      "title": "Coverage Control for Mobile Sensing Networks",
+      "authors": "Jorge Cortes, Sonia Martinez, Timur Karatas, Francesco Bullo",
+      "year": "2004",
+      "kind": "IEEE Transactions on Robotics and Automation paper; author preprint",
+      "peer_reviewed": true,
+      "url": "https://arxiv.org/abs/math/0212212",
+      "read": "Voronoi regions in coverage optimization; compare assumptions and objective with Argus two-robot distance-ranking bias. Argus does not run the paper convergence controller.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "pursuit": {
+      "title": "Implementation of the Pure Pursuit Path Tracking Algorithm",
+      "authors": "R. Craig Coulter",
+      "year": "1992",
+      "kind": "CMU-RI-TR-92-01 technical report",
+      "peer_reviewed": false,
+      "url": "https://publications.ri.cmu.edu/storage/publications/pub_files/pub3/coulter_r_craig_1992_1/coulter_r_craig_1992_1.pdf",
+      "read": "Lookahead geometry and curvature law. Argus borrows lookahead selection but uses proportional heading control rather than the classic curvature law.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "dwa": {
+      "title": "The Dynamic Window Approach to Collision Avoidance",
+      "authors": "Dieter Fox, Wolfram Burgard, Sebastian Thrun",
+      "year": "1997",
+      "kind": "IEEE Robotics and Automation Magazine paper",
+      "peer_reviewed": true,
+      "url": "https://publications.ri.cmu.edu/the-dynamic-window-approach-to-collision-avoidance",
+      "read": "Admissible velocities and ability to stop before collision. Background comparison for the guard; Argus does not implement DWA velocity-space optimization.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "raibert": {
+      "title": "Legged Robots That Balance",
+      "authors": "Marc H. Raibert",
+      "year": "1986",
+      "kind": "MIT Press research monograph",
+      "peer_reviewed": false,
+      "url": "https://mitpress.mit.edu/9780262181174/legged-robots-that-balance/",
+      "read": "Balance, speed, and attitude-control decomposition. Historical influence only: Argus joint-waveform trot lacks the complete feedback controller.",
+      "verified_on": "2026-11-30",
+      "verification": "Indexed MIT Press book identity/description checked, alongside self-described influence in Argus gait code. Full monograph was not obtained or algorithmically reproduced."
+    },
+    "intervals": {
+      "title": "Introduction to Interval Analysis",
+      "authors": "Ramon E. Moore, R. Baker Kearfott, Michael J. Cloud",
+      "year": "2009",
+      "kind": "SIAM textbook",
+      "peer_reviewed": false,
+      "url": "https://doi.org/10.1137/1.9780898717716",
+      "read": "Inclusion functions, outward rounding, dependency overestimation, interval equation solving, and conditional guarantees. This does not review Argus arithmetic kernels.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "sivia": {
+      "title": "Set Inversion via Interval Analysis for Nonlinear Bounded-Error Estimation",
+      "authors": "Luc Jaulin, Eric Walter",
+      "year": "1993",
+      "kind": "Automatica 29(4), 1053-1064 journal paper",
+      "peer_reviewed": true,
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/0005109893901064",
+      "read": "Parameter sets consistent with prior error bounds; inner and outer box unions. Argus uses outer exclusion and retains unfinished boxes, not a complete implementation of every SIVIA result.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "convex": {
+      "title": "Convex Optimization",
+      "authors": "Stephen Boyd, Lieven Vandenberghe",
+      "year": "2004",
+      "kind": "Cambridge University Press textbook, author-hosted",
+      "peer_reviewed": false,
+      "url": "https://web.stanford.edu/~boyd/cvxbook/",
+      "read": "Convex sets and support functions; dual norms explain worst-case disk support sums. Argus directional cover and cubic refinements are project derivations.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "floating": {
+      "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+      "authors": "David Goldberg",
+      "year": "1991",
+      "kind": "ACM Computing Surveys article",
+      "peer_reviewed": true,
+      "url": "https://doi.org/10.1145/103162.103163",
+      "read": "Rounding, underflow, and accumulated arithmetic error. Background for conditional host-operation budgets.",
+      "verified_on": "2026-11-30",
+      "verification": "Title and article text checked in academic-hosted reprint https://wiki.math.ntnu.no/_media/tma4280/2017v/1991_goldberg_floatingpoint.pdf; publisher DOI access returned 403. No claim that a host budget bounds GPU rendering."
+    },
+    "gl": {
+      "title": "The OpenGL Graphics System: Version 4.6 Core Profile",
+      "authors": "Khronos Group; Mark Segal, Kurt Akeley; editor Jon Leech",
+      "year": "2022 revision",
+      "kind": "Technical specification",
+      "peer_reviewed": false,
+      "url": "https://registry.khronos.org/OpenGL/specs/gl/glspec46.core.pdf",
+      "read": "Rasterization, multisampling, depth buffers, framebuffer blits/resolve, pixel readback. Specification facts and queried state do not provide a metric geometry error certificate.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "aruco": {
+      "title": "Automatic Generation and Detection of Highly Reliable Fiducial Markers under Occlusion",
+      "authors": "S. Garrido-Jurado, R. Munoz-Salinas, F. J. Madrid-Cuevas, M. J. Marin-Jimenez",
+      "year": "2014",
+      "kind": "Pattern Recognition journal paper",
+      "peer_reviewed": true,
+      "url": "https://www.sciencedirect.com/science/article/pii/S0031320314000235",
+      "read": "Marker dictionary, decoding and corners. Identity/corner accuracy on the actual rendered images must still be measured and bounded.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "sqpnp": {
+      "title": "A Consistently Fast and Globally Optimal Solution to the Perspective-n-Point Problem",
+      "authors": "George Terzakis, Manolis Lourakis",
+      "year": "2020",
+      "kind": "ECCV conference paper",
+      "peer_reviewed": true,
+      "url": "https://www.ecva.net/papers/eccv_2020/papers_ECCV/html/1969_ECCV_2020_paper.php",
+      "read": "Nominal calibrated-camera PnP objective. A global optimum of a nominal fit is not an enclosure of the true pose with uncertain inputs.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "orbslam3": {
+      "title": "ORB-SLAM3: An Accurate Open-Source Library for Visual, Visual-Inertial, and Multi-Map SLAM",
+      "authors": "Carlos Campos, Richard Elvira, Juan J. Gomez Rodriguez, Jose M. M. Montiel, Juan D. Tardos",
+      "year": "2021",
+      "kind": "IEEE Transactions on Robotics paper; author preprint",
+      "peer_reviewed": true,
+      "url": "https://arxiv.org/abs/2007.11898",
+      "read": "Feature tracking, bundle adjustment, place recognition and multi-map handling. Argus wrapper exposes only a subset; paper results do not establish wrapper correctness.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "openvins": {
+      "title": "OpenVINS: A Research Platform for Visual-Inertial Estimation",
+      "authors": "Patrick Geneva, Kevin Eckenhoff, Woosik Lee, Yulin Yang, Guoquan Huang",
+      "year": "2020",
+      "kind": "ICRA paper linked from official documentation",
+      "peer_reviewed": true,
+      "url": "https://docs.openvins.com/",
+      "read": "MSCKF/EKF state, feature tracks, IMU, calibration, and first-estimate Jacobians. Read the linked publication and derivations; actual harness build/run evidence is separate.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "dso": {
+      "title": "Direct Sparse Odometry",
+      "authors": "Jakob Engel, Vladlen Koltun, Daniel Cremers",
+      "year": "2018 journal / 2016 preprint",
+      "kind": "IEEE Transactions on Pattern Analysis and Machine Intelligence paper",
+      "peer_reviewed": true,
+      "url": "https://arxiv.org/abs/1607.02565",
+      "read": "Photometric residuals, inverse depth, marginalization, photometric calibration and monocular scale. Argus svopro label actually invokes a DSO harness.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "open3d-pgo": {
+      "title": "Multiway Registration",
+      "authors": "Open3D maintainers; references Sungjoon Choi, Qian-Yi Zhou, Vladlen Koltun",
+      "year": "0.19 documentation / 2015 research",
+      "kind": "Official pose-graph implementation tutorial",
+      "peer_reviewed": false,
+      "url": "https://www.open3d.org/docs/release/tutorial/pipelines/multiway_registration.html",
+      "read": "Pose-graph nodes, certain/uncertain edges, information matrices and global optimization. Trace the implementation through Choi et al. below.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "choi": {
+      "title": "Robust Reconstruction of Indoor Scenes",
+      "authors": "Sungjoon Choi, Qian-Yi Zhou, Vladlen Koltun",
+      "year": "2015",
+      "kind": "CVPR conference paper",
+      "peer_reviewed": true,
+      "url": "https://openaccess.thecvf.com/content_cvpr_2015/html/Choi_Robust_Reconstruction_of_2015_CVPR_paper.html",
+      "read": "Robust global scene registration; background for Open3D optimizer, not evidence that spawn-fallback edges are measured loop closures.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "isam2": {
+      "title": "iSAM2: Incremental Smoothing and Mapping with Fluid Relinearization and Incremental Variable Reordering",
+      "authors": "Michael Kaess et al.",
+      "year": "2011",
+      "kind": "ICRA conference paper",
+      "peer_reviewed": true,
+      "url": "https://www.cs.cmu.edu/~kaess/pub/Kaess11icra.html",
+      "read": "Incremental factor-graph optimization and relinearization. Argus supplies its own factors, noise settings and spawn/identity fallbacks.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "yolo11": {
+      "title": "Ultralytics YOLO11",
+      "authors": "Ultralytics; Glenn Jocher, Jing Qiu",
+      "year": "2024 / maintained",
+      "kind": "Official software documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.ultralytics.com/models/yolo11",
+      "read": "Inference architecture/use and pretrained model identity. The documentation explicitly says there is no formal YOLO11 research paper; cite software rather than inventing one.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "rtdetrv2": {
+      "title": "RT-DETRv2: Improved Baseline with Bag-of-Freebies for Real-Time Detection Transformer",
+      "authors": "Wenyu Lv, Yian Zhao, Qinyao Chang, Kui Huang, Guanzhong Wang, Yi Liu",
+      "year": "2024",
+      "kind": "arXiv technical report; no peer-reviewed venue verified here",
+      "peer_reviewed": false,
+      "url": "https://arxiv.org/abs/2407.17140",
+      "read": "Detector improvements and deployment changes. Match the actual r18vd checkpoint and ONNX preprocessing rather than relying on the S display label.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "boxer": {
+      "title": "Boxer: Robust Lifting of Open-World 2D Bounding Boxes to 3D",
+      "authors": "Daniel DeTone, Tianwei Shen, Fan Zhang, Lingni Ma, Julian Straub, Richard Newcombe, Jakob Engel",
+      "year": "2026",
+      "kind": "ECCV 2026 acceptance stated by author project; arXiv 2604.05212",
+      "peer_reviewed": true,
+      "url": "https://facebookresearch.github.io/boxer/",
+      "read": "OWLv2 proposals, BoxerNet RGB/camera/depth lifting, and optional fusion. This is facebookresearch/boxer, NOT the unrelated CVPR 2022 BoxeR box-attention paper.",
+      "verified_on": "2026-11-30",
+      "verification": "Author project explicitly states ECCV 2026 acceptance and links https://arxiv.org/abs/2604.05212; conference proceedings version was not separately inspected."
+    },
+    "owlv2": {
+      "title": "Scaling Open-Vocabulary Object Detection",
+      "authors": "Matthias Minderer, Alexey Gritsenko, Neil Houlsby",
+      "year": "2023 / revised 2024",
+      "kind": "Author arXiv paper; venue status not independently checked here",
+      "peer_reviewed": false,
+      "url": "https://arxiv.org/abs/2306.09683",
+      "read": "OWLv2 text-prompt proposals used upstream by Boxer. Argus restricts its worker prompt/class list and does not retrain OWLv2.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "dinov3": {
+      "title": "DINOv3",
+      "authors": "Oriane Simeoni et al.",
+      "year": "2025",
+      "kind": "Author technical report; publication status not established by this audit",
+      "peer_reviewed": false,
+      "url": "https://arxiv.org/abs/2508.10104",
+      "read": "Self-supervised visual features used inside the upstream Boxer model; no DINO training implementation exists in Argus.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "bytetrack": {
+      "title": "ByteTrack: Multi-Object Tracking by Associating Every Detection Box",
+      "authors": "Yifu Zhang et al.",
+      "year": "2022",
+      "kind": "ECCV conference paper",
+      "peer_reviewed": true,
+      "url": "https://www.ecva.net/papers/eccv_2022/papers_ECCV/papers/136820001.pdf",
+      "read": "Two-stage high/low confidence association and motion model. Read as a contrast: Argus class-gated 3D last-center assignment is not the complete published ByteTrack algorithm.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "assignment": {
+      "title": "Linear Sum Assignment",
+      "authors": "SciPy maintainers",
+      "year": "maintained",
+      "kind": "Official implementation documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html",
+      "read": "Rectangular assignment and modified Jonker-Volgenant implementation. Argus comments say Hungarian, but the exact library solver and post-assignment gate matter.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "dbscan": {
+      "title": "A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise",
+      "authors": "Martin Ester, Hans-Peter Kriegel, Jorg Sander, Xiaowei Xu",
+      "year": "1996",
+      "kind": "KDD conference paper",
+      "peer_reviewed": true,
+      "url": "https://cdn.aaai.org/KDD/1996/KDD96-037.pdf",
+      "read": "Density neighborhoods, core points and noise. Selecting the largest cluster inside a detection box is an Argus object-selection heuristic.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "poisson": {
+      "title": "Screened Poisson Surface Reconstruction",
+      "authors": "Michael Kazhdan, Hugues Hoppe",
+      "year": "2013",
+      "kind": "ACM Transactions on Graphics paper; author project",
+      "peer_reviewed": true,
+      "url": "https://hhoppe.com/proj/screenedpoisson/",
+      "read": "Surface fitting from oriented samples. Reconstructed surfaces can extrapolate into unobserved space and are display products, not navigation evidence.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "open3d-mesh": {
+      "title": "Surface Reconstruction",
+      "authors": "Open3D maintainers",
+      "year": "0.19 documentation",
+      "kind": "Official implementation tutorial",
+      "peer_reviewed": false,
+      "url": "https://www.open3d.org/docs/release/tutorial/geometry/surface_reconstruction.html",
+      "read": "Poisson API, normals, density trimming and their limitations.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "tum-metrics": {
+      "title": "A Benchmark for the Evaluation of RGB-D SLAM Systems",
+      "authors": "Jurgen Sturm, Nikolas Engelhard, Felix Endres, Wolfram Burgard, Daniel Cremers",
+      "year": "2012",
+      "kind": "IROS conference paper",
+      "peer_reviewed": true,
+      "url": "https://cvai.cit.tum.de/_media/spezial/bib/sturm12iros.pdf",
+      "read": "Absolute/relative trajectory errors, timestamps and alignment conventions. Argus does not automatically apply the benchmark alignment procedure.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "evo": {
+      "title": "evo: Python Package for Evaluation of Odometry and SLAM",
+      "authors": "Michael Grupp and contributors",
+      "year": "maintained",
+      "kind": "Official software repository",
+      "peer_reviewed": false,
+      "url": "https://github.com/MichaelGrupp/evo",
+      "read": "APE/RPE implementation, pose relation, alignment and synchronization options.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "moondream": {
+      "title": "moondream2",
+      "authors": "Moondream / vikhyatk maintainers",
+      "year": "model revision 2025-01-09 in Argus",
+      "kind": "Model card and software interface",
+      "peer_reviewed": false,
+      "url": "https://huggingface.co/vikhyatk/moondream2",
+      "read": "Optional image-to-text model capabilities. Model-generated descriptions are not geometry or calibrated confidence.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "gymnasium": {
+      "title": "Gymnasium Basic Usage",
+      "authors": "Farama Foundation",
+      "year": "maintained",
+      "kind": "Official environment-interface documentation",
+      "peer_reviewed": false,
+      "url": "https://gymnasium.farama.org/introduction/basic_usage/",
+      "read": "Reset/step, seeded experiments, observation/action spaces and termination/truncation. Following an API is not reproducing a locomotion paper.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "menagerie": {
+      "title": "Unitree Go2 MuJoCo Menagerie Model",
+      "authors": "Google DeepMind and model contributors",
+      "year": "maintained model",
+      "kind": "Official model repository",
+      "peer_reviewed": false,
+      "url": "https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go2",
+      "read": "Joint layout, keyframes, collision geometry and actuator conventions; compare with vendored model and Argus patches.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "dimos": {
+      "title": "DimOS",
+      "authors": "dimensionalOS contributors",
+      "year": "historical influence / maintained project",
+      "kind": "Upstream software repository",
+      "peer_reviewed": false,
+      "url": "https://github.com/dimensionalOS/dimos",
+      "read": "Original scene/camera conventions and self-described adaptations in Argus. Exact originating commits for the costmap and smoothing code were not recovered.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "tls": {
+      "title": "An Analysis of the Total Least Squares Problem",
+      "authors": "Gene H. Golub, Charles F. van Loan",
+      "year": "1980",
+      "kind": "SIAM Journal on Numerical Analysis 17(6), 883-893 paper",
+      "peer_reviewed": true,
+      "url": "https://epubs.siam.org/doi/10.1137/0717073",
+      "read": "SVD and orthogonal-error fitting. The standard fitting primitive does not validate Argus image-profile measurement assumptions.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    },
+    "slsqp": {
+      "title": "minimize(method=SLSQP)",
+      "authors": "SciPy maintainers; algorithm reference Dieter Kraft",
+      "year": "maintained / 1988 algorithm report",
+      "kind": "Official implementation documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html",
+      "read": "Sequential least-squares programming, equality constraints and numerical termination tolerances. Argus uses this to propose weights, not to certify them.",
+      "verified_on": "2026-11-30",
+      "verification": "Primary publication/author or maintainer page inspected for identity and the relevant technique; no paper-reproduction experiment performed."
+    }
+  },
+  "components": [
+    {
+      "id": "simulation",
+      "title": "Simulation, sensor capture, depth sanitation and IMU",
+      "basis": "upstream",
+      "runtime": "infrastructure",
+      "files": [
+        "src/bridge/sim_bridge.py",
+        "src/bridge/multi_bridge.py",
+        "src/bridge/depth.py",
+        "src/bridge/collision_state.py"
+      ],
+      "entrypoints": [],
+      "summary": "Step MuJoCo physics; render RGB and metric camera-axis depth; sanitize depth; package pose, camera and optional inertial observations. These are simulated observations, not measured hardware.",
+      "differences": "Argus chooses step/capture scheduling, settling and depth cutoffs. The exploration episode does not populate/fuse IMU despite optional bridge support.",
+      "assumptions": "Correct compiled scene, camera attachment, units and simulator/API version; renderer visibility is not a complete occupancy oracle.",
+      "gaps": "No physical camera/IMU validation or certified renderer error envelope; determine input use separately for each runtime mode.",
+      "references": [
+        {
+          "source": "mujoco",
+          "relation": "upstream",
+          "note": "Actual physics/rendering dependency, not a reimplementation."
+        }
+      ],
+      "evidence": [
+        "tests/bridge/test_metric_depth.py",
+        "tests/bridge/test_imu_extraction.py",
+        "tests/bridge/test_multi_bridge.py"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "camera-geometry",
+      "title": "Pinhole projection, coordinate frames and camera/body pose",
+      "basis": "standard",
+      "runtime": "exploration",
+      "files": [
+        "src/bridge/sensor_types.py",
+        "src/bridge/cloud_config.py",
+        "src/perception/geometry.py",
+        "src/slam/depth_to_cloud.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/bridge/sensor_types.py",
+          "symbol": "SensorFrame.body_pose_from_camera"
+        },
+        {
+          "file": "src/slam/depth_to_cloud.py",
+          "symbol": "depth_to_pointcloud"
+        }
+      ],
+      "summary": "Unproject axial depth via camera intrinsics, convert optical right/down/forward to MuJoCo right/up/backward, and transform into world coordinates. Body pose is camera pose times inverse fixed mount.",
+      "differences": "Axis preset, integer pixel centers, depth filtering, nominal intrinsics, cloud downsampling and outlier settings are Argus choices. Calibration parameters are not automatically uncertainty bounds.",
+      "assumptions": "Rigid calibrated body-camera mount; consistent image dimensions, frame convention, depth units and capture pose.",
+      "gaps": "Independent intrinsic, mounting, depth and pixel-to-surface envelopes remain absent; axis preset changes can invalidate accumulated clouds.",
+      "references": [
+        {
+          "source": "projection",
+          "relation": "implements",
+          "note": "Pinhole geometry and pose conventions."
+        },
+        {
+          "source": "open3d-cloud",
+          "relation": "upstream",
+          "note": "RGB-D point-cloud construction and filtering."
+        }
+      ],
+      "evidence": [
+        "tests/bridge/test_camera_calibration.py",
+        "tests/bridge/test_camera_mount.py",
+        "tests/perception/test_geometry.py"
+      ],
+      "depends_on": [
+        "simulation"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "surface-icp",
+      "title": "Planar sampling and truncated point-to-plane ICP",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/slam/surface_odometry.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/surface_odometry.py",
+          "symbol": "surface_cloud"
+        },
+        {
+          "file": "src/slam/surface_odometry.py",
+          "symbol": "registration_cloud"
+        },
+        {
+          "file": "src/slam/surface_odometry.py",
+          "symbol": "align_surfaces"
+        }
+      ],
+      "summary": "Estimate neighborhood normals from covariance eigenvectors, retain planar samples, find nearest neighbors, linearize point-to-plane equations, and update a rigid transform iteratively with truncated least squares.",
+      "differences": "Custom body-origin rotation update, 0.01 singular-value cutoff, 100-correspondence rule, adaptive registration sampling and acceptance statistics. Final RMSE is nearest-point distance, not the minimized plane residual.",
+      "assumptions": "Adequate overlap, static surfaces, small enough inter-frame motion and correct mount; local linear observability is only numerical support.",
+      "gaps": "No global convergence, calibrated covariance or absolute error bound; rank/fitness cannot resolve all correspondence ambiguity or bias.",
+      "references": [
+        {
+          "source": "chen-medioni",
+          "relation": "adapts",
+          "note": "Point-to-plane surface registration foundation."
+        },
+        {
+          "source": "besl-mckay",
+          "relation": "background",
+          "note": "Classical iterative registration family."
+        },
+        {
+          "source": "icp-variants",
+          "relation": "background",
+          "note": "Sampling/matching/minimization variants, not paper normal-space sampling."
+        },
+        {
+          "source": "icp",
+          "relation": "background",
+          "note": "Readable objective/API comparison."
+        },
+        {
+          "source": "degeneracy",
+          "relation": "background",
+          "note": "Comparable idea of suppressing weak directions; not a replication."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_surface_odometry.py",
+        "tests/slam/test_icp_motion.py"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "pose-chain",
+      "title": "ICP pose integration and accumulated point map",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/slam/slam_pipeline.py",
+        "src/slam/backends/icp_backend.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/slam_pipeline.py",
+          "symbol": "SLAMPipeline.process_frame"
+        }
+      ],
+      "summary": "Use simulator pose for the initial world reference, compose accepted scan-to-scan transforms, preserve the last accepted reference on rejection, and accumulate transformed accepted scans.",
+      "differences": "Odometry plus accumulation, without baseline loop closure, bundle adjustment or retroactive map correction. A global cloud and per-frame cloud are different products.",
+      "assumptions": "Seed/world-frame alignment is simulator assisted. Relative-motion errors and correlations propagate into later scans.",
+      "gaps": "The navigation map consumer now additionally requires absolute metric evidence; successful relative registration does not satisfy it. Historical long-run coverage is not current-branch proof.",
+      "references": [
+        {
+          "source": "icp",
+          "relation": "adapts",
+          "note": "Pose increments and registration; integration policy is Argus-specific."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_slam_pipeline.py",
+        "tests/slam/test_icp_backend.py",
+        "docs/notes/exploration-pose-map-validation.md"
+      ],
+      "depends_on": [
+        "surface-icp"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "numerical-support",
+      "title": "Persistent numerical pose-chain support gate",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/slam/pose_support.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/pose_support.py",
+          "symbol": "PoseChainSupport.update"
+        },
+        {
+          "file": "src/slam/pose_support.py",
+          "symbol": "navigation_support_error"
+        }
+      ],
+      "summary": "Distinguish seeded/full-rank relative support, rejected frames, and permanent loss after an accepted rank-deficient increment. A later relative match cannot repair the lost history.",
+      "differences": "Project state machine around rank diagnostics; it is not probabilistic observability analysis of the complete nonlinear system and not a pose-error bound.",
+      "assumptions": "Correct rank reporting, monotonic time and enforcement at every relevant consumer.",
+      "gaps": "Need independent absolute pose and map placement evidence; full rank alone leaves noise, bias and wrong-match errors unbounded.",
+      "references": [
+        {
+          "source": "degeneracy",
+          "relation": "background",
+          "note": "Motivates separating supported and unsupported directions, not this exact lifecycle."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_pose_support.py",
+        "tests/exploration/test_pose_support_integration.py"
+      ],
+      "depends_on": [
+        "surface-icp"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "metric-evidence",
+      "title": "Depth-only evidence provider and absolute pose/map permission gate",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/slam/uncertainty.py",
+        "src/exploration/pose_uncertainty.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/exploration/pose_uncertainty.py",
+          "symbol": "PoseMapUncertainty.check"
+        },
+        {
+          "file": "src/slam/uncertainty.py",
+          "symbol": "DepthOnlyEvidenceProvider.observe"
+        }
+      ],
+      "summary": "The production depth-only provider deliberately reports unavailable bounds. The map consumer checks frame identity, exact observation time, scope, pose/sensor/history bounds and the clearance budget before admitting navigation evidence.",
+      "differences": "Rigid displacement uses translation + 2*range*sin(angle/2); maximum historical placement is retained. A typed certificate is an input trust boundary, not a certificate generated by fitness or a dictionary label.",
+      "assumptions": "Any future provider must independently justify seed, intrinsics, mount, sample association, correlated drift, old-map and clock assumptions.",
+      "gaps": "Current ICP supplies no certified provider, so its exploration path refuses mapping/motion permission. Complete old-map, heading/mount and future-motion composition remains open; a conservative stop is not useful exploration.",
+      "references": [
+        {
+          "source": "planning",
+          "relation": "background",
+          "note": "Rigid transformation geometry."
+        },
+        {
+          "source": "intervals",
+          "relation": "background",
+          "note": "Bounded-error reasoning; no complete published pipeline is claimed."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_uncertainty.py",
+        "tests/exploration/test_pose_uncertainty.py",
+        "docs/notes/exploration-pose-evidence-validation.md",
+        "docs/notes/exploration-independent-evidence-field-notes.md"
+      ],
+      "depends_on": [
+        "pose-chain",
+        "numerical-support"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "voxels",
+      "title": "Occupied-voxel accumulator (OctoMapBuilder name)",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/slam/octomap_builder.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/octomap_builder.py",
+          "symbol": "OctoMapBuilder.insert_scan"
+        }
+      ],
+      "summary": "Accumulate non-floor point observations and obtain occupied cube centers through Open3D voxelization, caching queries and optionally removing raw floor-plane inliers.",
+      "differences": "No occupancy probabilities, log-odds, octree, sensor ray traversal or ray-based free-space clearing. sensor_origin is unused. The OctoMap name is not algorithmic provenance.",
+      "assumptions": "Accepted observations already have correct world placement; floor reclassification must not erase actual low obstacles. Voxel origin follows accumulated cloud bounds.",
+      "gaps": "No certified occupancy or free-space model; dynamic clearing and pose-error propagation are not supplied by Open3D voxelization.",
+      "references": [
+        {
+          "source": "open3d-cloud",
+          "relation": "upstream",
+          "note": "Actual point-cloud/voxel machinery."
+        },
+        {
+          "source": "octomap",
+          "relation": "contrast",
+          "note": "Read to understand features absent from Argus."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_octomap_builder.py",
+        "docs/exploration-data-flow.md"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "orb-backend",
+      "title": "Optional ORB-SLAM3 wrapper",
+      "basis": "upstream",
+      "runtime": "optional",
+      "files": [
+        "src/slam/backends/orbslam3_backend.py"
+      ],
+      "entrypoints": [],
+      "summary": "Wrap an optional orbslam3 Python binding for monocular/RGB-D pose estimation, world-frame alignment, and depth-derived display clouds.",
+      "differences": "Wrapper supports a subset of the paper, advertises no IMU support, and uses an initial ground-truth offset. Dense cloud placement is Argus code.",
+      "assumptions": "Actual compatible binding, vocabulary, configuration, pose convention, calibration and checkpoint/assets installed.",
+      "gaps": "This audit does not compile/run the external backend or reproduce paper accuracy; wrapper/mock tests are not external-backend validation. No absolute metric certificate is supplied.",
+      "references": [
+        {
+          "source": "orbslam3",
+          "relation": "upstream",
+          "note": "Underlying feature SLAM system."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_orbslam3_backend.py",
+        "models/orbslam3/README.md"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "openvins-backend",
+      "title": "Optional OpenVINS wrapper and C++ harness",
+      "basis": "upstream",
+      "runtime": "optional",
+      "files": [
+        "src/slam/backends/openvins_backend.py",
+        "extern/openvins_harness/main.cpp",
+        "extern/openvins_harness/CMakeLists.txt"
+      ],
+      "entrypoints": [],
+      "summary": "Send image/IMU observations to a subprocess VioManager and translate returned poses to Argus coordinates, using an initial simulator offset.",
+      "differences": "Harness explicitly says API/version adjustments may be needed; wrapper nominal noise/extrinsics are not independently calibrated sensor envelopes. Benchmark ICP does not use it.",
+      "assumptions": "Built matching OpenVINS binary, valid image/IMU timing and camera-IMU calibration.",
+      "gaps": "No native build/run reproduced here; determine real harness compatibility and meaningful motion before making VIO-performance claims.",
+      "references": [
+        {
+          "source": "openvins",
+          "relation": "upstream",
+          "note": "EKF/MSCKF visual-inertial estimation."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_openvins_backend.py",
+        "tests/bridge/test_imu_extraction.py"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "dso-backend",
+      "title": "Optional DSO wrapper (svopro label) and C++ harness",
+      "basis": "upstream",
+      "runtime": "optional",
+      "files": [
+        "src/slam/backends/svopro_backend.py",
+        "extern/dso_harness/main.cpp",
+        "extern/dso_harness/CMakeLists.txt"
+      ],
+      "entrypoints": [],
+      "summary": "The svopro backend launches DSO, converts RGB to grayscale and consumes its pose output. Depth is not an input to DSO motion estimation.",
+      "differences": "This is not SVO Pro; the harness disables full photometric calibration, and a simulator pose offset does not itself resolve monocular metric scale.",
+      "assumptions": "Compatible DSO binary and calibration; monocular scale, exposure and coordinate conventions need explicit treatment.",
+      "gaps": "No external binary build/run or photometric/scale validation in this audit. Calling it visual odometry does not demonstrate metric navigation suitability.",
+      "references": [
+        {
+          "source": "dso",
+          "relation": "upstream",
+          "note": "Actual estimator invoked by code."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_svopro_backend.py"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "rgb-landmarks",
+      "title": "ArUco decoding and SQPnP diagnostic reference pose",
+      "basis": "adaptation",
+      "runtime": "prototype",
+      "files": [
+        "src/slam/landmark_reference.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/landmark_reference.py",
+          "symbol": "estimate_rgb"
+        },
+        {
+          "file": "src/slam/landmark_reference.py",
+          "symbol": "estimate_observations"
+        }
+      ],
+      "summary": "Decode marker IDs/corners, match surveyed 3D corners, and run OpenCV SQPnP; reject bad geometry, behind-camera candidates and excessive reprojection residuals.",
+      "differences": "At least three unique noncoplanar markers are a project restriction. Candidate selection and residual checks do not prove true pose enclosure, unique association or complete nonlinear uncertainty coverage.",
+      "assumptions": "Known surveyed corners, correct ID/corner ordering, nominal pinhole intrinsics, visible markers and image model.",
+      "gaps": "Survey/common-frame bias, camera model, ID/corner error and completeness envelopes are missing; metric status remains unavailable even for a returned pose.",
+      "references": [
+        {
+          "source": "aruco",
+          "relation": "upstream",
+          "note": "OpenCV marker family."
+        },
+        {
+          "source": "sqpnp",
+          "relation": "upstream",
+          "note": "Nominal pose solver."
+        },
+        {
+          "source": "projection",
+          "relation": "background",
+          "note": "Coordinate transformation and reprojection."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_landmark_reference.py",
+        "tests/slam/test_landmark_error_model.py"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "marker-edges",
+      "title": "Bilinear edge profiles and total-least-squares corner refinement",
+      "basis": "adaptation",
+      "runtime": "prototype",
+      "files": [
+        "src/slam/landmark_edges.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/landmark_edges.py",
+          "symbol": "refine_marker_edges"
+        }
+      ],
+      "summary": "Sample grayscale edge-normal profiles, measure edge locations, fit four lines using SVD or analytic 2D TLS, and intersect them for marker corners.",
+      "differences": "Profile sampling/thresholds, half-resolution seed decoding, exclusions and failure policy are custom. TLS is a standard fitting tool, not an error certificate for rasterized markers.",
+      "assumptions": "Locally usable edges, supported marker size/contrast and the declared image response model.",
+      "gaps": "Need independent corner-error bounds across the declared renderer/occlusion domain; successful synthetic fixtures do not establish those bounds.",
+      "references": [
+        {
+          "source": "tls",
+          "relation": "adapts",
+          "note": "Orthogonal least-squares line fitting; edge-profile choices are custom."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_landmark_edges.py",
+        "tests/slam/test_landmark_tls.py",
+        "tests/slam/test_landmark_image_response.py"
+      ],
+      "depends_on": [
+        "rgb-landmarks"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "interval-arithmetic",
+      "title": "Outward elementary intervals",
+      "basis": "adaptation",
+      "runtime": "offline",
+      "files": [
+        "src/slam/enclosure_intervals.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/enclosure_intervals.py",
+          "symbol": "Interval"
+        },
+        {
+          "file": "src/slam/enclosure_intervals.py",
+          "symbol": "norm_upper"
+        }
+      ],
+      "summary": "Represent lower/upper binary64 endpoints and round elementary operation results outward with nextafter, including explicit zero/overflow/domain handling.",
+      "differences": "Small custom interval implementation, not a reviewed full interval library. Every mathematical containment claim remains conditional on supported arithmetic semantics.",
+      "assumptions": "Declared binary64 rounding/underflow behavior, finite representable operations and exact inclusion rules; unsupported cases must fail.",
+      "gaps": "No external numerical verification or full-platform assurance; tests cover authored and exact-oracle cases, not every possible computation.",
+      "references": [
+        {
+          "source": "intervals",
+          "relation": "adapts",
+          "note": "Elementary interval inclusion methods."
+        },
+        {
+          "source": "floating",
+          "relation": "background",
+          "note": "Rounding premises and error mechanisms."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_enclosure_intervals.py"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "pose-enclosure",
+      "title": "Conditional global outer pose-box union",
+      "basis": "conditional",
+      "runtime": "offline",
+      "files": [
+        "src/slam/pose_enclosure.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/pose_enclosure.py",
+          "symbol": "solve_pose_enclosure"
+        }
+      ],
+      "summary": "Cover each caller-declared association/domain union using quaternion/Gibbs charts, interval projection exclusion and box splitting; retain unresolved frontier boxes when budget expires.",
+      "differences": "SIVIA-style outer exclusion only. A retained outer box need not contain any feasible pose, and supplied domains need not cover the real pose. bounded output is not operational permission.",
+      "assumptions": "Complete true-association/domain coverage and valid pixel, surveyed-point and intrinsic intervals supplied independently.",
+      "gaps": "No real-source attestation, all-world pose completeness, feasible-pose existence or uniqueness proof. Global means over the declared union only.",
+      "references": [
+        {
+          "source": "sivia",
+          "relation": "adapts",
+          "note": "Interval set inversion / box exclusion."
+        },
+        {
+          "source": "intervals",
+          "relation": "background",
+          "note": "Inclusion arithmetic."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_pose_enclosure.py",
+        "docs/notes/exploration-independent-evidence-design.md"
+      ],
+      "depends_on": [
+        "interval-arithmetic"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "pose-contraction",
+      "title": "Preconditioned mean-value pose contractor",
+      "basis": "conditional",
+      "runtime": "offline",
+      "files": [
+        "src/slam/pose_contraction.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/pose_contraction.py",
+          "symbol": "contract_domain"
+        },
+        {
+          "file": "src/slam/pose_contraction.py",
+          "symbol": "solve_pose_contraction"
+        }
+      ],
+      "summary": "Form denominator-cleared polynomial reprojection equations and interval Jacobians, combine rows with a fixed preconditioner, and isolate coordinates without discarding feasible points under the premises.",
+      "differences": "Interval-Newton-style necessary contraction, not a blanket interval-Newton existence theorem. Numeric pseudoinverse selects coefficients only; outward residual terms carry the proof.",
+      "assumptions": "Same complete input domain/pixel/survey premises as pose boxes; every pruning calculation must enclose its mathematical operation.",
+      "gaps": "Custom formula and implementation require independent review; contraction proves neither real sensor calibration nor feasible-solution existence.",
+      "references": [
+        {
+          "source": "intervals",
+          "relation": "adapts",
+          "note": "Mean-value/interval equation contraction techniques."
+        },
+        {
+          "source": "sivia",
+          "relation": "background",
+          "note": "Feasible-set containment objective."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_pose_contraction.py"
+      ],
+      "depends_on": [
+        "pose-enclosure"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "radial-enclosure",
+      "title": "Joint pixel-disk support and directional pose radii",
+      "basis": "conditional",
+      "runtime": "offline",
+      "files": [
+        "src/slam/radial_pose.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/radial_pose.py",
+          "symbol": "disk_support"
+        },
+        {
+          "file": "src/slam/radial_pose.py",
+          "symbol": "solve_radial_pose"
+        }
+      ],
+      "summary": "Use coupled 2D disk error support instead of averaging errors; combine interval necessary equations and directional covers to bound the conditional feasible subset.",
+      "differences": "Project-specific use of support-function/dual-norm inequalities, quaternion parameterization and cube direction cover. Radius of feasible subset is different from radius of every coarse box corner.",
+      "assumptions": "Independent joint disk model and full root/domain coverage; correlations are preserved or relaxed conservatively, never treated as independent samples.",
+      "gaps": "No matching paper for the complete Argus derivation identified; input-source/visibility/association premises remain unverified and metric status unavailable.",
+      "references": [
+        {
+          "source": "convex",
+          "relation": "background",
+          "note": "Disk support/dual-norm reasoning."
+        },
+        {
+          "source": "intervals",
+          "relation": "background",
+          "note": "Outward containment and contraction."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_radial_pose.py"
+      ],
+      "depends_on": [
+        "pose-contraction"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "polynomial-refinement",
+      "title": "Complete cubic reprojection and fixed-weight angular refinement",
+      "basis": "conditional",
+      "runtime": "offline",
+      "files": [
+        "src/slam/pose_polynomial.py",
+        "src/slam/radial_pose_refinement.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/pose_polynomial.py",
+          "symbol": "centered_projection_polynomial"
+        },
+        {
+          "file": "src/slam/radial_pose_refinement.py",
+          "symbol": "solve_refined_radial_pose"
+        }
+      ],
+      "summary": "Expand centered reprojection polynomials completely, enclose monomial coefficients/remainders, and recompute directional angular support with arbitrary finite fixed weights.",
+      "differences": "Custom cubic and analytical face-cover derivations. Optimizer success or tiny numerical equality residuals are not assumed to be exact.",
+      "assumptions": "Correct complete polynomial expansion, valid contraction roots and direction cover, supported interval operations.",
+      "gaps": "Independent derivation/code review and actual measurement-domain evidence remain absent; runtime metric permission is intentionally refused.",
+      "references": [
+        {
+          "source": "intervals",
+          "relation": "background",
+          "note": "Interval polynomial evaluation and remainders."
+        },
+        {
+          "source": "convex",
+          "relation": "background",
+          "note": "Directional support, not the exact Argus cover formula."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_radial_pose_refinement.py"
+      ],
+      "depends_on": [
+        "radial-enclosure"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "compiled-proof",
+      "title": "Optional compiled interval proof kernels and operation tape",
+      "basis": "adaptation",
+      "runtime": "offline",
+      "files": [
+        "src/slam/_compiled_interval_kernels.py",
+        "src/slam/compiled_radial.py",
+        "src/slam/interval_tape.py"
+      ],
+      "entrypoints": [],
+      "summary": "Trace coefficient operations into a scalar tape and execute strict optional CPU interval kernels; check arithmetic readiness and preserve the conditional result contract.",
+      "differences": "Numba acceleration of custom reference arithmetic with explicit rounding/underflow checks. Speed and differential agreement do not constitute a separate mathematical correctness proof.",
+      "assumptions": "Supported compiler/platform, no unsafe fast-math reassociation, reference/compiled formula parity and finite inputs.",
+      "gaps": "Need broader platform/optimizer review and independent numerical assurance; no production certificate follows from compilation.",
+      "references": [
+        {
+          "source": "intervals",
+          "relation": "background",
+          "note": "Same inclusion requirements as the Python implementation."
+        },
+        {
+          "source": "floating",
+          "relation": "background",
+          "note": "Compiler and arithmetic semantics affect guarantees."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_compiled_radial.py"
+      ],
+      "depends_on": [
+        "polynomial-refinement"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "sensor-budget",
+      "title": "Conditional depth conversion, ideal ray and box-transform budgets",
+      "basis": "conditional",
+      "runtime": "offline",
+      "files": [
+        "src/slam/simulator_sensor_bounds.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/simulator_sensor_bounds.py",
+          "symbol": "depth_conversion_budget"
+        },
+        {
+          "file": "src/slam/simulator_sensor_bounds.py",
+          "symbol": "ideal_frustum_ray_budget"
+        },
+        {
+          "file": "src/slam/simulator_sensor_bounds.py",
+          "symbol": "ideal_box_transform_budget"
+        }
+      ],
+      "summary": "Use exact rational bookkeeping and outward conversion for inspected MuJoCo host depth arithmetic, ideal frustum-versus-intrinsics ray discrepancy, and corresponding ideal box-point discrepancy between two affine transforms.",
+      "differences": "Subcomponent budgets only. The ideal box bound maximizes a convex squared affine norm at cube corners; it does not establish actual raster fragment correspondence or GPU transformation error. Depth conversion still assumes an independent upstream raw-buffer error bound.",
+      "assumptions": "Specific classic renderer mapping, near/far domain, IEEE rounding and independently justified upstream error and sample-frame model.",
+      "gaps": "Total GPU/raster/resolve/readback error and selected-surface association are missing; a tiny host conversion error cannot fill that gap.",
+      "references": [
+        {
+          "source": "floating",
+          "relation": "background",
+          "note": "Host-operation rounding analysis."
+        },
+        {
+          "source": "convex",
+          "relation": "background",
+          "note": "Convex squared affine norm has a cube-corner maximum for the ideal box comparison."
+        },
+        {
+          "source": "mujoco",
+          "relation": "upstream",
+          "note": "Actual renderer whose operation order is analyzed."
+        },
+        {
+          "source": "gl",
+          "relation": "background",
+          "note": "Upstream raster pipeline differs from ideal rays."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_simulator_sensor_bounds.py",
+        "tests/slam/test_box_scene_bounds.py"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "pixel-support",
+      "title": "Pixel sampling footprint and paired-world alias witness",
+      "basis": "conditional",
+      "runtime": "offline",
+      "files": [
+        "src/slam/pixel_sampling_evidence.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/pixel_sampling_evidence.py",
+          "symbol": "pixel_footprint_budget"
+        },
+        {
+          "file": "src/slam/pixel_sampling_evidence.py",
+          "symbol": "hidden_center_strip_witness"
+        }
+      ],
+      "summary": "Compute an ideal pixel-pattern ray footprint and construct two exact hypothetical scenes with identical sampled depths but different center-ray first surfaces.",
+      "differences": "A restricted sampling counterexample and conditional ideal budget. It does not prove all driver patterns fail or every returned surface point is inaccurate.",
+      "assumptions": "Explicit finite ideal sample positions and authored strip geometry; real raster support and sample/center visibility are separate premises.",
+      "gaps": "No total renderer or selected-surface accuracy bound. Distinguish center first-visibility from proximity to some archived surface point.",
+      "references": [
+        {
+          "source": "gl",
+          "relation": "background",
+          "note": "Sampling/raster support context."
+        },
+        {
+          "source": "projection",
+          "relation": "background",
+          "note": "Ideal ray geometry."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_simulator_sensor_bounds.py",
+        "tests/bridge/test_gl_readback_audit.py"
+      ],
+      "depends_on": [
+        "sensor-budget"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "visibility-enclosure",
+      "title": "Conditional first-surface depth union and open free prefix",
+      "basis": "conditional",
+      "runtime": "offline",
+      "files": [
+        "src/slam/visibility_enclosure.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/visibility_enclosure.py",
+          "symbol": "joint_visibility_enclosure"
+        }
+      ],
+      "summary": "Intersect ray-slope intervals with closed outer occupancy boxes using exact rational linear inequalities. Inner occupied witnesses cap first depths; retain the union of all possible nearer outer hits.",
+      "differences": "Original restricted optical-frame derivation; no exact complete paper implementation identified. Open axial prefix is not Euclidean robot clearance. A complete nearer occupancy cover is an assumption, not a fact established by detections.",
+      "assumptions": "All potentially nearer objects covered, occupancy sets enclosed by outer boxes and containing inner boxes, fixed origin, positive depth and declared ray slopes.",
+      "gaps": "Real renderer first-hit/raster/resolve association and independently verified complete cover remain missing. Returned-point proof can be a different contract from first visibility; do not silently substitute either.",
+      "references": [
+        {
+          "source": "intervals",
+          "relation": "background",
+          "note": "Outer-set reasoning only."
+        },
+        {
+          "source": "gl",
+          "relation": "background",
+          "note": "Actual source visibility relationship must be established separately."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_visibility_enclosure.py",
+        "docs/notes/exploration-independent-evidence-design.md"
+      ],
+      "depends_on": [
+        "sensor-budget"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "capture-binding",
+      "title": "Owned capture transactions and metadata audit",
+      "basis": "engineering",
+      "runtime": "prototype",
+      "files": [
+        "src/bridge/capture_session.py",
+        "src/slam/reference_evidence.py"
+      ],
+      "entrypoints": [],
+      "summary": "Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction; separately audit hashes, IDs, declared configuration and receipt consistency.",
+      "differences": "Locking/capability and metadata mechanisms are project engineering, not accuracy estimators. A matching hash proves byte identity, not truthful acquisition or small metric error.",
+      "assumptions": "Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs.",
+      "gaps": "The stronger owned path is opt-in, not an attested live-navigation sensor. Serialized declarations cannot replace capability ownership or independent calibration.",
+      "references": [
+        {
+          "source": "mujoco",
+          "relation": "upstream",
+          "note": "Simulator writer/capture boundary."
+        }
+      ],
+      "evidence": [
+        "tests/bridge/test_capture_session.py",
+        "tests/slam/test_reference_evidence.py"
+      ],
+      "depends_on": [
+        "simulation"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "gl-audit",
+      "title": "Active OpenGL readback diagnostics",
+      "basis": "engineering",
+      "runtime": "offline",
+      "files": [
+        "src/bridge/gl_readback_audit.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/bridge/gl_readback_audit.py",
+          "symbol": "inspect_classic_gl"
+        }
+      ],
+      "summary": "Inspect the active classic GLFW renderer context for framebuffer, depth/readback, multisample and sample-pattern facts while restoring context/bindings.",
+      "differences": "State inspection and edge probes are diagnostic observations. They do not establish a uniform pixel-center or selected-surface metric error bound.",
+      "assumptions": "Supported active context and query APIs; queried sample patterns may not apply identically at every pixel.",
+      "gaps": "Need source-specific selected-surface or first-hit relationship and total geometry/raster/readback envelope appropriate to the chosen contract.",
+      "references": [
+        {
+          "source": "gl",
+          "relation": "implements",
+          "note": "API state queries with explicit context handling."
+        }
+      ],
+      "evidence": [
+        "tests/bridge/test_gl_readback_audit.py"
+      ],
+      "depends_on": [
+        "simulation"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "rgb-proof",
+      "title": "RGB acquisition-to-conditional-proof diagnostic",
+      "basis": "project",
+      "runtime": "prototype",
+      "files": [
+        "src/slam/rgb_proof_diagnostic.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/rgb_proof_diagnostic.py",
+          "symbol": "run_rgb_proof_diagnostic"
+        }
+      ],
+      "summary": "Connect measured marker pixels, declared survey/domain premises, conditional radial proof and capture-age checks without using a PnP estimate as proof input.",
+      "differences": "Unregistered diagnostic, not a navigation backend or operational provider. It recomputes proof terms from measurements while preserving unavailable metric status.",
+      "assumptions": "All independently justified survey, image, association, complete-domain and clock premises would still be required.",
+      "gaps": "No operational absolute-pose/sensor/map certificate; latency numbers from synthetic acquisitions are not worst-case source latency bounds.",
+      "references": [
+        {
+          "source": "sivia",
+          "relation": "background",
+          "note": "Conditional feasible-set reasoning."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_rgb_proof_diagnostic.py"
+      ],
+      "depends_on": [
+        "rgb-landmarks",
+        "polynomial-refinement",
+        "capture-binding"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "floor-model",
+      "title": "Observed floor-plane extraction, history and reacquisition",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/floor_filter.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/exploration/floor_filter.py",
+          "symbol": "FloorFilter.mask"
+        },
+        {
+          "file": "src/exploration/floor_filter.py",
+          "symbol": "FloorTracker.mask"
+        }
+      ],
+      "summary": "Find local near-horizontal plane hypotheses from covariance eigenvectors, rank residual-weighted support and camera-height agreement, refine with SVD, and retain/reacquire a floor plane across frames.",
+      "differences": "Deterministic neighborhood hypotheses and project-specific ranking/history; not RANSAC, a semantic terrain model or a reviewed complete floor algorithm.",
+      "assumptions": "Approximately level planar floor and upright nominal camera height; estimated map-frame consistency. Camera-height and tilt gates restrict the domain.",
+      "gaps": "Need independent floor/obstacle classification and sloped/raised-surface assessment. A retained erroneous plane can erase obstacle evidence.",
+      "references": [
+        {
+          "source": "tls",
+          "relation": "background",
+          "note": "Orthogonal plane fitting primitive."
+        },
+        {
+          "source": "open3d-cloud",
+          "relation": "background",
+          "note": "Neighborhood covariance/normal geometry."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_floor_filter.py",
+        "tests/exploration/test_floor_tracker.py",
+        "docs/notes/exploration-floor-history-validation.md"
+      ],
+      "depends_on": [
+        "pose-chain"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "planning-grid",
+      "title": "Categorical XY planning map and trajectory free-space stamps",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/occupancy_grid.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/exploration/occupancy_grid.py",
+          "symbol": "project_voxels_to_2d"
+        }
+      ],
+      "summary": "Project height-filtered occupied voxels into XY, add observed floor and estimated trajectory free cells, keep occupied columns dominant and all unsupported cells unknown.",
+      "differences": "Categorical evidence assembly rather than Bayesian inverse sensor updates. Trajectory dilation is an assumption about traversed space, not independent sensing or an occupancy enclosure.",
+      "assumptions": "Valid pose/height/floor classifications, map cell geometry and shared resolution conventions.",
+      "gaps": "No Bayesian occupancy uncertainty, temporal obstacle clearing or complete free-space proof; localization/floor errors affect both occupied and free evidence.",
+      "references": [
+        {
+          "source": "occupancy",
+          "relation": "contrast",
+          "note": "Classic probabilistic occupancy is a different model."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_frontier_navigation.py",
+        "tests/exploration/test_floor_filter.py"
+      ],
+      "depends_on": [
+        "voxels",
+        "floor-model"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "frontiers",
+      "title": "Frontier extraction, connectivity and cluster ranking",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/frontier_detector.py",
+        "src/exploration/goal_selector.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/exploration/frontier_detector.py",
+          "symbol": "FrontierDetector.detect"
+        },
+        {
+          "file": "src/exploration/goal_selector.py",
+          "symbol": "GoalSelector.navigation_candidates"
+        }
+      ],
+      "summary": "Mark free cells adjacent to unknown cells, cluster by eight-connected BFS, discard small clusters, rank by distance/size or regional bias, and enumerate reachable member cells as actual goals.",
+      "differences": "Frontier concept matches Yamauchi; neighborhood, cluster threshold, centroid ranking, arrival exclusions and member-cell reachability are Argus adaptations. No information-theoretic gain calculation.",
+      "assumptions": "The planning grid correctly distinguishes free/occupied/unknown; reachability is with respect to that grid and current inflation.",
+      "gaps": "No complete-exploration guarantee with the actual motion/pose gates. Exhausted candidates do not imply the environment is fully observed.",
+      "references": [
+        {
+          "source": "frontier",
+          "relation": "adapts",
+          "note": "The central free/unknown boundary technique."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_frontier_detector.py",
+        "tests/exploration/test_goal_selector.py"
+      ],
+      "depends_on": [
+        "planning-grid"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "costmap",
+      "title": "Inflation and approximate Voronoi gradient costs",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/costmap.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/exploration/costmap.py",
+          "symbol": "build_costmap"
+        },
+        {
+          "file": "src/exploration/costmap.py",
+          "symbol": "_voronoi_distance"
+        }
+      ],
+      "summary": "Use Euclidean distance transform for hard obstacle inflation and soft repulsion; estimate an obstacle-label boundary to favor corridor interiors.",
+      "differences": "Obstacle labels propagate with a 3x3 maximum filter; this is not exact Euclidean nearest-label Voronoi construction. np.roll edge comparisons wrap array borders. The gradient has no direct fidelity proof to the published GVG method.",
+      "assumptions": "Conservative radius and correct occupied-cell map; label propagation/ties and finite-grid boundary handling can affect soft costs.",
+      "gaps": "Need exact-reference comparisons for label ties and map borders, plus route effects. Do not claim true Voronoi geometry or a paper-derived convergence property.",
+      "references": [
+        {
+          "source": "edt",
+          "relation": "upstream",
+          "note": "Actual exact obstacle-distance primitive."
+        },
+        {
+          "source": "gvg",
+          "relation": "background",
+          "note": "Clearance motivation, not this raster implementation."
+        },
+        {
+          "source": "dimos",
+          "relation": "background",
+          "note": "Source comments report adaptation, originating commit not recovered."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_costmap.py"
+      ],
+      "depends_on": [
+        "planning-grid"
+      ],
+      "lineage": "Module/comments explicitly say adapted from DimOS. Exact source revision and copy history were not established; the research comparison is retrospective."
+    },
+    {
+      "id": "astar-planner",
+      "title": "Eight-neighbor A*, continuous route checks and checked smoothing",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/path_planner.py",
+        "src/exploration/path_smoother.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/exploration/path_planner.py",
+          "symbol": "PathPlanner.plan"
+        },
+        {
+          "file": "src/exploration/path_planner.py",
+          "symbol": "PathPlanner.path_is_clear"
+        },
+        {
+          "file": "src/exploration/path_smoother.py",
+          "symbol": "smooth_path"
+        }
+      ],
+      "summary": "Search a weighted eight-neighbor grid with octile heuristic; forbid blocked diagonal corners; smooth/resample paths and retain endpoints, using continuous obstacle/observed-cell checks and raw-path fallback.",
+      "differences": "Graph A* is established; moving-average smoothing, interpolation and path verification are custom. Generic planner can permit unknown cells; exploration constructs it with unknown traversal disabled.",
+      "assumptions": "Nonnegative traversal costs and an admissible/consistent heuristic for graph optimality; correct radius/map. Check changed unknown_cost or other costs before claiming optimality.",
+      "gaps": "No globally optimal continuous trajectory or legged dynamic-feasibility guarantee; route output still requires a successful live execution gate.",
+      "references": [
+        {
+          "source": "astar",
+          "relation": "implements",
+          "note": "A* search pattern under graph-cost assumptions."
+        },
+        {
+          "source": "planning",
+          "relation": "background",
+          "note": "Discrete versus continuous/dynamic feasibility."
+        },
+        {
+          "source": "dimos",
+          "relation": "background",
+          "note": "Self-described A*/smoothing heritage, exact revision unresolved."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_path_planner.py",
+        "tests/exploration/test_executable_routes.py",
+        "tests/exploration/test_frontier_navigation.py"
+      ],
+      "depends_on": [
+        "costmap"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "geometry-envelope",
+      "title": "Go2 all-joint geometric envelope and planning radius",
+      "basis": "conditional",
+      "runtime": "exploration",
+      "files": [
+        "src/bridge/platforms/go2_geometry.py",
+        "src/exploration/config.py",
+        "scripts/audit_planning_envelope.py",
+        "src/exploration/evaluation/geometry_audit.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/bridge/platforms/go2_geometry.py",
+          "symbol": "audit_go2_envelope"
+        },
+        {
+          "file": "src/exploration/config.py",
+          "symbol": "ExplorationConfig.planning_radius"
+        }
+      ],
+      "summary": "Analytically bound each collidable primitive within a body-origin sphere over declared hinge rotations, check model layout, then add camera standoff, margin and occupied-cell half diagonal.",
+      "differences": "Project derivation using rigid geometry and triangle inequality; runtime requests unrestricted calf rotation. Floating-point geometry calculations are not the outward interval engine used by pose experiments.",
+      "assumptions": "Enumerated primitives and kinematics match the compiled model, all collidable descendants covered, valid mounting and dimensions. A geometric enclosure is not a balance or stopping guarantee.",
+      "gaps": "Need independent derivation/numerical review for stronger certification claims; model/hinge/actuator changes require reevaluation. Dynamic and localization errors remain separate.",
+      "references": [
+        {
+          "source": "planning",
+          "relation": "background",
+          "note": "Configuration-space obstacle and rigid-body geometry foundations."
+        },
+        {
+          "source": "menagerie",
+          "relation": "upstream",
+          "note": "Model geometry input."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_articulated_envelope.py",
+        "docs/notes/exploration-geometry-envelope-validation.md"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "waypoint-control",
+      "title": "Lookahead proportional-heading waypoint control",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/control/waypoint_runner.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/control/waypoint_runner.py",
+          "symbol": "WaypointRunner.get_velocity"
+        }
+      ],
+      "summary": "Select a target about 0.5 m along the path, compute wrapped heading error, clip proportional yaw, scale longitudinal speed and optionally turn in place or follow backward.",
+      "differences": "Lookahead resembles pure pursuit, but angular velocity is proportional to angle rather than Coulter curvature law 2*y/lookahead^2. Arrival and speed rules are custom.",
+      "assumptions": "Estimated body pose and executable route; low-level gait can follow the selected command.",
+      "gaps": "No path-tracking error/stability guarantee or tracking tube; a lookahead shortcut can require further guard checks.",
+      "references": [
+        {
+          "source": "pursuit",
+          "relation": "adapts",
+          "note": "Lookahead target idea only; not a faithful complete pure-pursuit controller."
+        }
+      ],
+      "evidence": [
+        "tests/control/test_waypoint_heading.py",
+        "tests/control/test_controllers.py"
+      ],
+      "depends_on": [
+        "astar-planner"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "motion-guard",
+      "title": "Predicted motion, stopping tail and observed-map command gate",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/control/motion_clearance.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/control/motion_clearance.py",
+          "symbol": "project_motion"
+        },
+        {
+          "file": "src/control/motion_clearance.py",
+          "symbol": "MotionClearanceGuard.filter"
+        }
+      ],
+      "summary": "Estimate recent motion from poses; forecast command response, yaw slew, reaction/braking and posture-settling tail; test sampled swept clearance and unknown centers; scale or stop commands.",
+      "differences": "Project model inspired by stopping admissibility, not DWA, MPC, a control barrier function, verified reachability or a certified tube. Includes empirical drift/braking assumptions.",
+      "assumptions": "Correct pose/map/calibration, finite observation age, model-covered actuator response and conservative geometry. Absolute metric evidence is separately checked.",
+      "gaps": "No bound on arbitrary physical/model/localization errors; the current evidence provider leaves useful live motion blocked. Shared nominal dynamics alone do not validate the predictor.",
+      "references": [
+        {
+          "source": "dwa",
+          "relation": "background",
+          "note": "Ability-to-stop principle only."
+        },
+        {
+          "source": "planning",
+          "relation": "background",
+          "note": "Dynamics and configuration-space checks."
+        }
+      ],
+      "evidence": [
+        "tests/control/test_motion_clearance.py",
+        "tests/control/test_stopping_envelope_physics.py",
+        "docs/notes/exploration-restart-settling-validation.md"
+      ],
+      "depends_on": [
+        "geometry-envelope",
+        "metric-evidence"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "recovery",
+      "title": "Bounded recovery, progress monitoring and hypothetical route previews",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/blocked_navigation.py",
+        "src/exploration/progress_monitor.py",
+        "src/exploration/route_preview.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/exploration/route_preview.py",
+          "symbol": "preview_route"
+        },
+        {
+          "file": "src/exploration/route_preview.py",
+          "symbol": "preview_recovery_endpoint"
+        }
+      ],
+      "summary": "Use finite retry/time budgets and measured command-aware net progress; forecast recovery endpoints and route translation on copies of the current model to rank candidates.",
+      "differences": "Authored finite-state policy and heuristic nominal forecasts, not learned recovery or a completeness-guaranteed planner. Preview observation time advances hypothetically; no future sensing is predicted.",
+      "assumptions": "Actual commands rechecked by the guard with fresh evidence; forecast cannot grant execution permission or reset history failure.",
+      "gaps": "Need useful recovery under validated source evidence and realistic dynamics; finite attempts can end safely without progress.",
+      "references": [
+        {
+          "source": "planning",
+          "relation": "background",
+          "note": "Planning with modeled dynamics, not a particular published recovery method."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_bounded_recovery.py",
+        "tests/exploration/test_progress_monitor.py",
+        "tests/exploration/test_recovery_retry_budget.py"
+      ],
+      "depends_on": [
+        "motion-guard",
+        "waypoint-control"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "exploration-loop",
+      "title": "Exploration lifecycle and gate composition",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/exploration_loop.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/exploration/exploration_loop.py",
+          "symbol": "ExplorationLoop._update_slam"
+        },
+        {
+          "file": "src/exploration/exploration_loop.py",
+          "symbol": "ExplorationLoop.step_once"
+        }
+      ],
+      "summary": "Coordinate localized scan ingestion, metric/numerical support gates, floor/voxel/grid updates, frontiers, route selection, guarded following, replanning, recovery and termination.",
+      "differences": "The composition and failure policy are Argus design, not one peer-reviewed exploration architecture. Optional skill selection has a separate switch and does not establish learned behavior.",
+      "assumptions": "Every producer/consumer contract remains consistent after backend changes, resets and map history. ICP absolute-map gate currently refuses missing evidence.",
+      "gaps": "No end-to-end peer-reviewed safety/useful-coverage guarantee. Existing historical videos must be tied to their revision and enabled gates, not assumed current behavior.",
+      "references": [
+        {
+          "source": "frontier",
+          "relation": "background",
+          "note": "High-level exploration principle, not the entire orchestrator."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_exploration_loop.py",
+        "tests/exploration/test_pose_support_integration.py",
+        "docs/exploration-data-flow.md"
+      ],
+      "depends_on": [
+        "frontiers",
+        "recovery",
+        "metric-evidence"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "region-coordination",
+      "title": "Two-robot Voronoi bias and synchronous orchestration",
+      "basis": "adaptation",
+      "runtime": "exploration",
+      "files": [
+        "src/coordination/voronoi_partitioner.py",
+        "src/coordination/coordinator.py",
+        "src/coordination/robot_instance.py",
+        "src/coordination/spawn.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/coordination/voronoi_partitioner.py",
+          "symbol": "VoronoiPartitioner.score_frontier_with_bias"
+        }
+      ],
+      "summary": "Divide the plane by a two-robot perpendicular bisector, weight in-region inverse-distance frontier scores, repartition on the implemented trigger and advance robots through one shared simulation tick.",
+      "differences": "A soft region preference, not joint assignment, Lloyd optimization or distributed consensus. The current benchmark method is legacy_voronoi; arbitrary-N spawning does not implement general-N Voronoi allocation.",
+      "assumptions": "Common initial world axes and usable local poses; shared single-process timing and initially known robot placement.",
+      "gaps": "The independent versus Voronoi versus joint-allocation study is not completed; no demonstrated team speedup or arbitrary-team guarantee follows from coverage-control literature.",
+      "references": [
+        {
+          "source": "coverage-control",
+          "relation": "background",
+          "note": "Voronoi coverage motivation, not a reproduction of its controller."
+        }
+      ],
+      "evidence": [
+        "tests/coordination/test_voronoi_partitioner.py",
+        "tests/coordination/test_coordinator.py",
+        "docs/exploration-data-flow.md"
+      ],
+      "depends_on": [
+        "exploration-loop"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "union-merge",
+      "title": "World-frame voxel union (icp_union name)",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/coordination/map_merger.py",
+        "src/coordination/merge_strategies/icp_union.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/coordination/map_merger.py",
+          "symbol": "MapMerger.merge_voxels"
+        }
+      ],
+      "summary": "Concatenate already world-framed occupied voxels and deduplicate quantized cells; return input poses unchanged.",
+      "differences": "No ICP, registration, pose correction or probabilistic fusion. Team merge output is not fed back into each exploration planner in the benchmark.",
+      "assumptions": "Input maps already share consistent coordinates; initial simulator alignment does not prevent later independent odometry drift.",
+      "gaps": "Can preserve doubled/misaligned structures; cannot repair pose/map disagreement or claim collaborative SLAM accuracy.",
+      "references": [
+        {
+          "source": "icp",
+          "relation": "contrast",
+          "note": "Explains registration that this strategy does not perform."
+        }
+      ],
+      "evidence": [
+        "tests/coordination/test_map_merger.py",
+        "tests/coordination/test_merge_strategies.py"
+      ],
+      "depends_on": [
+        "voxels"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "pgo-open3d",
+      "title": "Optional Open3D pose-graph merging",
+      "basis": "adaptation",
+      "runtime": "optional",
+      "files": [
+        "src/coordination/merge_strategies/pgo_open3d.py"
+      ],
+      "entrypoints": [],
+      "summary": "Build robot trajectory nodes and odometry/cross-robot edges; attempt inter-map ICP, optimize with Open3D global Levenberg-Marquardt and reproject available frame clouds.",
+      "differences": "Uses spawn-transform/identity low-information edges when ICP fails. These are fallback assumptions, not observed loop closures. Input cloud coordinate conventions must match reprojection.",
+      "assumptions": "Correct graph edge direction, information matrices, local-frame scan storage, anchor and valid registration correspondences.",
+      "gaps": "No paper-result reproduction or real-loop-closure accuracy validation here; not active in the baseline, and no baseline per-robot map correction feedback.",
+      "references": [
+        {
+          "source": "open3d-pgo",
+          "relation": "upstream",
+          "note": "Optimizer and graph API."
+        },
+        {
+          "source": "choi",
+          "relation": "background",
+          "note": "Robust global registration foundation."
+        }
+      ],
+      "evidence": [
+        "tests/coordination/test_merge_strategies.py"
+      ],
+      "depends_on": [
+        "surface-icp",
+        "union-merge"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "pgo-gtsam",
+      "title": "Optional GTSAM iSAM2 incremental merging",
+      "basis": "adaptation",
+      "runtime": "optional",
+      "files": [
+        "src/coordination/merge_strategies/pgo_gtsam.py"
+      ],
+      "entrypoints": [],
+      "summary": "Create prior/between pose factors, incrementally update iSAM2, extract optimized poses and reconstruct combined clouds.",
+      "differences": "Argus factor construction, fixed noise models and spawn/identity fallback edges are distinct from iSAM2 solver provenance.",
+      "assumptions": "Installed compatible GTSAM, correctly framed factors and scans, justified noise and real correspondences.",
+      "gaps": "No native end-to-end accuracy comparison reproduced; fallback assumptions and missing absolute metric certificates remain.",
+      "references": [
+        {
+          "source": "isam2",
+          "relation": "upstream",
+          "note": "Actual incremental solver family."
+        }
+      ],
+      "evidence": [
+        "tests/coordination/test_merge_strategies.py"
+      ],
+      "depends_on": [
+        "pgo-open3d"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "analytical-gait",
+      "title": "Go2 joint-waveform analytical trot and command transitions",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/locomotion/gait_controller.py",
+        "src/locomotion/gait_params.py",
+        "src/locomotion/command_filter.py",
+        "src/locomotion/xml_patcher.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/locomotion/gait_controller.py",
+          "symbol": "TrotGaitController.compute"
+        },
+        {
+          "file": "src/locomotion/gait_controller.py",
+          "symbol": "TrotGaitController._leg_targets"
+        }
+      ],
+      "summary": "Alternate diagonal leg pairs with phase-based swing/stance joint targets; use parabolic lift, differential stride for yaw, signed forward stride, slew limits and restart standing intervals.",
+      "differences": "Raibert-style is influence only: this is not full Raibert foot-placement/attitude feedback, inverse-dynamics WBC or MPC. Several stride/lift settings are joint-angle scales, not foot displacements in meters.",
+      "assumptions": "Go2 actuator/joint order, patched position control, level-floor tuning and compatible timestep; commanded velocity need not equal actual velocity.",
+      "gaps": "Empirical stability/turning/slipping/clearance limits; no hardware or general-terrain stability proof. Predictor calibration must follow gait changes.",
+      "references": [
+        {
+          "source": "raibert",
+          "relation": "background",
+          "note": "Historical gait/control influence only."
+        },
+        {
+          "source": "menagerie",
+          "relation": "upstream",
+          "note": "Standing keyframe and robot model."
+        }
+      ],
+      "evidence": [
+        "tests/locomotion/test_gait_controller.py",
+        "tests/locomotion/test_gait_transitions.py",
+        "tests/locomotion/test_gait_clearance.py",
+        "docs/locomotion-benchmark.md"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "controller-families",
+      "title": "Controller registry, analytical adapter and unavailable families",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        "src/locomotion/controllers.py",
+        "src/locomotion/controller_dispatch.py"
+      ],
+      "entrypoints": [],
+      "summary": "Validate action targets and dispatch the analytical adapter. Residual policy, direct policy, MPC and WBC families are discoverable unavailable placeholders.",
+      "differences": "Interfaces and labels do not implement policy training, a predictive optimizer or whole-body control.",
+      "assumptions": "Registry availability accurately describes the class; downstream target validation cannot establish controller performance.",
+      "gaps": "Each future family needs explicit algorithm/checkpoint/training provenance and baseline evaluation before runnable claims.",
+      "references": [],
+      "evidence": [
+        "tests/locomotion/test_locomotion_controller_registry.py",
+        "tests/locomotion/test_controller_dispatch.py"
+      ],
+      "depends_on": [
+        "analytical-gait"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "x2-policy",
+      "title": "AGIBOT X2 external affine policy adapter",
+      "basis": "project",
+      "runtime": "optional",
+      "files": [
+        "src/locomotion/x2_controller.py"
+      ],
+      "entrypoints": [],
+      "summary": "Load NPZ weights/bias and optional output bounds; concatenate velocity command, base velocity and joints; compute affine joint targets, clip and fall back to default pose on invalid/unavailable output.",
+      "differences": "A supplied policy boundary, not an implemented training algorithm or verified X2 walking policy. The file format permits arbitrary external weights with no research lineage in the file alone.",
+      "assumptions": "Licensed robot assets, compatible observation/action dimensions and supplied policy suited to the actual model.",
+      "gaps": "Need checkpoint authorship/training/data/seed/hash and validated walking evidence; no trained policy is attributed to a paper here.",
+      "references": [],
+      "evidence": [
+        "tests/bridge/platforms/test_x2_controller.py",
+        "docs/adr/0017-treat-x2-locomotion-as-external-walking-policy-boundary.md"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "locomotion-benchmark",
+      "title": "Seeded locomotion environment, disturbances and comparison metrics",
+      "basis": "engineering",
+      "runtime": "optional",
+      "files": [
+        "src/locomotion/env.py",
+        "src/locomotion/actions.py",
+        "src/locomotion/observations.py",
+        "src/locomotion/scenarios.py",
+        "src/locomotion/metrics.py",
+        "src/locomotion/evaluation.py"
+      ],
+      "entrypoints": [],
+      "summary": "Expose a Gymnasium-style seeded Go2 environment with declared action/observation modes, terrain/disturbance scenarios, tracking/stability/contact/effort proxies and evaluation exports.",
+      "differences": "Benchmark design and aggregate metrics are project-specific. A torque/energy measurement cannot be inferred from a position-target effort proxy; environment compatibility is not a research result.",
+      "assumptions": "Frozen controller/scenario/seed matrix, reproducible assets/settings, honest termination and failure inclusion.",
+      "gaps": "No learned-control performance reproduced. Statistical reliability, hardware transfer and multi-scenario generalization require dedicated studies.",
+      "references": [
+        {
+          "source": "gymnasium",
+          "relation": "implements",
+          "note": "Environment API and seeded lifecycle."
+        }
+      ],
+      "evidence": [
+        "tests/locomotion/test_argus_go2_env_contract.py",
+        "tests/locomotion/test_locomotion_evaluation_runner.py",
+        "docs/locomotion-benchmark.md"
+      ],
+      "depends_on": [
+        "analytical-gait",
+        "simulation"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "yolo-detection",
+      "title": "Optional Ultralytics YOLO11 detection",
+      "basis": "upstream",
+      "runtime": "optional",
+      "files": [
+        "src/perception/backends/yolov11_backend.py"
+      ],
+      "entrypoints": [],
+      "summary": "Load Ultralytics yolo11n.pt or a caller-selected model; run image inference and convert 2D boxes/classes/confidences to the detector interface.",
+      "differences": "Uses existing inference software; no YOLO training implemented. YOLO11 has no formal research paper according to its official documentation, so earlier YOLO papers cannot serve as exact implementation provenance.",
+      "assumptions": "Compatible Ultralytics version and actual checkpoint; preprocessing and class mapping match the chosen model.",
+      "gaps": "Checkpoint is selected by filename without a committed expected content digest here; weights/version and in-simulation accuracy require recording.",
+      "references": [
+        {
+          "source": "yolo11",
+          "relation": "upstream",
+          "note": "Software/model source with explicit publication limitation."
+        }
+      ],
+      "evidence": [
+        "tests/perception/test_registry.py",
+        "tests/smoke/test_detector_rss.py"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "rtdetr-detection",
+      "title": "Optional RT-DETRv2 r18vd ONNX detection",
+      "basis": "upstream",
+      "runtime": "optional",
+      "files": [
+        "src/perception/backends/rtdetrv2_backend.py"
+      ],
+      "entrypoints": [],
+      "summary": "Use a pinned PekingU/rtdetr_v2_r18vd snapshot exported to fixed 320x320 ONNX; letterbox RGB and decode normalized center/size boxes with class scores.",
+      "differences": "Display/docstring says S, while the actual repository identifies r18vd. ONNX export, resizing/padding, thresholds and coordinate restoration are Argus integration.",
+      "assumptions": "Snapshot 5650961749fa93567c0d46fc7f43ea4f9e914107, compatible exporter/runtime and correct preprocessing/postprocessing.",
+      "gaps": "Report is an arXiv technical report in this audit, not independently established peer review. Exported-file hash manifest starts empty, so source revision is not full artifact reproducibility.",
+      "references": [
+        {
+          "source": "rtdetrv2",
+          "relation": "upstream",
+          "note": "Actual detector model family, not a generic DETR citation."
+        }
+      ],
+      "evidence": [
+        "tests/perception/test_rtdetrv2_backend.py"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "boxer-detection",
+      "title": "Optional Meta Boxer / OWLv2 / DINOv3 3D lifting",
+      "basis": "upstream",
+      "runtime": "optional",
+      "files": [
+        "src/perception/backends/boxer_backend.py",
+        "scripts/boxer_worker.py",
+        "scripts/setup_boxer_subprocess.py",
+        "scripts/setup_boxer_subprocess.sh"
+      ],
+      "entrypoints": [],
+      "summary": "Run pinned facebookresearch/boxer in a separate environment; use OWLv2 text proposals and BoxerNet with DINOv3 plus camera/depth inputs; transform full oriented boxes into Argus wire geometry.",
+      "differences": "This is the 2026 Boxer paper, unrelated to CVPR 2022 BoxeR. Worker restricts prompts, rescales pixels and converts camera/world boxes; native output does not establish that all upstream tracking/fusion is used.",
+      "assumptions": "Upstream code pin df474128a76ba42b05bc81feca7ac1a53fab41af, compatible model files and camera/depth/gravity conventions. Composer passes simulator capture pose, so disclose truth assistance in this path.",
+      "gaps": "Native model performance not reproduced here; source SHA does not alone pin every checkpoint. Check units, pose assistance and model revisions for each result.",
+      "references": [
+        {
+          "source": "boxer",
+          "relation": "upstream",
+          "note": "Actual Meta model and paper."
+        },
+        {
+          "source": "owlv2",
+          "relation": "upstream",
+          "note": "Upstream proposal detector."
+        },
+        {
+          "source": "dinov3",
+          "relation": "upstream",
+          "note": "Upstream image feature backbone."
+        }
+      ],
+      "evidence": [
+        "tests/perception/test_boxer_backend.py",
+        "tests/perception/test_boxer_pixel_coordinates.py",
+        "tests/perception/test_boxer_worker_transport.py"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "model-artifacts",
+      "title": "Model download, snapshot and export provenance",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        "scripts/download_models.py",
+        "scripts/download_orbslam3_vocab.sh"
+      ],
+      "entrypoints": [],
+      "summary": "Fetch declared RT-DETRv2 and Boxer sources/checkpoints, export ONNX and verify or report file hashes; vocabulary helper supports ORB-SLAM3.",
+      "differences": "Pinned repository commits coexist with EXPECTED_SHA256={} for downloaded/exported artifacts. Printing a new hash is not comparison with a previously trusted expected hash.",
+      "assumptions": "Actual source snapshot, weights, exporter and dependency versions recorded together; offline fallback does not silently select another model.",
+      "gaps": "Fill independently verified expected artifact digests and record every external model dependency/version; this task inventories the gap without downloading models.",
+      "references": [
+        {
+          "source": "rtdetrv2",
+          "relation": "upstream",
+          "note": "Detector source model."
+        },
+        {
+          "source": "boxer",
+          "relation": "upstream",
+          "note": "Source/weight origin."
+        }
+      ],
+      "evidence": [
+        "tests/integration/test_download_models.py"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "median-lifting",
+      "title": "Median depth center lift and fixed-size display boxes",
+      "basis": "project",
+      "runtime": "optional",
+      "files": [
+        "src/perception/lifters/median_depth.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/perception/lifters/median_depth.py",
+          "symbol": "project_center_median_depth"
+        }
+      ],
+      "summary": "Filter valid depths in a 2D detection rectangle, use the median as depth of its center pixel and return a world-space point with fixed half extents and identity orientation.",
+      "differences": "Nominal pinhole projection is standard; attaching an ROI median to the center and fixed object dimensions is a heuristic, not object shape reconstruction.",
+      "assumptions": "ROI median belongs to the detected object and center-ray association is appropriate; capture pose/intrinsics correct.",
+      "gaps": "Foreground/background and partial occlusion can move centers; no measured object size/orientation or bound follows from this lifter.",
+      "references": [
+        {
+          "source": "projection",
+          "relation": "implements",
+          "note": "Unprojection primitive; ROI selection is project-specific."
+        }
+      ],
+      "evidence": [
+        "tests/perception/test_median_depth_lifter.py"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "cluster-lifting",
+      "title": "MAD-filtered depth, DBSCAN and PCA oriented boxes",
+      "basis": "adaptation",
+      "runtime": "optional",
+      "files": [
+        "src/perception/lifters/point_cluster.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/perception/lifters/point_cluster.py",
+          "symbol": "PointClusterLifter._fit_one"
+        }
+      ],
+      "summary": "Select valid ROI depths, filter median absolute deviation, subsample deterministically, unproject, run DBSCAN, keep the largest cluster, and fit an Open3D robust PCA box.",
+      "differences": "DBSCAN/PCA are standard; largest-cluster choice, thresholds, point cap and fallback/drop behavior are custom. A PCA box is approximate, not minimum-volume or a complete-object enclosure.",
+      "assumptions": "Dominant cluster corresponds to the detection; visible points and pose/calibration are adequate and degeneracy handling is acceptable.",
+      "gaps": "Need labeled object/occlusion comparisons and quantified box/pose error. Hidden geometry and correlated pose errors remain unmodeled.",
+      "references": [
+        {
+          "source": "dbscan",
+          "relation": "upstream",
+          "note": "Density clustering via sklearn."
+        },
+        {
+          "source": "open3d-cloud",
+          "relation": "upstream",
+          "note": "Robust PCA-oriented bounding-box implementation."
+        }
+      ],
+      "evidence": [
+        "tests/perception/test_point_cluster_lifter.py",
+        "tests/perception/test_obb_round_trip.py"
+      ],
+      "depends_on": [
+        "median-lifting"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "object-tracking",
+      "title": "Class-gated 3D assignment tracker (ByteTrack name)",
+      "basis": "project",
+      "runtime": "optional",
+      "files": [
+        "src/tracking/trackers/bytetrack.py",
+        "src/tracking/trackers/none.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/tracking/trackers/bytetrack.py",
+          "symbol": "ByteTrackTracker.track"
+        }
+      ],
+      "summary": "Assign detections to prior last-seen 3D centers by class-gated linear-sum assignment, reject long matches after assignment, create IDs above a threshold and expire missing tracks. NoneTracker creates fresh monotonic IDs.",
+      "differences": "No Kalman motion prediction, published two-stage high/low-score association or IoU association. scipy solver is modified Jonker-Volgenant per documentation, despite Hungarian comments.",
+      "assumptions": "Stable world coordinates, sufficiently slow motion and suitable distance/lifecycle thresholds; post-assignment gating can differ from solving a pre-gated assignment.",
+      "gaps": "Do not attribute ByteTrack benchmark results to this tracker. Need identity-switch/occlusion/crossing-object tests and explicit naming/fidelity decision.",
+      "references": [
+        {
+          "source": "assignment",
+          "relation": "upstream",
+          "note": "Actual assignment primitive."
+        },
+        {
+          "source": "bytetrack",
+          "relation": "contrast",
+          "note": "Identifies substantial differences from the namesake paper."
+        }
+      ],
+      "evidence": [
+        "tests/tracking/test_bytetrack_association.py",
+        "tests/tracking/test_bytetrack_tracker.py"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "semantic-fusion",
+      "title": "Greedy cross-view detection grouping and TTL semantic object map",
+      "basis": "project",
+      "runtime": "optional",
+      "files": [
+        "src/perception/fusion.py",
+        "src/perception/semantic_map.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/perception/fusion.py",
+          "symbol": "DetectionFusionManager.fuse"
+        },
+        {
+          "file": "src/perception/semantic_map.py",
+          "symbol": "SemanticMap.update"
+        }
+      ],
+      "summary": "Group same-class nearby detections greedily, select a highest-score representative and attach contributing robots; retain fused IDs in a time-to-live store for display.",
+      "differences": "Not Bayesian evidence fusion, covariance intersection or globally optimal object association. Fusion allocates fresh IDs on each call; TTL storage keyed by those IDs is not demonstrated stable physical-object identity across calls.",
+      "assumptions": "Shared accurate world coordinates, meaningful class/score comparison and suitable grouping radius. Same-robot near duplicates can also group under implemented branches.",
+      "gaps": "No uncertainty/calibration model or reliable long-term object persistence established; order dependence, correlated detections and identity churn need explicit evaluation.",
+      "references": [],
+      "evidence": [
+        "tests/perception/test_fusion_manager.py",
+        "tests/perception/test_semantic_map.py"
+      ],
+      "depends_on": [
+        "object-tracking"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "vlm-description",
+      "title": "Optional Moondream scene description",
+      "basis": "upstream",
+      "runtime": "optional",
+      "files": [
+        "src/perception/scene_describer.py"
+      ],
+      "entrypoints": [],
+      "summary": "Run a background image-to-text model and simple text-based object extraction for optional descriptions.",
+      "differences": "Model name defaults to vikhyatk/moondream2; model load pins revision 2025-01-09 but tokenizer load is not similarly pinned. This is not measured spatial geometry or a navigation evidence producer.",
+      "assumptions": "Compatible optional model code/assets and meaningful descriptive output in the simulated image domain.",
+      "gaps": "No peer-reviewed technique or task accuracy established for the exact pinned model here; generated descriptions can be wrong. Fully pin tokenizer/code/weights for reproducibility.",
+      "references": [
+        {
+          "source": "moondream",
+          "relation": "upstream",
+          "note": "Exact named model family/model card."
+        }
+      ],
+      "evidence": [],
+      "depends_on": [
+        "simulation"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "belief-graph",
+      "title": "Evidence-bearing claim graph and world-query prototype",
+      "basis": "project",
+      "runtime": "prototype",
+      "files": [
+        "src/representation/models.py",
+        "src/representation/graph.py",
+        "src/representation/ingestion.py",
+        "src/representation/query_api.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/representation/graph.py",
+          "symbol": "BeliefGraph._resolve_new_claim"
+        },
+        {
+          "file": "src/representation/ingestion.py",
+          "symbol": "ObservationIngestor.ingest"
+        }
+      ],
+      "summary": "Store typed entities, observations, evidence URIs, confidences, timed claims and commitments; supersede repeated claims, mark conflicting scalar relations, expire stale claims and expose queries.",
+      "differences": "BeliefGraph is a deterministic claim store, not a Bayesian belief network, calibrated posterior, SLAM factor graph or learned world model. contains allows several objects by design.",
+      "assumptions": "Caller-supplied evidence/confidences and explicit relation semantics; statuses/expiry must be refreshed and interpreted correctly.",
+      "gaps": "Prototype not wired to live observation ingestion in the main pipeline. Confidence values are not statistically calibrated; no research inference algorithm identified.",
+      "references": [],
+      "evidence": [
+        "tests/representation/test_belief_graph.py",
+        "tests/representation/test_ingestion.py",
+        "tests/representation/test_query_api.py"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "skill-selection",
+      "title": "Authored exploration skills, weighted selection and promotion thresholds",
+      "basis": "project",
+      "runtime": "optional",
+      "files": [
+        "src/exploration/skills/types.py",
+        "src/exploration/skills/state.py",
+        "src/exploration/skills/registry.py",
+        "src/exploration/skills/library.py",
+        "src/exploration/skills/selector.py",
+        "src/exploration/skills/executor.py",
+        "src/exploration/skills/recorder.py",
+        "src/exploration/skills/promotion.py"
+      ],
+      "entrypoints": [],
+      "summary": "Encode state, generate authored proposals, gate and score predicted coverage/frontier/travel/risk/connectivity/map terms, enforce dwell/failure fallback, record outcomes and compare promotion thresholds.",
+      "differences": "Despite skill_learning names, current selector and predictions are hand-written heuristics; no policy training, learned value function or statistical significance test. Benchmark disables them.",
+      "assumptions": "Declared proposal/gate authority and baseline fallback enforced; predicted gains are proposals, not observed outcomes.",
+      "gaps": "Need a specified learning algorithm/data objective and controlled comparison before learned-skill claims. Promotion thresholds alone do not establish statistical improvement or safety.",
+      "references": [],
+      "evidence": [
+        "tests/exploration/skills/test_selector.py",
+        "tests/exploration/skills/test_promotion.py",
+        "docs/superpowers/plans/2026-05-14-exploration-skill-learning.md"
+      ],
+      "depends_on": [
+        "frontiers"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "coverage-reference",
+      "title": "Fixed floor eligibility reference and depth-supported coverage scoring",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/metrics/exploration_reference.py",
+        "src/metrics/exploration_coverage.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/metrics/exploration_reference.py",
+          "symbol": "build_reference_grid"
+        },
+        {
+          "file": "src/metrics/exploration_coverage.py",
+          "symbol": "visible_reference_cells"
+        }
+      ],
+      "summary": "Extract static geometry into a fixed eligible floor-cell mask using declared clearance and connected-component rules; project those cells with true capture pose and require neighboring depth samples to support floor visibility.",
+      "differences": "Evaluation-only denominator and four-pixel depth-support policy, not a published standard coverage metric or a navigation oracle. Reference square clearance differs from live circular robot envelope.",
+      "assumptions": "Declared static floor/primitive geometry and sensor calibration; evaluator truth must not flow back to navigation.",
+      "gaps": "Coverage is observed eligible floor area, not traveled area, accurate wall reconstruction or certified visibility. Finite sampling tolerances and excluded scenes/domain must be reported.",
+      "references": [
+        {
+          "source": "projection",
+          "relation": "background",
+          "note": "Projection geometry only; scoring rule is Argus-specific."
+        }
+      ],
+      "evidence": [
+        "tests/metrics/test_exploration_reference.py",
+        "tests/metrics/test_exploration_coverage.py",
+        "docs/exploration-reference.md"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "legacy-coverage",
+      "title": "Legacy frontier-exhaustion and bounding-box diagnostics",
+      "basis": "project",
+      "runtime": "optional",
+      "files": [
+        "src/exploration/coverage_tracker.py"
+      ],
+      "entrypoints": [],
+      "summary": "Track changes in frontier count and occupied-volume/bounding-volume ratios as internal exploration diagnostics.",
+      "differences": "These ratios are not eligible-floor observation coverage and not the percentage displayed in current validation videos.",
+      "assumptions": "Read each metric according to its actual denominator; lost frontiers can result from classification or mapping failure.",
+      "gaps": "Cannot establish successful exploration, complete free space or fair team speedup; use fixed-reference evaluator for the benchmark.",
+      "references": [],
+      "evidence": [
+        "tests/exploration/test_coverage_tracker.py"
+      ],
+      "depends_on": [
+        "frontiers"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "reliability-metrics",
+      "title": "Contacts, falls, travel, planning and recovery measurements",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/metrics/contact_metrics.py",
+        "src/metrics/exploration_metrics.py"
+      ],
+      "entrypoints": [],
+      "summary": "Collect physics-step contact identity/force/impulse and sensor-tick travel/fall/recovery/planning/goal statistics with declared severity thresholds and attribution rules.",
+      "differences": "Severity classes and foot/non-foot exclusions are project measurement policy. Force/impulse depend on simulator integrator and step; zero observed events are not a universal safety bound.",
+      "assumptions": "Validated catalog and integrator, correct clock/frame sampling and explicit metric policy.",
+      "gaps": "No physical damage or injury interpretation; retain raw contacts and policy versions and distinguish episode completion from successful behavior.",
+      "references": [
+        {
+          "source": "mujoco",
+          "relation": "upstream",
+          "note": "Contact and force observations originate from physics engine."
+        }
+      ],
+      "evidence": [
+        "tests/metrics/test_contact_metrics.py",
+        "tests/metrics/test_exploration_metrics.py",
+        "docs/notes/contact-severity-validation.md"
+      ],
+      "depends_on": [
+        "simulation"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "trajectory-metrics",
+      "title": "Trajectory truth collection, APE/ATE and RPE",
+      "basis": "adaptation",
+      "runtime": "optional",
+      "files": [
+        "src/metrics/ground_truth.py",
+        "src/metrics/drift_metrics.py",
+        "src/metrics/metrics_tracker.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/metrics/drift_metrics.py",
+          "symbol": "compute_drift_metrics"
+        }
+      ],
+      "summary": "Record truth/estimated pose sequences and timestamps, synchronize via evo and calculate translational absolute and relative errors and ring-buffer statistics.",
+      "differences": "Code calls APE translation without explicit rigid/scale alignment, unlike some benchmark evaluation protocols. Lists truncate to common length. Dashboard defaults can show zero before drift exists.",
+      "assumptions": "Correct time correspondence, matching pose frames/units and explicit alignment/scale/delta convention.",
+      "gaps": "Default zero is not measured zero error; document missingness, alignment and sample exclusions before comparing backend accuracy.",
+      "references": [
+        {
+          "source": "tum-metrics",
+          "relation": "background",
+          "note": "Metric definitions and benchmark convention."
+        },
+        {
+          "source": "evo",
+          "relation": "upstream",
+          "note": "Actual APE/RPE implementation."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_drift_metrics.py"
+      ],
+      "depends_on": [
+        "camera-geometry"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "detection-metrics",
+      "title": "Detection instance matching, jitter, recall and exports",
+      "basis": "project",
+      "runtime": "optional",
+      "files": [
+        "src/metrics/mujoco_gt.py",
+        "src/metrics/detection_metrics_tracker.py",
+        "src/metrics/detection_export.py"
+      ],
+      "entrypoints": [],
+      "summary": "Match class-gated predicted centers to annotated MuJoCo geometry positions, measure center errors/recall and track temporal center jitter, latency/freshness plus export detections.",
+      "differences": "Nearest-neighbor center metrics and instance gate are not IoU mAP, calibrated confidence or complete object-size evaluation. First-geom reference position may differ from a fitted visible-object center.",
+      "assumptions": "Correct scene class/body mapping, instance matching rule, frame accounting, timestamps and common geometry definition.",
+      "gaps": "Do not claim COCO mAP or zero error from unavailable state; verify annotation/model-center choices and denominator independently.",
+      "references": [],
+      "evidence": [
+        "tests/metrics/test_mujoco_gt.py",
+        "tests/metrics/test_detection_metrics_tracker.py",
+        "tests/metrics/test_detection_export.py"
+      ],
+      "depends_on": [
+        "simulation"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "mesh",
+      "title": "Optional screened-Poisson display mesh reconstruction",
+      "basis": "upstream",
+      "runtime": "optional",
+      "files": [
+        "src/metrics/mesh_reconstruction.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/metrics/mesh_reconstruction.py",
+          "symbol": "reconstruct_mesh"
+        }
+      ],
+      "summary": "Estimate and orient normals, invoke Open3D Poisson reconstruction and remove low-density vertices by a one-percent quantile.",
+      "differences": "Density threshold and neighborhood settings are project choices; reconstructed surfaces may extrapolate over missing observations.",
+      "assumptions": "Adequate oriented surface samples and consistent accumulated cloud coordinates.",
+      "gaps": "Display mesh is not occupied/free evidence or a complete reconstruction-quality result. No navigation clearance may be inferred from fabricated/extrapolated mesh faces.",
+      "references": [
+        {
+          "source": "poisson",
+          "relation": "upstream",
+          "note": "Underlying screened-Poisson reconstruction."
+        },
+        {
+          "source": "open3d-mesh",
+          "relation": "upstream",
+          "note": "API and density-cleanup implementation pattern."
+        }
+      ],
+      "evidence": [
+        "tests/web/test_mesh_reconstruction.py"
+      ],
+      "depends_on": [
+        "pose-chain"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "exploration-evaluation",
+      "title": "Exploration scenarios, single-episode harness and video verification",
+      "basis": "engineering",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/evaluation/scenarios.py",
+        "src/exploration/evaluation/episode.py",
+        "scripts/validate_exploration.py",
+        "scripts/run_exploration_smoke.py",
+        "scripts/render_exploration_video.py"
+      ],
+      "entrypoints": [],
+      "summary": "Build versioned static two-robot fixtures, record actual episode outcomes/commands/coverage/contact diagnostics, replay commands and verify trajectory correspondence before declaring video export complete.",
+      "differences": "Current runnable method is ICP/legacy_voronoi/icp_union; broader independent/joint-allocation batch study remains proposed. Artifact-complete is distinct from successful useful exploration.",
+      "assumptions": "Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.",
+      "gaps": "No fresh live attempt for this provenance task. Do not reinterpret old revision successes as current permission-gate success; record actual durations, missing video and remaining failures.",
+      "references": [],
+      "evidence": [
+        "tests/exploration/test_evaluation_episode.py",
+        "tests/exploration/test_validation_video_workflow.py",
+        "docs/plans/exploration-evaluation.md"
+      ],
+      "depends_on": [
+        "region-coordination",
+        "union-merge",
+        "coverage-reference",
+        "reliability-metrics"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "offline-evidence",
+      "title": "Offline pose/sensor feasibility, counterexamples and weight proposals",
+      "basis": "conditional",
+      "runtime": "offline",
+      "files": [
+        "scripts/independent_evidence_analysis.py",
+        "scripts/pose_input_feasibility.py",
+        "scripts/radial_pose_feasibility.py",
+        "scripts/prepare_radial_weights.py",
+        "scripts/pose_evidence_counterexamples.py",
+        "scripts/audit_pose_uncertainty.py"
+      ],
+      "entrypoints": [],
+      "summary": "Compute conditional geometric budgets, construct exact/rational feasible-pose witnesses and ambiguity examples, audit refusal states and propose directional weights with SLSQP.",
+      "differences": "Numerical search proposes candidates; exact/outward verification carries each claimed witness. Finding a pair refutes a stated bound on its declared domain; not finding one proves nothing. Optimized coefficients themselves are not bounds.",
+      "assumptions": "Authored premises and exact model match the question being tested; no hidden independence assumption or truth-derived calibration certificate.",
+      "gaps": "No acquired sensor evidence, hardware guarantee or exhaustive real-world ambiguity classification. Proposed numerical limits remain requirements, not achieved specifications.",
+      "references": [
+        {
+          "source": "intervals",
+          "relation": "background",
+          "note": "Exact/outward witness checks."
+        },
+        {
+          "source": "slsqp",
+          "relation": "upstream",
+          "note": "Weight proposals only, not a certifying optimizer."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_independent_evidence_analysis.py",
+        "tests/slam/test_radial_pose.py",
+        "tests/slam/test_landmark_error_model.py"
+      ],
+      "depends_on": [
+        "polynomial-refinement",
+        "metric-evidence"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "pose-map-replay",
+      "title": "Lossless scan archive, map replay and diagnostic probes",
+      "basis": "engineering",
+      "runtime": "offline",
+      "files": [
+        "scripts/pose_map_archive.py",
+        "scripts/replay_pose_map.py",
+        "scripts/diagnose_exploration_odometry.py",
+        "scripts/diagnose_exploration_planning.py",
+        "scripts/diagnose_exploration_floor.py",
+        "scripts/diagnose_exploration_contacts.py",
+        "scripts/diagnose_gait_replay.py",
+        "scripts/compare_exploration_traces.py",
+        "scripts/inspect_exploration_reference.py",
+        "scripts/probe_terminal_clearance.py"
+      ],
+      "entrypoints": [],
+      "summary": "Archive raw accepted scans/masks/estimated and truth poses with checksums; replay alternate map placement and diagnose planning, floors, contacts, gait, visibility/point proximity and saved traces.",
+      "differences": "Offline truth-assisted diagnosis, never runtime localization. Archived surface proximity, first-visible return and complete free-space prefix are distinct claims.",
+      "assumptions": "Archive completeness, revision/configuration identity and correct raw data preserved. Replay is not a fresh independent acquisition.",
+      "gaps": "Diagnostic comparison is not calibration or a proof of all-world behavior. A small nearest-archived-surface distance cannot certify center-ray visibility.",
+      "references": [],
+      "evidence": [
+        "tests/exploration/test_pose_map_replay.py",
+        "tests/exploration/test_trace_comparison.py",
+        "tests/exploration/test_planning_diagnosis.py"
+      ],
+      "depends_on": [
+        "planning-grid",
+        "coverage-reference"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "random-control",
+      "title": "Seeded forward-biased random command baseline",
+      "basis": "project",
+      "runtime": "optional",
+      "files": [
+        "src/control/random_walk.py",
+        "src/control/teleop.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/control/random_walk.py",
+          "symbol": "RandomWalkController.get_velocity"
+        }
+      ],
+      "summary": "Sample bounded forward-biased longitudinal, small lateral and yaw commands at fixed simulation-time intervals; expose manual keyboard commands as another operator mode.",
+      "differences": "Authored command distribution, not a complete random exploration method or coverage-guaranteed policy. Manual/random modes are distinct from the guarded autonomous exploration stack.",
+      "assumptions": "Recorded random seed/timing and command limits; downstream safety/gait behavior must be identified per runtime mode.",
+      "gaps": "No paper-derived tuning or completeness/stability result; do not assume all operator modes share exploration evidence gates.",
+      "references": [],
+      "evidence": [
+        "tests/control/test_controllers.py"
+      ],
+      "depends_on": [],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "scene-placement",
+      "title": "Scene primitive bounds and greedy clear spawn selection",
+      "basis": "project",
+      "runtime": "infrastructure",
+      "files": [
+        "src/bridge/scene_library.py",
+        "src/bridge/scene_assets.py",
+        "src/bridge/scene_builder.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/bridge/scene_library.py",
+          "symbol": "open_floor"
+        },
+        {
+          "file": "src/bridge/scene_library.py",
+          "symbol": "default_positions"
+        }
+      ],
+      "summary": "Compile/describe authored scene primitives, compute rotated axis-aligned extents, reject candidate spawn centers near geometry and greedily choose separated grid positions. Build XML with prefixed robot names and recover optional display assets.",
+      "differences": "Conservative primitive-bound placement for supported scene types; office open_floor has a legacy special case. Greedy spread is not optimal facility location or an arbitrary-scene collision certificate.",
+      "assumptions": "Declared primitive/floor/height approximations and compiled geometry reflect the actual assets. Browser previews are not navigation observations.",
+      "gaps": "Needs scene-specific placement/collision validation when geometry changes; imported scanned assets and excluded primitives require separate treatment.",
+      "references": [
+        {
+          "source": "planning",
+          "relation": "background",
+          "note": "Rigid geometry and bounding-volume collision ideas."
+        },
+        {
+          "source": "mujoco",
+          "relation": "upstream",
+          "note": "Model compilation and primitive data."
+        }
+      ],
+      "evidence": [
+        "tests/bridge/test_scene_library.py",
+        "tests/bridge/test_scene_assets.py"
+      ],
+      "depends_on": [
+        "simulation"
+      ],
+      "lineage": "Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated."
+    },
+    {
+      "id": "runtime-plumbing",
+      "title": "Runtime, interfaces, registries, workers, transport and operator APIs",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        "backend/__init__.py",
+        "backend/app.py",
+        "backend/web/__init__.py",
+        "backend/web/connection_manager.py",
+        "backend/web/detector_routes.py",
+        "backend/web/message_types.py",
+        "backend/web/pipeline_routes.py",
+        "backend/web/server.py",
+        "backend/web/slam_routes.py",
+        "backend/web/spawn_routes.py",
+        "backend/web/streaming_viz.py",
+        "src/__init__.py",
+        "src/_thread_config.py",
+        "src/bridge/__init__.py",
+        "src/bridge/env_config.py",
+        "src/bridge/multi_robot_config.py",
+        "src/control/__init__.py",
+        "src/coordination/__init__.py",
+        "src/coordination/merge_protocol.py",
+        "src/coordination/merge_registry.py",
+        "src/coordination/merge_strategies/__init__.py",
+        "src/coordination/pipeline_builder.py",
+        "src/coordination/transport.py",
+        "src/exploration/__init__.py",
+        "src/exploration/evaluation/__init__.py",
+        "src/exploration/skills/__init__.py",
+        "src/locomotion/__init__.py",
+        "src/main.py",
+        "src/mcp/__init__.py",
+        "src/mcp/server.py",
+        "src/metrics/__init__.py",
+        "src/perception/__init__.py",
+        "src/perception/backends/__init__.py",
+        "src/perception/lifters/__init__.py",
+        "src/perception/protocol.py",
+        "src/perception/registry.py",
+        "src/perception/subprocess_bridge.py",
+        "src/perception/types.py",
+        "src/perception/worker.py",
+        "src/perception/worker_pool.py",
+        "src/representation/__init__.py",
+        "src/slam/__init__.py",
+        "src/slam/backends/__init__.py",
+        "src/slam/backends/subprocess_bridge.py",
+        "src/slam/protocol.py",
+        "src/slam/registry.py",
+        "src/tracking/__init__.py",
+        "src/tracking/protocol.py",
+        "src/tracking/registry.py",
+        "src/tracking/trackers/__init__.py"
+      ],
+      "entrypoints": [],
+      "summary": "Compose modes and typed pipelines, validate registry/graph settings, route in-process messages, manage newest-wins capture workers/subprocess fallback and stream canonical server-owned geometry.",
+      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.",
+      "assumptions": "Runtime mode and selected backends determine actual data use; schema compatibility and bounded queues do not prove scientific comparability.",
+      "gaps": "No additional research algorithm identified in these support files. Document algorithm changes explicitly if they are introduced here; review fallback and capture-time pose provenance.",
+      "references": [],
+      "evidence": [
+        "docs/ARCHITECTURE.md",
+        "tests/perception/test_worker_backpressure.py",
+        "tests/coordination/test_pipeline_builder.py"
+      ],
+      "depends_on": [],
+      "lineage": "Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried."
+    },
+    {
+      "id": "platform-adapters",
+      "title": "Platform adapters, geometry metadata and asset boundaries",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        "src/bridge/platforms/__init__.py",
+        "src/bridge/platforms/agibot_x2.py",
+        "src/bridge/platforms/base.py",
+        "src/bridge/platforms/go2.py",
+        "src/bridge/platforms/registry.py",
+        "src/bridge/platforms/types.py"
+      ],
+      "entrypoints": [],
+      "summary": "Define typed platform/controller/health contracts and bridge adapters for Go2 and externally supplied X2 assets; dispatch commands and expose runtime state.",
+      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.",
+      "assumptions": "Correct robot-specific joint ordering, bounds, fall/health policies, geometry and availability reporting.",
+      "gaps": "Adapter availability is not physical walking capability or platform validation. Geometry algorithm is documented separately.",
+      "references": [],
+      "evidence": [
+        "docs/robots.md",
+        "tests/bridge/platforms/test_go2_platform.py"
+      ],
+      "depends_on": [],
+      "lineage": "Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried."
+    },
+    {
+      "id": "visualization",
+      "title": "Browser/debug visualization, image overlays and typed pipeline editor",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/components/AlgorithmDropdown.tsx",
+        "frontend/src/components/AlgorithmSection.tsx",
+        "frontend/src/components/CameraFeed.tsx",
+        "frontend/src/components/CameraFrustum.ts",
+        "frontend/src/components/CameraStrip.tsx",
+        "frontend/src/components/CapabilityBadge.tsx",
+        "frontend/src/components/ConfirmModal.tsx",
+        "frontend/src/components/ControlPanel.tsx",
+        "frontend/src/components/CrashToast.tsx",
+        "frontend/src/components/DetectionBoxes.ts",
+        "frontend/src/components/DetectorDropdown.tsx",
+        "frontend/src/components/DetectorParameterPanel.tsx",
+        "frontend/src/components/DetectorSection.tsx",
+        "frontend/src/components/LifterDropdown.tsx",
+        "frontend/src/components/MeshManager.ts",
+        "frontend/src/components/MetricsPanel.tsx",
+        "frontend/src/components/Minimap2D.tsx",
+        "frontend/src/components/ParameterPanel.tsx",
+        "frontend/src/components/PointCloud.ts",
+        "frontend/src/components/RestartOverlay.tsx",
+        "frontend/src/components/RobotCard.tsx",
+        "frontend/src/components/RobotMarker.ts",
+        "frontend/src/components/SceneViewer.tsx",
+        "frontend/src/components/SemanticMapLayer.ts",
+        "frontend/src/components/Sidebar.tsx",
+        "frontend/src/components/SimulationStatus.tsx",
+        "frontend/src/components/SliderField.tsx",
+        "frontend/src/components/Sparkline.tsx",
+        "frontend/src/components/StartupSpawnPicker.tsx",
+        "frontend/src/components/TrajectoryTrail.ts",
+        "frontend/src/components/ViewToggle.tsx",
+        "frontend/src/components/VoxelManager.ts",
+        "frontend/src/components/WorkspaceHeader.tsx",
+        "frontend/src/components/pipeline/ApplyBar.tsx",
+        "frontend/src/components/pipeline/EdgeAnimated.tsx",
+        "frontend/src/components/pipeline/NodeInspector.tsx",
+        "frontend/src/components/pipeline/NodePalette.tsx",
+        "frontend/src/components/pipeline/PipelineEditor.tsx",
+        "frontend/src/components/pipeline/PipelineNode.tsx",
+        "frontend/src/components/pipeline/PortHandle.tsx",
+        "frontend/src/components/pipeline/PresetSelector.tsx",
+        "frontend/src/hooks/useSceneLoader.ts",
+        "frontend/src/hooks/useWebSocket.ts",
+        "frontend/src/main.tsx",
+        "frontend/src/stores/controlStore.ts",
+        "frontend/src/stores/detectorStore.ts",
+        "frontend/src/stores/metricsStore.ts",
+        "frontend/src/stores/pipelineStore.ts",
+        "frontend/src/stores/robotStore.ts",
+        "frontend/src/stores/semanticMapStore.ts",
+        "frontend/src/stores/simulationStore.ts",
+        "frontend/src/stores/slamStore.ts",
+        "frontend/src/utils/cameraOverlay.ts",
+        "frontend/src/utils/debounce.ts",
+        "frontend/src/utils/messageTypes.ts",
+        "frontend/src/utils/nodeDefinitions.ts",
+        "frontend/src/utils/palette.ts",
+        "frontend/src/utils/pipelineSerializer.ts",
+        "frontend/src/utils/pipelineTypes.ts",
+        "frontend/src/utils/pipelineValidation.ts",
+        "frontend/src/utils/sceneGeometry.ts",
+        "frontend/src/vite-env.d.ts",
+        "src/viz/__init__.py",
+        "src/viz/multi_robot_viz.py",
+        "src/viz/rerun_viz.py"
+      ],
+      "entrypoints": [],
+      "summary": "Render server maps, boxes, robots and meshes; transform source-image pixel rectangles through CSS contain scaling; validate typed pipeline DAGs and operator selections. No second frontend mapping/localization algorithm was identified.",
+      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.",
+      "assumptions": "Canonical server frame/quaternion/half-extents and payload semantics; typed graph validation governs allowed connections, not algorithm correctness.",
+      "gaps": "UI labels can overstate algorithm identity; follow catalogue semantics. Rendering and asset display do not establish real map evidence.",
+      "references": [],
+      "evidence": [
+        "tests/perception/test_no_focal_math_frontend.py",
+        "tests/contract/test_no_map_in_payload.py"
+      ],
+      "depends_on": [],
+      "lineage": "Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried."
+    },
+    {
+      "id": "setup-tools",
+      "title": "Setup, conversion, worker test-double and remaining diagnostic utilities",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        "scripts/check_provenance.py",
+        "scripts/convert_scene_glb.py",
+        "scripts/echo_detector_worker.py"
+      ],
+      "entrypoints": [],
+      "summary": "Repository setup/conversion helpers, echo subprocess test double, and provenance tooling. The code index lists all helper functions; dedicated algorithmic diagnostic scripts have separate records.",
+      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.",
+      "assumptions": "Test doubles remain excluded from scientific detector/SLAM claims; file conversion preserves declared geometry conventions.",
+      "gaps": "Review any future numerical/sensing logic added here as an algorithm component, not merely a helper.",
+      "references": [],
+      "evidence": [],
+      "depends_on": [],
+      "lineage": "Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried."
+    },
+    {
+      "id": "verification",
+      "title": "Regression tests and test fixtures",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        "frontend/src/components/__tests__/CameraFeed.test.tsx",
+        "frontend/src/components/__tests__/RobotCard.platformState.test.tsx",
+        "frontend/src/components/__tests__/RobotMarker.platformMetadata.test.ts",
+        "frontend/src/components/__tests__/RobotMarker.spawn.test.ts",
+        "frontend/src/components/__tests__/SimulationStatus.test.tsx",
+        "frontend/src/components/__tests__/StartupSpawnPicker.test.tsx",
+        "frontend/src/components/pipeline/__tests__/NodeInspector.backendDropdown.test.tsx",
+        "frontend/src/stores/__tests__/detectorStore.shape.test.ts",
+        "frontend/src/stores/__tests__/metricsStore.detection.shape.test.ts",
+        "frontend/src/stores/__tests__/pipelineStore.backendHotSwap.test.ts",
+        "frontend/src/stores/__tests__/pipelineStore.connect.perception.test.ts",
+        "frontend/src/stores/__tests__/pipelineStore.dataType.test.ts",
+        "frontend/src/stores/__tests__/robotStore.platformState.test.ts",
+        "frontend/src/stores/__tests__/semanticMapStore.test.ts",
+        "frontend/src/utils/__tests__/cameraOverlay.test.ts",
+        "frontend/src/utils/__tests__/nodeDefinitions.perception.test.ts",
+        "frontend/src/utils/__tests__/pipelineValidation.typeMismatch.test.ts",
+        "frontend/src/utils/__tests__/portColors.test.ts",
+        "tests/__init__.py",
+        "tests/bridge/__init__.py",
+        "tests/bridge/platforms/test_agibot_x2_asset_smoke.py",
+        "tests/bridge/platforms/test_agibot_x2_platform.py",
+        "tests/bridge/platforms/test_go2_platform.py",
+        "tests/bridge/platforms/test_platform_registry.py",
+        "tests/bridge/platforms/test_platform_types.py",
+        "tests/bridge/platforms/test_x2_controller.py",
+        "tests/bridge/test_camera_calibration.py",
+        "tests/bridge/test_camera_mount.py",
+        "tests/bridge/test_capture_session.py",
+        "tests/bridge/test_collision_state.py",
+        "tests/bridge/test_gl_readback_audit.py",
+        "tests/bridge/test_imu_extraction.py",
+        "tests/bridge/test_metric_depth.py",
+        "tests/bridge/test_multi_bridge.py",
+        "tests/bridge/test_multi_bridge_platform_selection.py",
+        "tests/bridge/test_scene_assets.py",
+        "tests/bridge/test_scene_library.py",
+        "tests/bridge/test_sensor_types_imu.py",
+        "tests/bridge/test_sim_bridge.py",
+        "tests/conftest.py",
+        "tests/contract/__init__.py",
+        "tests/contract/test_no_map_in_payload.py",
+        "tests/contract/test_no_map_in_ui.py",
+        "tests/contract/test_perception_rgbd_preset.py",
+        "tests/control/__init__.py",
+        "tests/control/test_controllers.py",
+        "tests/control/test_motion_clearance.py",
+        "tests/control/test_motion_clearance_physics.py",
+        "tests/control/test_stopping_envelope_physics.py",
+        "tests/control/test_waypoint_heading.py",
+        "tests/coordination/__init__.py",
+        "tests/coordination/test_coordinator.py",
+        "tests/coordination/test_map_merger.py",
+        "tests/coordination/test_merge_registry.py",
+        "tests/coordination/test_merge_strategies.py",
+        "tests/coordination/test_pipeline_builder.py",
+        "tests/coordination/test_pipeline_builder_perception.py",
+        "tests/coordination/test_voronoi_partitioner.py",
+        "tests/exploration/__init__.py",
+        "tests/exploration/conditional_bounds.py",
+        "tests/exploration/skills/__init__.py",
+        "tests/exploration/skills/test_executor.py",
+        "tests/exploration/skills/test_library.py",
+        "tests/exploration/skills/test_promotion.py",
+        "tests/exploration/skills/test_recorder.py",
+        "tests/exploration/skills/test_registry.py",
+        "tests/exploration/skills/test_selector.py",
+        "tests/exploration/skills/test_state.py",
+        "tests/exploration/skills/test_types.py",
+        "tests/exploration/test_articulated_envelope.py",
+        "tests/exploration/test_bounded_recovery.py",
+        "tests/exploration/test_bounded_recovery_physics.py",
+        "tests/exploration/test_camera_clearance.py",
+        "tests/exploration/test_costmap.py",
+        "tests/exploration/test_coverage_tracker.py",
+        "tests/exploration/test_evaluation_episode.py",
+        "tests/exploration/test_evaluation_scenarios.py",
+        "tests/exploration/test_executable_routes.py",
+        "tests/exploration/test_exploration_loop.py",
+        "tests/exploration/test_exploration_video.py",
+        "tests/exploration/test_explore_mode.py",
+        "tests/exploration/test_floor_diagnosis.py",
+        "tests/exploration/test_floor_filter.py",
+        "tests/exploration/test_floor_tracker.py",
+        "tests/exploration/test_frontier_detector.py",
+        "tests/exploration/test_frontier_navigation.py",
+        "tests/exploration/test_goal_selector.py",
+        "tests/exploration/test_motion_clearance_integration.py",
+        "tests/exploration/test_path_planner.py",
+        "tests/exploration/test_planning_diagnosis.py",
+        "tests/exploration/test_pose_map_replay.py",
+        "tests/exploration/test_pose_support_integration.py",
+        "tests/exploration/test_pose_uncertainty.py",
+        "tests/exploration/test_progress_monitor.py",
+        "tests/exploration/test_recovery_retry_budget.py",
+        "tests/exploration/test_trace_comparison.py",
+        "tests/exploration/test_uncertainty_audit.py",
+        "tests/exploration/test_validation_video_workflow.py",
+        "tests/fixtures/__init__.py",
+        "tests/fixtures/executable_routes/source.json",
+        "tests/fixtures/generate_yolo_regression_fixture.py",
+        "tests/integration/__init__.py",
+        "tests/integration/test_boxer_crash_fallback.py",
+        "tests/integration/test_bytetrack_e2e.py",
+        "tests/integration/test_detections_export.py",
+        "tests/integration/test_download_models.py",
+        "tests/integration/test_gt_extractor_attach.py",
+        "tests/integration/test_multi_mode.py",
+        "tests/integration/test_multi_robot_integration.py",
+        "tests/integration/test_obb_mujoco_scene.py",
+        "tests/integration/test_offline_boot.py",
+        "tests/integration/test_perception_rgbd_end_to_end.py",
+        "tests/integration/test_pipeline_apply_hot.py",
+        "tests/integration/test_pool_end_to_end.py",
+        "tests/integration/test_rss_smoke_backends.py",
+        "tests/locomotion/__init__.py",
+        "tests/locomotion/test_argus_go2_env_action_modes.py",
+        "tests/locomotion/test_argus_go2_env_contract.py",
+        "tests/locomotion/test_argus_go2_env_determinism.py",
+        "tests/locomotion/test_argus_go2_env_metrics.py",
+        "tests/locomotion/test_argus_go2_env_scenarios.py",
+        "tests/locomotion/test_controller_dispatch.py",
+        "tests/locomotion/test_gait_clearance.py",
+        "tests/locomotion/test_gait_controller.py",
+        "tests/locomotion/test_gait_transitions.py",
+        "tests/locomotion/test_locomotion.py",
+        "tests/locomotion/test_locomotion_baseline_regression.py",
+        "tests/locomotion/test_locomotion_controller_protocol.py",
+        "tests/locomotion/test_locomotion_controller_registry.py",
+        "tests/locomotion/test_locomotion_evaluation_exports.py",
+        "tests/locomotion/test_locomotion_evaluation_runner.py",
+        "tests/locomotion/test_locomotion_metrics_collector.py",
+        "tests/locomotion/test_locomotion_metrics_foot_mapping.py",
+        "tests/mcp/__init__.py",
+        "tests/mcp/test_mcp_server.py",
+        "tests/metrics/__init__.py",
+        "tests/metrics/test_contact_metrics.py",
+        "tests/metrics/test_detection_export.py",
+        "tests/metrics/test_detection_metrics_tracker.py",
+        "tests/metrics/test_exploration_coverage.py",
+        "tests/metrics/test_exploration_metrics.py",
+        "tests/metrics/test_exploration_reference.py",
+        "tests/metrics/test_mujoco_gt.py",
+        "tests/perception/__init__.py",
+        "tests/perception/fixtures/scene_rotated_chair.xml",
+        "tests/perception/fixtures/scene_rotated_chair_gt.yaml",
+        "tests/perception/test_boxer_backend.py",
+        "tests/perception/test_boxer_pixel_coordinates.py",
+        "tests/perception/test_boxer_worker_transport.py",
+        "tests/perception/test_crash_fallback.py",
+        "tests/perception/test_detector_routes.py",
+        "tests/perception/test_fusion_manager.py",
+        "tests/perception/test_geometry.py",
+        "tests/perception/test_heterogeneous_backends.py",
+        "tests/perception/test_lifter_hotswap.py",
+        "tests/perception/test_lifter_routes.py",
+        "tests/perception/test_median_depth_lifter.py",
+        "tests/perception/test_no_focal_math_frontend.py",
+        "tests/perception/test_no_inline_quaternion.py",
+        "tests/perception/test_obb_round_trip.py",
+        "tests/perception/test_point_cluster_lifter.py",
+        "tests/perception/test_protocol_contracts.py",
+        "tests/perception/test_registry.py",
+        "tests/perception/test_rtdetrv2_backend.py",
+        "tests/perception/test_semantic_map.py",
+        "tests/perception/test_subprocess_bridge.py",
+        "tests/perception/test_subprocess_bridge_skeleton.py",
+        "tests/perception/test_swap_backend.py",
+        "tests/perception/test_thread_config.py",
+        "tests/perception/test_worker_backpressure.py",
+        "tests/perception/test_worker_capture_pose.py",
+        "tests/perception/test_worker_pool.py",
+        "tests/perception/test_worker_pool_lifter_params.py",
+        "tests/representation/__init__.py",
+        "tests/representation/test_belief_graph.py",
+        "tests/representation/test_ingestion.py",
+        "tests/representation/test_models.py",
+        "tests/representation/test_query_api.py",
+        "tests/representation/test_scenarios.py",
+        "tests/slam/__init__.py",
+        "tests/slam/test_box_scene_bounds.py",
+        "tests/slam/test_compiled_radial.py",
+        "tests/slam/test_drift_metrics.py",
+        "tests/slam/test_enclosure_intervals.py",
+        "tests/slam/test_icp_backend.py",
+        "tests/slam/test_icp_motion.py",
+        "tests/slam/test_independent_evidence_analysis.py",
+        "tests/slam/test_landmark_edges.py",
+        "tests/slam/test_landmark_error_model.py",
+        "tests/slam/test_landmark_image_response.py",
+        "tests/slam/test_landmark_oblique_performance.py",
+        "tests/slam/test_landmark_reference.py",
+        "tests/slam/test_landmark_tls.py",
+        "tests/slam/test_octomap_builder.py",
+        "tests/slam/test_openvins_backend.py",
+        "tests/slam/test_orbslam3_backend.py",
+        "tests/slam/test_pose_contraction.py",
+        "tests/slam/test_pose_enclosure.py",
+        "tests/slam/test_pose_support.py",
+        "tests/slam/test_protocol.py",
+        "tests/slam/test_radial_pose.py",
+        "tests/slam/test_radial_pose_refinement.py",
+        "tests/slam/test_reference_evidence.py",
+        "tests/slam/test_registry.py",
+        "tests/slam/test_rgb_proof_diagnostic.py",
+        "tests/slam/test_simulator_sensor_bounds.py",
+        "tests/slam/test_slam_pipeline.py",
+        "tests/slam/test_subprocess_bridge.py",
+        "tests/slam/test_surface_odometry.py",
+        "tests/slam/test_svopro_backend.py",
+        "tests/slam/test_uncertainty.py",
+        "tests/slam/test_visibility_enclosure.py",
+        "tests/smoke/__init__.py",
+        "tests/smoke/test_detector_rss.py",
+        "tests/test_licenses_md.py",
+        "tests/test_locomotion_benchmark_docs.py",
+        "tests/test_main_args.py",
+        "tests/test_main_platform_args.py",
+        "tests/test_provenance.py",
+        "tests/tracking/__init__.py",
+        "tests/tracking/test_bytetrack_association.py",
+        "tests/tracking/test_bytetrack_tracker.py",
+        "tests/tracking/test_tracker_registry.py",
+        "tests/web/__init__.py",
+        "tests/web/test_merge_routes.py",
+        "tests/web/test_mesh_reconstruction.py",
+        "tests/web/test_metrics_tracker.py",
+        "tests/web/test_multi_robot_viz.py",
+        "tests/web/test_pipeline_routes.py",
+        "tests/web/test_platform_metadata_stream.py",
+        "tests/web/test_slam_routes.py",
+        "tests/web/test_spawn_routes.py",
+        "tests/web/test_streaming_viz.py",
+        "tests/web/test_web_server.py"
+      ],
+      "entrypoints": [],
+      "summary": "Unit, contract, integration and optional external-backend tests plus fixtures. These verify specific software assertions; a listed test is not a recorded passing run or an independent peer review.",
+      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.",
+      "assumptions": "Test inputs/oracles match the claim and avoid reproducing an implementation mistake. Live attempts obey AGENTS.md; ordinary unit tests do not require video.",
+      "gaps": "This provenance task runs its own focused checker tests, not the complete robotics suite or new live validation. Consult revision-specific field notes for actual prior outcomes.",
+      "references": [],
+      "evidence": [],
+      "depends_on": [],
+      "lineage": "Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried."
+    },
+    {
+      "id": "scenes-models-presets",
+      "title": "Scene fixtures, robot model XML and pipeline presets",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        "data/benchmarks/exploration/branching_corridor.json",
+        "data/benchmarks/exploration/branching_corridor.xml",
+        "data/benchmarks/exploration/cluttered_room.json",
+        "data/benchmarks/exploration/cluttered_room.xml",
+        "data/benchmarks/exploration/connected_rooms.json",
+        "data/benchmarks/exploration/connected_rooms.xml",
+        "data/presets/builtin/comparison_mode.json",
+        "data/presets/builtin/default_icp.json",
+        "data/presets/builtin/denoised_orbslam3.json",
+        "data/presets/builtin/gtsam_incremental.json",
+        "data/presets/builtin/icp_vs_orbslam3.json",
+        "data/presets/builtin/openvins_gtsam.json",
+        "data/presets/builtin/openvins_vio.json",
+        "data/presets/builtin/orbslam3_pgo.json",
+        "data/presets/builtin/perception_rgbd.json",
+        "data/presets/builtin/pgo_high_quality.json",
+        "data/presets/builtin/svopro_fast.json",
+        "data/scene_library/prompt/scene_chemistry_lab.xml",
+        "data/scene_library/prompt/scene_chess.xml",
+        "data/scene_library/prompt/scene_coffee_shop.xml",
+        "data/scene_library/prompt/scene_gym.xml",
+        "data/scene_library/prompt/scene_living_room.xml",
+        "data/scene_library/prompt/scene_office.xml",
+        "data/scene_library/prompt/scene_playground.xml",
+        "data/scene_library/prompt/scene_restaurant.xml",
+        "data/scene_library/prompt/scene_workbench.xml",
+        "data/scenes/scene_office1.xml",
+        "data/scenes/scene_office1_gt.yaml",
+        "models/unitree_go2/go2.xml",
+        "models/unitree_go2/go2_mjx.xml",
+        "models/unitree_go2/scene.xml",
+        "models/unitree_go2/scene_mjx.xml"
+      ],
+      "entrypoints": [],
+      "summary": "Authored benchmark scenes, scene-library collision descriptions, class annotations, selected pipeline presets and vendored Go2 robot models. These are experimental inputs that can change algorithm behavior.",
+      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.",
+      "assumptions": "Asset/license/revision provenance, annotations, robot dimensions, preset mode and compile-time defaults are correct; geometry changes trigger dependent envelope/reference review.",
+      "gaps": "Scene fixtures are not a representative real-world dataset by themselves. External X2 assets and large model weights are outside this text inventory.",
+      "references": [
+        {
+          "source": "menagerie",
+          "relation": "upstream",
+          "note": "Vendored Go2 model origin."
+        },
+        {
+          "source": "dimos",
+          "relation": "background",
+          "note": "Scene heritage described in repository records."
+        }
+      ],
+      "evidence": [
+        "LICENSES.md",
+        "models/unitree_go2/README.md",
+        "data/scene_library/prompt/SOURCE.md"
+      ],
+      "depends_on": [],
+      "lineage": "Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried."
+    },
+    {
+      "id": "dependency-configuration",
+      "title": "Dependency locks and build/runtime configuration",
+      "basis": "engineering",
+      "runtime": "infrastructure",
+      "files": [
+        ".github/workflows/provenance.yml",
+        "Makefile",
+        "flake.lock",
+        "flake.nix",
+        "frontend/package-lock.json",
+        "frontend/package.json",
+        "frontend/tsconfig.json",
+        "frontend/vite.config.ts",
+        "frontend/vitest.config.ts",
+        "pyproject.toml",
+        "run.sh",
+        "uv.lock"
+      ],
+      "entrypoints": [],
+      "summary": "Dependency declarations/locks, build entrypoints and frontend tool configuration identify software versions and runtime packaging that can affect numerical or model behavior.",
+      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.",
+      "assumptions": "Recorded locks/environment actually used; optional foreign subprocess environments and hardware drivers are tracked separately.",
+      "gaps": "A package lower bound is not a reproducibility pin. No third-party library source, binary model content or local driver is individually audited by this inventory.",
+      "references": [],
+      "evidence": [
+        "pyproject.toml",
+        "LICENSES.md"
+      ],
+      "depends_on": [],
+      "lineage": "Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried."
+    }
+  ]
+}
