@@ -47,3 +47,7 @@ Use fresh output directories and partial reports. Save **every** capture/control
 - [ ] Evaluate all four newly frozen shared-domain cases; retain every failed/unavailable outcome and independently verify complete archives.
 - [ ] Publish verified partial evidence on #14/#12/#19/#21 with #13 ownership. Keep original issue checklists/states open until full acceptance is supported.
 - [ ] Implement complete operational empirical provider/map/motion integration; this scoped source work cannot complete that deliverable.
+
+## Post-acquisition metadata correction
+
+The frozen campaign completes at implementation `7e68a59`. Final review finds that the snapshot's `same_owned_capture_for_pose_and_points` field described an invariant unconditionally, even on a refused request with no outputs. Restrict that field to successful candidates with genuine binding and nonempty points; strengthen the negative tests. Keep the original report and replay-control snapshot unchanged, explicitly noting this metadata correction. No acquisition, scene, estimator, point extraction, cases or numerical criteria change; successful-case snapshots retain the same value. Targeted negative-boundary tests verify the correction, without rerendering the four cases or counting new reserved evidence. All original refused outputs already had invalid status, no candidate/points and false operational permission.

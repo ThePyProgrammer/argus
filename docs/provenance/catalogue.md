@@ -1870,7 +1870,7 @@ Numerically inspect a restricted static marker/camera recipe, derive its nominal
 **Remaining evidence:** Requires empirical joint-domain evaluation, explicit #12 provider policy/validity and production integration, plus #13 history/body/future motion and #19 map evidence. Surface proximity never grants first visibility, empty volume or collision clearance; output operational bounds remain null.
 
 - Code: [`audit_scene_recipe`](../../src/slam/scene_rgbd_reference.py#L77)
-- Code: [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L207)
+- Code: [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L208)
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Authored static transforms, mesh/UV/material/camera recipe and default/inheritance limitations.
 - Reading: [aruco](sources.md#aruco) (upstream): Canonical marker texture code/layout inspection and existing capture decoding.
 - Reading: [projection](sources.md#projection) (background): Same high-resolution nominal-K depth unprojection and pose coordinate conventions.

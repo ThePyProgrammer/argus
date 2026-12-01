@@ -184,7 +184,8 @@ class SceneRGBDResult:
             scene_audit=self.audit.snapshot(),point_count=len(self._points_bytes)//24,
             points_sha256=hashlib.sha256(b'camera_xyz_float64_v1\0'+self._points_bytes).hexdigest(),
             domain=dict(width=WIDTH,height=HEIGHT,cloud_config_key='1',max_axial_m=10.,depth_resized=False),
-            same_owned_capture_for_pose_and_points=True,metric_status='unavailable',
+            same_owned_capture_for_pose_and_points=(self.reference.status=='candidate'
+                and self.reference.binding is not None and bool(self._points_bytes)),metric_status='unavailable',
             translation_bound_m=None,attitude_bound_rad=None,point_measurement_bound_m=None,
             operational_updates_allowed=False,first_visible_surface_verified=False,
             empty_space_verified=False,collision_clearance_verified=False)

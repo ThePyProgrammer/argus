@@ -157,6 +157,7 @@ def test_pose_and_full_cloud_share_transaction_and_high_resolution_rays(recipe,s
         assert snapshot['point_measurement_bound_m'] is None
         rejected=reference.evaluate(frame)
         assert rejected.reference.status=='invalid' and len(rejected.points_camera)==0
+        assert not rejected.snapshot()['same_owned_capture_for_pose_and_points']
 
 
 @pytest.mark.parametrize('fault',('empty_depth','nonfinite_cloud','partial_cloud','estimator_failure','wrong_camera','step','reset'))
@@ -178,3 +179,4 @@ def test_invalid_or_missing_shared_data_never_returns_old_pose_or_points(recipe,
         result=reference.evaluate(frame)
         assert result.reference.status in ('invalid','unavailable') and not len(result.points_camera)
         assert result.reference.candidate_pose is None and not result.snapshot()['operational_updates_allowed']
+        assert not result.snapshot()['same_owned_capture_for_pose_and_points']

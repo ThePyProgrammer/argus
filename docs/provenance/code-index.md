@@ -7128,10 +7128,10 @@ Owner: [scene-rgbd-reference](catalogue.md#scene-rgbd-reference).
 - [`SceneRGBDResult.__post_init__`](../../src/slam/scene_rgbd_reference.py#L172)
 - [`SceneRGBDResult.points_camera`](../../src/slam/scene_rgbd_reference.py#L179)
 - [`SceneRGBDResult.snapshot`](../../src/slam/scene_rgbd_reference.py#L181)
-- [`SceneRGBDReference`](../../src/slam/scene_rgbd_reference.py#L193)
-- [`SceneRGBDReference.__init__`](../../src/slam/scene_rgbd_reference.py#L194)
-- [`SceneRGBDReference.audit_snapshot`](../../src/slam/scene_rgbd_reference.py#L205)
-- [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L207)
+- [`SceneRGBDReference`](../../src/slam/scene_rgbd_reference.py#L194)
+- [`SceneRGBDReference.__init__`](../../src/slam/scene_rgbd_reference.py#L195)
+- [`SceneRGBDReference.audit_snapshot`](../../src/slam/scene_rgbd_reference.py#L206)
+- [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L208)
 
 ### [tests/slam/test_scene_rgbd_reference.py](../../tests/slam/test_scene_rgbd_reference.py)
 
@@ -7147,7 +7147,7 @@ Owner: [scene-rgbd-reference](catalogue.md#scene-rgbd-reference).
 - [`test_wrong_source_inputs_cannot_authorise_reference_context`](../../tests/slam/test_scene_rgbd_reference.py#L108)
 - [`sparse_depth`](../../tests/slam/test_scene_rgbd_reference.py#L122)
 - [`test_pose_and_full_cloud_share_transaction_and_high_resolution_rays`](../../tests/slam/test_scene_rgbd_reference.py#L134)
-- [`test_invalid_or_missing_shared_data_never_returns_old_pose_or_points`](../../tests/slam/test_scene_rgbd_reference.py#L163)
+- [`test_invalid_or_missing_shared_data_never_returns_old_pose_or_points`](../../tests/slam/test_scene_rgbd_reference.py#L164)
 
 ### [tests/slam/test_scene_rgbd_campaign.py](../../tests/slam/test_scene_rgbd_campaign.py)
 
