@@ -1,0 +1,39 @@
+# Experimental RGB-D provider policy (E27 / #12 / #14)
+
+## Frozen decision and completion criteria
+
+December 1, 2026. Start `a954cf5b32b527ef52aa883eab1ea7e385922947`, clean working tree verified. This continues the user-approved simulator-only empirical direction in E22. Freeze these rules before implementation and new evaluation. The deliverable is a positive, capture-scoped **experimental sensing-surface support packet**, with a consuming map preflight, rather than another diagnostic-only candidate. It is opt-in and does not replace the production provider or certified-only navigation consumer. No navigation risk probability or useful-motion result is asserted.
+
+The E26 report `ef80834ac4c1d29ba938a6951e84101c5f51573bf9b2d3f29645a6200f520734` qualifies only its four exact scene configurations, checked reference audits and software versions. Preserve the report identity and the four configuration/audit pairs in the policy implementation. Admit only their unstepped initial epoch/time (epoch 0, simulation time 0), camera A / robot_a, 1920x1440 configuration-1 full clouds, checked world `connected-left-authored-v1`, and valid four-marker reference estimates. Do not generalize these static results to moving robots, new rooms, default320 depth, arbitrary mounting or new calibration. Repeated static pictures are correlated and never reduce allowances. Source reset cannot silently clear localization or map history.
+
+Experimental allowances are declared policy inputs, inherited unchanged from E26's **pre-existing validation criteria**, not fitted observed maxima or certified bounds: reference translation .002 m, reference attitude .0005 rad, sensing-surface witness .0021002 m. Actual measured axial depths span .4816175401210785--9.677408218383789 m; refuse a whole cloud containing admitted depths outside that span rather than trim pixels. Source validity still uses its unchanged positive/finite/depth<=10 mask; require all resulting points and at least400000. No selected face, radial/axial error, depth scale/offset coefficient or intrinsics/mount error bound is established separately. The empirical policy accepts their combined performance only inside its exact nominal configuration domain.
+
+For the current tracked world-from-camera transform and independent RGB reference from the **same genuine single-use owned capture**, publish translation discrepancy plus .002 m and SO(3) angular discrepancy plus .0005 rad (clamped at pi). This is a conditional composition of experimental allowances: it measures accumulated current-pose disagreement without assuming independent ICP errors, certifying its seed, or correcting its pose with simulator truth. The seed remains explicitly uncertified. No old-map bound, zero history allowance, mount/body allowance or future-motion allowance is supplied.
+
+For camera point p placed with that tracked transform, publish an experimental surface-support radius
+
+```text
+translation_allowance + 2*norm(p)*sin(attitude_allowance/2) + surface_witness_allowance
+```
+
+This uses Euclidean norm, not axial depth, and applies a common pose discrepancy to every point without averaging. The ball represents proximity to at least one sensing surface under the declared empirical premises. It does not say the entire ball or containing voxel is solid. It does not identify the first-visible surface, empty foreground, detection completeness or physical collision geometry. No point, ray prefix, floor or trajectory alone can clear space. Unobserved and occluded space stays unsupported/unknown. #19 owns actual insertion/conflict/voxel semantics; #13 owns map history, collision representation, body and future motion.
+
+## Implementable interface and refusals
+
+The provider accepts an owned capture capability, current tracked camera pose with complete typed observation identity, and the existing typed numerical pose-chain support. Inside the source decision lock it checks policy/source/reference/camera/frame/clock/capture/epoch identities, rank state, reference success and full cloud domain, then computes the packet. Serialized snapshots and archived pixels are not redeemable source capabilities. A provider lifecycle retains any rank-loss or localization-frame change; a later good reference, rejection or source reset cannot erase it. Rejected tracking and unsupported/malformed/stale inputs emit explicit unavailable/invalid results with no old point cloud or fabricated zero allowances. The owned source still consumes failed decisions once and blocks writer reentry.
+
+Packets retain policy/report/configuration/audit identities; source, acquisition and localization lifecycle; capture ID/sequence/epoch; robot/camera; RGB/depth digests; camera and world frame; simulation clock and exposure time; immutable poses/points; seed provenance; rank-history status; allowances in metres/radians; and refusal reason. Snapshots label `experimental_empirical_allowance`, preserve all certified bound fields as null and identify #13/#19 ownership. This is a cooperative in-process contract, not authentication against private/native mutation, GPU cache faults or hostile callers. Global world authentication/metrology remain assumptions, not new verified fields.
+
+The separate #19 consumer accepts only a typed positive packet and an exact expected identity with finite age plus declared clock uncertainty <=.010 s. It returns positive experimental conformance only for sensing-surface sample support. Reject snapshots, missing/failed evidence, identity/frame/lifecycle mismatch, stale/future times, weakened expiry, first-visible/free/collision/motion requests and attempts to import surface support as collision geometry. It writes no production map. Existing E23 synthetic conformance remains separately labelled; the current certified-only navigation gate must reject even zero-discrepancy empirical packets.
+
+## Meaningful frozen verification
+
+1. Positive genuine owned-source unit render using one exact E26 configuration, the real Go2 camera/RGB decoder/full cloud path, and an independent **caller estimate**; no simulator truth, scoring geometry or diagnostic errors enter the provider. Record wall costs separately. This is an interface test using a previously evaluated case, not a new reserved calibration case or live exploration.
+2. Distinguish synthetic premises explicitly in boundary tests. Cover a displaced/rotated accepted estimate, attitude/range amplification, repeated common bias without averaging, rank-loss followed by good reference, rejected-reference behavior, missing marker/cloud, replay, stale/reset/stepped capture, incompatible identities/frames, invalid transforms and policy/configuration/version/domain changes. Verify failures contain no retained cloud or numeric zero evidence.
+3. Test exact age and axial-domain boundaries and their next representable outside values. Test a background surface behind an occluder cannot authorize a free prefix, and a sensing-only panel cannot authorize collision occupancy/clearance. Preserve E23 independent occlusion/volume tests and production rank/uncertainty regressions.
+4. Review changed numerical assumptions/dependencies, assign file ownership and refresh reviewed provenance receipts. Run affected tests plus the required provenance checks. Preserve all outcomes, no threshold widening or silent reclassification of old failures.
+5. Publish partial contribution/limits to #12/#14/#19/#21 and the #9 risk decision, with #13 ownership explicit. Preserve all original issue checklists/open states. This stage closes the missing explicit experimental producer/consumer allowance contract only; production writer integration, moving-domain applicability, historical uncertainty, physical occupied/free semantics and useful-motion acceptance remain operational blockers.
+
+## Results
+
+Pending implementation and verification. No new behavior or successful tests claimed by this frozen plan.
