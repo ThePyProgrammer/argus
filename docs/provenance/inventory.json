@@ -1536,6 +1536,11 @@
       "sha256": "4f69c2ec7e0e7bc8d8addfb5e29aa61d6d05af4d24af1c3f1c71276a0a312344",
       "reviewed_revision": "a3b0cc3400cc689da596c0aa284d1b0eb2f102cc"
     },
+    "src/slam/owned_rgb_reference.py": {
+      "component": "owned-rgb-reference",
+      "sha256": "c51c4573b15ac7741b5a65d2614ba6af35b965782c887204e21e7d992d4249b2",
+      "reviewed_revision": "c8e3090c4abf747fd6ca4c27302028e344d18d82"
+    },
     "src/slam/pixel_sampling_evidence.py": {
       "component": "pixel-support",
       "sha256": "6a00d4512b7480fb818df02db7917426756791448fd751d57aa8806c90c7c8c3",
@@ -2565,6 +2570,16 @@
       "component": "verification",
       "sha256": "199931cbfcd60043dd8d2fa0dc0818fb2119e98899337378cd873d42d17c190a",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_owned_rgb_reference.py": {
+      "component": "owned-rgb-reference",
+      "sha256": "90f28d401db5f61d8b78c0c605def680dae69d1643b34acca569914d887a18f5",
+      "reviewed_revision": "c8e3090c4abf747fd6ca4c27302028e344d18d82"
+    },
+    "tests/slam/test_owned_rgb_reference_campaign.py": {
+      "component": "owned-rgb-reference",
+      "sha256": "68358ddf28fa809359fbcac92ea09952c1565a8a6ab46597268b5e1431e642f6",
+      "reviewed_revision": "c8e3090c4abf747fd6ca4c27302028e344d18d82"
     },
     "tests/slam/test_pose_contraction.py": {
       "component": "verification",

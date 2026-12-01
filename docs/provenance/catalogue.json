@@ -3715,6 +3715,55 @@
         "source-map-contract"
       ],
       "lineage": "Project-authored frozen empirical transfer protocol and geometric witness computation; existing library query implementations are upstream tools, not certificates for assembled sensing/navigation."
+    },
+    {
+      "id": "owned-rgb-reference",
+      "title": "Owned capture RGB landmark pose candidates",
+      "basis": "project",
+      "runtime": "prototype",
+      "files": [
+        "src/slam/owned_rgb_reference.py",
+        "tests/slam/test_owned_rgb_reference.py",
+        "tests/slam/test_owned_rgb_reference_campaign.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/owned_rgb_reference.py",
+          "symbol": "OwnedRGBReference.evaluate"
+        }
+      ],
+      "summary": "Compute a surveyed RGB pose candidate inside the genuine cooperative owned source decision transaction, with immutable nominal context, exact landmark-set checks and explicit capability/algorithm refusals.",
+      "differences": "Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds.",
+      "assumptions": "Caller-authorised authored simulation survey/intrinsics and matching configuration identity; supported static Go2 camera and reference-panel domain. Source private/native/plugin/driver faults remain excluded as in owned capture. Changed1920x1440 reference configuration does not inherit320x240 depth validation.",
+      "gaps": "Needs actual source/domain/association/mount/pose evidence and explicit empirical provider policy before positive #12 publication; no complete global association, metrology or GPU freshness guarantee. Production bridge/writer integration and #13/#19 physical mapping/motion remain open.",
+      "references": [
+        {
+          "source": "aruco",
+          "relation": "upstream",
+          "note": "Existing OpenCV marker decoding, followed by existing edge refinement."
+        },
+        {
+          "source": "sqpnp",
+          "relation": "upstream",
+          "note": "Existing surveyed-corner nominal pose solver; no global uniqueness/error guarantee inherited."
+        },
+        {
+          "source": "mujoco",
+          "relation": "upstream",
+          "note": "Cooperative owned session acquisition and single-use decision boundary."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_owned_rgb_reference.py",
+        "tests/slam/test_owned_rgb_reference_campaign.py",
+        "docs/notes/exploration-owned-rgb-reference.md"
+      ],
+      "depends_on": [
+        "capture-binding",
+        "rgb-landmarks",
+        "source-map-contract"
+      ],
+      "lineage": "Locally authored interface composition and refusal policy around existing upstream pose primitives and project-owned capture transactions. Not a new pose solver, interval certificate or operational navigation source."
     }
   ]
 }

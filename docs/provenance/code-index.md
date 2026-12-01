@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-553 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+556 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7063,3 +7063,47 @@ Owner: [go2-surface-transfer](catalogue.md#go2-surface-transfer).
 - [`zero_tolerance_distances`](../../scripts/check_go2_transfer_archive.py#L47)
 - [`verify_archive`](../../scripts/check_go2_transfer_archive.py#L65)
 - [`main`](../../scripts/check_go2_transfer_archive.py#L125)
+
+## Owned capture RGB landmark pose candidates
+
+### [src/slam/owned_rgb_reference.py](../../src/slam/owned_rgb_reference.py)
+
+Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
+
+- [`_json_bytes`](../../src/slam/owned_rgb_reference.py#L20)
+- [`_text`](../../src/slam/owned_rgb_reference.py#L24)
+- [`OwnedReferenceResult`](../../src/slam/owned_rgb_reference.py#L29)
+- [`OwnedReferenceResult.__post_init__`](../../src/slam/owned_rgb_reference.py#L38)
+- [`OwnedReferenceResult.snapshot`](../../src/slam/owned_rgb_reference.py#L48)
+- [`OwnedRGBReference`](../../src/slam/owned_rgb_reference.py#L62)
+- [`OwnedRGBReference.__init__`](../../src/slam/owned_rgb_reference.py#L69)
+- [`OwnedRGBReference.context_snapshot`](../../src/slam/owned_rgb_reference.py#L104)
+- [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L107)
+
+### [tests/slam/test_owned_rgb_reference.py](../../tests/slam/test_owned_rgb_reference.py)
+
+Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
+
+- [`surveyed`](../../tests/slam/test_owned_rgb_reference.py#L14)
+- [`reference`](../../tests/slam/test_owned_rgb_reference.py#L20)
+- [`candidate`](../../tests/slam/test_owned_rgb_reference.py#L27)
+- [`fake_estimator`](../../tests/slam/test_owned_rgb_reference.py#L34)
+- [`assert_no_authority`](../../tests/slam/test_owned_rgb_reference.py#L44)
+- [`test_candidate_is_bound_to_exact_owned_exposure_and_spent_once`](../../tests/slam/test_owned_rgb_reference.py#L59)
+- [`test_token_faults_refuse_before_decoding_and_never_return_previous_candidate`](../../tests/slam/test_owned_rgb_reference.py#L74)
+- [`test_wrong_caller_does_not_consume_other_camera_and_reset_allows_new_capture`](../../tests/slam/test_owned_rgb_reference.py#L97)
+- [`test_algorithm_refusal_has_binding_spends_token_and_never_falls_back`](../../tests/slam/test_owned_rgb_reference.py#L112)
+- [`test_three_marker_fit_is_unavailable_when_reference_requires_four`](../../tests/slam/test_owned_rgb_reference.py#L123)
+- [`test_malformed_or_throwing_estimator_is_invalid_and_still_spends_token`](../../tests/slam/test_owned_rgb_reference.py#L133)
+- [`test_caller_mutation_cannot_change_context_or_returned_snapshots`](../../tests/slam/test_owned_rgb_reference.py#L153)
+- [`test_missing_or_incompatible_reference_context_is_refused`](../../tests/slam/test_owned_rgb_reference.py#L171)
+- [`test_capture_resolution_mismatch_is_invalid_before_estimator`](../../tests/slam/test_owned_rgb_reference.py#L176)
+
+### [tests/slam/test_owned_rgb_reference_campaign.py](../../tests/slam/test_owned_rgb_reference_campaign.py)
+
+Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
+
+- [`fixture`](../../tests/slam/test_owned_rgb_reference_campaign.py#L43)
+- [`adapter`](../../tests/slam/test_owned_rgb_reference_campaign.py#L94)
+- [`test_reference_fixture_preserves_benchmark_obstacles_and_authored_survey`](../../tests/slam/test_owned_rgb_reference_campaign.py#L100)
+- [`test_frozen_owned_go2_rgb_reference_campaign`](../../tests/slam/test_owned_rgb_reference_campaign.py#L118)

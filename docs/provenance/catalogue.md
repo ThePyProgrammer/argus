@@ -82,6 +82,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Empirical simulator source fixture validation](#empirical-source-validation) | project | offline |
 | [Source-side occupied/free evidence preflight](#source-map-contract) | project | offline |
 | [Offline simulated Go2 camera surface transfer](#go2-surface-transfer) | project | offline |
+| [Owned capture RGB landmark pose candidates](#owned-rgb-reference) | project | prototype |
 
 <a id="simulation"></a>
 
@@ -1823,3 +1824,29 @@ Score all admitted points from normal simulated-Go2 bridge capture against compi
 - Existing evidence: [scripts/check_go2_transfer_archive.py](../../scripts/check_go2_transfer_archive.py)
 - Conceptual inputs: [simulation](#simulation), [empirical-source-validation](#empirical-source-validation), [source-map-contract](#source-map-contract)
 - Files: [`src/slam/mesh_surface_diagnostic.py`](../../src/slam/mesh_surface_diagnostic.py), [`tests/slam/test_go2_camera_transfer.py`](../../tests/slam/test_go2_camera_transfer.py), [`scripts/check_go2_transfer_archive.py`](../../scripts/check_go2_transfer_archive.py)
+
+<a id="owned-rgb-reference"></a>
+
+## Owned capture RGB landmark pose candidates
+
+Compute a surveyed RGB pose candidate inside the genuine cooperative owned source decision transaction, with immutable nominal context, exact landmark-set checks and explicit capability/algorithm refusals.
+
+**Classification:** project; **wiring:** prototype.
+
+**Historical lineage:** Locally authored interface composition and refusal policy around existing upstream pose primitives and project-owned capture transactions. Not a new pose solver, interval certificate or operational navigation source.
+
+**Implementation differences:** Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds.
+
+**Assumptions:** Caller-authorised authored simulation survey/intrinsics and matching configuration identity; supported static Go2 camera and reference-panel domain. Source private/native/plugin/driver faults remain excluded as in owned capture. Changed1920x1440 reference configuration does not inherit320x240 depth validation.
+
+**Remaining evidence:** Needs actual source/domain/association/mount/pose evidence and explicit empirical provider policy before positive #12 publication; no complete global association, metrology or GPU freshness guarantee. Production bridge/writer integration and #13/#19 physical mapping/motion remain open.
+
+- Code: [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L107)
+- Reading: [aruco](sources.md#aruco) (upstream): Existing OpenCV marker decoding, followed by existing edge refinement.
+- Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing surveyed-corner nominal pose solver; no global uniqueness/error guarantee inherited.
+- Reading: [mujoco](sources.md#mujoco) (upstream): Cooperative owned session acquisition and single-use decision boundary.
+- Existing evidence: [tests/slam/test_owned_rgb_reference.py](../../tests/slam/test_owned_rgb_reference.py)
+- Existing evidence: [tests/slam/test_owned_rgb_reference_campaign.py](../../tests/slam/test_owned_rgb_reference_campaign.py)
+- Existing evidence: [docs/notes/exploration-owned-rgb-reference.md](../../docs/notes/exploration-owned-rgb-reference.md)
+- Conceptual inputs: [capture-binding](#capture-binding), [rgb-landmarks](#rgb-landmarks), [source-map-contract](#source-map-contract)
+- Files: [`src/slam/owned_rgb_reference.py`](../../src/slam/owned_rgb_reference.py), [`tests/slam/test_owned_rgb_reference.py`](../../tests/slam/test_owned_rgb_reference.py), [`tests/slam/test_owned_rgb_reference_campaign.py`](../../tests/slam/test_owned_rgb_reference_campaign.py)
