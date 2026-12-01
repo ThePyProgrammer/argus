@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-559 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+563 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -6983,27 +6983,27 @@ Owner: [empirical-source-validation](catalogue.md#empirical-source-validation).
 
 Owner: [source-map-contract](catalogue.md#source-map-contract).
 
-- [`_finite`](../../src/slam/source_map_contract.py#L19)
-- [`_text`](../../src/slam/source_map_contract.py#L24)
-- [`_digest`](../../src/slam/source_map_contract.py#L28)
-- [`ObservationIdentity`](../../src/slam/source_map_contract.py#L33)
-- [`ObservationIdentity.__post_init__`](../../src/slam/source_map_contract.py#L50)
-- [`AdmittedDomain`](../../src/slam/source_map_contract.py#L62)
-- [`AdmittedDomain.__post_init__`](../../src/slam/source_map_contract.py#L72)
-- [`AdmittedDomain.admits`](../../src/slam/source_map_contract.py#L82)
-- [`EmptyVolume`](../../src/slam/source_map_contract.py#L91)
-- [`EmptyVolume.__post_init__`](../../src/slam/source_map_contract.py#L100)
-- [`EmptyVolume.contains`](../../src/slam/source_map_contract.py#L109)
-- [`Claim`](../../src/slam/source_map_contract.py#L116)
-- [`Claim.__post_init__`](../../src/slam/source_map_contract.py#L121)
-- [`SourceMapHandoff`](../../src/slam/source_map_contract.py#L130)
-- [`SourceMapHandoff.__post_init__`](../../src/slam/source_map_contract.py#L148)
-- [`SourceMapHandoff.snapshot`](../../src/slam/source_map_contract.py#L175)
-- [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L182)
-- [`MapPreflight`](../../src/slam/source_map_contract.py#L198)
-- [`MapPreflight.__post_init__`](../../src/slam/source_map_contract.py#L205)
-- [`MapPreflight.snapshot`](../../src/slam/source_map_contract.py#L213)
-- [`assess_map_request`](../../src/slam/source_map_contract.py#L219)
+- [`_finite`](../../src/slam/source_map_contract.py#L20)
+- [`_text`](../../src/slam/source_map_contract.py#L25)
+- [`_digest`](../../src/slam/source_map_contract.py#L29)
+- [`ObservationIdentity`](../../src/slam/source_map_contract.py#L34)
+- [`ObservationIdentity.__post_init__`](../../src/slam/source_map_contract.py#L51)
+- [`AdmittedDomain`](../../src/slam/source_map_contract.py#L63)
+- [`AdmittedDomain.__post_init__`](../../src/slam/source_map_contract.py#L73)
+- [`AdmittedDomain.admits`](../../src/slam/source_map_contract.py#L83)
+- [`EmptyVolume`](../../src/slam/source_map_contract.py#L92)
+- [`EmptyVolume.__post_init__`](../../src/slam/source_map_contract.py#L101)
+- [`EmptyVolume.contains`](../../src/slam/source_map_contract.py#L110)
+- [`Claim`](../../src/slam/source_map_contract.py#L117)
+- [`Claim.__post_init__`](../../src/slam/source_map_contract.py#L122)
+- [`SourceMapHandoff`](../../src/slam/source_map_contract.py#L131)
+- [`SourceMapHandoff.__post_init__`](../../src/slam/source_map_contract.py#L149)
+- [`SourceMapHandoff.snapshot`](../../src/slam/source_map_contract.py#L176)
+- [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L183)
+- [`MapPreflight`](../../src/slam/source_map_contract.py#L199)
+- [`MapPreflight.__post_init__`](../../src/slam/source_map_contract.py#L206)
+- [`MapPreflight.snapshot`](../../src/slam/source_map_contract.py#L214)
+- [`assess_map_request`](../../src/slam/source_map_contract.py#L220)
 
 ### [tests/slam/test_source_map_contract.py](../../tests/slam/test_source_map_contract.py)
 
@@ -7131,7 +7131,8 @@ Owner: [scene-rgbd-reference](catalogue.md#scene-rgbd-reference).
 - [`SceneRGBDReference`](../../src/slam/scene_rgbd_reference.py#L194)
 - [`SceneRGBDReference.__init__`](../../src/slam/scene_rgbd_reference.py#L195)
 - [`SceneRGBDReference.audit_snapshot`](../../src/slam/scene_rgbd_reference.py#L206)
-- [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L208)
+- [`SceneRGBDReference._compute_capture`](../../src/slam/scene_rgbd_reference.py#L208)
+- [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L220)
 
 ### [tests/slam/test_scene_rgbd_reference.py](../../tests/slam/test_scene_rgbd_reference.py)
 
@@ -7154,3 +7155,63 @@ Owner: [scene-rgbd-reference](catalogue.md#scene-rgbd-reference).
 Owner: [scene-rgbd-reference](catalogue.md#scene-rgbd-reference).
 
 - [`test_frozen_scene_consistent_rgbd_campaign`](../../tests/slam/test_scene_rgbd_campaign.py#L32)
+
+## Static owned RGBD experimental allowance provider
+
+### [src/slam/empirical_rgbd_provider.py](../../src/slam/empirical_rgbd_provider.py)
+
+Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
+
+- [`_text`](../../src/slam/empirical_rgbd_provider.py#L44)
+- [`_pose`](../../src/slam/empirical_rgbd_provider.py#L48)
+- [`capture_identity`](../../src/slam/empirical_rgbd_provider.py#L58)
+- [`TrackedCameraPose`](../../src/slam/empirical_rgbd_provider.py#L69)
+- [`TrackedCameraPose.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L74)
+- [`EmpiricalRGBDEvidence`](../../src/slam/empirical_rgbd_provider.py#L81)
+- [`EmpiricalRGBDEvidence.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L97)
+- [`EmpiricalRGBDEvidence.points_camera`](../../src/slam/empirical_rgbd_provider.py#L125)
+- [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L128)
+- [`EmpiricalRGBDEvidence.snapshot`](../../src/slam/empirical_rgbd_provider.py#L141)
+- [`ExperimentalRGBDProvider`](../../src/slam/empirical_rgbd_provider.py#L164)
+- [`ExperimentalRGBDProvider.__init__`](../../src/slam/empirical_rgbd_provider.py#L170)
+- [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L183)
+
+### [src/slam/empirical_map_contract.py](../../src/slam/empirical_map_contract.py)
+
+Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
+
+- [`EmpiricalMapPreflight`](../../src/slam/empirical_map_contract.py#L9)
+- [`EmpiricalMapPreflight.__post_init__`](../../src/slam/empirical_map_contract.py#L17)
+- [`EmpiricalMapPreflight.snapshot`](../../src/slam/empirical_map_contract.py#L26)
+- [`assess_empirical_map_request`](../../src/slam/empirical_map_contract.py#L39)
+
+### [tests/slam/test_empirical_rgbd_provider.py](../../tests/slam/test_empirical_rgbd_provider.py)
+
+Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
+
+- [`recipe`](../../tests/slam/test_empirical_rgbd_provider.py#L30)
+- [`rank`](../../tests/slam/test_empirical_rgbd_provider.py#L34)
+- [`setup`](../../tests/slam/test_empirical_rgbd_provider.py#L39)
+- [`tracked`](../../tests/slam/test_empirical_rgbd_provider.py#L55)
+- [`produce`](../../tests/slam/test_empirical_rgbd_provider.py#L61)
+- [`assert_refused`](../../tests/slam/test_empirical_rgbd_provider.py#L68)
+- [`test_displaced_rotated_accepted_pose_gets_explicit_common_allowance_not_correction`](../../tests/slam/test_empirical_rgbd_provider.py#L75)
+- [`test_off_axis_radius_uses_euclidean_range_and_pi_saturates`](../../tests/slam/test_empirical_rgbd_provider.py#L92)
+- [`test_snapshots_old_adapters_and_certified_navigation_cannot_promote_packet`](../../tests/slam/test_empirical_rgbd_provider.py#L103)
+- [`test_estimate_identity_mismatch_refuses_before_reference`](../../tests/slam/test_empirical_rgbd_provider.py#L128)
+- [`test_missing_stale_replayed_or_wrong_capture_never_returns_previous_cloud`](../../tests/slam/test_empirical_rgbd_provider.py#L136)
+- [`test_permanent_rank_loss_survives_good_reference_rejection_and_source_reset`](../../tests/slam/test_empirical_rgbd_provider.py#L154)
+- [`test_localization_or_acquisition_lifecycle_change_is_not_a_history_reset`](../../tests/slam/test_empirical_rgbd_provider.py#L165)
+- [`test_qualified_axial_boundary_is_inclusive_and_next_float_outside_is_refused`](../../tests/slam/test_empirical_rgbd_provider.py#L177)
+- [`test_reference_cloud_policy_and_applicability_failures`](../../tests/slam/test_empirical_rgbd_provider.py#L188)
+- [`test_bad_current_transform_is_invalid_at_interface`](../../tests/slam/test_empirical_rgbd_provider.py#L209)
+- [`test_surface_consumer_preserves_occlusion_and_sensing_collision_distinction`](../../tests/slam/test_empirical_rgbd_provider.py#L214)
+- [`test_consumer_exact_clock_budget_boundary`](../../tests/slam/test_empirical_rgbd_provider.py#L236)
+- [`test_consumer_incompatible_frames_and_reset_identity_are_refused`](../../tests/slam/test_empirical_rgbd_provider.py#L243)
+- [`test_scene_consistency_alone_does_not_qualify_a_new_source`](../../tests/slam/test_empirical_rgbd_provider.py#L252)
+
+### [tests/slam/test_empirical_rgbd_handoff.py](../../tests/slam/test_empirical_rgbd_handoff.py)
+
+Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
+
+- [`test_actual_owned_go2_capture_has_positive_experimental_surface_handoff`](../../tests/slam/test_empirical_rgbd_handoff.py#L31)

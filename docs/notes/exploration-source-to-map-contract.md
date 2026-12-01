@@ -4,6 +4,11 @@ November 30, 2026. Start `9110ed9a841e85e2011570cf06aa2c2244491f90`, clean worki
 
 ## Decision and claim separation
 
+Later contribution: [E27 experimental provider and consumer](exploration-empirical-provider-policy.md)
+adds an explicitly empirical sensing-surface sample packet for the four exact
+unstepped E26 configurations. It preserves the v1 interface below and still
+provides no first-visible, empty-space, collision or production-map permission.
+
 This contribution defines and implements a **source-side preflight contract**, not #19's complete map representation, an inverse sensor model, a new navigation policy or a completed #12 provider. Current production admission and the approved empirical direction remain unchanged. The new API is initially unregistered; current source records explicitly refuse all operational updates. Synthetic positive cases exercise interface conformance only.
 
 | Claim | Meaning | Evidence actually available | Permitted consequence |

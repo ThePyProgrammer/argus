@@ -28,7 +28,10 @@ now derives the nominal survey from checked scene geometry/texture and computes
 pose plus full depth cloud within one1920x1440 owned decision. Four newly frozen
 cases meet pose/surface screens across9.42 million points; the proposed6 m
 survey shift is refused. This is restricted nominal consistency and empirical
-joint-domain evidence, with positive provider/policy and map/motion integration still open.
+joint-domain evidence. [E27 experimental provider policy](exploration-empirical-provider-policy.md)
+now defines the opt-in current-pose and sensing-surface support handoff for the
+four exact static configurations. Production integration, moving-domain evidence,
+historical maps, physical free space and motion acceptance remain open.
 
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 

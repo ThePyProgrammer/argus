@@ -84,6 +84,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Offline simulated Go2 camera surface transfer](#go2-surface-transfer) | project | offline |
 | [Owned capture RGB landmark pose candidates](#owned-rgb-reference) | project | prototype |
 | [Restricted scene-consistent owned RGBD candidates](#scene-rgbd-reference) | project | prototype |
+| [Static owned RGBD experimental allowance provider](#experimental-rgbd-provider) | project | prototype |
 
 <a id="simulation"></a>
 
@@ -1777,7 +1778,7 @@ Measure all admitted fixture points against independently evaluated authored pla
 
 ## Source-side occupied/free evidence preflight
 
-Separate sensing-surface proximity, first-visible returns, explicit empty sensing volumes and collision-free support. Check identity/domain/age and refuse all actual-source operational updates in v1; synthetic positive cases are labelled conditional-only.
+Separate sensing-surface proximity, first-visible returns, explicit empty sensing volumes and collision-free support. Existing v1 retains unavailable/synthetic-only semantics; the separate E27 empirical consumer accepts typed, current static surface-support packets for experimental sample neighbourhoods only.
 
 **Classification:** project; **wiring:** offline.
 
@@ -1785,16 +1786,17 @@ Separate sensing-surface proximity, first-visible returns, explicit empty sensin
 
 **Implementation differences:** Project information contract, not an inverse sensor model, accuracy estimator, map writer or motion guard. Whole query regions must fit within one declared empty region; line/proximity/floor/trajectory evidence cannot create free volume. Metadata and synthetic premises do not attest the actual source.
 
-**Assumptions:** Positive conformance cases explicitly assume per-role evidence, conservative local empty regions and valid identity/domain. No current actual source verifier or empirical admission policy exists. Geometry/camera state appears only in static test inspection, never as provider evidence.
+**Assumptions:** Synthetic v1 conformance explicitly assumes per-role evidence. E27 actual owned records are conditional on the frozen finite empirical static-domain policy and caller-owned current identity. Neither schema supplies first visibility, empty space or collision coverage.
 
-**Remaining evidence:** E24 measures static Go2 surface transfer; E25 supplies scoped owned RGB candidates, not operational accuracy/calibration/global-world/GPU attestation or #12 positive publication. Their1920x1440 reference and320x240 depth domains are not automatically composable. #19 full map updates and #13 history/body/future motion remain open; #21 broader migration remains separate.
+**Remaining evidence:** No production map insertion, voxel conflict/history or physical free-space model. E26 closes the tested joint1920 RGB/depth-domain composition gap; E27 adds a scoped empirical provider/preflight, not production integration. #13 history/body/future motion and #19 full map semantics remain open; #21 broader migration is separate.
 
-- Code: [`assess_map_request`](../../src/slam/source_map_contract.py#L219)
-- Code: [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L182)
+- Code: [`assess_map_request`](../../src/slam/source_map_contract.py#L220)
+- Code: [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L183)
 - Reading: [projection](sources.md#projection) (background): Existing nominal axial-depth/pixel convention; no calibration claimed.
 - Reading: [octomap](sources.md#octomap) (contrast): Explicitly does not implement probabilistic octree or ray inverse sensor updates.
 - Existing evidence: [tests/slam/test_source_map_contract.py](../../tests/slam/test_source_map_contract.py)
 - Existing evidence: [docs/notes/exploration-source-to-map-contract.md](../../docs/notes/exploration-source-to-map-contract.md)
+- Existing evidence: [docs/notes/exploration-empirical-provider-policy.md](../../docs/notes/exploration-empirical-provider-policy.md)
 - Conceptual inputs: [metric-evidence](#metric-evidence), [empirical-source-validation](#empirical-source-validation), [visibility-enclosure](#visibility-enclosure)
 - Files: [`src/slam/source_map_contract.py`](../../src/slam/source_map_contract.py), [`tests/slam/test_source_map_contract.py`](../../tests/slam/test_source_map_contract.py)
 
@@ -1867,10 +1869,10 @@ Inspect a restricted static marker/camera recipe, derive its nominal survey from
 
 **Assumptions:** Controlled E25 static panel/camera/texture recipe and cooperative owned writers; authored/compiled/driver errors and common coherent frame changes remain distinct. Existing correction of the offline Trimesh numerical checker is fixed before new outcomes.
 
-**Remaining evidence:** Finite joint-domain results and nominal recipe consistency are not a complete #12 empirical calibration applicability/authority or provider policy. External/global frame, full association, GPU freshness and production integration remain open, as do #13 history/body/future motion and #19 physical map/free-space semantics. Refused outputs expose no shared-output success; all operational bounds remain null.
+**Remaining evidence:** E27 consumes the factored unchanged joint computation inside another genuine source decision and adds an exact static-domain empirical policy. External/global frame authentication, metrology, full association, GPU freshness and moving-domain production integration remain open, as do #13 history/body/future motion and #19 physical map/free-space semantics. Refused outputs expose no shared-output success; certified bounds remain null.
 
 - Code: [`audit_scene_recipe`](../../src/slam/scene_rgbd_reference.py#L77)
-- Code: [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L208)
+- Code: [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L220)
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Authored static transforms, mesh/UV/material/camera recipe and default/inheritance limitations.
 - Reading: [aruco](sources.md#aruco) (upstream): Canonical marker texture code/layout inspection and existing capture decoding.
 - Reading: [projection](sources.md#projection) (background): Same high-resolution nominal-K depth unprojection and pose coordinate conventions.
@@ -1880,3 +1882,30 @@ Inspect a restricted static marker/camera recipe, derive its nominal survey from
 - Existing evidence: [docs/notes/exploration-scene-rgbd-contract.md](../../docs/notes/exploration-scene-rgbd-contract.md)
 - Conceptual inputs: [owned-rgb-reference](#owned-rgb-reference), [camera-geometry](#camera-geometry), [go2-surface-transfer](#go2-surface-transfer)
 - Files: [`src/slam/scene_rgbd_reference.py`](../../src/slam/scene_rgbd_reference.py), [`tests/slam/test_scene_rgbd_reference.py`](../../tests/slam/test_scene_rgbd_reference.py), [`tests/slam/test_scene_rgbd_campaign.py`](../../tests/slam/test_scene_rgbd_campaign.py)
+
+<a id="experimental-rgbd-provider"></a>
+
+## Static owned RGBD experimental allowance provider
+
+Publish distinct empirical current-pose discrepancy and sensing-surface sample allowances under an explicit four-configuration static policy. Consume one owned capture with checked reference/full cloud under the writer lock; retain rank/lifecycle loss and uncertified seed provenance.
+
+**Classification:** project; **wiring:** prototype.
+
+**Historical lineage:** Project-authored explicit empirical admission policy and conditional rigid-transform discrepancy composition, with metre/radian units. Finite qualification and provenance are not independent peer review or operational guarantees.
+
+**Implementation differences:** Project experimental policy, not certified upper bounds, calibrated probabilities, selected-return error, solid occupancy, ray clearing, map history or motion permission. Translation and attitude discrepancies use the current tracked estimate and independent RGB reference without truth correction, averaging or residual-based accuracy claims.
+
+**Assumptions:** Only exact E26 source/audit/software identities, unstepped epoch0/time0, all full-cloud points inside the measured axial span, checked reference recipe and cooperative owned writers. Fixed allowances inherit pre-existing E26 validation criteria under the approved E22 empirical experimental direction; common calibration/global-world/driver faults are not independently ruled out.
+
+**Remaining evidence:** Finite static empirical qualification is not moving-domain or all-source evidence. GPU freshness, external world/metrology, body/mount collision coverage, production writer/provider integration, accumulated map uncertainty and useful nonzero navigation remain unsupported. Existing certified-only gate rejects these packets.
+
+- Code: [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L183)
+- Code: [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L128)
+- Code: [`assess_empirical_map_request`](../../src/slam/empirical_map_contract.py#L39)
+- Reading: [projection](sources.md#projection) (background): Nominal pinhole and world-from-camera pose conventions inherited from scene-checked RGBD producer; not a calibration proof.
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Exact owned authored source configuration and static capture epoch; no simulator truth enters this provider.
+- Existing evidence: [tests/slam/test_empirical_rgbd_provider.py](../../tests/slam/test_empirical_rgbd_provider.py)
+- Existing evidence: [tests/slam/test_empirical_rgbd_handoff.py](../../tests/slam/test_empirical_rgbd_handoff.py)
+- Existing evidence: [docs/notes/exploration-empirical-provider-policy.md](../../docs/notes/exploration-empirical-provider-policy.md)
+- Conceptual inputs: [scene-rgbd-reference](#scene-rgbd-reference), [source-map-contract](#source-map-contract), [numerical-support](#numerical-support)
+- Files: [`src/slam/empirical_rgbd_provider.py`](../../src/slam/empirical_rgbd_provider.py), [`src/slam/empirical_map_contract.py`](../../src/slam/empirical_map_contract.py), [`tests/slam/test_empirical_rgbd_provider.py`](../../tests/slam/test_empirical_rgbd_provider.py), [`tests/slam/test_empirical_rgbd_handoff.py`](../../tests/slam/test_empirical_rgbd_handoff.py)

@@ -1,7 +1,8 @@
 """E23 source-side mapping preflight, never a map writer or motion permit.
 
 Only unavailable actual-source evidence and explicitly synthetic premises are
-representable in v1. Positive synthetic conformance is not operational trust.
+representable in v1. E27 adds a separate opt-in consumer in empirical_map_contract.py.
+Positive synthetic conformance is not operational trust.
 See docs/notes/exploration-source-to-map-contract.md for ownership and units.
 """
 from dataclasses import asdict, dataclass

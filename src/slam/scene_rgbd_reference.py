@@ -205,21 +205,22 @@ class SceneRGBDReference:
 
     def audit_snapshot(self):return self._audit.snapshot()
 
+    def _compute_capture(self,exposure):
+        status,reason,pose,diagnostics=self._nominal._estimate_capture(exposure)
+        if status!='candidate':return status,reason,None,diagnostics,b''
+        valid=np.isfinite(exposure.depth)&(exposure.depth>0)&(exposure.depth<=10.)
+        expected=int(np.count_nonzero(valid))
+        if not expected:return 'unavailable','no_admitted_depth',None,diagnostics,b''
+        cloud=depth_to_pointcloud(exposure.depth,exposure.rgb,CameraIntrinsics.from_fov(WIDTH,HEIGHT,70.),cloud_config_key='1')
+        points=np.asarray(cloud.points,dtype=np.float64)
+        if points.shape!=(expected,3) or not np.isfinite(points).all():
+            raise ValueError('Cloud/mask correspondence or coordinates invalid')
+        return status,reason,pose,diagnostics,np.asarray(points,dtype='<f8').tobytes(order='C')
+
     def evaluate(self,capture):
         started=time.perf_counter()
-        def compute(exposure):
-            status,reason,pose,diagnostics=self._nominal._estimate_capture(exposure)
-            if status!='candidate':return status,reason,None,diagnostics,b''
-            valid=np.isfinite(exposure.depth)&(exposure.depth>0)&(exposure.depth<=10.)
-            expected=int(np.count_nonzero(valid))
-            if not expected:return 'unavailable','no_admitted_depth',None,diagnostics,b''
-            cloud=depth_to_pointcloud(exposure.depth,exposure.rgb,CameraIntrinsics.from_fov(WIDTH,HEIGHT,70.),cloud_config_key='1')
-            points=np.asarray(cloud.points,dtype=np.float64)
-            if points.shape!=(expected,3) or not np.isfinite(points).all():
-                raise ValueError('Cloud/mask correspondence or coordinates invalid')
-            return status,reason,pose,diagnostics,np.asarray(points,dtype='<f8').tobytes(order='C')
         try:
-            bound=self._source.decide(capture,robot_id='robot_a',camera_id='A',consumer=compute)
+            bound=self._source.decide(capture,robot_id='robot_a',camera_id='A',consumer=self._compute_capture)
             status,reason,pose,diagnostics,points=bound.value
             reference=OwnedReferenceResult(status,reason,self._nominal._context_json,diagnostics,
                 pose,bound.binding,time.perf_counter()-started)

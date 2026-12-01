@@ -208,6 +208,13 @@ work. No behavior is changed merely to make this audit appear successful.
 | 6 | Validate optional backend claims before comparisons | Real native ORB/OpenVINS/DSO/PGO runs, pose/scale/calibration conventions, disclosed truth assistance and declared fallback factors; mocked wrappers are insufficient. |
 | 7 | Run the coordination comparison only after the operational stack supports it | Frozen scene/seed/denominator/horizon/input policies, baseline/independent/Voronoi/joint methods, failures included, uncertainty/statistical reporting and required videos. No speedup claim is established here. |
 
+The [E27 experimental provider policy](../notes/exploration-empirical-provider-policy.md)
+adds a distinct empirical pose/sensing-surface allowance packet and map preflight
+for four exact unstepped E26 configurations. This is a prototype capability, not
+certified bounds, selected-return/first-visible evidence, solid occupied volume,
+empty space or collision clearance. The current production gate still refuses
+it; moving-domain applicability, map history and useful motion remain open.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance
