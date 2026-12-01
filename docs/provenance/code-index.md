@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-556 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+559 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7078,7 +7078,8 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 - [`OwnedRGBReference`](../../src/slam/owned_rgb_reference.py#L62)
 - [`OwnedRGBReference.__init__`](../../src/slam/owned_rgb_reference.py#L69)
 - [`OwnedRGBReference.context_snapshot`](../../src/slam/owned_rgb_reference.py#L104)
-- [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L107)
+- [`OwnedRGBReference._estimate_capture`](../../src/slam/owned_rgb_reference.py#L107)
+- [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L137)
 
 ### [tests/slam/test_owned_rgb_reference.py](../../tests/slam/test_owned_rgb_reference.py)
 
@@ -7107,3 +7108,49 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 - [`adapter`](../../tests/slam/test_owned_rgb_reference_campaign.py#L94)
 - [`test_reference_fixture_preserves_benchmark_obstacles_and_authored_survey`](../../tests/slam/test_owned_rgb_reference_campaign.py#L100)
 - [`test_frozen_owned_go2_rgb_reference_campaign`](../../tests/slam/test_owned_rgb_reference_campaign.py#L118)
+
+## Restricted scene-consistent owned RGBD candidates
+
+### [src/slam/scene_rgbd_reference.py](../../src/slam/scene_rgbd_reference.py)
+
+Owner: [scene-rgbd-reference](catalogue.md#scene-rgbd-reference).
+
+- [`_payload`](../../src/slam/scene_rgbd_reference.py#L32)
+- [`_numbers`](../../src/slam/scene_rgbd_reference.py#L36)
+- [`_named`](../../src/slam/scene_rgbd_reference.py#L46)
+- [`_exact_attributes`](../../src/slam/scene_rgbd_reference.py#L52)
+- [`SceneSurveyAudit`](../../src/slam/scene_rgbd_reference.py#L57)
+- [`SceneSurveyAudit.snapshot`](../../src/slam/scene_rgbd_reference.py#L60)
+- [`SceneSurveyAudit.survey`](../../src/slam/scene_rgbd_reference.py#L63)
+- [`SceneSurveyAudit.validate_proposed_survey`](../../src/slam/scene_rgbd_reference.py#L66)
+- [`audit_scene_recipe`](../../src/slam/scene_rgbd_reference.py#L77)
+- [`SceneRGBDResult`](../../src/slam/scene_rgbd_reference.py#L167)
+- [`SceneRGBDResult.__post_init__`](../../src/slam/scene_rgbd_reference.py#L172)
+- [`SceneRGBDResult.points_camera`](../../src/slam/scene_rgbd_reference.py#L179)
+- [`SceneRGBDResult.snapshot`](../../src/slam/scene_rgbd_reference.py#L181)
+- [`SceneRGBDReference`](../../src/slam/scene_rgbd_reference.py#L193)
+- [`SceneRGBDReference.__init__`](../../src/slam/scene_rgbd_reference.py#L194)
+- [`SceneRGBDReference.audit_snapshot`](../../src/slam/scene_rgbd_reference.py#L205)
+- [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L207)
+
+### [tests/slam/test_scene_rgbd_reference.py](../../tests/slam/test_scene_rgbd_reference.py)
+
+Owner: [scene-rgbd-reference](catalogue.md#scene-rgbd-reference).
+
+- [`recipe`](../../tests/slam/test_scene_rgbd_reference.py#L23)
+- [`config`](../../tests/slam/test_scene_rgbd_reference.py#L26)
+- [`audit`](../../tests/slam/test_scene_rgbd_reference.py#L33)
+- [`test_scene_derives_corners_and_rejects_demonstrated_six_metre_survey_bias`](../../tests/slam/test_scene_rgbd_reference.py#L37)
+- [`test_proposed_survey_float_boundary_and_missing_nonfinite_values`](../../tests/slam/test_scene_rgbd_reference.py#L51)
+- [`test_unsupported_or_ambiguous_scene_recipe_is_refused`](../../tests/slam/test_scene_rgbd_reference.py#L70)
+- [`test_actual_texture_id_pixels_and_asset_presence_are_checked`](../../tests/slam/test_scene_rgbd_reference.py#L98)
+- [`test_wrong_source_inputs_cannot_authorise_reference_context`](../../tests/slam/test_scene_rgbd_reference.py#L108)
+- [`sparse_depth`](../../tests/slam/test_scene_rgbd_reference.py#L122)
+- [`test_pose_and_full_cloud_share_transaction_and_high_resolution_rays`](../../tests/slam/test_scene_rgbd_reference.py#L134)
+- [`test_invalid_or_missing_shared_data_never_returns_old_pose_or_points`](../../tests/slam/test_scene_rgbd_reference.py#L163)
+
+### [tests/slam/test_scene_rgbd_campaign.py](../../tests/slam/test_scene_rgbd_campaign.py)
+
+Owner: [scene-rgbd-reference](catalogue.md#scene-rgbd-reference).
+
+- [`test_frozen_scene_consistent_rgbd_campaign`](../../tests/slam/test_scene_rgbd_campaign.py#L32)

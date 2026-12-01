@@ -1538,8 +1538,8 @@
     },
     "src/slam/owned_rgb_reference.py": {
       "component": "owned-rgb-reference",
-      "sha256": "c51c4573b15ac7741b5a65d2614ba6af35b965782c887204e21e7d992d4249b2",
-      "reviewed_revision": "978dd81d0560b57ed6616474b24216308b425e7b"
+      "sha256": "5c1faa6d60b5c988c1e1f45bb6961b445297ac6a86bb89ecc3dd2837d97bd760",
+      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
     },
     "src/slam/pixel_sampling_evidence.py": {
       "component": "pixel-support",
@@ -1595,6 +1595,11 @@
       "component": "rgb-proof",
       "sha256": "5369b2930c86d712d43cc39993d7ba6bf269364c987277096b21395579c32cdd",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "src/slam/scene_rgbd_reference.py": {
+      "component": "scene-rgbd-reference",
+      "sha256": "c074b6b8ee56f08b809782563421384766868850833bc8b4fd75f7d1a7d9d8d6",
+      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
     },
     "src/slam/simulator_sensor_bounds.py": {
       "component": "sensor-budget",
@@ -2574,12 +2579,12 @@
     "tests/slam/test_owned_rgb_reference.py": {
       "component": "owned-rgb-reference",
       "sha256": "90f28d401db5f61d8b78c0c605def680dae69d1643b34acca569914d887a18f5",
-      "reviewed_revision": "978dd81d0560b57ed6616474b24216308b425e7b"
+      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
     },
     "tests/slam/test_owned_rgb_reference_campaign.py": {
       "component": "owned-rgb-reference",
       "sha256": "311754c819540936f6eef6b130c9011503d668203578de148175dffdca611961",
-      "reviewed_revision": "978dd81d0560b57ed6616474b24216308b425e7b"
+      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
     },
     "tests/slam/test_pose_contraction.py": {
       "component": "verification",
@@ -2625,6 +2630,16 @@
       "component": "verification",
       "sha256": "958e6182ac630f9392390ef5da5e7f1bb32e384d064a231f6d6baa565dd80a0f",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_scene_rgbd_campaign.py": {
+      "component": "scene-rgbd-reference",
+      "sha256": "da2742a1d32abf8e1dee9b72abcb118c5533894e7820132d76fa6517173d67d8",
+      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
+    },
+    "tests/slam/test_scene_rgbd_reference.py": {
+      "component": "scene-rgbd-reference",
+      "sha256": "4f92759b20a1be2f7e90343ca3dc00d0eed26418c7e183d8d545d1a94eb14bdb",
+      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
     },
     "tests/slam/test_simulator_sensor_bounds.py": {
       "component": "verification",

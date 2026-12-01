@@ -104,38 +104,40 @@ class OwnedRGBReference:
     def context_snapshot(self):
         return json.loads(self._context_json)
 
+    def _estimate_capture(self,exposure):
+        """Internal pure computation; caller must obtain binding via decide()."""
+        camera=CameraIntrinsics(**dict(self._intrinsics))
+        if (exposure.configuration_sha256!=self._configuration_sha256
+                or (exposure.width,exposure.height)!=(camera.width,camera.height)):
+            raise ValueError('capture_configuration_or_dimensions_mismatch')
+        candidate=estimate_rgb(exposure.rgb,{k:np.array(p) for k,p in self._survey},camera,
+                               corner_method='edge_lines_half_tls')
+        if not isinstance(candidate,LandmarkCandidate):
+            raise ValueError('invalid_reference_estimator_output')
+        diagnostics=_json_bytes(candidate.diagnostics)
+        if candidate.pose is None:
+            return 'unavailable',candidate.reason,None,diagnostics
+        observed=candidate.diagnostics.get('observed_corners')
+        if not isinstance(observed,dict) or set(observed)!={str(k) for k,_ in self._survey}:
+            return 'unavailable','required_landmarks_missing',None,diagnostics
+        for corners in observed.values():
+            p=np.asarray(corners,dtype=np.float64)
+            if (p.shape!=(4,2) or not np.isfinite(p).all() or (p<0).any()
+                    or (p[:,0]>=camera.width).any() or (p[:,1]>=camera.height).any()):
+                raise ValueError('invalid_reference_candidate_pixels')
+        pose=np.asarray(candidate.pose,dtype=np.float64)
+        if (pose.shape!=(4,4) or not np.isfinite(pose).all()
+                or not np.allclose(pose[3],[0,0,0,1],atol=1e-8,rtol=0)
+                or not np.allclose(pose[:3,:3].T@pose[:3,:3],np.eye(3),atol=1e-8,rtol=0)
+                or not np.isclose(np.linalg.det(pose[:3,:3]),1.,atol=1e-8,rtol=0)):
+            raise ValueError('invalid_reference_candidate_pose')
+        frozen=tuple(tuple(float(v) for v in row) for row in pose)
+        return 'candidate','capture_bound_empirical_pose_candidate',frozen,diagnostics
+
     def evaluate(self,capture):
         started=time.perf_counter()
-        def estimate(exposure):
-            camera=CameraIntrinsics(**dict(self._intrinsics))
-            if (exposure.configuration_sha256!=self._configuration_sha256
-                    or (exposure.width,exposure.height)!=(camera.width,camera.height)):
-                raise ValueError('capture_configuration_or_dimensions_mismatch')
-            candidate=estimate_rgb(exposure.rgb,{k:np.array(p) for k,p in self._survey},camera,
-                                   corner_method='edge_lines_half_tls')
-            if not isinstance(candidate,LandmarkCandidate):
-                raise ValueError('invalid_reference_estimator_output')
-            diagnostics=_json_bytes(candidate.diagnostics)
-            if candidate.pose is None:
-                return 'unavailable',candidate.reason,None,diagnostics
-            observed=candidate.diagnostics.get('observed_corners')
-            if not isinstance(observed,dict) or set(observed)!={str(k) for k,_ in self._survey}:
-                return 'unavailable','required_landmarks_missing',None,diagnostics
-            for corners in observed.values():
-                p=np.asarray(corners,dtype=np.float64)
-                if (p.shape!=(4,2) or not np.isfinite(p).all() or (p<0).any()
-                        or (p[:,0]>=camera.width).any() or (p[:,1]>=camera.height).any()):
-                    raise ValueError('invalid_reference_candidate_pixels')
-            pose=np.asarray(candidate.pose,dtype=np.float64)
-            if (pose.shape!=(4,4) or not np.isfinite(pose).all()
-                    or not np.allclose(pose[3],[0,0,0,1],atol=1e-8,rtol=0)
-                    or not np.allclose(pose[:3,:3].T@pose[:3,:3],np.eye(3),atol=1e-8,rtol=0)
-                    or not np.isclose(np.linalg.det(pose[:3,:3]),1.,atol=1e-8,rtol=0)):
-                raise ValueError('invalid_reference_candidate_pose')
-            frozen=tuple(tuple(float(v) for v in row) for row in pose)
-            return 'candidate','capture_bound_empirical_pose_candidate',frozen,diagnostics
         try:
-            bound=self._source.decide(capture,robot_id=self._robot_id,camera_id=self._camera_id,consumer=estimate)
+            bound=self._source.decide(capture,robot_id=self._robot_id,camera_id=self._camera_id,consumer=self._estimate_capture)
             status,reason,pose,diagnostics=bound.value
             return OwnedReferenceResult(status,reason,self._context_json,diagnostics,
                                         pose,bound.binding,time.perf_counter()-started)

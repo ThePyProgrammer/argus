@@ -83,6 +83,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Source-side occupied/free evidence preflight](#source-map-contract) | project | offline |
 | [Offline simulated Go2 camera surface transfer](#go2-surface-transfer) | project | offline |
 | [Owned capture RGB landmark pose candidates](#owned-rgb-reference) | project | prototype |
+| [Restricted scene-consistent owned RGBD candidates](#scene-rgbd-reference) | project | prototype |
 
 <a id="simulation"></a>
 
@@ -1836,13 +1837,13 @@ Compute surveyed RGB pose candidates inside genuine cooperative owned decisions 
 
 **Historical lineage:** Locally authored interface composition and refusal policy around existing upstream pose primitives and project-owned capture transactions. Not a new pose solver, interval certificate or operational navigation source.
 
-**Implementation differences:** Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds.
+**Implementation differences:** Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds. Internal pure capture computation is factored for reuse inside E26 same-capture pose/cloud transactions; the public nominal interface and its limitations remain.
 
 **Assumptions:** Caller-authorised authored simulation survey/intrinsics and matching configuration identity; supported static Go2 camera and reference-panel domain. Source private/native/plugin/driver faults remain excluded as in owned capture. Changed1920x1440 reference configuration does not inherit320x240 depth validation.
 
 **Remaining evidence:** Needs actual source/domain/association/mount/pose evidence and explicit empirical provider policy before positive #12 publication; no complete global association, metrology or GPU freshness guarantee. Production bridge/writer integration and #13/#19 physical mapping/motion remain open.
 
-- Code: [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L107)
+- Code: [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L137)
 - Reading: [aruco](sources.md#aruco) (upstream): Existing OpenCV marker decoding, followed by existing edge refinement.
 - Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing surveyed-corner nominal pose solver; no global uniqueness/error guarantee inherited.
 - Reading: [mujoco](sources.md#mujoco) (upstream): Cooperative owned session acquisition and single-use decision boundary.
@@ -1851,3 +1852,31 @@ Compute surveyed RGB pose candidates inside genuine cooperative owned decisions 
 - Existing evidence: [docs/notes/exploration-owned-rgb-reference.md](../../docs/notes/exploration-owned-rgb-reference.md)
 - Conceptual inputs: [capture-binding](#capture-binding), [rgb-landmarks](#rgb-landmarks), [source-map-contract](#source-map-contract)
 - Files: [`src/slam/owned_rgb_reference.py`](../../src/slam/owned_rgb_reference.py), [`tests/slam/test_owned_rgb_reference.py`](../../tests/slam/test_owned_rgb_reference.py), [`tests/slam/test_owned_rgb_reference_campaign.py`](../../tests/slam/test_owned_rgb_reference_campaign.py)
+
+<a id="scene-rgbd-reference"></a>
+
+## Restricted scene-consistent owned RGBD candidates
+
+Numerically inspect a restricted static marker/camera recipe, derive its nominal survey from authored XML geometry and actual texture pixels, and compute RGB pose plus full1920x1440 depth cloud in one genuine owned decision.
+
+**Classification:** project; **wiring:** prototype.
+
+**Historical lineage:** Project-authored restrictive configuration validator and owned-transaction composition using existing mathematical/library primitives. No new published algorithm, metrology proof or navigation safety guarantee claimed.
+
+**Implementation differences:** Recipe consistency and same-capture composition only; not independent metrology, global world authentication, pixel freshness or operational bounds. Proposed surveys are compared with scene-derived corners; unsupported defaults/layout/material/projection/configuration changes are refused. No depth resizing or inherited320x240 accuracy.
+
+**Assumptions:** Controlled E25 static panel/camera/texture recipe and cooperative owned writers; authored/compiled/driver errors and common coherent frame changes remain distinct. Existing correction of the offline Trimesh numerical checker is fixed before new outcomes.
+
+**Remaining evidence:** Requires empirical joint-domain evaluation, explicit #12 provider policy/validity and production integration, plus #13 history/body/future motion and #19 map evidence. Surface proximity never grants first visibility, empty volume or collision clearance; output operational bounds remain null.
+
+- Code: [`audit_scene_recipe`](../../src/slam/scene_rgbd_reference.py#L77)
+- Code: [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L207)
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Authored static transforms, mesh/UV/material/camera recipe and default/inheritance limitations.
+- Reading: [aruco](sources.md#aruco) (upstream): Canonical marker texture code/layout inspection and existing capture decoding.
+- Reading: [projection](sources.md#projection) (background): Same high-resolution nominal-K depth unprojection and pose coordinate conventions.
+- Reading: [trimesh-proximity](sources.md#trimesh-proximity) (background): Offline independent triangle-distance verification, not runtime authority.
+- Existing evidence: [tests/slam/test_scene_rgbd_reference.py](../../tests/slam/test_scene_rgbd_reference.py)
+- Existing evidence: [tests/slam/test_scene_rgbd_campaign.py](../../tests/slam/test_scene_rgbd_campaign.py)
+- Existing evidence: [docs/notes/exploration-scene-rgbd-contract.md](../../docs/notes/exploration-scene-rgbd-contract.md)
+- Conceptual inputs: [owned-rgb-reference](#owned-rgb-reference), [camera-geometry](#camera-geometry), [go2-surface-transfer](#go2-surface-transfer)
+- Files: [`src/slam/scene_rgbd_reference.py`](../../src/slam/scene_rgbd_reference.py), [`tests/slam/test_scene_rgbd_reference.py`](../../tests/slam/test_scene_rgbd_reference.py), [`tests/slam/test_scene_rgbd_campaign.py`](../../tests/slam/test_scene_rgbd_campaign.py)
