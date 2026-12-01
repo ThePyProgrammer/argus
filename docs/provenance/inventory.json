@@ -1539,7 +1539,7 @@
     "src/slam/owned_rgb_reference.py": {
       "component": "owned-rgb-reference",
       "sha256": "c51c4573b15ac7741b5a65d2614ba6af35b965782c887204e21e7d992d4249b2",
-      "reviewed_revision": "c8e3090c4abf747fd6ca4c27302028e344d18d82"
+      "reviewed_revision": "978dd81d0560b57ed6616474b24216308b425e7b"
     },
     "src/slam/pixel_sampling_evidence.py": {
       "component": "pixel-support",
@@ -2574,12 +2574,12 @@
     "tests/slam/test_owned_rgb_reference.py": {
       "component": "owned-rgb-reference",
       "sha256": "90f28d401db5f61d8b78c0c605def680dae69d1643b34acca569914d887a18f5",
-      "reviewed_revision": "c8e3090c4abf747fd6ca4c27302028e344d18d82"
+      "reviewed_revision": "978dd81d0560b57ed6616474b24216308b425e7b"
     },
     "tests/slam/test_owned_rgb_reference_campaign.py": {
       "component": "owned-rgb-reference",
-      "sha256": "68358ddf28fa809359fbcac92ea09952c1565a8a6ab46597268b5e1431e642f6",
-      "reviewed_revision": "c8e3090c4abf747fd6ca4c27302028e344d18d82"
+      "sha256": "311754c819540936f6eef6b130c9011503d668203578de148175dffdca611961",
+      "reviewed_revision": "978dd81d0560b57ed6616474b24216308b425e7b"
     },
     "tests/slam/test_pose_contraction.py": {
       "component": "verification",

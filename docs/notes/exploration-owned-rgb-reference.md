@@ -52,3 +52,7 @@ Run affected landmark, capture, source/map refusal, rank/provider/consumer and b
 - [ ] Acquire and report all six frozen simulated-Go2 reference cases and actual dropout/background/reset/camera controls, with every failure retained.
 - [ ] Crosscheck archives, update provenance/capabilities and publish verified #14/#12/#19/#21 contributions and #13 ownership.
 - [ ] Deliver complete empirical provider/map/motion evidence. This integration alone cannot close #14/#12/#13/#19/#21/#9.
+
+## Acquisition/archive correction before final verification
+
+Implementation `978dd81` follows criteria `c8e3090`;33 pre-acquisition fault/fixture checks pass. The first reserved campaign produces six valid candidates meeting2 mm/.5 mrad and all seven control outcomes. Review then finds four control captures' pixel arrays were not archived, although their results/metadata were recorded. Preserve `campaign-01/` and its complete accuracy/control report, explicitly label its control-pixel archive incomplete. Add missing capture archives only; do not change the adapter, estimator, survey, case poses or accuracy criteria. Replay the identical campaign into `campaign-02/` for a complete archive. This is a regression/archiving replay, **not new held-out cases**. Compare original/replayed RGB/depth and candidate poses and retain both reports; the second run cannot replace the original validation history.

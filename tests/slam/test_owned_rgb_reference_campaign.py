@@ -169,18 +169,28 @@ def test_frozen_owned_go2_rgb_reference_campaign():
                     if folder:np.savez_compressed(folder/(name+'-scoring-only.npz'),world_from_camera_truth=truth)
                     if name==CASES[0][0]:
                         replay=reference.evaluate(frame)
-                        report['controls'].append(dict(name='replay',result=replay.snapshot(),passed=replay.status=='invalid'))
+                        report['controls'].append(dict(name='replay',result=replay.snapshot(),capture=frame.snapshot(),
+                            capture_archive_label=name,archives=row['archives'],passed=replay.status=='invalid'))
                         b=source.capture('B');wrong=reference.evaluate(b)
-                        report['controls'].append(dict(name='wrong_camera',result=wrong.snapshot(),passed=wrong.status=='invalid'))
+                        report['controls'].append(dict(name='wrong_camera',result=wrong.snapshot(),capture=b.snapshot(),
+                            capture_archive_label=name+'-wrong-camera',archives=archive(name+'-wrong-camera',xml,assets,b),
+                            passed=wrong.status=='invalid'))
                         old=source.capture('A');source.reset();stale=reference.evaluate(old)
-                        report['controls'].append(dict(name='pre_reset_capture',result=stale.snapshot(),passed=stale.status=='invalid'))
+                        report['controls'].append(dict(name='pre_reset_capture',result=stale.snapshot(),capture=old.snapshot(),
+                            capture_archive_label=name+'-pre-reset',archives=archive(name+'-pre-reset',xml,assets,old),
+                            passed=stale.status=='invalid'))
                         current=source.capture('A');fresh=reference.evaluate(current)
-                        report['controls'].append(dict(name='new_lifecycle',result=fresh.snapshot(),passed=fresh.status=='candidate'))
+                        report['controls'].append(dict(name='new_lifecycle',result=fresh.snapshot(),capture=current.snapshot(),
+                            capture_archive_label=name+'-new-lifecycle',archives=archive(name+'-new-lifecycle',xml,assets,current),
+                            passed=fresh.status=='candidate'))
                         wrong_survey={k:p+np.array([6.,0.,0.]) for k,p in survey.items()}
-                        biased=adapter(source,wrong_survey,label='declared-biased-survey-control').evaluate(source.capture('A'))
+                        biased_frame=source.capture('A')
+                        biased=adapter(source,wrong_survey,label='declared-biased-survey-control').evaluate(biased_frame)
                         shift=None if biased.candidate_pose is None else float(np.linalg.norm(
                             np.asarray(biased.candidate_pose)[:3,3]-truth[:3,3]))
                         report['controls'].append(dict(name='common_survey_bias_not_detected',result=biased.snapshot(),
+                            capture=biased_frame.snapshot(),capture_archive_label=name+'-biased-reference',
+                            archives=archive(name+'-biased-reference',xml,assets,biased_frame),
                             translation_error_m=shift,passed=biased.status=='candidate' and shift>=5.
                                 and not biased.snapshot()['operational_updates_allowed']))
             except Exception as error:
@@ -191,6 +201,7 @@ def test_frozen_owned_go2_rgb_reference_campaign():
             with OwnedCaptureSession(xml,CAMERAS,assets=assets,width=1920,height=1440) as source:
                 frame=source.capture('A');result=adapter(source,survey).evaluate(frame)
                 report['controls'].append(dict(name=label,result=result.snapshot(),capture=frame.snapshot(),
+                    capture_archive_label=label,
                     archives=archive(label,xml,assets,frame),passed=result.status=='unavailable' and result.binding is not None))
                 save()
     report['opencv_workers_restored']=cv2.getNumThreads()==initial_workers
