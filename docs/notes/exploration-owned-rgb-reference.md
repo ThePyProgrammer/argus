@@ -50,7 +50,7 @@ Run affected landmark, capture, source/map refusal, rank/provider/consumer and b
 
 - [x] Implement the owned RGB reference adapter and meaningful refusal/immutability/transaction tests.
 - [x] Acquire and report all six frozen simulated-Go2 reference cases and actual dropout/background/reset/camera controls, with every failure retained.
-- [ ] Crosscheck archives, update provenance/capabilities and publish verified #14/#12/#19/#21 contributions and #13 ownership.
+- [x] Crosscheck archives, update provenance/capabilities and publish verified #14/#12/#19/#21 contributions and #13 ownership.
 - [ ] Deliver complete empirical provider/map/motion evidence. This integration alone cannot close #14/#12/#13/#19/#21/#9.
 
 ## Acquisition/archive correction before final verification
@@ -122,3 +122,7 @@ Local-only `outputs/exploration-planning/independent-evidence-14/owned-rgb-refer
 Next integration must pin the actual permitted survey/world/configuration/calibration domain, distinguish authorised nominal references from wrong/common-mode references, and unify the intended owned RGB/depth acquisition domain before a positive empirical provider policy is implemented. Unknown GPU/cached-pixel faults, source/mount/association/model errors and production writer exposure stay explicit. Do not repeat the same pose renders or extend conditional enclosure mathematics without resolving one of those named premises.
 
 #12 owns that positive provider/policy and estimate/reference error treatment. #13 retains map placements/history/correlations, mount/body and future-motion evidence; no scalar history zero is inferred. #19 still needs explicit occupied/free/unknown semantics and cannot infer empty prefixes/physical collision clearance from this pose. #21 gains truthful prototype capability descriptions, not completed naming/alias migrations. Original #14/#12/#13/#19/#21/#9 checklists remain open and unchanged.
+
+### Verified GitHub handoff
+
+Published/read back exact saved notes on [#14 source contribution](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7301823153), [#12 provider interface](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7301823583), [#19 mapping limits](https://github.com/ThePyProgrammer/argus/issues/19#issuecomment-7301823987), [#21 capabilities](https://github.com/ThePyProgrammer/argus/issues/21#issuecomment-7301824334) and [#13 history/motion ownership](https://github.com/ThePyProgrammer/argus/issues/13#issuecomment-7301824738). Original #9/#12/#13/#14/#19/#21 bodies/checklists and open states remain unchanged. Native #14 blocking #12, #12 blocking #13 and #19/#21 parent#15 are verified. Local `publication-result.json` retains exact saved notes/readback. No issue closed or commit pushed.
