@@ -48,11 +48,77 @@ Before acquisition commit criteria, implementation and meaningful fault tests. R
 
 Run affected landmark, capture, source/map refusal, rank/provider/consumer and bridge regressions plus provenance inventory/checker tests. Preserve protected production source/geometry/margins. Do not rerun old lengthy resolution/conditional-proof/source-transfer campaigns for unchanged code.
 
-- [ ] Implement the owned RGB reference adapter and meaningful refusal/immutability/transaction tests.
-- [ ] Acquire and report all six frozen simulated-Go2 reference cases and actual dropout/background/reset/camera controls, with every failure retained.
+- [x] Implement the owned RGB reference adapter and meaningful refusal/immutability/transaction tests.
+- [x] Acquire and report all six frozen simulated-Go2 reference cases and actual dropout/background/reset/camera controls, with every failure retained.
 - [ ] Crosscheck archives, update provenance/capabilities and publish verified #14/#12/#19/#21 contributions and #13 ownership.
 - [ ] Deliver complete empirical provider/map/motion evidence. This integration alone cannot close #14/#12/#13/#19/#21/#9.
 
 ## Acquisition/archive correction before final verification
 
 Implementation `978dd81` follows criteria `c8e3090`;33 pre-acquisition fault/fixture checks pass. The first reserved campaign produces six valid candidates meeting2 mm/.5 mrad and all seven control outcomes. Review then finds four control captures' pixel arrays were not archived, although their results/metadata were recorded. Preserve `campaign-01/` and its complete accuracy/control report, explicitly label its control-pixel archive incomplete. Add missing capture archives only; do not change the adapter, estimator, survey, case poses or accuracy criteria. Replay the identical campaign into `campaign-02/` for a complete archive. This is a regression/archiving replay, **not new held-out cases**. Compare original/replayed RGB/depth and candidate poses and retain both reports; the second run cannot replace the original validation history.
+
+## E25 results: capture-bound empirical reference candidates
+
+### Explain it to me like I'm 10: before and after
+
+The earlier camera test checked surface dots, and the earlier marker test could estimate a camera pose. Now the marker calculation runs inside a source that owns its pictures and only lets each picture be used once before the simulated world changes. It can say which capture produced its answer. It still cannot prove that a supplied landmark map is honest or that the graphics driver returned fresh pixels.
+
+| Ordered event | Before E25 | After, actual execution |
+| --- | --- | --- |
+| 1. Get pose input | RGB landmark candidates and owned captures exist separately | **Actual owned Go2-camera RGB goes directly to existing decoder/PnP inside `decide()`** |
+| 2. Bind result | Earlier RGB/proof metadata only caller-declared | **Genuine owned session/capture/bytes/epoch/clock receipt**, scoped to cooperative writers |
+| 3. Handle bad capture | No adapter joining ownership and estimator | **Replay/reset/wrong camera refuse before decoding; algorithm failure still consumes once** |
+| 4. Score independent pose | Prior authored-camera fixtures | **All six new Go2-mounted reference cases meet frozen empirical targets** |
+| 5. Detect bad reference coordinates | Missing global/survey evidence | Still missing: **6 m common survey bias produces a plausible wrong candidate**, with no operational authority |
+| 6. Admit map/motion | Actual provider/gates unavailable | Same; **no source/pose certificate, historical zero, free-space or motion permission** |
+
+### Code changes (TL;DR)
+
+Criteria `c8e3090`, implementation `978dd81`, archive-only correction `139438c`, all local/unpushed. `src/slam/owned_rgb_reference.py::{OwnedRGBReference,OwnedReferenceResult}` freeze nominal survey/intrinsics/context by value, require explicit matching configuration identity and produce only empirical candidates or invalid/unavailable records. `evaluate()` calls the unchanged session's real `decide()`; exact marker set, pixel/pose validity and JSON-finite outputs are checked. No seed/current estimate/depth/truth input or candidate cache exists. Successful and failed algorithm decisions carry the real source receipt; refused capabilities carry neither a successful binding nor candidate. Public snapshots cannot mutate stored context/pose.
+
+`tests/slam/test_owned_rgb_reference.py` exercises genuine session capability checks with isolated fake renderer/estimator fixtures, including wrong source/camera/robot, forged/serialized/superseded/replayed tokens, reset/step/control/close invalidation, missing/unknown/duplicate markers, failed refinement/ambiguity, exact landmark-set requirement, malformed/nonfinite outputs, context mutation, dimension mismatch and spending after exceptions. These are synthetic fault/conformance premises, not calibrated camera trials.
+
+`tests/slam/test_owned_rgb_reference_campaign.py` builds actual Go2 cameras/assets and unchanged connected-room obstacles, adds fixed authored noncontact panels, invokes the owned source at1920x1440, and reads a separate scoring model's truth only after estimation. Existing session, landmark algorithms, exposed production bridge, provider, map/guard/rank/robot model code remain unchanged. This is a prototype capture path with a Go2-mounted camera, not migration of the mutable production bridge.
+
+### Frozen reserved outcomes
+
+| Case | Translation error (mm) | Attitude error (mrad) | 2 mm /0.5 mrad criterion |
+| --- | --- | --- | --- |
+| o-left | .158848 | .039766 | Pass |
+| o-right | .110762 | .045704 | Pass |
+| o-forward | .045381 | .021858 | Pass |
+| o-back | .061334 | .025927 | Pass |
+| o-upper | .095817 | .047195 | Pass |
+| o-lower | .040762 | .022677 | Pass |
+
+All six original observations produce the exact four-marker set and a genuine cooperative-owned decision receipt. No candidate/refinement fallback, pose/marker/case omission, threshold fitting or post-evaluation source change occurs. These are **six dependent simulator cases**, not a calibrated confidence interval or accuracy guarantee. The archive replay has **bit-identical RGB, depth, candidate poses and scored errors** in all six cases; it supplies no new independent trials.
+
+The seven controls pass their specified expectations:
+
+- Replayed token, other camera and pre-reset capture: invalid before decoding; no candidate/binding reused.
+- New lifecycle capture: new genuine binding/candidate; this does not reset any navigation map or rank history.
+- Removed marker23: unavailable `required_landmarks_missing` despite a possible3-marker fit, with a genuine consumed-capture binding.
+- Background-only image: unavailable `insufficient_distinct_landmarks`, with a genuine consumed-capture binding.
+- Authorised-but-biased survey coordinates: a **5.999977535 m** camera translation error remains a plausible candidate. This control passes by exposing the limitation and preserving null bounds/permission, **not by detecting/correcting the wrong survey**. Context/configuration identity is not metrology/global-world attestation.
+
+### Validation, timing and archive evidence
+
+**401 regressions pass in23.26 s**, two completed long campaigns deselected. Selection includes33 new adapter/fixture cases, existing landmark extraction/PnP, owned capture/freshness/reference audits, conditional-RGB adapter, source/map refusal, numerical rank/history, pipeline/provider and map-consumer regressions. The earlier30/31/33-case development runs pass and are retained; they are repeated software checks, not added calibration trials.
+
+Both campaign reporting tests pass: original **20.80 s** (15.028452 s acquisition/control/scoring/archive loop), replay **541.94 s** (539.701494 s loop). Original finishes `2026-12-01T05:08:45.724749+00:00`, replay `2026-12-01T05:19:58.510107+00:00` (December1,00:08:45/00:19:58 Eastern). The replay's `o-lower` total case takes **529.407394 s**, while its separately measured reference transaction takes **19.914 ms**. The extra wait is not localised within source setup/capture/archive/scoring/cleanup; no cause or repeatability claim is invented. The nominal180 s test timeout did not prevent this observed total, and a passing test is not a hard response-time guarantee. No further timing rerun is justified under the approved simulation-age contract.
+
+The six original `evaluate()` calls cost18.068--36.774 ms; replay12.990--19.914 ms. These exclude capture, model/renderer setup, archiving, separate scoring and cleanup; they are **not end-to-end sensor latency**. Every decision remains in the exact owned simulation epoch with represented simulation age0. The approved10 ms simulation-age policy and separate wall reporting are unchanged. No GPU stale-pixel guarantee or independent clock/metrology enclosure follows from the receipt.
+
+Independent archive verification checks all22 original and30 complete-replay archive hashes, manually reconstructs all13 recorded configuration/pixel digest records (12 unique captures; replayed-token control references the original exposure), verifies20 source asset byte identities and confirms all six replayed images/depth/poses/errors match exactly. Four generated panel PNGs are saved separately; sixteen Go2 assets remain pinned to repository bytes. Twelve protected production/capture/landmark/map/guard/rank/model files match baseline `bf3318e`. The new candidate output and every archived result remain rejected by E23/current metric consumers as positive actual-source evidence.
+
+Provenance passes **75 components/556 files/55 primary sources**; all **16 checker tests pass in.263 s** at final source content. No new dependency, core acquisition/solver change, margin/obstacle change, seed certification or rank reset. OpenCV16-worker scope is restored in both campaigns. All new images are unit renders, zero physics/settling/live exploration steps; no exploration video is required or missing. Existing regression fixtures retain their own unit simulations.
+
+Local-only `outputs/exploration-planning/independent-evidence-14/owned-rgb-reference-01/` preserves original/replay reports/logs/XML/NPZ captures and separate scoring truth, `campaign-01-status.json` recording incomplete initial control pixels, complete control archives, `reference-assets-01/`, `verification-01.json`, and fault/regression/provenance logs. The first report is unchanged. This correction completes archiving, not a new source validation population.
+
+## Handoff and explicit remaining blockers
+
+#14 now supplies a **working capture-bound RGB reference candidate interface**, finite Go2-case accuracy results and scoped ownership refusal evidence to #12. It does not yet supply a reviewed empirical accuracy allowance/provider. The1920x1440/panel/default-joint/owned-source domain differs from E24's320x240/no-panel/standing-joint/mutable-bridge domain. Their manifests cannot silently compose into one pose-plus-point bound.
+
+Next integration must pin the actual permitted survey/world/configuration/calibration domain, distinguish authorised nominal references from wrong/common-mode references, and unify the intended owned RGB/depth acquisition domain before a positive empirical provider policy is implemented. Unknown GPU/cached-pixel faults, source/mount/association/model errors and production writer exposure stay explicit. Do not repeat the same pose renders or extend conditional enclosure mathematics without resolving one of those named premises.
+
+#12 owns that positive provider/policy and estimate/reference error treatment. #13 retains map placements/history/correlations, mount/body and future-motion evidence; no scalar history zero is inferred. #19 still needs explicit occupied/free/unknown semantics and cannot infer empty prefixes/physical collision clearance from this pose. #21 gains truthful prototype capability descriptions, not completed naming/alias migrations. Original #14/#12/#13/#19/#21/#9 checklists remain open and unchanged.

@@ -611,11 +611,12 @@ Bind an in-memory single-use observation capability to an owned simulation lifec
 
 **Assumptions:** Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs.
 
-**Remaining evidence:** The stronger owned path is opt-in, not an attested live-navigation sensor. Serialized declarations cannot replace capability ownership or independent calibration.
+**Remaining evidence:** Opt-in owned transactions are composed with an RGB reference candidate in E25, but not migrated to the exposed live-navigation bridge. Serialized declarations cannot replace capability ownership, independent calibration/global reference validity or GPU freshness.
 
 - Reading: [mujoco](sources.md#mujoco) (upstream): Simulator writer/capture boundary.
 - Existing evidence: [tests/bridge/test_capture_session.py](../../tests/bridge/test_capture_session.py)
 - Existing evidence: [tests/slam/test_reference_evidence.py](../../tests/slam/test_reference_evidence.py)
+- Existing evidence: [docs/notes/exploration-owned-rgb-reference.md](../../docs/notes/exploration-owned-rgb-reference.md)
 - Conceptual inputs: [simulation](#simulation)
 - Files: [`src/bridge/capture_session.py`](../../src/bridge/capture_session.py), [`src/slam/reference_evidence.py`](../../src/slam/reference_evidence.py)
 
@@ -1785,7 +1786,7 @@ Separate sensing-surface proximity, first-visible returns, explicit empty sensin
 
 **Assumptions:** Positive conformance cases explicitly assume per-role evidence, conservative local empty regions and valid identity/domain. No current actual source verifier or empirical admission policy exists. Geometry/camera state appears only in static test inspection, never as provider evidence.
 
-**Remaining evidence:** Finite static Go2 transfer is now measured with original checker failures and post-hoc diagnosis preserved, but actual independent pose/mount/association/capture attestation and #12 positive publication remain unavailable. #19 full map updates/conflicts and #13 placement/history/dynamics/body/future-motion remain open; #21 broader labels/aliases remain separate.
+**Remaining evidence:** E24 measures static Go2 surface transfer; E25 supplies scoped owned RGB candidates, not operational accuracy/calibration/global-world/GPU attestation or #12 positive publication. Their1920x1440 reference and320x240 depth domains are not automatically composable. #19 full map updates and #13 history/body/future motion remain open; #21 broader migration remains separate.
 
 - Code: [`assess_map_request`](../../src/slam/source_map_contract.py#L219)
 - Code: [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L182)
@@ -1829,7 +1830,7 @@ Score all admitted points from normal simulated-Go2 bridge capture against compi
 
 ## Owned capture RGB landmark pose candidates
 
-Compute a surveyed RGB pose candidate inside the genuine cooperative owned source decision transaction, with immutable nominal context, exact landmark-set checks and explicit capability/algorithm refusals.
+Compute surveyed RGB pose candidates inside genuine cooperative owned decisions with immutable nominal context, exact landmark-set and capability refusals. Six frozen Go2-camera cases meet empirical accuracy screens; a6 m survey-bias counterexample remains undetected, with null operational bounds.
 
 **Classification:** project; **wiring:** prototype.
 

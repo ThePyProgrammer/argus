@@ -1488,7 +1488,7 @@
       "summary": "Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction; separately audit hashes, IDs, declared configuration and receipt consistency.",
       "differences": "Locking/capability and metadata mechanisms are project engineering, not accuracy estimators. A matching hash proves byte identity, not truthful acquisition or small metric error.",
       "assumptions": "Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs.",
-      "gaps": "The stronger owned path is opt-in, not an attested live-navigation sensor. Serialized declarations cannot replace capability ownership or independent calibration.",
+      "gaps": "Opt-in owned transactions are composed with an RGB reference candidate in E25, but not migrated to the exposed live-navigation bridge. Serialized declarations cannot replace capability ownership, independent calibration/global reference validity or GPU freshness.",
       "references": [
         {
           "source": "mujoco",
@@ -1498,7 +1498,8 @@
       ],
       "evidence": [
         "tests/bridge/test_capture_session.py",
-        "tests/slam/test_reference_evidence.py"
+        "tests/slam/test_reference_evidence.py",
+        "docs/notes/exploration-owned-rgb-reference.md"
       ],
       "depends_on": [
         "simulation"
@@ -3630,7 +3631,7 @@
       "summary": "Separate sensing-surface proximity, first-visible returns, explicit empty sensing volumes and collision-free support. Check identity/domain/age and refuse all actual-source operational updates in v1; synthetic positive cases are labelled conditional-only.",
       "differences": "Project information contract, not an inverse sensor model, accuracy estimator, map writer or motion guard. Whole query regions must fit within one declared empty region; line/proximity/floor/trajectory evidence cannot create free volume. Metadata and synthetic premises do not attest the actual source.",
       "assumptions": "Positive conformance cases explicitly assume per-role evidence, conservative local empty regions and valid identity/domain. No current actual source verifier or empirical admission policy exists. Geometry/camera state appears only in static test inspection, never as provider evidence.",
-      "gaps": "Finite static Go2 transfer is now measured with original checker failures and post-hoc diagnosis preserved, but actual independent pose/mount/association/capture attestation and #12 positive publication remain unavailable. #19 full map updates/conflicts and #13 placement/history/dynamics/body/future-motion remain open; #21 broader labels/aliases remain separate.",
+      "gaps": "E24 measures static Go2 surface transfer; E25 supplies scoped owned RGB candidates, not operational accuracy/calibration/global-world/GPU attestation or #12 positive publication. Their1920x1440 reference and320x240 depth domains are not automatically composable. #19 full map updates and #13 history/body/future motion remain open; #21 broader migration remains separate.",
       "references": [
         {
           "source": "projection",
@@ -3732,7 +3733,7 @@
           "symbol": "OwnedRGBReference.evaluate"
         }
       ],
-      "summary": "Compute a surveyed RGB pose candidate inside the genuine cooperative owned source decision transaction, with immutable nominal context, exact landmark-set checks and explicit capability/algorithm refusals.",
+      "summary": "Compute surveyed RGB pose candidates inside genuine cooperative owned decisions with immutable nominal context, exact landmark-set and capability refusals. Six frozen Go2-camera cases meet empirical accuracy screens; a6 m survey-bias counterexample remains undetected, with null operational bounds.",
       "differences": "Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds.",
       "assumptions": "Caller-authorised authored simulation survey/intrinsics and matching configuration identity; supported static Go2 camera and reference-panel domain. Source private/native/plugin/driver faults remain excluded as in owned capture. Changed1920x1440 reference configuration does not inherit320x240 depth validation.",
       "gaps": "Needs actual source/domain/association/mount/pose evidence and explicit empirical provider policy before positive #12 publication; no complete global association, metrology or GPU freshness guarantee. Production bridge/writer integration and #13/#19 physical mapping/motion remain open.",

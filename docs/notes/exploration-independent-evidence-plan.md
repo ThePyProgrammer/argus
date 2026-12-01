@@ -16,6 +16,13 @@ post-hoc exact-probed archive reanalysis diagnoses its small-triangle tolerance.
 These are finite surface-consistency results, not first-visibility/free-space or
 collision evidence. Production pose/provider/capture-lifecycle integration is still open.
 
+Owned RGB reference: [E25 capture-bound simulated-Go2 candidate](exploration-owned-rgb-reference.md)
+now combines actual owned capture consumption with RGB landmark pose estimation.
+Six new1920x1440 cases meet2 mm/.5 mrad; replay/reset/camera/dropout controls
+retain explicit refusals. Binding is verified only within the cooperative owned
+prototype, with common survey bias still undetected. Production writer/provider
+integration and compatible RGB/depth/calibration/map domains remain open.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.

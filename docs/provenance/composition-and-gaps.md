@@ -138,6 +138,16 @@ sharing model/compiler assumptions. The archived applicability record grants
 no runtime capture, independent pose, selected-face, empty-space, physical
 collision or navigation authority; source-to-map/provider integration remains open.
 
+The [owned RGB reference prototype](../notes/exploration-owned-rgb-reference.md)
+joins genuine owned capture transactions with existing RGB landmark estimation.
+Six fixed Go2-camera cases meet empirical pose screens, and camera/reset/replay/
+dropout controls retain scoped refusals. This is independent of ICP seed inputs,
+not independent physical metrology: a6 m common survey bias still gives a
+plausible wrong candidate. Binding excludes malicious GPU/native/private writers
+and does not attest a global world or small errors. The1920x1440 panel/owned-source
+domain does not automatically inherit E24's320x240 depth evidence; positive
+provider publication, production writer integration and #13/#19 composition remain open.
+
 The pose-box work belongs to the interval set-inversion family described by
 [Jaulin and Walter](sources.md#sivia). The mean-value, polynomial, support-function
 and direction-cover constructions combine standard mathematics with Argus-specific
