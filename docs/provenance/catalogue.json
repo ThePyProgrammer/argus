@@ -572,7 +572,7 @@
       "kind": "Official software documentation",
       "peer_reviewed": false,
       "url": "https://mujoco.readthedocs.io/en/3.6.0/XMLreference.html#body-geom",
-      "read": "Geom groups select visualization independently of runtime automatic contact masks; explicit contact pairs have separate rules. A rendered surface is not automatically the collision surface used by motion validation.",
+      "read": "Geom groups select visualization independently of runtime automatic contact masks; explicit contact pairs have separate rules. A rendered surface is not automatically the collision surface used by motion validation. Mesh compiler centering/principal-axis offsets are composed into mesh geom transforms; compiled mesh vertices must not receive those offsets twice.",
       "verified_on": "2026-11-30",
       "verification": "Versioned primary reference inspected with a static configured-model inventory. No new collision/live experiment or surface-transfer bound established."
     },
@@ -597,6 +597,17 @@
       "read": "closest_point_naive compares query points with every triangle. Used as an independent implementation check of the new triangle oracle, not by the source scorer or navigation.",
       "verified_on": "2026-11-30",
       "verification": "Primary API and installed 5.2.0 source inspected; full archived fixture points crosschecked with implementation/source digest. This is not mathematical peer review or a sensor guarantee."
+    },
+    "open3d-raycasting": {
+      "title": "Open3D 0.19 CPU RaycastingScene closest-point queries",
+      "authors": "Open3D maintainers",
+      "year": "0.19.0",
+      "kind": "Official software API and tagged implementation",
+      "peer_reviewed": false,
+      "url": "https://www.open3d.org/docs/release/python_api/open3d.t.geometry.RaycastingScene.html",
+      "read": "Float32 vertices/query coordinates and UInt32 candidate primitive IDs. CPU implementation uses Embree point queries. E24 re-evaluates distances on original-double triangles; accelerated output is not exact geometry or a first-visibility certificate.",
+      "verified_on": "2026-11-30",
+      "verification": "Installed 0.19 docstring and tagged v0.19.0 RaycastingScene.cpp inspected; source SHA256 c6e08de81776f093c1beabf09db07edbc46f0083e55d8cd3c22d347de3350aed archived. API web fetch timed out; official search excerpt and tagged source available. No binary/source equivalence or numerical guarantee claimed."
     }
   },
   "components": [
@@ -3642,6 +3653,62 @@
         "visibility-enclosure"
       ],
       "lineage": "Locally authored source-to-map interface and refusal policy. No paper reproduction or scientific/operational guarantee; does not transfer upstream library properties to assembled navigation."
+    },
+    {
+      "id": "go2-surface-transfer",
+      "title": "Offline simulated Go2 camera surface transfer",
+      "basis": "project",
+      "runtime": "offline",
+      "files": [
+        "src/slam/mesh_surface_diagnostic.py",
+        "tests/slam/test_go2_camera_transfer.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/mesh_surface_diagnostic.py",
+          "symbol": "compiled_sensing_reference"
+        },
+        {
+          "file": "src/slam/mesh_surface_diagnostic.py",
+          "symbol": "TriangleSurfaceIndex.witnesses"
+        }
+      ],
+      "summary": "Score all admitted points from normal simulated-Go2 bridge capture against compiled visual mesh/box references under a pre-frozen dense-profile transfer campaign.",
+      "differences": "CPU Float32 BVH selects candidates; original-double closed-triangle distance supplies a surface witness. Independent corresponding-triangle and full-union subset checks use Trimesh. Neither nearest-union proximity nor segmentation diagnostics prove the selected rendered face, first visibility or empty volume.",
+      "assumptions": "Compiled reference geometry and truth camera transforms are offline scoring inputs only, sharing simulator compiler/model/calibration. Default render groups and supported opaque box/mesh representation apply. Static unit captures omit settling/dynamic motion; no population confidence claim.",
+      "gaps": "Finite reserved transfer is not independent pose/mount/capture attestation, complete source-domain calibration, collision geometry transfer or map/motion admission. Mutable production bridge has no owned lifecycle verification; all operational bounds remain unavailable.",
+      "references": [
+        {
+          "source": "mujoco-geometry",
+          "relation": "upstream",
+          "note": "Compiled mesh affine conventions, visual groups and contact representation separation."
+        },
+        {
+          "source": "open3d-raycasting",
+          "relation": "upstream",
+          "note": "Float32 CPU candidate-triangle acceleration only."
+        },
+        {
+          "source": "trimesh-proximity",
+          "relation": "background",
+          "note": "Separate corresponding-triangle/full-union reference checks in the offline harness."
+        },
+        {
+          "source": "projection",
+          "relation": "background",
+          "note": "Existing nominal K unprojection checked against separate equations."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_go2_camera_transfer.py",
+        "docs/notes/exploration-go2-camera-transfer.md"
+      ],
+      "depends_on": [
+        "simulation",
+        "empirical-source-validation",
+        "source-map-contract"
+      ],
+      "lineage": "Project-authored frozen empirical transfer protocol and geometric witness computation; existing library query implementations are upstream tools, not certificates for assembled sensing/navigation."
     }
   ]
 }

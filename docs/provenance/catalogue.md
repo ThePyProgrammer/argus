@@ -81,6 +81,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Dependency locks and build/runtime configuration](#dependency-configuration) | engineering | infrastructure |
 | [Empirical simulator source fixture validation](#empirical-source-validation) | project | offline |
 | [Source-side occupied/free evidence preflight](#source-map-contract) | project | offline |
+| [Offline simulated Go2 camera surface transfer](#go2-surface-transfer) | project | offline |
 
 <a id="simulation"></a>
 
@@ -1793,3 +1794,30 @@ Separate sensing-surface proximity, first-visible returns, explicit empty sensin
 - Existing evidence: [docs/notes/exploration-source-to-map-contract.md](../../docs/notes/exploration-source-to-map-contract.md)
 - Conceptual inputs: [metric-evidence](#metric-evidence), [empirical-source-validation](#empirical-source-validation), [visibility-enclosure](#visibility-enclosure)
 - Files: [`src/slam/source_map_contract.py`](../../src/slam/source_map_contract.py), [`tests/slam/test_source_map_contract.py`](../../tests/slam/test_source_map_contract.py)
+
+<a id="go2-surface-transfer"></a>
+
+## Offline simulated Go2 camera surface transfer
+
+Score all admitted points from normal simulated-Go2 bridge capture against compiled visual mesh/box references under a pre-frozen dense-profile transfer campaign.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Project-authored frozen empirical transfer protocol and geometric witness computation; existing library query implementations are upstream tools, not certificates for assembled sensing/navigation.
+
+**Implementation differences:** CPU Float32 BVH selects candidates; original-double closed-triangle distance supplies a surface witness. Independent corresponding-triangle and full-union subset checks use Trimesh. Neither nearest-union proximity nor segmentation diagnostics prove the selected rendered face, first visibility or empty volume.
+
+**Assumptions:** Compiled reference geometry and truth camera transforms are offline scoring inputs only, sharing simulator compiler/model/calibration. Default render groups and supported opaque box/mesh representation apply. Static unit captures omit settling/dynamic motion; no population confidence claim.
+
+**Remaining evidence:** Finite reserved transfer is not independent pose/mount/capture attestation, complete source-domain calibration, collision geometry transfer or map/motion admission. Mutable production bridge has no owned lifecycle verification; all operational bounds remain unavailable.
+
+- Code: [`compiled_sensing_reference`](../../src/slam/mesh_surface_diagnostic.py#L72)
+- Code: [`TriangleSurfaceIndex.witnesses`](../../src/slam/mesh_surface_diagnostic.py#L133)
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (upstream): Compiled mesh affine conventions, visual groups and contact representation separation.
+- Reading: [open3d-raycasting](sources.md#open3d-raycasting) (upstream): Float32 CPU candidate-triangle acceleration only.
+- Reading: [trimesh-proximity](sources.md#trimesh-proximity) (background): Separate corresponding-triangle/full-union reference checks in the offline harness.
+- Reading: [projection](sources.md#projection) (background): Existing nominal K unprojection checked against separate equations.
+- Existing evidence: [tests/slam/test_go2_camera_transfer.py](../../tests/slam/test_go2_camera_transfer.py)
+- Existing evidence: [docs/notes/exploration-go2-camera-transfer.md](../../docs/notes/exploration-go2-camera-transfer.md)
+- Conceptual inputs: [simulation](#simulation), [empirical-source-validation](#empirical-source-validation), [source-map-contract](#source-map-contract)
+- Files: [`src/slam/mesh_surface_diagnostic.py`](../../src/slam/mesh_surface_diagnostic.py), [`tests/slam/test_go2_camera_transfer.py`](../../tests/slam/test_go2_camera_transfer.py)

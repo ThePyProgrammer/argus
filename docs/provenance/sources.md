@@ -622,7 +622,7 @@ MuJoCo maintainers (3.6.0 documentation). Official software documentation. **Pee
 
 [Primary source](https://mujoco.readthedocs.io/en/3.6.0/XMLreference.html#body-geom).
 
-**Read for:** Geom groups select visualization independently of runtime automatic contact masks; explicit contact pairs have separate rules. A rendered surface is not automatically the collision surface used by motion validation.
+**Read for:** Geom groups select visualization independently of runtime automatic contact masks; explicit contact pairs have separate rules. A rendered surface is not automatically the collision surface used by motion validation. Mesh compiler centering/principal-axis offsets are composed into mesh geom transforms; compiled mesh vertices must not receive those offsets twice.
 
 **Verification:** Versioned primary reference inspected with a static configured-model inventory. No new collision/live experiment or surface-transfer bound established. Checked 2026-11-30.
 
@@ -649,3 +649,15 @@ Trimesh maintainers (5.2.0 implementation / maintained documentation). Official 
 **Read for:** closest_point_naive compares query points with every triangle. Used as an independent implementation check of the new triangle oracle, not by the source scorer or navigation.
 
 **Verification:** Primary API and installed 5.2.0 source inspected; full archived fixture points crosschecked with implementation/source digest. This is not mathematical peer review or a sensor guarantee. Checked 2026-11-30.
+
+<a id="open3d-raycasting"></a>
+
+## open3d-raycasting: Open3D 0.19 CPU RaycastingScene closest-point queries
+
+Open3D maintainers (0.19.0). Official software API and tagged implementation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://www.open3d.org/docs/release/python_api/open3d.t.geometry.RaycastingScene.html).
+
+**Read for:** Float32 vertices/query coordinates and UInt32 candidate primitive IDs. CPU implementation uses Embree point queries. E24 re-evaluates distances on original-double triangles; accelerated output is not exact geometry or a first-visibility certificate.
+
+**Verification:** Installed 0.19 docstring and tagged v0.19.0 RaycastingScene.cpp inspected; source SHA256 c6e08de81776f093c1beabf09db07edbc46f0083e55d8cd3c22d347de3350aed archived. API web fetch timed out; official search excerpt and tagged source available. No binary/source equivalence or numerical guarantee claimed. Checked 2026-11-30.

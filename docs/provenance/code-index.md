@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-550 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+552 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7025,3 +7025,31 @@ Owner: [source-map-contract](catalogue.md#source-map-contract).
 - [`test_surface_store_capabilities_match_actual_origin_independence_and_accumulation`](../../tests/slam/test_source_map_contract.py#L247)
 - [`test_malformed_contract_records_are_rejected`](../../tests/slam/test_source_map_contract.py#L279)
 - [`test_actual_static_benchmark_domain_and_visual_collision_split`](../../tests/slam/test_source_map_contract.py#L285)
+
+## Offline simulated Go2 camera surface transfer
+
+### [src/slam/mesh_surface_diagnostic.py](../../src/slam/mesh_surface_diagnostic.py)
+
+Owner: [go2-surface-transfer](catalogue.md#go2-surface-transfer).
+
+- [`_points`](../../src/slam/mesh_surface_diagnostic.py#L12)
+- [`corresponding_triangle_distances`](../../src/slam/mesh_surface_diagnostic.py#L19)
+- [`box_triangles`](../../src/slam/mesh_surface_diagnostic.py#L60)
+- [`compiled_sensing_reference`](../../src/slam/mesh_surface_diagnostic.py#L72)
+- [`TriangleSurfaceIndex`](../../src/slam/mesh_surface_diagnostic.py#L111)
+- [`TriangleSurfaceIndex.__init__`](../../src/slam/mesh_surface_diagnostic.py#L113)
+- [`TriangleSurfaceIndex.witnesses`](../../src/slam/mesh_surface_diagnostic.py#L133)
+
+### [tests/slam/test_go2_camera_transfer.py](../../tests/slam/test_go2_camera_transfer.py)
+
+Owner: [go2-surface-transfer](catalogue.md#go2-surface-transfer).
+
+- [`TransferCase`](../../tests/slam/test_go2_camera_transfer.py#L40)
+- [`_hash`](../../tests/slam/test_go2_camera_transfer.py#L66)
+- [`_boundary`](../../tests/slam/test_go2_camera_transfer.py#L70)
+- [`test_triangle_projection_oracle_and_transform_including_degenerate_edges`](../../tests/slam/test_go2_camera_transfer.py#L81)
+- [`test_box_reference_index_matches_independent_analytic_distance_and_world_transform`](../../tests/slam/test_go2_camera_transfer.py#L98)
+- [`test_malformed_reference_is_refused`](../../tests/slam/test_go2_camera_transfer.py#L118)
+- [`test_empty_and_nonfinite_observations_and_bad_corresponding_triangles_are_refused`](../../tests/slam/test_go2_camera_transfer.py#L123)
+- [`test_compiled_mesh_transform_is_applied_once_against_authored_vertices`](../../tests/slam/test_go2_camera_transfer.py#L133)
+- [`test_frozen_simulated_go2_camera_transfer`](../../tests/slam/test_go2_camera_transfer.py#L155)
