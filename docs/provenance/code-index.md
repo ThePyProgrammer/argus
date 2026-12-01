@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-552 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+553 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7052,4 +7052,14 @@ Owner: [go2-surface-transfer](catalogue.md#go2-surface-transfer).
 - [`test_malformed_reference_is_refused`](../../tests/slam/test_go2_camera_transfer.py#L118)
 - [`test_empty_and_nonfinite_observations_and_bad_corresponding_triangles_are_refused`](../../tests/slam/test_go2_camera_transfer.py#L123)
 - [`test_compiled_mesh_transform_is_applied_once_against_authored_vertices`](../../tests/slam/test_go2_camera_transfer.py#L133)
-- [`test_frozen_simulated_go2_camera_transfer`](../../tests/slam/test_go2_camera_transfer.py#L155)
+- [`test_checker_diagnosis_exact_rational_and_scale_without_source_changes`](../../tests/slam/test_go2_camera_transfer.py#L156)
+- [`test_frozen_simulated_go2_camera_transfer`](../../tests/slam/test_go2_camera_transfer.py#L174)
+
+### [scripts/check_go2_transfer_archive.py](../../scripts/check_go2_transfer_archive.py)
+
+Owner: [go2-surface-transfer](catalogue.md#go2-surface-transfer).
+
+- [`exact_squared_triangle_distance`](../../scripts/check_go2_transfer_archive.py#L19)
+- [`zero_tolerance_distances`](../../scripts/check_go2_transfer_archive.py#L47)
+- [`verify_archive`](../../scripts/check_go2_transfer_archive.py#L65)
+- [`main`](../../scripts/check_go2_transfer_archive.py#L125)

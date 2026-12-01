@@ -711,6 +711,11 @@
       "sha256": "1233fdd6694c6e0ca0f0c8970738a16edb14a71e2d288c508380fa342b607992",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "scripts/check_go2_transfer_archive.py": {
+      "component": "go2-surface-transfer",
+      "sha256": "82e7e8d823842fbc662264b758ba3faa153a2fa68c681ab517d6210804d90378",
+      "reviewed_revision": "f3cf83930a08ef9cd9e5581e4d371bfe0bfe83de"
+    },
     "scripts/check_provenance.py": {
       "component": "setup-tools",
       "sha256": "4040ebc869ed2e7fa7e6d2bd230d3b430ac2b1807702966e0479e08a289f6fc4",
@@ -1524,7 +1529,7 @@
     "src/slam/mesh_surface_diagnostic.py": {
       "component": "go2-surface-transfer",
       "sha256": "1ac3417c63ae200a31f03f65be4cfaa4dd3dfde58ddac227c125c064a2243f1d",
-      "reviewed_revision": "9e985b06fe98a98aac7a76f60659d8e890ac09b0"
+      "reviewed_revision": "f3cf83930a08ef9cd9e5581e4d371bfe0bfe83de"
     },
     "src/slam/octomap_builder.py": {
       "component": "voxels",
@@ -2498,8 +2503,8 @@
     },
     "tests/slam/test_go2_camera_transfer.py": {
       "component": "go2-surface-transfer",
-      "sha256": "fa0ed4977cc552eff6ca0e3a4cd119d35ff48fb5bdfae4144f2b3abdf5b43d5f",
-      "reviewed_revision": "9e985b06fe98a98aac7a76f60659d8e890ac09b0"
+      "sha256": "979d21bb7fb18d9dc8713e87bc566d58574fd1312b72b3cc0417728769f7b117",
+      "reviewed_revision": "f3cf83930a08ef9cd9e5581e4d371bfe0bfe83de"
     },
     "tests/slam/test_icp_backend.py": {
       "component": "verification",

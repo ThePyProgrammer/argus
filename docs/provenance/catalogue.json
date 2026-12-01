@@ -3661,7 +3661,8 @@
       "runtime": "offline",
       "files": [
         "src/slam/mesh_surface_diagnostic.py",
-        "tests/slam/test_go2_camera_transfer.py"
+        "tests/slam/test_go2_camera_transfer.py",
+        "scripts/check_go2_transfer_archive.py"
       ],
       "entrypoints": [
         {
@@ -3671,10 +3672,14 @@
         {
           "file": "src/slam/mesh_surface_diagnostic.py",
           "symbol": "TriangleSurfaceIndex.witnesses"
+        },
+        {
+          "file": "scripts/check_go2_transfer_archive.py",
+          "symbol": "verify_archive"
         }
       ],
       "summary": "Score all admitted points from normal simulated-Go2 bridge capture against compiled visual mesh/box references under a pre-frozen dense-profile transfer campaign.",
-      "differences": "CPU Float32 BVH selects candidates; original-double closed-triangle distance supplies a surface witness. Independent corresponding-triangle and full-union subset checks use Trimesh. Neither nearest-union proximity nor segmentation diagnostics prove the selected rendered face, first visibility or empty volume.",
+      "differences": "CPU Float32 BVH selects candidates; original-double closed-triangle distance supplies a surface witness. Independent corresponding-triangle and full-union subset checks use Trimesh. Neither nearest-union proximity nor segmentation diagnostics prove the selected rendered face, first visibility or empty volume. Original default-tolerance Trimesh comparison is preserved even when it disagrees on tiny mesh triangles. Separately frozen post-hoc archive diagnosis disables dimensionful fuzz only inside the independent process and checks exact rational squared distances on fixed probes; source candidate and thresholds remain unchanged.",
       "assumptions": "Compiled reference geometry and truth camera transforms are offline scoring inputs only, sharing simulator compiler/model/calibration. Default render groups and supported opaque box/mesh representation apply. Static unit captures omit settling/dynamic motion; no population confidence claim.",
       "gaps": "Finite reserved transfer is not independent pose/mount/capture attestation, complete source-domain calibration, collision geometry transfer or map/motion admission. Mutable production bridge has no owned lifecycle verification; all operational bounds remain unavailable.",
       "references": [
@@ -3701,7 +3706,8 @@
       ],
       "evidence": [
         "tests/slam/test_go2_camera_transfer.py",
-        "docs/notes/exploration-go2-camera-transfer.md"
+        "docs/notes/exploration-go2-camera-transfer.md",
+        "scripts/check_go2_transfer_archive.py"
       ],
       "depends_on": [
         "simulation",

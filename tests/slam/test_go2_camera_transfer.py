@@ -152,6 +152,25 @@ def test_compiled_mesh_transform_is_applied_once_against_authored_vertices():
         compiled_sensing_reference(unsupported, mujoco.MjData(unsupported))
 
 
+@pytest.mark.parametrize('scale', (1e-6, 1e-3, 1., 1000.))
+def test_checker_diagnosis_exact_rational_and_scale_without_source_changes(scale):
+    from scripts.check_go2_transfer_archive import exact_squared_triangle_distance, zero_tolerance_distances
+    triangle = np.array([[0.,0.,0.],[3.,0.,0.],[0.,.06,0.]])*scale
+    # Known interior, edge and vertex projections on a slender triangle.
+    points = np.array([[.8,.02,.005], [1.,-.03,0.], [-.03,-.04,0.]])*scale
+    expected = np.array([.005,.03,.05])*scale
+    triangles = np.tile(triangle,(len(points),1,1))
+    old = trimesh.constants.tol.zero
+    independent = zero_tolerance_distances(points,triangles)
+    assert trimesh.constants.tol.zero == old
+    actual = corresponding_triangle_distances(points,triangles)
+    exact = np.array([math.sqrt(float(exact_squared_triangle_distance(p,t))) for p,t in zip(points,triangles)])
+    np.testing.assert_allclose(actual,expected,rtol=1e-12,atol=1e-16)
+    np.testing.assert_allclose(independent,exact,rtol=1e-12,atol=1e-16)
+    np.testing.assert_allclose(actual,exact,rtol=1e-12,atol=1e-16)
+    assert exact_squared_triangle_distance((.5,1.,0.),((0.,0.,0.),(1.,0.,0.),(2.,0.,0.))) == 1
+
+
 def test_frozen_simulated_go2_camera_transfer():
     destination = os.environ.get('ARGUS_GO2_TRANSFER_ARTIFACTS')
     folder = None if destination is None else Path(destination)
