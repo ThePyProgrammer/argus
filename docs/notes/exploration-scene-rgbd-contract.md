@@ -45,7 +45,7 @@ Use fresh output directories and partial reports. Save **every** capture/control
 - [x] Implement restricted scene/survey/camera validation and same-transaction RGB/full-depth candidate output.
 - [x] Pass meaningful recipe/transaction/invalid-data/E25 compatibility regressions and required provenance checks.
 - [x] Evaluate all four newly frozen shared-domain cases; retain every failed/unavailable outcome and independently verify complete archives.
-- [ ] Publish verified partial evidence on #14/#12/#19/#21 with #13 ownership. Keep original issue checklists/states open until full acceptance is supported.
+- [x] Publish verified partial evidence on #14/#12/#19/#21 with #13 ownership. Keep original issue checklists/states open until full acceptance is supported.
 - [ ] Implement complete operational empirical provider/map/motion integration; this scoped source work cannot complete that deliverable.
 
 ## Post-acquisition metadata correction
@@ -108,3 +108,7 @@ Local-only `outputs/exploration-planning/independent-evidence-14/scene-rgbd-refe
 #12 now receives an implementable **scene-consistent, same-capture empirical RGB-D candidate** with measured pose and sensing-surface performance in a single declared prototype domain. The proposed-survey mismatch is detected and the old320/1920 composition assumption is avoided by direct1920-domain evaluation. This validator is not a complete empirical calibration applicability/authority policy: it checks its restricted nominal recipe and source identity, not every permitted future scene/state/association or physical/global reference claim.
 
 The next implementation belongs to #12's distinct empirical provider/policy: consume current genuine records, retain profile/source/reference/evaluation identity and fault/domain limits, combine the existing estimate with independent-reference discrepancy under an explicitly empirical allowance contract, and refuse unsupported cases. Do not rename surface-witness performance as selected-return error, certify the seed, invent history0 or quietly grant the current certified-only map gate. Positive consumer integration still needs compatible #13 placement/history/body/future-motion and #19 occupied/free/unknown semantics. #19 cannot infer an empty ray/volume from this surface/pose evidence. #21 broader names/aliases remain open; no original issue completion criterion is silently narrowed.
+
+### Verified GitHub handoff
+
+Published/read back exact saved notes on [#14 source contribution](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7316534534), [#12 provider handoff](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7316535351), [#19 map semantics](https://github.com/ThePyProgrammer/argus/issues/19#issuecomment-7316536111), [#21 capability limits](https://github.com/ThePyProgrammer/argus/issues/21#issuecomment-7316536877), [#13 history/motion ownership](https://github.com/ThePyProgrammer/argus/issues/13#issuecomment-7316537521). Original #9/#12/#13/#14/#19/#21 bodies/checklists and open states remain unchanged. Native #14 blocking #12, #12 blocking #13 and #19/#21 parent#15 are verified. Local `publication-result.json` preserves exact saved notes/readback. No issue closed, operational criterion narrowed or commit pushed.
