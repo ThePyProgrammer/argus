@@ -36,4 +36,52 @@ The separate #19 consumer accepts only a typed positive packet and an exact expe
 
 ## Results
 
-Pending implementation and verification. No new behavior or successful tests claimed by this frozen plan.
+Implemented at local, unpushed `6151d73cb0a970c1edde038bb7430fa489f7afe5`, after criteria commit `4c1388d`. The code uses a distinct `experimental_pose_surface_evidence_v1` packet with kind `experimental_empirical_allowance`; no existing bound/certificate is relabelled. `src/slam/empirical_rgbd_provider.py::ExperimentalRGBDProvider.evaluate` consumes the source capability once and performs reference, cloud, identity/domain and policy checks under the owned source lock. `TrackedCameraPose` freezes the caller estimate; `EmpiricalRGBDEvidence` retains immutable camera points and both transforms. Its constructor prevents a copied packet from detaching its capture identity or zeroing the fixed policy allowances. The cooperative trust boundary is unchanged; this is not hostile-process authentication.
+
+`src/slam/empirical_map_contract.py::assess_empirical_map_request` provides the separately versioned positive experimental surface handoff. It retains the full observation and provider identity in the result, and rejects unsupported operations and representations. `src/slam/source_map_contract.py` keeps E23's old unavailable/synthetic behavior. `SceneRGBDReference._compute_capture` factors the former inner function for both owned consumers; its computation body and scene-audit AST are unchanged. Thirteen protected production acquisition/pose/rank/map/clearance files are byte-identical after line-ending normalization to the starting revision. There is no production registration, pose correction, simulator-state access, obstacle change, clock weakening or margin reduction.
+
+### Explain it to me like I'm 10: before and after
+
+The camera already had a checked experimental way to estimate where it was and collect surface samples. It had no explicit rule for passing those results onward. The new rule attaches an experimental error allowance and a precise picture identity. A surface sample still cannot tell us whether the space in front of it is empty or whether a physical robot could pass there.
+
+| Order | Before E27 | After E27 |
+| --- | --- | --- |
+| 1. Acquire | E26 owns one exact RGB-D capture and checks the reference recipe | Same source and nominal recipe |
+| 2. Compare current pose | Candidate only; no declared experimental provider allowance | **Compare the caller estimate with the RGB reference; add fixed empirical translation/attitude allowances** |
+| 3. Hand off samples | No positive actual-source provider/preflight path | **Typed, capture-scoped experimental sensing-surface centres and support radii** |
+| 4. Ask about hidden/free/collision space | Unsupported | Still unsupported; no empty rays, solid balls or collision permission |
+| 5. Navigate/history | Certified-only production gate refuses; #13 owns history/motion | Same refusal and ownership; no useful-motion success claimed |
+
+### Validation and completion evidence
+
+The final broad selection passes **546 tests, one completed long transfer campaign deselected, in74.65 s**. It covers the new provider/handoff, existing scene and owned-reference paths, E23 occlusion/volume boundaries, numerical rank/provider behavior, camera calibration/mount, capture transactions, and historical-map/navigation refusal regressions. A final **60 boundary tests pass in17.59 s** after tightening typed-record identity/minimum-allowance invariants. These are software conformance results. The fake estimator/cloud premises in `test_empirical_rgbd_provider.py` are explicitly synthetic and establish no actual-source accuracy.
+
+The unpatched `test_empirical_rgbd_handoff.py` uses the actual simulated Go2 camera, real marker decoding and unchanged full-cloud reconstruction on the already qualified E26 `s-a` scene. It supplies a deliberately poor caller estimate and a synthetic seeded-rank test premise; no scoring truth/model enters the provider. All **2,342,961 points** pass the typed experimental surface handoff; replay has no old points/allowances, and free/collision/motion operations refuse. Every materialized point and support radius agrees with an independent array computation at1e-12 tolerance. This is positive interface execution on a reused case, not a new reserved calibration case or production SLAM integration.
+
+The bad caller estimate produces translation allowance **.38940103808220067 m**, attitude allowance **2.085093021596575 rad**, and surface-support radii **1.482206413810362--17.589863436184867 m**. Positive experimental evidence is not synonymous with a useful clearance budget. The provider does not shrink these values, correct the seed or request a changed margin. #13 must decide whether a complete composed allowance fits any future movement budget.
+
+The first standalone unit-render test passes in10.94 s; its measured loop costs5.363923 s. The second actual handoff, included in the broad suite after adding result identity fields, finishes **2026-12-01T20:51:32.264768+00:00** (December1,3:51:32 Eastern), measured loop3.580548 s: capture1.772043 s (including lazy renderer setup), provider.421965 s and support materialization.201085 s. Simulation time remains0, no stepping/settling occurs. The later constructor checks are covered by the final boundary tests; the saved successful capture inputs already satisfy them. No wall deadline or new calibration confidence is inferred. These dependent repeats do not improve E26's finite empirical accuracy evidence.
+
+Boundary tests cover common bias without averaging, attitude with off-axis Euclidean range, pi saturation, exact axial/10 ms boundaries and the next float outside, failed reference/clouds, changed qualification/software/world, same-looking but unqualified XML, all capture identity fields, source controls/step/reset, replay, missing/stale/rejected rank, and permanent rank/localization loss. Existing E23 independent occlusion boxes remain in the passing broad selection. Unsupported first-visible/free/floor/trajectory/collision requests remain refused even when a background surface is supported. A non-colliding visual panel does not authorize physical collision occupancy or clearance.
+
+All **16 provenance tests pass in.332 s**; the checker passes **77 components/563 files/55 primary sources**. New provider/consumer/test files have explicit ownership and reviewed receipts; existing scene/source-map records describe their actual current capabilities. This is traceability, not independent scientific review. The four configuration/audit pairs match the original E26 report digest, and the original calibration artifacts/failures are preserved.
+
+Two unsuccessful verification invocations are retained separately. `regressions-01.log` is an interrupted selection: an incorrect exclusion name included the already completed long Go2 campaign; only the verified task pytest process was stopped, and its partial progress is not counted as success. `regressions-02.log` exits1 because Windows sandbox access denies pytest temp-fixture/cleanup operations. The final successful run uses a fresh elevated `regression-tmp-03`; no artifacts were deleted or failed invocation rewritten. Neither is a live exploration attempt.
+
+Local-only evidence is under `outputs/exploration-planning/independent-evidence-14/empirical-provider-01/`: both actual-handoff JSON/XML/RGB/depth archives, all three regression logs/temp directories, final boundary/provenance logs, `verification-01.json`, and issue publication/readback records. No physics/live exploration is run, so the live-video requirement does not apply and no video is missing.
+
+### Completion mapping and remaining work
+
+| Frozen E27 criterion | Evidence / status |
+| --- | --- |
+| Actual owned source to positive experimental consumer | Unpatched Go2 handoff, full cloud and exact identity retained |
+| Separate allowances, seed/history and unavailable behavior | Explicit schema plus common-bias/rank/replay/reference/record invariants; existing certified gate rejects |
+| Domain/age/occlusion/collision boundaries | Final60 boundary checks plus existing E23 cases in546-test selection |
+| Reviewed assumptions/provenance, preserve failures | Explicit component ownership,16 passing checker tests, immutable old artifacts and retained failed runs |
+| Publish partial contributions without issue closure | Saved GitHub notes/readback recorded below |
+
+This closes the missing explicit **prototype empirical allowance producer and consuming surface preflight**. It does not complete the original #12 production provider or #14's full operational bundle. The exact static policy intentionally cannot support moving exploration; broader moving/source applicability and production writer integration need separately frozen evidence. #13 still owns accumulated map placement/correlation, imported and retained history, body/mount/collision/stopping/future motion. #19 still owns actual occupied/free/unknown insertion, conflict/revisit/history and consumer semantics; a surface neighbourhood is not a filled voxel. #21 still owns its full seven-method naming/alias checklist. #9 useful nonzero navigation criteria remain unmet. All six issues stay open with their original bodies/checklists intact.
+
+### Verified GitHub handoff
+
+Exact saved field notes read back on [#9](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-7325496452), [#12](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7325497286), [#14](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7325498214), [#19](https://github.com/ThePyProgrammer/argus/issues/19#issuecomment-7325499009), [#21](https://github.com/ThePyProgrammer/argus/issues/21#issuecomment-7325499709), [#13](https://github.com/ThePyProgrammer/argus/issues/13#issuecomment-7325500511). Original #9/#12/#13/#14/#19/#21 bodies/checklists and open states are verified unchanged. Native #14 blocking #12, #12 blocking #13, and #14/#19/#21 parent relationships are preserved. `publication-result.json` retains saved bodies/readbacks. No issue closed or commit pushed.
