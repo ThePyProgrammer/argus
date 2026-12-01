@@ -23,6 +23,13 @@ retain explicit refusals. Binding is verified only within the cooperative owned
 prototype, with common survey bias still undetected. Production writer/provider
 integration and compatible RGB/depth/calibration/map domains remain open.
 
+Shared domain: [E26 scene-consistent owned RGB-D](exploration-scene-rgbd-contract.md)
+now derives the nominal survey from checked scene geometry/texture and computes
+pose plus full depth cloud within one1920x1440 owned decision. Four newly frozen
+cases meet pose/surface screens across9.42 million points; the proposed6 m
+survey shift is refused. This is restricted nominal consistency and empirical
+joint-domain evidence, with positive provider/policy and map/motion integration still open.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.

@@ -1841,7 +1841,7 @@ Compute surveyed RGB pose candidates inside genuine cooperative owned decisions 
 
 **Assumptions:** Caller-authorised authored simulation survey/intrinsics and matching configuration identity; supported static Go2 camera and reference-panel domain. Source private/native/plugin/driver faults remain excluded as in owned capture. Changed1920x1440 reference configuration does not inherit320x240 depth validation.
 
-**Remaining evidence:** Needs actual source/domain/association/mount/pose evidence and explicit empirical provider policy before positive #12 publication; no complete global association, metrology or GPU freshness guarantee. Production bridge/writer integration and #13/#19 physical mapping/motion remain open.
+**Remaining evidence:** E26 adds a restricted scene-derived survey and shared1920x1440 RGB-D candidate path; this legacy nominal adapter still accepts caller survey assumptions and has no operational accuracy/calibration/global-association/GPU proof. Explicit #12 provider policy and production/#13/#19 integration remain open.
 
 - Code: [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L137)
 - Reading: [aruco](sources.md#aruco) (upstream): Existing OpenCV marker decoding, followed by existing edge refinement.
@@ -1857,7 +1857,7 @@ Compute surveyed RGB pose candidates inside genuine cooperative owned decisions 
 
 ## Restricted scene-consistent owned RGBD candidates
 
-Numerically inspect a restricted static marker/camera recipe, derive its nominal survey from authored XML geometry and actual texture pixels, and compute RGB pose plus full1920x1440 depth cloud in one genuine owned decision.
+Inspect a restricted static marker/camera recipe, derive its nominal survey from authored XML geometry and texture pixels, and compute pose/full1920x1440 cloud in one genuine owned decision. Four frozen joint cases meet empirical pose/surface screens; proposed6 m survey mismatch is refused.
 
 **Classification:** project; **wiring:** prototype.
 
@@ -1867,7 +1867,7 @@ Numerically inspect a restricted static marker/camera recipe, derive its nominal
 
 **Assumptions:** Controlled E25 static panel/camera/texture recipe and cooperative owned writers; authored/compiled/driver errors and common coherent frame changes remain distinct. Existing correction of the offline Trimesh numerical checker is fixed before new outcomes.
 
-**Remaining evidence:** Requires empirical joint-domain evaluation, explicit #12 provider policy/validity and production integration, plus #13 history/body/future motion and #19 map evidence. Surface proximity never grants first visibility, empty volume or collision clearance; output operational bounds remain null.
+**Remaining evidence:** Finite joint-domain results and nominal recipe consistency are not a complete #12 empirical calibration applicability/authority or provider policy. External/global frame, full association, GPU freshness and production integration remain open, as do #13 history/body/future motion and #19 physical map/free-space semantics. Refused outputs expose no shared-output success; all operational bounds remain null.
 
 - Code: [`audit_scene_recipe`](../../src/slam/scene_rgbd_reference.py#L77)
 - Code: [`SceneRGBDReference.evaluate`](../../src/slam/scene_rgbd_reference.py#L208)

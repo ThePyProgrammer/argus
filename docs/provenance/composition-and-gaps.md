@@ -148,6 +148,16 @@ and does not attest a global world or small errors. The1920x1440 panel/owned-sou
 domain does not automatically inherit E24's320x240 depth evidence; positive
 provider publication, production writer integration and #13/#19 composition remain open.
 
+The [scene-consistent RGB-D prototype](../notes/exploration-scene-rgbd-contract.md)
+checks static marker geometry, actual texture codes and camera configuration,
+derives its nominal survey and computes pose/full cloud in one owned1920x1440
+decision. This rejects the demonstrated proposed-survey shift and directly
+measures both outputs in a shared domain: four frozen cases meet the empirical
+screens. It does not authenticate an external world, prove globally exhaustive
+association or inherit320x240 evidence. A distinct #12 empirical provider/policy
+and #13/#19 physical map/motion semantics remain required; operational bounds
+and first-visible/empty/collision claims stay unavailable.
+
 The pose-box work belongs to the interval set-inversion family described by
 [Jaulin and Walter](sources.md#sivia). The mean-value, polynomial, support-function
 and direction-cover constructions combine standard mathematics with Argus-specific
