@@ -51,17 +51,80 @@ Implement a reusable offline mesh/box reference scorer, with known face/edge/ver
 
 Run affected source/domain/visibility/provider/rank/map-consumer and bridge regressions plus required provenance checks. Verify protected production source/geometry/guard/margin/seed/rank files remain unchanged. Live exploration would answer no new motion question while source/pose/map evidence is still missing; do not repeat an all-stop matrix. Any later live attempt must use the required validation/video workflow.
 
-- [ ] Implement/reference-test the scorer and frozen acquisition protocol.
-- [ ] Acquire/report all16 reserved views with every failure preserved; distinguish candidate acceptance from software/report completion.
+- [x] Implement/reference-test the scorer and frozen acquisition protocol.
+- [x] Acquire/report all16 reserved views with every failure preserved; distinguish candidate acceptance from software/report completion.
 - [ ] Independently crosscheck archives, bind the limited empirical applicability record and update #14/#12/#19/#21 with verified evidence.
 - [ ] Deliver independent pose/mount/association/capture validity and operational provider/map/motion evidence. This campaign alone cannot complete that item or close parent issues.
 
 ## E24-A investigation freeze: reference-checker discrepancy and runner timeout
 
-Implementation/oracle tests committed at `33b286b` after nine geometry-oracle tests and required provenance checks. The first campaign then hit the repository's default 120 s pytest timeout during an archive write, preserving four acquired-view records (some scoring/archive work incomplete). `campaign-01/` and its status/hash inventory are retained, including any truncated archive. `campaign-02/` repeats the identical frozen cases/source/profile with only pytest's runner timeout increased to1800 s. Repeated captures from the interrupted attempt are not newly held-out evidence; no numerical acceptance target or candidate is changed.
+Implementation/oracle tests committed at `33b286b` after nine geometry-oracle tests and required provenance checks. The first campaign then hit the repository's default **30 s** pytest timeout (`pytest.ini:3`) during an archive write, preserving four acquired-view records (some scoring/archive work incomplete). The initial local annotation incorrectly said120 s; it is corrected here before GitHub publication, without changing raw logs/artifacts. `campaign-01/` and its status/hash inventory are retained, including any truncated archive. `campaign-02/` repeats the identical frozen cases/source/profile with only pytest's runner timeout increased to1800 s. Repeated captures from the interrupted attempt are not newly held-out evidence; no numerical acceptance target or candidate is changed.
 
 The first completed views satisfy the 2.1002 mm surface-witness screen but fail the separately frozen 1e-9 m oracle agreement screen. One archived triangle has squared cross-product norm about3.85e-14, while Trimesh's default zero tolerance is1e-13 in its region tests; observed discrepancy is about.989 mm. This is a **hypothesis of a reference-checker scale problem**, not yet established as its cause. Preserve every original failure and finish the unchanged campaign before calling it accepted.
 
 Before running revised archived-data verification, freeze this bounded diagnostic: implement an exact rational squared-distance oracle for the **given binary64 point/triangle coordinates**, using the minimum over closed edges and feasible plane projection. Test known face/edge/vertex/degenerate cases and scaled/slender triangles independently. Inspect Trimesh with its zero tolerance explicitly zero **only inside the independent verifier**, restoring the prior value; source acquisition and candidate scorer remain unchanged. On all archived corresponding-triangle queries retain the original **1e-9 m** agreement criterion. Check the largest default-oracle disagreement for each view with exact rational calculations, as well as deterministic first/middle/last queries. Record default/zero-tolerance/source/rational values and source hashes. Never change a source error, profile, point mask, case pose, witness candidate or threshold to make this check pass.
 
 This closes the missing dependable-reference premise of the transfer experiment, not an unrelated refinement. Exact arithmetic refers to supplied floating coordinates; it is not a renderer/pose/calibration certificate. Any corrected-oracle result is a **post-hoc archived-data reanalysis** and must be labelled as such; the original frozen protocol's oracle failures remain failures. A replay or reanalysis does not create new reserved trials, and it cannot alone grant operational source-to-map permission.
+
+## E24 results: real simulated-Go2 capture exercised; original checker failure retained
+
+Criteria `9e985b0`, source/acquisition `33b286b`, checker-diagnosis freeze `f3cf839`, diagnosis implementation `3927e64`, all local/unpushed. **All16 observations meet the unchanged source-distance/participation screens, but the original full protocol fails14 views on its default-Trimesh agreement criterion.** Two near-face views pass the original full protocol. The corrected checker agrees on the archived data; this is a post-hoc verification result, not a retroactive untouched-reserved16/16 protocol pass.
+
+### Explain it to me like I'm 10: before and after
+
+We now tested the camera mounted on the simulated Go2 robots, using the same capture code as exploration. Every admitted dot stayed within the frozen surface-distance test. The checking tool had a separate problem with very small triangles: its tolerance could mistake a face point for an edge or vertex. A second calculation with that tolerance disabled, plus exact-arithmetic spot checks, agrees with the original surface calculation. We retain both the original checking failures and the later diagnosis.
+
+| Ordered event | Before E24 | After, actual execution |
+| --- | --- | --- |
+| 1. Acquire | E22 origin camera/primitive fixtures | **Normal MultiRobotBridge.start/_capture_frame with two Go2 cameras, compiled robot meshes and two benchmark scenes** |
+| 2. Exercise camera placement | Fixed origin camera in E22 | **Translated cameras and varied yaw, including .05/.15 m near faces and robot/background boundaries** |
+| 3. Score surfaces | No transfer outcomes | **All16 source-distance/participation screens met; worst0.744820 mm** |
+| 4. Independently verify | Default Trimesh selected-triangle reference | **14 original agreement failures retained; corrected post-hoc all-point/rational verification agrees** |
+| 5. Bind records | Fixture archives | **Model/state/camera/bytes/driver applicability records and16 binary-model state roundtrips** |
+| 6. Use for mapping/motion | Actual provider unavailable | Same; **no capture lifecycle, independent pose, free-space or collision authority inferred** |
+
+### Code changes (TL;DR)
+
+`mesh_surface_diagnostic.py` builds a default-group sensing reference from compiled boxes/visual meshes, without including hidden contact geometry or reapplying mesh compiler offsets. `TriangleSurfaceIndex.witnesses()` uses Open3D CPU Float32 candidate IDs and evaluates original-double closed-triangle witness distances. Its independent triangle projection/edge calculation handles degenerate faces too. The Open3D0.19 tagged source and MuJoCo3.6 compiled-mesh conventions are explicitly recorded in provenance; no library/driver accuracy guarantee is inherited.
+
+`test_go2_camera_transfer.py` calls the unchanged production bridge with no settling/physics steps, reconstructs with the actual nominal-K cloud path, archives all pixels/state/reference geometry and reports every original failure. The dense profile is confined to the unit model factory. Existing bridge standing-controller initialisation remains as before; the diagnostic reference does not feed new inputs to any controller, estimator, provider, map or planner. The campaign function's AST is unchanged from acquisition commit33b286b; later edits add only separate diagnosis tests.
+
+`scripts/check_go2_transfer_archive.py` verifies archive hashes and separately evaluates the saved queries with Trimesh's dimensionful fuzz disabled **within the offline process**, restoring it afterwards. Fixed probes also use exact rational squared distance over the supplied binary64 coordinates. It acquires no images, tunes no source parameters and changes no original results. Its four scale/slender-triangle regressions test the demonstrated checker gap at scales1e-6,1e-3,1 and1000; this refinement directly supplies the missing dependable-reference premise.
+
+### Measured results
+
+| Quantity | Result / interpretation |
+| --- | --- |
+| Configurations / camera observations | 8 /16; same nominal intrinsics, compiler/model family, renderer/driver; dependent deterministic cases |
+| Admitted pixels scored | **1,109,277**, exactly the unchanged validity mask; minimum56,932 per view;119,523 invalid/zero pixels across images, not observed free space |
+| Maximum witness distance | **0.744819641 mm**, clutter-east A, below2.1002 mm; zero source-distance exceedances in these observations |
+| Mesh-labelled / boundary maxima | **0.023504380 /0.744819641 mm**; segmentation is participation diagnostic, not proven depth-face association |
+| Minimum designated participation | **2,064 mesh-labelled /2,508 boundary-labelled points**, both above64; two frontal-only A views were exempt before outcomes |
+| Observed admitted axial range | .050000078976--9.999255180359 m; no .2 m admission gate added |
+| Near-wall / near-column axial maxima | 7.8976154e-8 /1.8775463e-7 m, both below1 mm; all76,800 points in each near-face image |
+| Original full protocol | **2 passed /14 failed**, all14 failures `triangle_oracle_disagreement`; no discarded view or threshold/profile change |
+| Largest default checker disagreement | **1.985653870 mm**, not relabelled as a source error |
+| Corrected post-hoc checker | All1,109,277 corresponding-triangle distances agree within **8.578e-16 m**, under the unchanged1e-9 m screen |
+| Exact rational probes | **63** fixed/deduplicated probes; maximum witness/exact disagreement4.225e-20 m, corrected-checker/exact5.930e-16 m |
+
+The scale diagnosis is confirmed on those exact probes: e.g. a small mesh triangle has squared cross product3.85e-14 below the default checker tolerance1e-13, producing about.989 mm disagreement; exact distance agrees with the original witness and corrected checker. Default full-union subset searches used the same Trimesh tolerance and remain diagnostic/unvalidated where affected. They do not define the reported witness-distance maximum or certify nearest/selected-face identity. No closed-form float/renderer certificate or physical metrology follows from exact calculations on given reference coordinates.
+
+Only the selected dense profile was evaluated here. These box/mesh cases do not establish that dense outperforms default on the Go2 scenes, or that the E22 analytic-sphere tessellation failure caused an exploration failure.
+
+All56 complete-campaign archive digests verify. Each case has838,134 compiled-reference vertices and796,996 triangles, including66 visual meshes/11 boxes. All16 Go2 asset byte digests match;16 saved binary-model/qpos/qvel camera transform roundtrips agree within1e-12 m/entry, verifying archive consistency, not independent pose accuracy. Actual framebuffer storage is640x480 for320x240 output, with4 source samples/0 resolve samples and32-bit float depth on Intel Graphics driver32.0.101.8991. This allocation is recorded rather than assumed identical to E22 fixture buffers. Metadata is not a numeric/freshness guarantee.
+
+### Validation, artifacts and capability limits
+
+**380 surrounding regressions pass in47.59 s**, with the completed E22/E24 campaigns deselected. Selection includes13 final geometry/diagnosis cases, E23 contract, empirical/visibility/provider/rank/pipeline, actual camera calibration/mount/depth/GL/owned-capture/bridge tests, voxel/map/history/floor/frontier/planner and motion-clearance tests. The initial nine geometry tests passed in13.00 s; the final13 pass separately in4.03 s and are included in380. These repeats are not additional scientific trials.
+
+The complete campaign's **software reporting test passes in113.45 s**; its acquisition/scoring loop costs109.457427 s and finishes at `2026-12-01T04:33:24.438994+00:00` (November30,11:33:24 p.m. Eastern). This software pass does not override the14 original research-criterion failures. The interrupted30 s attempt is retained. Corrected archived-data verification costs2.407321 s. These are local wall costs, not real-time deadlines or capture-age attestation. All captures/physics clocks stay0; pose and lifecycle validity are not inferred from that equality.
+
+Provenance check passes **74 components/553 files/55 primary sources**; all **16 checker tests pass in.267 s** at the final source content. Thirteen protected production/guard/mapping/provider/rank/model files are unchanged againstec5d5f6. No dependency install, numerical control/map change, production dense adoption or live exploration occurs. Unit renders do not require an exploration video; no video is missing. Wider pitch/roll/dynamic/settled-camera cases, probabilistic populations and hardware transfer remain outside this campaign.
+
+Local-only artifacts under `outputs/exploration-planning/independent-evidence-14/go2-transfer-01/`: interrupted `campaign-01/` plus status/log, complete `campaign-02/` with56 model/state/reference/RGB/depth/segmentation/score archives and original JSON report, `archive-reanalysis-01.json`, `applicability-01.json`, `binding-verification-01.json`, `summary-01.json`, tagged Open3D source and oracle/regression/provenance logs. `applicability-01.json` binds finite empirical records to archived model/state/camera/driver/bytes, labels the original protocol failure and post-hoc reanalysis separately and retains null accuracy/capture-lifecycle/operational fields. The existing E23 actual-source adapter rejects it as source attestation.
+
+## Concrete remaining deliverables
+
+This closes **performing and documenting the static simulated-Go2 capture transfer**, including a demonstrated independent-checker issue; it does not close a global source calibration, original blind protocol success or operational #14 criterion. #12 still needs separately justified pose/mount/association/source-policy and actual capture lifecycle validity. The production bridge exposes mutable state; existing opt-in OwnedCaptureSession has not been integrated. #19 can use these results only as finite surface-consistency evidence, never a free ray prefix or physical collision claim. #13 retains placement/history/body/stopping/future motion; #21 broader capability migration remains open.
+
+Next operational-source gap: choose and implement a bounded-scope per-capture independent **simulated** reference/pose and capture binding, using the existing RGB/reference work and owned-session mechanism where applicable. Before new pose evaluation freeze2 mm/.5 mrad empirical criteria and reserved cases, include reference dropouts/wrong identity/reset/staleness and retain the uncertified seed/permanent rank-loss. Do not repeat unchanged source renders or add another isolated enclosure refinement unless it resolves a named missing premise. All original issues remain open.

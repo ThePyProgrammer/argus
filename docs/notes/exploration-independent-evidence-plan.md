@@ -7,7 +7,14 @@ Mapping handoff: [E23 source-to-map contract](exploration-source-to-map-contract
 separates sensing proximity, first visibility, empty 3D regions and physical
 collision clearance for #12/#13/#19, with distinct synthetic conformance and
 actual-source refusal. The #21 capability contribution preserves existing APIs.
-Actual-camera transfer and positive source/provider integration remain open.
+At E23, camera transfer and positive source/provider integration remained open.
+
+Simulated Go2 transfer: [E24 normal-bridge camera results](exploration-go2-camera-transfer.md)
+now score16 views in two benchmark scenes, with all source-distance screens met
+(worst0.745 mm). The original independent-checker criterion fails14 views;
+post-hoc exact-probed archive reanalysis diagnoses its small-triangle tolerance.
+These are finite surface-consistency results, not first-visibility/free-space or
+collision evidence. Production pose/provider/capture-lifecycle integration is still open.
 
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 

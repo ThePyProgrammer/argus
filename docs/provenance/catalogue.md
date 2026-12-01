@@ -1784,7 +1784,7 @@ Separate sensing-surface proximity, first-visible returns, explicit empty sensin
 
 **Assumptions:** Positive conformance cases explicitly assume per-role evidence, conservative local empty regions and valid identity/domain. No current actual source verifier or empirical admission policy exists. Geometry/camera state appears only in static test inspection, never as provider evidence.
 
-**Remaining evidence:** Actual independent pose/source/mount/association/capture evidence, real-camera transfer and #12 positive publication are unavailable. #19 full map updates/conflict semantics and #13 placement/history/dynamics/body/future-motion remain open; #21 broader labels/aliases remain separate.
+**Remaining evidence:** Finite static Go2 transfer is now measured with original checker failures and post-hoc diagnosis preserved, but actual independent pose/mount/association/capture attestation and #12 positive publication remain unavailable. #19 full map updates/conflicts and #13 placement/history/dynamics/body/future-motion remain open; #21 broader labels/aliases remain separate.
 
 - Code: [`assess_map_request`](../../src/slam/source_map_contract.py#L219)
 - Code: [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L182)
@@ -1799,7 +1799,7 @@ Separate sensing-surface proximity, first-visible returns, explicit empty sensin
 
 ## Offline simulated Go2 camera surface transfer
 
-Score all admitted points from normal simulated-Go2 bridge capture against compiled visual mesh/box references under a pre-frozen dense-profile transfer campaign.
+Score all admitted points from normal simulated-Go2 bridge capture against compiled visual mesh/box references under a pre-frozen dense-profile transfer campaign. Source screens meet limits in16 views;14 original default-oracle failures remain, with separately labelled corrected post-hoc archive agreement.
 
 **Classification:** project; **wiring:** offline.
 

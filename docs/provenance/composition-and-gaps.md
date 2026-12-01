@@ -127,6 +127,17 @@ motion. The legacy voxel accumulator exposes truthful capabilities (surface
 samples, without ray clearing, probabilities or clearance), contributing to #21
 without completing its broader naming/compatibility work.
 
+The [simulated-Go2 transfer](../notes/exploration-go2-camera-transfer.md) now
+exercises normal bridge capture and unprojection in16 static camera views.
+All source-distance/participation screens are met; the original default-Trimesh
+agreement check fails14 views. A separately frozen post-hoc archive diagnosis
+agrees using a corrected tolerance and exact rational probes. This preserves
+the original protocol failures rather than claiming an untouched blind pass.
+Compiled visual geometry and truth transforms are offline reference inputs,
+sharing model/compiler assumptions. The archived applicability record grants
+no runtime capture, independent pose, selected-face, empty-space, physical
+collision or navigation authority; source-to-map/provider integration remains open.
+
 The pose-box work belongs to the interval set-inversion family described by
 [Jaulin and Walter](sources.md#sivia). The mean-value, polynomial, support-function
 and direction-cover constructions combine standard mathematics with Argus-specific

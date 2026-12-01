@@ -646,7 +646,7 @@ Trimesh maintainers (5.2.0 implementation / maintained documentation). Official 
 
 [Primary source](https://trimesh.org/trimesh.proximity.html).
 
-**Read for:** closest_point_naive compares query points with every triangle. Used as an independent implementation check of the new triangle oracle, not by the source scorer or navigation.
+**Read for:** closest_point_naive compares query points with every triangle. Used as an independent implementation check of the new triangle oracle, not by the source scorer or navigation. E24 default dimensionful tolerance disagrees on small triangles; a separate archived-data verifier restores a process-local zero-tolerance setting and exact-rational probes to diagnose that discrepancy, preserving original failures.
 
 **Verification:** Primary API and installed 5.2.0 source inspected; full archived fixture points crosschecked with implementation/source digest. This is not mathematical peer review or a sensor guarantee. Checked 2026-11-30.
 

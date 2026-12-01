@@ -594,7 +594,7 @@
       "kind": "Official software API documentation",
       "peer_reviewed": false,
       "url": "https://trimesh.org/trimesh.proximity.html",
-      "read": "closest_point_naive compares query points with every triangle. Used as an independent implementation check of the new triangle oracle, not by the source scorer or navigation.",
+      "read": "closest_point_naive compares query points with every triangle. Used as an independent implementation check of the new triangle oracle, not by the source scorer or navigation. E24 default dimensionful tolerance disagrees on small triangles; a separate archived-data verifier restores a process-local zero-tolerance setting and exact-rational probes to diagnose that discrepancy, preserving original failures.",
       "verified_on": "2026-11-30",
       "verification": "Primary API and installed 5.2.0 source inspected; full archived fixture points crosschecked with implementation/source digest. This is not mathematical peer review or a sensor guarantee."
     },
@@ -3630,7 +3630,7 @@
       "summary": "Separate sensing-surface proximity, first-visible returns, explicit empty sensing volumes and collision-free support. Check identity/domain/age and refuse all actual-source operational updates in v1; synthetic positive cases are labelled conditional-only.",
       "differences": "Project information contract, not an inverse sensor model, accuracy estimator, map writer or motion guard. Whole query regions must fit within one declared empty region; line/proximity/floor/trajectory evidence cannot create free volume. Metadata and synthetic premises do not attest the actual source.",
       "assumptions": "Positive conformance cases explicitly assume per-role evidence, conservative local empty regions and valid identity/domain. No current actual source verifier or empirical admission policy exists. Geometry/camera state appears only in static test inspection, never as provider evidence.",
-      "gaps": "Actual independent pose/source/mount/association/capture evidence, real-camera transfer and #12 positive publication are unavailable. #19 full map updates/conflict semantics and #13 placement/history/dynamics/body/future-motion remain open; #21 broader labels/aliases remain separate.",
+      "gaps": "Finite static Go2 transfer is now measured with original checker failures and post-hoc diagnosis preserved, but actual independent pose/mount/association/capture attestation and #12 positive publication remain unavailable. #19 full map updates/conflicts and #13 placement/history/dynamics/body/future-motion remain open; #21 broader labels/aliases remain separate.",
       "references": [
         {
           "source": "projection",
@@ -3678,7 +3678,7 @@
           "symbol": "verify_archive"
         }
       ],
-      "summary": "Score all admitted points from normal simulated-Go2 bridge capture against compiled visual mesh/box references under a pre-frozen dense-profile transfer campaign.",
+      "summary": "Score all admitted points from normal simulated-Go2 bridge capture against compiled visual mesh/box references under a pre-frozen dense-profile transfer campaign. Source screens meet limits in16 views;14 original default-oracle failures remain, with separately labelled corrected post-hoc archive agreement.",
       "differences": "CPU Float32 BVH selects candidates; original-double closed-triangle distance supplies a surface witness. Independent corresponding-triangle and full-union subset checks use Trimesh. Neither nearest-union proximity nor segmentation diagnostics prove the selected rendered face, first visibility or empty volume. Original default-tolerance Trimesh comparison is preserved even when it disagrees on tiny mesh triangles. Separately frozen post-hoc archive diagnosis disables dimensionful fuzz only inside the independent process and checks exact rational squared distances on fixed probes; source candidate and thresholds remain unchanged.",
       "assumptions": "Compiled reference geometry and truth camera transforms are offline scoring inputs only, sharing simulator compiler/model/calibration. Default render groups and supported opaque box/mesh representation apply. Static unit captures omit settling/dynamic motion; no population confidence claim.",
       "gaps": "Finite reserved transfer is not independent pose/mount/capture attestation, complete source-domain calibration, collision geometry transfer or map/motion admission. Mutable production bridge has no owned lifecycle verification; all operational bounds remain unavailable.",
