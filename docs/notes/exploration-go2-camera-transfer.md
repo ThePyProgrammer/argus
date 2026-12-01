@@ -53,7 +53,7 @@ Run affected source/domain/visibility/provider/rank/map-consumer and bridge regr
 
 - [x] Implement/reference-test the scorer and frozen acquisition protocol.
 - [x] Acquire/report all16 reserved views with every failure preserved; distinguish candidate acceptance from software/report completion.
-- [ ] Independently crosscheck archives, bind the limited empirical applicability record and update #14/#12/#19/#21 with verified evidence.
+- [x] Independently crosscheck archives, bind the limited empirical applicability record and update #14/#12/#19/#21 with verified evidence.
 - [ ] Deliver independent pose/mount/association/capture validity and operational provider/map/motion evidence. This campaign alone cannot complete that item or close parent issues.
 
 ## E24-A investigation freeze: reference-checker discrepancy and runner timeout
@@ -128,3 +128,7 @@ Local-only artifacts under `outputs/exploration-planning/independent-evidence-14
 This closes **performing and documenting the static simulated-Go2 capture transfer**, including a demonstrated independent-checker issue; it does not close a global source calibration, original blind protocol success or operational #14 criterion. #12 still needs separately justified pose/mount/association/source-policy and actual capture lifecycle validity. The production bridge exposes mutable state; existing opt-in OwnedCaptureSession has not been integrated. #19 can use these results only as finite surface-consistency evidence, never a free ray prefix or physical collision claim. #13 retains placement/history/body/stopping/future motion; #21 broader capability migration remains open.
 
 Next operational-source gap: choose and implement a bounded-scope per-capture independent **simulated** reference/pose and capture binding, using the existing RGB/reference work and owned-session mechanism where applicable. Before new pose evaluation freeze2 mm/.5 mrad empirical criteria and reserved cases, include reference dropouts/wrong identity/reset/staleness and retain the uncertified seed/permanent rank-loss. Do not repeat unchanged source renders or add another isolated enclosure refinement unless it resolves a named missing premise. All original issues remain open.
+
+### Verified publication and issue state
+
+Published/read back exact saved notes on [#14 transfer evidence](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-7301014396), [#19 source-to-map contribution](https://github.com/ThePyProgrammer/argus/issues/19#issuecomment-7301014745), [#12 provider dependency](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-7301015117), [#21 capability limits](https://github.com/ThePyProgrammer/argus/issues/21#issuecomment-7301015433) and [#13 retained ownership](https://github.com/ThePyProgrammer/argus/issues/13#issuecomment-7301015769). Original bodies/checklists/open states of #9/#12/#13/#14/#19/#21 are unchanged; native #14->#12->#13 blocking relationships and #19/#21 parent#15 are verified. `publication-result.json` preserves exact saved notes/readback. No issue closed, no operational checklist narrowed and no commits pushed.
