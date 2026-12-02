@@ -87,6 +87,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Static owned RGBD experimental allowance provider](#experimental-rgbd-provider) | project | prototype |
 | [Owned stepped-camera actual SLAM and reference intake](#owned-slam-reference) | project | prototype |
 | [Retained empirical capture-time surface observations](#empirical-surface-history) | project | prototype |
+| [Categorical retained surface-support cover and constrained offline consumers](#retained-surface-grid) | project | prototype |
 
 <a id="simulation"></a>
 
@@ -1950,22 +1951,22 @@ Process actual SLAMPipeline and existing independent RGB-D candidates inside one
 
 ## Retained empirical capture-time surface observations
 
-Own append-only immutable world sample/support batches plus an insertion ledger. Prepare/write under a genuine current owned-source receipt; commit history only after source postchecks. Retain original capture/policy/frame/pose/support identities and maximum radius without averaging or cancellation. Explicit optional lossless byte-plane/zlib65536-row blocks retain exact logical float64 bytes with raw fallback, ordered manifest/digests and bounded immutable reads; default raw storage remains available.
+Own append-only immutable world sample/support batches plus an insertion ledger. Prepare/write under a genuine current owned-source receipt; commit history only after source postchecks. Retain original capture/policy/frame/pose/support identities and maximum radius without averaging or cancellation. Explicit optional lossless byte-plane/zlib65536-row blocks retain exact logical float64 bytes with raw fallback, ordered manifest/digests and bounded immutable reads; default raw storage remains available. E32 adds a lock-held complete verified observation read transaction, checking data/ledger identity and integrity before/after projection and refusing reentrant insertion.
 
 **Classification:** project; **wiring:** prototype.
 
 **Historical lineage:** Project-authored append-only observation representation and two-phase data/source/ledger transaction. Existing source/math premises are reused; no new published method or navigation safety guarantee claimed. E31 adds locally authored byte-preserving block storage using the maintained Python zlib API; empirical savings require separate measured evidence.
 
-**Implementation differences:** Historical sensing-surface observations at their capture times, not current occupancy, scene persistence, filled voxels, free rays, physical collision or certified history. No voxelization, floor classification, downsampling, in-place reset or persisted history import. A partial data/source-postcheck/commit failure latches unavailable without claiming rollback or deleting prior observations. Byte-plane transposition is a project-authored reversible permutation, not geometric voxel merging. Full materialization remains explicit and uncached; compressed stores retain no full decoded duplicate. Written representation is checked before ledger commit; detected retained corruption latches unavailable.
+**Implementation differences:** Historical sensing-surface observations at their capture times, not current occupancy, scene persistence, filled voxels, free rays, physical collision or certified history. No voxelization, floor classification, downsampling, in-place reset or persisted history import. A partial data/source-postcheck/commit failure latches unavailable without claiming rollback or deleting prior observations. Byte-plane transposition is a project-authored reversible permutation, not geometric voxel merging. Full materialization remains explicit and uncached; compressed stores retain no full decoded duplicate. Written representation is checked before ledger commit; detected retained corruption latches unavailable. Read callbacks publish only after unchanged known history postchecks; ordinary projection errors preserve otherwise unchanged history, while detected storage corruption remains unavailable.
 
 **Assumptions:** Existing scoped empirical source/reference premises, exact caller-owned expected identity, cooperative owned source and same-epoch insertion guard. Per-point radii apply to original observation placements; a maximum is only a uniform experimental allowance for the retained observation set, with no assumption of independent errors or stationary geometry. Hash integrity is cooperative, not authentication. Bounded decoding rejects nonfinal/trailing/incomplete/over-expanding streams and checks per-block and whole logical hashes; partial iterators verify only visited blocks. Payload-byte accounting excludes metadata, caller arrays and process/peak memory.
 
 **Remaining evidence:** Default exploration integration and complete #13 historical-map/body/floor/trajectory/import/persistence/stopping/future-motion composition remain open. #19 full occupied/free/unknown model is not supplied. Imported/untracked content and lineage/rank/failure invalidation remain unavailable; all certified/current-environment/motion bounds remain null. Lossless storage still grows with observations; no universal compression ratio, peak-memory solution, geometric compaction or persisted-history import guarantee. Frozen savings are measured only on repeated qualified camera cases.
 
-- Code: [`EmpiricalSurfaceMap.insert`](../../src/slam/empirical_surface_history.py#L330)
-- Code: [`EmpiricalSurfaceMap.history_snapshot`](../../src/slam/empirical_surface_history.py#L228)
+- Code: [`EmpiricalSurfaceMap.insert`](../../src/slam/empirical_surface_history.py#L371)
+- Code: [`EmpiricalSurfaceMap.history_snapshot`](../../src/slam/empirical_surface_history.py#L230)
 - Code: [`LosslessSampleStorage.encode`](../../src/slam/surface_sample_storage.py#L133)
-- Code: [`EmpiricalSurfaceMap.verify_storage`](../../src/slam/empirical_surface_history.py#L284)
+- Code: [`EmpiricalSurfaceMap.verify_storage`](../../src/slam/empirical_surface_history.py#L286)
 - Reading: [projection](sources.md#projection) (background): Inherited conditional world-from-camera placement and existing point/range empirical composition; not a calibration proof.
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Current cooperative source receipt/epoch guard; capture-time sensing geometry is not a persistent collision world.
 - Reading: [python-zlib](sources.md#python-zlib) (adapts): Uses documented compression and bounded stream interfaces. Level1/block size and byte-plane permutation are local storage choices, not sensor or map guarantees.
@@ -1976,5 +1977,32 @@ Own append-only immutable world sample/support batches plus an insertion ledger.
 - Existing evidence: [tests/slam/test_compressed_surface_history.py](../../tests/slam/test_compressed_surface_history.py)
 - Existing evidence: [tests/slam/test_lossless_surface_storage_handoff.py](../../tests/slam/test_lossless_surface_storage_handoff.py)
 - Existing evidence: [docs/notes/exploration-lossless-surface-storage.md](../../docs/notes/exploration-lossless-surface-storage.md)
+- Existing evidence: [tests/slam/test_surface_evidence_grid.py](../../tests/slam/test_surface_evidence_grid.py)
+- Existing evidence: [docs/notes/exploration-surface-evidence-grid.md](../../docs/notes/exploration-surface-evidence-grid.md)
 - Conceptual inputs: [experimental-rgbd-provider](#experimental-rgbd-provider), [capture-binding](#capture-binding), [owned-slam-reference](#owned-slam-reference)
 - Files: [`src/slam/empirical_surface_history.py`](../../src/slam/empirical_surface_history.py), [`tests/slam/test_empirical_surface_history.py`](../../tests/slam/test_empirical_surface_history.py), [`tests/slam/test_empirical_surface_history_handoff.py`](../../tests/slam/test_empirical_surface_history_handoff.py), [`src/slam/surface_sample_storage.py`](../../src/slam/surface_sample_storage.py), [`tests/slam/test_surface_sample_storage.py`](../../tests/slam/test_surface_sample_storage.py), [`tests/slam/test_compressed_surface_history.py`](../../tests/slam/test_compressed_surface_history.py), [`tests/slam/test_lossless_surface_storage_handoff.py`](../../tests/slam/test_lossless_surface_storage_handoff.py)
+
+<a id="retained-surface-grid"></a>
+
+## Categorical retained surface-support cover and constrained offline consumers
+
+Project verified original samples/radii into immutable per-observation closed-box candidate covers; union without removing old support/stamps. Versioned surface-support/unknown states, explicit finite frame/view/slab. Run actual frontier/planner consumers with unknown traversal disabled and return unavailable without a route.
+
+**Classification:** project; **wiring:** prototype.
+
+**Historical lineage:** Locally authored evidence/state/projection and constrained consumer integration. Neither classic mapping reproduction nor novel sensor-bound proof. Exact represented-input rational oracles validate boundary conformance separately from actual Go2 source-handoff tests.
+
+**Implementation differences:** Project-authored categorical outer cover, not probabilistic OctoMap, filled occupancy, ray clearing, a first-visible model or current collision geometry. A compatibility CELL_OCCUPIED means policy blocker only; no bare compatibility grid is returned. No supported free cell exists in this profile. Displaced positive past observations coexist; unsupported negative/floor/trajectory assertions cannot erase history.
+
+**Assumptions:** Scoped empirical original-observation premises and complete owned data/ledger read; float64 nextafter outward arithmetic and finite numerical grid domain. Boxes outer-cover neighbourhoods but are not physical solid balls. Caller selects the explicit bounded view and map UUID/frame; consumer requires the same known revision and entries. No independence or common-bias cancellation.
+
+**Remaining evidence:** No current-world persistence, physical collision representation, supported empty/free region, probabilistic/conflicting negative-evidence update, floor/trajectory classification, imported-history repair or motion permission. Default production map/planner wiring is unchanged. Full #19 update model and #13 body/history/future-motion composition remain open; finite rational fixtures are conformance, not independent peer review or source calibration.
+
+- Code: [`project_surface_history`](../../src/slam/surface_evidence_grid.py#L143)
+- Code: [`surface_navigation_preview`](../../src/exploration/surface_navigation_preview.py#L34)
+- Reading: [projection](sources.md#projection) (background): Existing conditional estimated-world placement/support is retained, not recertified. Closed box/raster/prefix accumulator and restricted consumer contract are project-authored.
+- Existing evidence: [tests/slam/test_surface_evidence_grid.py](../../tests/slam/test_surface_evidence_grid.py)
+- Existing evidence: [tests/slam/test_surface_grid_handoff.py](../../tests/slam/test_surface_grid_handoff.py)
+- Existing evidence: [docs/notes/exploration-surface-evidence-grid.md](../../docs/notes/exploration-surface-evidence-grid.md)
+- Conceptual inputs: [empirical-surface-history](#empirical-surface-history), [planning-grid](#planning-grid), [frontiers](#frontiers), [astar-planner](#astar-planner)
+- Files: [`src/slam/surface_evidence_grid.py`](../../src/slam/surface_evidence_grid.py), [`src/exploration/surface_navigation_preview.py`](../../src/exploration/surface_navigation_preview.py), [`tests/slam/test_surface_evidence_grid.py`](../../tests/slam/test_surface_evidence_grid.py), [`tests/slam/test_surface_grid_handoff.py`](../../tests/slam/test_surface_grid_handoff.py)

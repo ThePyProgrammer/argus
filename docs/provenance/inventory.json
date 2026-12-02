@@ -1191,6 +1191,11 @@
       "sha256": "0804941c0fa82c60d020cc455ed9bed27e029bf9bd35108b9712427fc036b997",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "src/exploration/surface_navigation_preview.py": {
+      "component": "retained-surface-grid",
+      "sha256": "f4d6e55dfbfc45c4f5498064be52710a6264592156b432acfd5945775f6e09f2",
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
+    },
     "src/locomotion/__init__.py": {
       "component": "runtime-plumbing",
       "sha256": "a64c7b94d9030ede30c3b43e12fff8d2b21aefe7cdb5de80d5c892ec8b454974",
@@ -1518,8 +1523,8 @@
     },
     "src/slam/empirical_surface_history.py": {
       "component": "empirical-surface-history",
-      "sha256": "6fbbcf69bc3a9e89fb7bf55595a15de534547e99e60c3aa30609f8359ee1b547",
-      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
+      "sha256": "2674d3bc477a703ad5c64ec799259e3031e72cb5667c098f67509db3cf048f81",
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
     },
     "src/slam/enclosure_intervals.py": {
       "component": "interval-arithmetic",
@@ -1641,6 +1646,11 @@
       "sha256": "493ee0a66b7b40fbcde181172310dd40a2344ba03db590e73b8898c9d1383a41",
       "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
+    "src/slam/surface_evidence_grid.py": {
+      "component": "retained-surface-grid",
+      "sha256": "60767e10b5af8a783b75b01a4248bdeb93be783031e29bee9c369876a084638e",
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
+    },
     "src/slam/surface_odometry.py": {
       "component": "surface-icp",
       "sha256": "cd759d021272281c8d73017cdd62bd4537a459277e0dd20a1c2ebbafe860f078",
@@ -1649,7 +1659,7 @@
     "src/slam/surface_sample_storage.py": {
       "component": "empirical-surface-history",
       "sha256": "9e55ae4b6f0b3bac02690af496135e608cd90b96fb19a9566b08adbbd24167f8",
-      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
     },
     "src/slam/uncertainty.py": {
       "component": "metric-evidence",
@@ -2539,7 +2549,7 @@
     "tests/slam/test_compressed_surface_history.py": {
       "component": "empirical-surface-history",
       "sha256": "bf1d768f4f9645fe44edf85534a6d02c5deeb8520caf15c3687f94ff8341f8c2",
-      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
     },
     "tests/slam/test_drift_metrics.py": {
       "component": "verification",
@@ -2564,12 +2574,12 @@
     "tests/slam/test_empirical_surface_history.py": {
       "component": "empirical-surface-history",
       "sha256": "d30bd114dfb60a0101495a0f6bee4faf39e60847c4118c3301d89a5a771fce3f",
-      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
     },
     "tests/slam/test_empirical_surface_history_handoff.py": {
       "component": "empirical-surface-history",
       "sha256": "e18fd3a9302985e98778a5d2ee4e15d098c2d860a3ebf33701989e0a0c5a1b25",
-      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
     },
     "tests/slam/test_enclosure_intervals.py": {
       "component": "verification",
@@ -2634,7 +2644,7 @@
     "tests/slam/test_lossless_surface_storage_handoff.py": {
       "component": "empirical-surface-history",
       "sha256": "c29fe2d8e64e0139ac0653d631bd16a10b36fccd7d9e7cf1d32c92bcb470e61d",
-      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
     },
     "tests/slam/test_octomap_builder.py": {
       "component": "verification",
@@ -2756,6 +2766,16 @@
       "sha256": "1246da4027a4189cd6284c99674a42f3c6c53eb97839768827454b0220c912ba",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "tests/slam/test_surface_evidence_grid.py": {
+      "component": "retained-surface-grid",
+      "sha256": "999987ce2aa9f758857295be9d38e71c91d5ab19657f53d99deafe705257fb3f",
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
+    },
+    "tests/slam/test_surface_grid_handoff.py": {
+      "component": "retained-surface-grid",
+      "sha256": "4a1e4920b027bbf64439640b6d9316766577fa2f4e3a7e42f9f84cdc0dd67228",
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
+    },
     "tests/slam/test_surface_odometry.py": {
       "component": "verification",
       "sha256": "9d13b4fb346fb33b968df7199af20222740fd35b9176ed0e12d31fb20f27ba7b",
@@ -2764,7 +2784,7 @@
     "tests/slam/test_surface_sample_storage.py": {
       "component": "empirical-surface-history",
       "sha256": "4d76eb91af2ae6b0b78d99328f8c66d74dde2f73a8ab2b0f4f9ae99e8ff43fbe",
-      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
+      "reviewed_revision": "a3036b92c441606e3aa926e07a6f984f4149b335"
     },
     "tests/slam/test_svopro_backend.py": {
       "component": "verification",

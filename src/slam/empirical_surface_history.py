@@ -163,6 +163,7 @@ class EmpiricalSurfaceMap:
         self._unknown = None
         self._blocked = None
         self._inserting = False
+        self._reading = False
         self._imported_bytes = b''
 
     @property
@@ -187,6 +188,7 @@ class EmpiricalSurfaceMap:
             append_only=True, per_observation_support=True, immutable_samples=True,
             storage_encoding=self.storage_encoding, lossless_sample_storage=True,
             bounded_sample_reads=True, geometric_compaction=False,
+            verified_observation_read_transaction=True,
             voxelization=False, downsampling=False, floor_classification=False,
             current_occupancy=False, ray_free_space=False, scene_persistence=False,
             physical_collision_clearance=False, certified_map_history=False,
@@ -286,6 +288,45 @@ class EmpiricalSurfaceMap:
             for _ in self.iter_sample_blocks():
                 pass
 
+    def read_retained_observations(self, consumer):
+        """Publish a derived candidate only after a complete consistent read.
+
+        The callback gets immutable entries/batches, not simulator handles. A
+        read error cannot repair or mutate history. Source time need not remain
+        current: these are explicitly past observations, never current occupancy.
+        """
+        if not callable(consumer):
+            raise ValueError('Observation consumer required')
+        with self._lock:
+            if self._reason() or self._inserting or self._reading:
+                raise SurfaceHistoryUnavailable(self._reason() or 'nested_history_transaction')
+            ledger, batches = self._ledger, self._batches
+            self._reading = True
+            def verify_read():
+                if (self._reason() or self._ledger is not ledger or self._batches is not batches):
+                    raise SurfaceHistoryUnavailable(self._reason() or 'history_changed_during_read')
+                if len(ledger.entries) != len(batches):
+                    raise SampleStorageError('data_ledger_count_mismatch')
+                for entry, batch in zip(ledger.entries, batches):
+                    if (entry.map_id != self.map_id or entry.identity.map_frame_id != self.map_frame_id
+                            or entry.insertion_id != batch.insertion_id
+                            or entry.stored_samples_sha256 != batch.samples_sha256
+                            or entry.point_count != batch.point_count):
+                        raise SampleStorageError('data_ledger_identity_mismatch')
+                    batch.verify()
+                if self._reason() or self._ledger is not ledger or self._batches is not batches:
+                    raise SurfaceHistoryUnavailable(self._reason() or 'history_changed_during_read')
+            try:
+                verify_read()
+                result = consumer(ledger.entries, batches)
+                verify_read()
+                return result
+            except SampleStorageError as error:
+                self._unknown = self._unknown or 'retained_storage_corruption:' + str(error)
+                raise SurfaceHistoryUnavailable(self._unknown) from error
+            finally:
+                self._reading = False
+
     def diagnostic_batches(self):
         """Raw bytes even after partial failure; this getter supplies no support claim."""
         with self._lock:
@@ -334,7 +375,7 @@ class EmpiricalSurfaceMap:
 
             if self._reason():
                 return outcome('unavailable', self._reason())
-            if self._inserting:
+            if self._inserting or self._reading:
                 return outcome('refused', 'nested_map_transaction')
             if not isinstance(packet, EmpiricalRGBDEvidence) or not isinstance(source, OwnedCaptureSession):
                 return outcome('refused', 'typed_packet_and_owned_source_required')

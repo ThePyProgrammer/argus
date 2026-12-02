@@ -250,6 +250,16 @@ sample payload by 46.9--47.1%; this is not a universal savings guarantee. Total 
 grows, full materialization remains possible, and geometric compaction, production
 wiring and complete #13/#19 semantics remain open.
 
+The [E32 retained surface grid](../notes/exploration-surface-evidence-grid.md)
+connects verified original observations to an explicit surface-support/unknown
+cover and constrained offline frontier/planner consumers. Per-capture masks and
+ledger stamps survive revisits; closed boxes outer-cover sample neighbourhoods.
+Compatibility occupied cells mean policy blockers only. There is no supported
+free-cell producer; unknown traversal is disabled locally and outputs remain
+unavailable without a route. This is a project-authored categorical prototype,
+not persistent collision occupancy, inverse-sensor mapping or completed #19/#13
+production integration. Source error bounds are unchanged.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance
