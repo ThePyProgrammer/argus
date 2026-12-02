@@ -1,5 +1,10 @@
 # Existing-camera free-space audit (E33 / #14, #19, #13)
 
+Follow-up: [E34 rigid-part collision/visual correspondence](exploration-collision-visual-correspondence.md)
+now maps the 46 excluded Go2 candidates to their same-body rendered meshes and
+records nominal protrusion witnesses and joint-state limitations. It does not
+replace the missing whole-region/collision-visibility or future-motion contract.
+
 ## Frozen scope and criteria before new outcomes
 
 December 2, 2026. Start `d1f3dc8c86cc9c2f12d3ed04798091e0902734d8`; clean tree verified. Read AGENTS.md, current #9/#12/#13/#14/#19/#21, source-to-map/pose-evidence/E32 notes, the earlier renderer feasibility/visibility work, actual capture/cleaning/unprojection/policy code and installed MuJoCo 3.6.0 renderer. The user authorized checking whether the existing Go2 depth captures can justify an entire free region, including occlusion, collision representation and pose uncertainty. Keep the existing sensor and empirical risk contract; do not silently grant new evidence.

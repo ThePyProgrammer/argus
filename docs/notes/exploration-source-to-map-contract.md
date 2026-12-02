@@ -16,6 +16,11 @@ a visible control for the existing Go2 camera path. Changed configurations refus
 through E29. Whole-region visibility and sensing-to-collision coverage remain
 missing actual-source premises; no positive free witness is manufactured.
 
+[E34 nominal collision/visual correspondence](exploration-collision-visual-correspondence.md)
+adds complete same-rigid-body candidate accounting and concrete separating
+points for the qualified Go2 model geometry. Association/protrusion diagnostics
+do not certify visual-solid containment, pixel visibility or collision-free volume.
+
 Later contribution: [E27 experimental provider and consumer](exploration-empirical-provider-policy.md)
 adds an explicitly empirical sensing-surface sample packet for the four exact
 unstepped E26 configurations. It preserves the v1 interface below and still

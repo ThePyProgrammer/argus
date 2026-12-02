@@ -70,6 +70,12 @@ blind probes preserve exact RGB/depth; altered configuration identities are
 correctly rejected by E29. This distinguishes pixel/point consistency from the
 missing whole-region/collision/pose/temporal contract; no free cells are admitted.
 
+Representation handoff: [E34 collision-to-rendered-part audit](exploration-collision-visual-correspondence.md)
+now associates all 46 excluded collision candidates with 26 same-body mesh sets
+in both qualified model recipes. Fixed nominal planes expose same-part
+protrusions; separate joint-state outer-box checks retain the limits of borrowing
+neighbouring visual parts. No uniform padding, visibility or free-space bound follows.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.
