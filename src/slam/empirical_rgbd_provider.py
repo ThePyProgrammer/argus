@@ -183,8 +183,10 @@ class EmpiricalRGBDEvidence:
             seed_provenance=self.seed_provenance, seed_certified=False, history_lost=self.history_lost,
             scene_audit_sha256=self.scene_audit_sha256,
             capture_binding=None if self.binding is None else self.binding.snapshot(),
-            estimated_world_from_camera=self.estimated_world_from_camera,
-            reference_world_from_camera=self.reference_world_from_camera,
+            estimated_world_from_camera=None if self.estimated_world_from_camera is None
+                else [list(row) for row in self.estimated_world_from_camera],
+            reference_world_from_camera=None if self.reference_world_from_camera is None
+                else [list(row) for row in self.reference_world_from_camera],
             translation_allowance_m=self.translation_allowance_m, attitude_allowance_rad=self.attitude_allowance_rad,
             surface_support_allowance_m=self.surface_support_allowance_m, point_count=len(self._points_bytes)//24,
             points_sha256=hashlib.sha256(b'camera_xyz_float64_v1\0'+self._points_bytes).hexdigest(),

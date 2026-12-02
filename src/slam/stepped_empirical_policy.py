@@ -82,7 +82,9 @@ def validate_stepped_packet(packet):
             or packet.identity.map_frame_id != WORLD_FRAME or packet.identity.camera_frame_id != CAMERA_FRAME):
         raise ValueError('Positive stepped packet must match its exact qualification')
     points = packet.points_camera
-    if (len(points) < 400000 or not np.isfinite(points).all()
+    depth = packet.binding.capture.depth
+    count = int(np.count_nonzero(np.isfinite(depth) & (depth > 0) & (depth <= 10.)))
+    if (len(points) < 400000 or len(points) != count or not np.isfinite(points).all()
             or np.any(-points[:, 2] < MIN_AXIAL_M) or np.any(-points[:, 2] > MAX_AXIAL_M)):
         raise ValueError('Complete finite qualified point domain required')
     translation, attitude = pose_discrepancy_allowances(

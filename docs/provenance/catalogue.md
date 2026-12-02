@@ -1902,10 +1902,10 @@ Publish distinct empirical current-pose discrepancy and sensing-surface allowanc
 
 **Remaining evidence:** Default exploration provider/registration, historical-map/body/collision/stopping/future-motion composition and useful nonzero navigation remain open. Source/GPU/common world/calibration faults are not universally ruled out. E29 refuses/latches after protocol/reference/rank/domain failures; every unsupported operation remains unavailable, and the certified-only gate rejects all empirical records.
 
-- Code: [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L219)
+- Code: [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L221)
 - Code: [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L159)
 - Code: [`assess_empirical_map_request`](../../src/slam/empirical_map_contract.py#L44)
-- Code: [`SteppedEmpiricalPolicy._prepare`](../../src/slam/stepped_empirical_policy.py#L125)
+- Code: [`SteppedEmpiricalPolicy._prepare`](../../src/slam/stepped_empirical_policy.py#L127)
 - Reading: [projection](sources.md#projection) (background): Nominal pinhole and world-from-camera pose conventions inherited from scene-checked RGBD producer; not a calibration proof.
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Exact owned authored source configuration and static capture epoch; no simulator truth enters this provider.
 - Existing evidence: [tests/slam/test_empirical_rgbd_provider.py](../../tests/slam/test_empirical_rgbd_provider.py)

@@ -4,6 +4,7 @@ The separate unpatched integration test supplies actual Go2/SLAM evidence. These
 policy boundary fixtures are not calibration or GPU-freshness measurements.
 """
 from dataclasses import replace
+import json
 import math
 
 import numpy as np
@@ -85,6 +86,7 @@ def test_ordered_policy_stages_bias_not_averaged_and_consumer_labels(direct):
     source=direct[0];pose=np.eye(4);pose[0,3]=.025
     from scipy.spatial.transform import Rotation
     pose[:3,:3]=Rotation.from_rotvec([0.,0.,.002]).as_matrix()
+    previous_identity=None
     for stage in range(4):
         advance(source,stage);packet=evaluate(direct,stage,pose=pose)
         assert packet.status=='experimental_support' and packet.qualification_stage==stage
@@ -96,6 +98,12 @@ def test_ordered_policy_stages_bias_not_averaged_and_consumer_labels(direct):
         assert check.snapshot()['policy_id']==POLICY_ID and check.snapshot()['qualification_report_sha256']==REPORT_SHA256
         assert check.snapshot()['qualification_stage']==stage
         assert packet.snapshot()['historical_map_bound_m'] is None and not check.snapshot()['operational_updates_allowed']
+        if previous_identity is not None:
+            assert assess_empirical_map_request(packet,expected_identity=previous_identity,
+                now_s=packet.identity.observed_at_s,operation='occupied_surface').status=='refused'
+        assert assess_empirical_map_request(packet,expected_identity=packet.identity,
+            now_s=packet.identity.observed_at_s+.011,operation='occupied_surface').status=='refused'
+        previous_identity=packet.identity
     source.step();refused(evaluate(direct,3))
 
 
@@ -137,7 +145,7 @@ def test_rank_loss_cannot_be_repaired_by_later_reference_or_relabelled_rank(dire
 
 
 @pytest.mark.parametrize('field,value',(('map_frame_id','other'),('camera_frame_id','other'),('clock_id','other'),
-    ('localization_lifecycle_id','other'),('rgb_sha256','0'*64),('writer_trace_sha256','0'*64)))
+    ('localization_lifecycle_id','other'),('rgb_sha256','0'*64),('writer_trace_sha256','0'*64),('writer_trace_sha256',None)))
 def test_current_capture_frame_and_localization_identity_are_enforced(direct,field,value):
     assert evaluate(direct).status=='experimental_support';advance(direct[0],1)
     refused(evaluate(direct,1,identity_changes={field:value}))
@@ -153,6 +161,7 @@ def test_complete_cloud_domain_edge_and_next_float(direct,boundary):
 
 def test_packet_relabel_snapshot_age_and_unsupported_spatial_claims(direct):
     packet=evaluate(direct)
+    assert json.loads(json.dumps(packet.snapshot(),allow_nan=False))==packet.snapshot()
     for changes in (dict(policy_id='unknown'),dict(qualification_report_sha256='0'*64),dict(qualification_stage=1),
         dict(qualification_stage=True),dict(scene_audit_sha256='0'*64),dict(translation_allowance_m=0.),
         dict(policy_id=STATIC_POLICY,qualification_report_sha256=STATIC_REPORT,qualification_stage=None)):
@@ -179,7 +188,13 @@ def test_packet_copy_cannot_erase_current_seed_discrepancy(direct):
         with pytest.raises(ValueError,match='discrepancy'):replace(packet,**changes)
 
 
-@pytest.mark.parametrize('fault',('replay','source_reset','backend_reset','partial_failure','rank_loss'))
+def test_packet_copy_cannot_change_full_capture_participation(direct):
+    packet=evaluate(direct)
+    extra=np.vstack([packet.points_camera,packet.points_camera[:1]]).astype('<f8').tobytes()
+    with pytest.raises(ValueError,match='Complete finite qualified point domain'):replace(packet,_points_bytes=extra)
+
+
+@pytest.mark.parametrize('fault',('replay','snapshot','missing_capture','source_reset','backend_reset','partial_failure','rank_loss'))
 def test_opt_in_actual_adapter_failure_publication_never_reuses_positive_packet(recipe,synthetic_pixels,fake_estimator,monkeypatch,fault):
     xml,assets,_=recipe
     with OwnedCaptureSession(xml,CAMERAS,assets=assets,width=WIDTH,height=HEIGHT) as source:
@@ -187,8 +202,11 @@ def test_opt_in_actual_adapter_failure_publication_never_reuses_positive_packet(
         adapter=OwnedSLAMReference(reference,initial_pose=np.eye(4),empirical_policy=POLICY_ID)
         first_capture=source.capture('A');first=adapter.process_capture(first_capture)
         assert first.empirical.status=='experimental_support'
+        assert first.registration_snapshot()['pose_sensor_empirical']==first.empirical.snapshot()
         monkeypatch.setattr('src.slam.slam_pipeline.align_surfaces',lambda *a,**k:SurfaceAlignment(np.eye(4),1.,0.,3 if fault=='rank_loss' else 6,1000))
         if fault=='replay':capture=first_capture
+        elif fault=='snapshot':capture=first_capture.snapshot()
+        elif fault=='missing_capture':capture=None
         else:
             if fault=='source_reset':source.reset()
             elif fault=='backend_reset':adapter._pipeline.reset()
@@ -202,6 +220,6 @@ def test_opt_in_actual_adapter_failure_publication_never_reuses_positive_packet(
             assert result.empirical.history_lost
             monkeypatch.setattr('src.slam.slam_pipeline.align_surfaces',lambda *a,**k:SurfaceAlignment(np.eye(4),1.,0.,6,1000))
             advance(source,2);refused(adapter.process_capture(source.capture('A')).empirical)
-        elif fault=='replay':
+        elif fault in ('replay','snapshot','missing_capture'):
             advance(source,1);good=adapter.process_capture(source.capture('A'))
             assert good.empirical.status=='experimental_support' and good.empirical.qualification_stage==1

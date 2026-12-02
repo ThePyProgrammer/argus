@@ -1504,12 +1504,12 @@
     "src/slam/empirical_map_contract.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "ac08fd137bde8846470cbd4174233cd049e6dbce765ca7b42b297de0c9b60755",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "src/slam/empirical_rgbd_provider.py": {
       "component": "experimental-rgbd-provider",
-      "sha256": "481825905ab3c85888b3656954b109f20e4fdb80522f2a6baa71bf06a1c6cee8",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "sha256": "9c4b078c3b647ade38809c0cf00036dc7149229e964a94626ea553326cb3f691",
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "src/slam/empirical_sensor_validation.py": {
       "component": "empirical-source-validation",
@@ -1554,7 +1554,7 @@
     "src/slam/owned_slam_reference.py": {
       "component": "owned-slam-reference",
       "sha256": "9951ecefd07f296dc978bda67fe65a7ac90cb96b7dad713a090ec72b572f8f8d",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "src/slam/pixel_sampling_evidence.py": {
       "component": "pixel-support",
@@ -1633,8 +1633,8 @@
     },
     "src/slam/stepped_empirical_policy.py": {
       "component": "experimental-rgbd-provider",
-      "sha256": "ede3d6815e76929e5ab505d59a04b47e2144c0469e97a03e8975a22429e445d1",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "sha256": "493ee0a66b7b40fbcde181172310dd40a2344ba03db590e73b8898c9d1383a41",
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "src/slam/surface_odometry.py": {
       "component": "surface-icp",
@@ -2529,12 +2529,12 @@
     "tests/slam/test_empirical_rgbd_handoff.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "c20cd4cccd278f342a534c8268ce35b1c11dbe9e0b7fc508bec564462bda9234",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "tests/slam/test_empirical_rgbd_provider.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "2e1d479e6d5f955429af633387efd87e4438dc0a21e2caddc6a4429fba825405",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "tests/slam/test_empirical_sensor_validation.py": {
       "component": "empirical-source-validation",
@@ -2629,7 +2629,7 @@
     "tests/slam/test_owned_slam_reference.py": {
       "component": "owned-slam-reference",
       "sha256": "0435be573d303e011459bf9633ef7e11fb46ebc4b6bed5957aefb4a76189d0f7",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "tests/slam/test_pose_contraction.py": {
       "component": "verification",
@@ -2704,17 +2704,17 @@
     "tests/slam/test_stepped_empirical_handoff.py": {
       "component": "owned-slam-reference",
       "sha256": "c82aacb476049d298a822ba428e1cf1439ecea644c1479eee70904fbd23e5ca5",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "tests/slam/test_stepped_empirical_policy.py": {
       "component": "owned-slam-reference",
-      "sha256": "706e54ac1f23ffbfdff0fffdf70de2505841619f10e99454881eba7f6db6e310",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "sha256": "c4041058f6c9e72a1262f69672d61e393358c2a6da46ac9dd67d94fd1bfcbd6f",
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "tests/slam/test_stepped_owned_slam_campaign.py": {
       "component": "owned-slam-reference",
       "sha256": "df4cf29825382ff005725da4b341a7990725e9fa06d7335959c0e3bd65754a08",
-      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+      "reviewed_revision": "28d7b58e2cfb41bc9f6b93d55ac120755e0ff98b"
     },
     "tests/slam/test_subprocess_bridge.py": {
       "component": "verification",
