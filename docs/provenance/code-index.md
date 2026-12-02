@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-563 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+568 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -81,15 +81,15 @@ Owner: [camera-geometry](catalogue.md#camera-geometry).
 - [`quat_to_rotation_matrix`](../../src/bridge/sensor_types.py#L24)
 - [`IMUReading`](../../src/bridge/sensor_types.py#L35)
 - [`SensorFrame`](../../src/bridge/sensor_types.py#L50)
-- [`SensorFrame.body_pose_from_camera`](../../src/bridge/sensor_types.py#L73)
-- [`fixed_camera_mount`](../../src/bridge/sensor_types.py#L84)
-- [`CameraIntrinsics`](../../src/bridge/sensor_types.py#L99)
-- [`CameraIntrinsics.from_fov`](../../src/bridge/sensor_types.py#L119)
-- [`BridgeProtocol`](../../src/bridge/sensor_types.py#L133)
-- [`BridgeProtocol.start`](../../src/bridge/sensor_types.py#L142)
-- [`BridgeProtocol.step`](../../src/bridge/sensor_types.py#L143)
-- [`BridgeProtocol.set_velocity`](../../src/bridge/sensor_types.py#L144)
-- [`BridgeProtocol.stop`](../../src/bridge/sensor_types.py#L145)
+- [`SensorFrame.body_pose_from_camera`](../../src/bridge/sensor_types.py#L74)
+- [`fixed_camera_mount`](../../src/bridge/sensor_types.py#L85)
+- [`CameraIntrinsics`](../../src/bridge/sensor_types.py#L100)
+- [`CameraIntrinsics.from_fov`](../../src/bridge/sensor_types.py#L120)
+- [`BridgeProtocol`](../../src/bridge/sensor_types.py#L134)
+- [`BridgeProtocol.start`](../../src/bridge/sensor_types.py#L143)
+- [`BridgeProtocol.step`](../../src/bridge/sensor_types.py#L144)
+- [`BridgeProtocol.set_velocity`](../../src/bridge/sensor_types.py#L145)
+- [`BridgeProtocol.stop`](../../src/bridge/sensor_types.py#L146)
 
 ### [src/bridge/cloud_config.py](../../src/bridge/cloud_config.py)
 
@@ -131,15 +131,15 @@ Owner: [pose-chain](catalogue.md#pose-chain).
 
 - [`SLAMPipeline`](../../src/slam/slam_pipeline.py#L26)
 - [`SLAMPipeline.__init__`](../../src/slam/slam_pipeline.py#L39)
-- [`SLAMPipeline.reset`](../../src/slam/slam_pipeline.py#L54)
-- [`SLAMPipeline.process_frame`](../../src/slam/slam_pipeline.py#L67)
-- [`SLAMPipeline._update_pose_support`](../../src/slam/slam_pipeline.py#L187)
-- [`SLAMPipeline.global_cloud`](../../src/slam/slam_pipeline.py#L199)
-- [`SLAMPipeline.last_frame_cloud`](../../src/slam/slam_pipeline.py#L203)
-- [`SLAMPipeline.slam_poses`](../../src/slam/slam_pipeline.py#L208)
-- [`SLAMPipeline.num_frames_processed`](../../src/slam/slam_pipeline.py#L213)
-- [`SLAMPipeline.get_cloud_points`](../../src/slam/slam_pipeline.py#L217)
-- [`SLAMPipeline.get_cloud_colors`](../../src/slam/slam_pipeline.py#L221)
+- [`SLAMPipeline.reset`](../../src/slam/slam_pipeline.py#L74)
+- [`SLAMPipeline.process_frame`](../../src/slam/slam_pipeline.py#L87)
+- [`SLAMPipeline._update_pose_support`](../../src/slam/slam_pipeline.py#L208)
+- [`SLAMPipeline.global_cloud`](../../src/slam/slam_pipeline.py#L220)
+- [`SLAMPipeline.last_frame_cloud`](../../src/slam/slam_pipeline.py#L224)
+- [`SLAMPipeline.slam_poses`](../../src/slam/slam_pipeline.py#L229)
+- [`SLAMPipeline.num_frames_processed`](../../src/slam/slam_pipeline.py#L234)
+- [`SLAMPipeline.get_cloud_points`](../../src/slam/slam_pipeline.py#L238)
+- [`SLAMPipeline.get_cloud_colors`](../../src/slam/slam_pipeline.py#L242)
 
 ### [src/slam/backends/icp_backend.py](../../src/slam/backends/icp_backend.py)
 
@@ -152,6 +152,16 @@ Owner: [pose-chain](catalogue.md#pose-chain).
 - [`ICPBackend.get_global_cloud`](../../src/slam/backends/icp_backend.py#L77)
 - [`ICPBackend.get_poses`](../../src/slam/backends/icp_backend.py#L81)
 - [`ICPBackend.num_frames_processed`](../../src/slam/backends/icp_backend.py#L86)
+
+### [tests/slam/test_explicit_nominal_seed.py](../../tests/slam/test_explicit_nominal_seed.py)
+
+Owner: [pose-chain](catalogue.md#pose-chain).
+
+- [`TruthMustNotBeRead`](../../tests/slam/test_explicit_nominal_seed.py#L11)
+- [`TruthMustNotBeRead.copy`](../../tests/slam/test_explicit_nominal_seed.py#L12)
+- [`test_nominal_seed_copy_rejection_reference_retention_and_reset`](../../tests/slam/test_explicit_nominal_seed.py#L15)
+- [`test_bad_or_unlabelled_explicit_seed_refuses`](../../tests/slam/test_explicit_nominal_seed.py#L40)
+- [`test_seed_provenance_alone_cannot_claim_a_certificate`](../../tests/slam/test_explicit_nominal_seed.py#L44)
 
 ## Persistent numerical pose-chain support gate
 
@@ -171,12 +181,12 @@ Owner: [numerical-support](catalogue.md#numerical-support).
 
 Owner: [metric-evidence](catalogue.md#metric-evidence).
 
-- [`PoseSensorEvidence`](../../src/slam/uncertainty.py#L26)
-- [`PoseSensorEvidence.snapshot`](../../src/slam/uncertainty.py#L49)
-- [`PoseSensorEvidence.unavailable_map_contract`](../../src/slam/uncertainty.py#L52)
-- [`DepthOnlyEvidenceProvider`](../../src/slam/uncertainty.py#L67)
-- [`DepthOnlyEvidenceProvider.__init__`](../../src/slam/uncertainty.py#L76)
-- [`DepthOnlyEvidenceProvider.observe`](../../src/slam/uncertainty.py#L85)
+- [`PoseSensorEvidence`](../../src/slam/uncertainty.py#L28)
+- [`PoseSensorEvidence.snapshot`](../../src/slam/uncertainty.py#L51)
+- [`PoseSensorEvidence.unavailable_map_contract`](../../src/slam/uncertainty.py#L54)
+- [`DepthOnlyEvidenceProvider`](../../src/slam/uncertainty.py#L69)
+- [`DepthOnlyEvidenceProvider.__init__`](../../src/slam/uncertainty.py#L78)
+- [`DepthOnlyEvidenceProvider.observe`](../../src/slam/uncertainty.py#L90)
 
 ### [src/exploration/pose_uncertainty.py](../../src/exploration/pose_uncertainty.py)
 
@@ -535,31 +545,33 @@ Owner: [capture-binding](catalogue.md#capture-binding).
 - [`_digest_bytes`](../../src/bridge/capture_session.py#L30)
 - [`_pixel_digest`](../../src/bridge/capture_session.py#L34)
 - [`OwnedCapture`](../../src/bridge/capture_session.py#L41)
-- [`OwnedCapture.rgb`](../../src/bridge/capture_session.py#L62)
-- [`OwnedCapture.depth`](../../src/bridge/capture_session.py#L68)
-- [`OwnedCapture.snapshot`](../../src/bridge/capture_session.py#L71)
-- [`CaptureDecisionBinding`](../../src/bridge/capture_session.py#L76)
-- [`CaptureDecisionBinding.__post_init__`](../../src/bridge/capture_session.py#L86)
-- [`CaptureDecisionBinding.snapshot`](../../src/bridge/capture_session.py#L93)
-- [`BoundDecision`](../../src/bridge/capture_session.py#L101)
-- [`OwnedCaptureSession`](../../src/bridge/capture_session.py#L106)
-- [`OwnedCaptureSession.__init__`](../../src/bridge/capture_session.py#L114)
-- [`OwnedCaptureSession.__enter__`](../../src/bridge/capture_session.py#L161)
-- [`OwnedCaptureSession.__exit__`](../../src/bridge/capture_session.py#L164)
-- [`OwnedCaptureSession.configuration_sha256`](../../src/bridge/capture_session.py#L168)
-- [`OwnedCaptureSession.lifecycle_id`](../../src/bridge/capture_session.py#L172)
-- [`OwnedCaptureSession.clock_id`](../../src/bridge/capture_session.py#L178)
-- [`OwnedCaptureSession.simulation_time`](../../src/bridge/capture_session.py#L181)
-- [`OwnedCaptureSession._ready`](../../src/bridge/capture_session.py#L186)
-- [`OwnedCaptureSession._callbacks_clear`](../../src/bridge/capture_session.py#L193)
-- [`OwnedCaptureSession._time`](../../src/bridge/capture_session.py#L205)
-- [`OwnedCaptureSession._writer`](../../src/bridge/capture_session.py#L211)
-- [`OwnedCaptureSession.step`](../../src/bridge/capture_session.py#L217)
-- [`OwnedCaptureSession.set_controls`](../../src/bridge/capture_session.py#L233)
-- [`OwnedCaptureSession.reset`](../../src/bridge/capture_session.py#L247)
-- [`OwnedCaptureSession.capture`](../../src/bridge/capture_session.py#L273)
-- [`OwnedCaptureSession.decide`](../../src/bridge/capture_session.py#L318)
-- [`OwnedCaptureSession.close`](../../src/bridge/capture_session.py#L345)
+- [`OwnedCapture.rgb`](../../src/bridge/capture_session.py#L63)
+- [`OwnedCapture.depth`](../../src/bridge/capture_session.py#L69)
+- [`OwnedCapture.snapshot`](../../src/bridge/capture_session.py#L72)
+- [`CaptureDecisionBinding`](../../src/bridge/capture_session.py#L77)
+- [`CaptureDecisionBinding.__post_init__`](../../src/bridge/capture_session.py#L87)
+- [`CaptureDecisionBinding.snapshot`](../../src/bridge/capture_session.py#L94)
+- [`BoundDecision`](../../src/bridge/capture_session.py#L102)
+- [`OwnedCaptureSession`](../../src/bridge/capture_session.py#L107)
+- [`OwnedCaptureSession.__init__`](../../src/bridge/capture_session.py#L115)
+- [`OwnedCaptureSession.__enter__`](../../src/bridge/capture_session.py#L165)
+- [`OwnedCaptureSession.__exit__`](../../src/bridge/capture_session.py#L168)
+- [`OwnedCaptureSession.configuration_sha256`](../../src/bridge/capture_session.py#L172)
+- [`OwnedCaptureSession.lifecycle_id`](../../src/bridge/capture_session.py#L176)
+- [`OwnedCaptureSession.clock_id`](../../src/bridge/capture_session.py#L182)
+- [`OwnedCaptureSession.simulation_time`](../../src/bridge/capture_session.py#L185)
+- [`OwnedCaptureSession.writer_trace_sha256`](../../src/bridge/capture_session.py#L191)
+- [`OwnedCaptureSession._record_writer`](../../src/bridge/capture_session.py#L196)
+- [`OwnedCaptureSession._ready`](../../src/bridge/capture_session.py#L201)
+- [`OwnedCaptureSession._callbacks_clear`](../../src/bridge/capture_session.py#L208)
+- [`OwnedCaptureSession._time`](../../src/bridge/capture_session.py#L220)
+- [`OwnedCaptureSession._writer`](../../src/bridge/capture_session.py#L226)
+- [`OwnedCaptureSession.step`](../../src/bridge/capture_session.py#L232)
+- [`OwnedCaptureSession.set_controls`](../../src/bridge/capture_session.py#L249)
+- [`OwnedCaptureSession.reset`](../../src/bridge/capture_session.py#L264)
+- [`OwnedCaptureSession.capture`](../../src/bridge/capture_session.py#L291)
+- [`OwnedCaptureSession.decide`](../../src/bridge/capture_session.py#L337)
+- [`OwnedCaptureSession.close`](../../src/bridge/capture_session.py#L365)
 
 ### [src/slam/reference_evidence.py](../../src/slam/reference_evidence.py)
 
@@ -584,6 +596,19 @@ Owner: [capture-binding](catalogue.md#capture-binding).
 - [`ReferenceEvidenceAuditor.__init__`](../../src/slam/reference_evidence.py#L173)
 - [`ReferenceEvidenceAuditor._bindings`](../../src/slam/reference_evidence.py#L183)
 - [`ReferenceEvidenceAuditor.inspect`](../../src/slam/reference_evidence.py#L192)
+
+### [tests/bridge/test_capture_writer_trace.py](../../tests/bridge/test_capture_writer_trace.py)
+
+Owner: [capture-binding](catalogue.md#capture-binding).
+
+- [`source`](../../tests/bridge/test_capture_writer_trace.py#L19)
+- [`root_digest`](../../tests/bridge/test_capture_writer_trace.py#L22)
+- [`append`](../../tests/bridge/test_capture_writer_trace.py#L27)
+- [`test_exact_independent_hash_chain_and_capture_binding`](../../tests/bridge/test_capture_writer_trace.py#L32)
+- [`test_equal_time_epoch_different_controls_cannot_alias_a_protocol`](../../tests/bridge/test_capture_writer_trace.py#L47)
+- [`test_same_total_steps_with_different_grouping_retains_exact_transcript`](../../tests/bridge/test_capture_writer_trace.py#L57)
+- [`test_refused_invalid_controls_and_writer_reentry_do_not_change_chain`](../../tests/bridge/test_capture_writer_trace.py#L65)
+- [`test_failed_step_cannot_mint_usable_completed_transcript`](../../tests/bridge/test_capture_writer_trace.py#L79)
 
 ## Active OpenGL readback diagnostics
 
@@ -6987,23 +7012,23 @@ Owner: [source-map-contract](catalogue.md#source-map-contract).
 - [`_text`](../../src/slam/source_map_contract.py#L25)
 - [`_digest`](../../src/slam/source_map_contract.py#L29)
 - [`ObservationIdentity`](../../src/slam/source_map_contract.py#L34)
-- [`ObservationIdentity.__post_init__`](../../src/slam/source_map_contract.py#L51)
-- [`AdmittedDomain`](../../src/slam/source_map_contract.py#L63)
-- [`AdmittedDomain.__post_init__`](../../src/slam/source_map_contract.py#L73)
-- [`AdmittedDomain.admits`](../../src/slam/source_map_contract.py#L83)
-- [`EmptyVolume`](../../src/slam/source_map_contract.py#L92)
-- [`EmptyVolume.__post_init__`](../../src/slam/source_map_contract.py#L101)
-- [`EmptyVolume.contains`](../../src/slam/source_map_contract.py#L110)
-- [`Claim`](../../src/slam/source_map_contract.py#L117)
-- [`Claim.__post_init__`](../../src/slam/source_map_contract.py#L122)
-- [`SourceMapHandoff`](../../src/slam/source_map_contract.py#L131)
-- [`SourceMapHandoff.__post_init__`](../../src/slam/source_map_contract.py#L149)
-- [`SourceMapHandoff.snapshot`](../../src/slam/source_map_contract.py#L176)
-- [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L183)
-- [`MapPreflight`](../../src/slam/source_map_contract.py#L199)
-- [`MapPreflight.__post_init__`](../../src/slam/source_map_contract.py#L206)
-- [`MapPreflight.snapshot`](../../src/slam/source_map_contract.py#L214)
-- [`assess_map_request`](../../src/slam/source_map_contract.py#L220)
+- [`ObservationIdentity.__post_init__`](../../src/slam/source_map_contract.py#L52)
+- [`AdmittedDomain`](../../src/slam/source_map_contract.py#L65)
+- [`AdmittedDomain.__post_init__`](../../src/slam/source_map_contract.py#L75)
+- [`AdmittedDomain.admits`](../../src/slam/source_map_contract.py#L85)
+- [`EmptyVolume`](../../src/slam/source_map_contract.py#L94)
+- [`EmptyVolume.__post_init__`](../../src/slam/source_map_contract.py#L103)
+- [`EmptyVolume.contains`](../../src/slam/source_map_contract.py#L112)
+- [`Claim`](../../src/slam/source_map_contract.py#L119)
+- [`Claim.__post_init__`](../../src/slam/source_map_contract.py#L124)
+- [`SourceMapHandoff`](../../src/slam/source_map_contract.py#L133)
+- [`SourceMapHandoff.__post_init__`](../../src/slam/source_map_contract.py#L151)
+- [`SourceMapHandoff.snapshot`](../../src/slam/source_map_contract.py#L178)
+- [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L185)
+- [`MapPreflight`](../../src/slam/source_map_contract.py#L201)
+- [`MapPreflight.__post_init__`](../../src/slam/source_map_contract.py#L208)
+- [`MapPreflight.snapshot`](../../src/slam/source_map_contract.py#L216)
+- [`assess_map_request`](../../src/slam/source_map_contract.py#L222)
 
 ### [tests/slam/test_source_map_contract.py](../../tests/slam/test_source_map_contract.py)
 
@@ -7165,16 +7190,16 @@ Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
 - [`_text`](../../src/slam/empirical_rgbd_provider.py#L44)
 - [`_pose`](../../src/slam/empirical_rgbd_provider.py#L48)
 - [`capture_identity`](../../src/slam/empirical_rgbd_provider.py#L58)
-- [`TrackedCameraPose`](../../src/slam/empirical_rgbd_provider.py#L69)
-- [`TrackedCameraPose.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L74)
-- [`EmpiricalRGBDEvidence`](../../src/slam/empirical_rgbd_provider.py#L81)
-- [`EmpiricalRGBDEvidence.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L97)
-- [`EmpiricalRGBDEvidence.points_camera`](../../src/slam/empirical_rgbd_provider.py#L125)
-- [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L128)
-- [`EmpiricalRGBDEvidence.snapshot`](../../src/slam/empirical_rgbd_provider.py#L141)
-- [`ExperimentalRGBDProvider`](../../src/slam/empirical_rgbd_provider.py#L164)
-- [`ExperimentalRGBDProvider.__init__`](../../src/slam/empirical_rgbd_provider.py#L170)
-- [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L183)
+- [`TrackedCameraPose`](../../src/slam/empirical_rgbd_provider.py#L70)
+- [`TrackedCameraPose.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L75)
+- [`EmpiricalRGBDEvidence`](../../src/slam/empirical_rgbd_provider.py#L82)
+- [`EmpiricalRGBDEvidence.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L98)
+- [`EmpiricalRGBDEvidence.points_camera`](../../src/slam/empirical_rgbd_provider.py#L126)
+- [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L129)
+- [`EmpiricalRGBDEvidence.snapshot`](../../src/slam/empirical_rgbd_provider.py#L142)
+- [`ExperimentalRGBDProvider`](../../src/slam/empirical_rgbd_provider.py#L165)
+- [`ExperimentalRGBDProvider.__init__`](../../src/slam/empirical_rgbd_provider.py#L171)
+- [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L184)
 
 ### [src/slam/empirical_map_contract.py](../../src/slam/empirical_map_contract.py)
 
@@ -7215,3 +7240,37 @@ Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
 Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
 
 - [`test_actual_owned_go2_capture_has_positive_experimental_surface_handoff`](../../tests/slam/test_empirical_rgbd_handoff.py#L31)
+
+## Owned stepped-camera actual SLAM and reference intake
+
+### [src/slam/owned_slam_reference.py](../../src/slam/owned_slam_reference.py)
+
+Owner: [owned-slam-reference](catalogue.md#owned-slam-reference).
+
+- [`_json`](../../src/slam/owned_slam_reference.py#L23)
+- [`nominal_camera_mount`](../../src/slam/owned_slam_reference.py#L27)
+- [`OwnedSLAMObservation`](../../src/slam/owned_slam_reference.py#L36)
+- [`OwnedSLAMObservation.__post_init__`](../../src/slam/owned_slam_reference.py#L45)
+- [`OwnedSLAMObservation.registration_snapshot`](../../src/slam/owned_slam_reference.py#L62)
+- [`OwnedSLAMObservation.snapshot`](../../src/slam/owned_slam_reference.py#L65)
+- [`OwnedSLAMReference`](../../src/slam/owned_slam_reference.py#L83)
+- [`OwnedSLAMReference.__init__`](../../src/slam/owned_slam_reference.py#L91)
+- [`OwnedSLAMReference.process_capture`](../../src/slam/owned_slam_reference.py#L106)
+
+### [tests/slam/test_owned_slam_reference.py](../../tests/slam/test_owned_slam_reference.py)
+
+Owner: [owned-slam-reference](catalogue.md#owned-slam-reference).
+
+- [`recipe`](../../tests/slam/test_owned_slam_reference.py#L26)
+- [`setup`](../../tests/slam/test_owned_slam_reference.py#L30)
+- [`test_actual_pipeline_uses_same_capture_under_lock_with_no_truth`](../../tests/slam/test_owned_slam_reference.py#L37)
+- [`test_bad_capture_does_not_advance_real_tracker_or_return_old_candidates`](../../tests/slam/test_owned_slam_reference.py#L60)
+- [`test_lifecycle_and_partial_update_failures_latch_without_fake_rollback`](../../tests/slam/test_owned_slam_reference.py#L75)
+- [`test_rejected_depth_keeps_actual_reference_then_later_rank_loss_stays_lost`](../../tests/slam/test_owned_slam_reference.py#L90)
+
+### [tests/slam/test_stepped_owned_slam_campaign.py](../../tests/slam/test_stepped_owned_slam_campaign.py)
+
+Owner: [owned-slam-reference](catalogue.md#owned-slam-reference).
+
+- [`nominal_biased_seed`](../../tests/slam/test_stepped_owned_slam_campaign.py#L39)
+- [`test_frozen_stepped_owned_go2_actual_slam_campaign`](../../tests/slam/test_stepped_owned_slam_campaign.py#L48)

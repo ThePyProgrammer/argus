@@ -17,7 +17,7 @@ from src.bridge.sensor_types import CameraIntrinsics, SensorFrame
 from src.slam.depth_to_cloud import depth_to_pointcloud
 from src.slam.surface_odometry import MIN_CORRESPONDENCES, align_surfaces, registration_cloud
 from src.slam.pose_support import PoseChainSupport
-from src.slam.uncertainty import DepthOnlyEvidenceProvider
+from src.slam.uncertainty import AUTHORED_SEED, SIMULATOR_SEED, DepthOnlyEvidenceProvider
 
 
 MAX_CLOUD_POINTS = 500_000
@@ -36,7 +36,27 @@ class SLAMPipeline:
         voxel_size: Voxel size for downsampling (meters). Smaller = denser.
     """
 
-    def __init__(self, intrinsics: CameraIntrinsics, voxel_size: float = 0.03, *, cloud_config_key: str | None = None):
+    def __init__(self, intrinsics: CameraIntrinsics, voxel_size: float = 0.03, *, cloud_config_key: str | None = None,
+                 initial_pose: np.ndarray | None = None, initial_pose_provenance: str | None = None):
+        """An explicit nominal seed avoids reading diagnostic truth at bootstrap.
+
+        It remains uncertified; the default retains the legacy simulator seed.
+        """
+        if initial_pose is None:
+            if initial_pose_provenance is not None:
+                raise ValueError('Initial pose required with explicit seed provenance')
+            self._initial_pose = None
+            self._initial_seed_provenance = SIMULATOR_SEED
+        else:
+            pose = np.asarray(initial_pose)
+            if (initial_pose_provenance != AUTHORED_SEED or pose.dtype.kind not in 'fiu'
+                    or pose.shape != (4, 4) or not np.isfinite(pose).all()
+                    or not np.allclose(pose[3], [0, 0, 0, 1], atol=1e-8, rtol=0)
+                    or not np.allclose(pose[:3, :3].T @ pose[:3, :3], np.eye(3), atol=1e-8, rtol=0)
+                    or not np.isclose(np.linalg.det(pose[:3, :3]), 1., atol=1e-8, rtol=0)):
+                raise ValueError('Proper explicit nominal camera pose and uncertified authored provenance required')
+            self._initial_pose = np.array(pose, dtype=np.float64, copy=True)
+            self._initial_seed_provenance = AUTHORED_SEED
         self._intrinsics = intrinsics
         self._voxel_size = voxel_size
         self._cloud_config_key = cloud_config_key
@@ -49,7 +69,7 @@ class SLAMPipeline:
         self.registration_metrics: dict = {}
         self.tracking_ok = True
         self.pose_support = PoseChainSupport()
-        self.evidence_provider = DepthOnlyEvidenceProvider()
+        self.evidence_provider = DepthOnlyEvidenceProvider(seed_provenance=self._initial_seed_provenance)
 
     def reset(self) -> None:
         """Clear all accumulated state for a fresh start."""
@@ -62,14 +82,15 @@ class SLAMPipeline:
         self.registration_metrics = {}
         self.tracking_ok = True
         self.pose_support = PoseChainSupport()
-        self.evidence_provider = DepthOnlyEvidenceProvider()
+        self.evidence_provider = DepthOnlyEvidenceProvider(seed_provenance=self._initial_seed_provenance)
 
     def process_frame(self, frame: SensorFrame) -> np.ndarray:
         """Process one RGB-D frame. Returns ICP-estimated (4,4) pose.
 
         Aligns each frame's point cloud to the previous via ICP and chains
         the relative transforms to produce a cumulative pose estimate.
-        Seeds from ground truth on the first frame only. Rejected alignments
+        Seeds from the configured nominal pose, or legacy ground truth on the
+        first frame only. Neither seed has an error certificate. Rejected alignments
         retain the previous estimate; they do not read a live simulator pose.
 
         Args:
@@ -78,10 +99,10 @@ class SLAMPipeline:
         Returns:
             (4, 4) float64 homogeneous transform (ICP-estimated pose).
         """
-        # Seed initial pose from ground truth so ICP chains from the
-        # correct world-frame position and orientation.
+        # Keep explicit nominal seed provenance; this is not an accuracy claim.
         if not self._slam_poses:
-            self._current_pose = frame.ground_truth_pose.copy()
+            self._current_pose = (self._initial_pose.copy() if self._initial_pose is not None
+                                  else frame.ground_truth_pose.copy())
 
         self._last_frame_cloud = np.empty((0, 3))
         self._last_frame_colors = np.empty((0, 3))

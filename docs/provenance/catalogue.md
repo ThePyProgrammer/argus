@@ -85,6 +85,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Owned capture RGB landmark pose candidates](#owned-rgb-reference) | project | prototype |
 | [Restricted scene-consistent owned RGBD candidates](#scene-rgbd-reference) | project | prototype |
 | [Static owned RGBD experimental allowance provider](#experimental-rgbd-provider) | project | prototype |
+| [Owned stepped-camera actual SLAM and reference intake](#owned-slam-reference) | project | prototype |
 
 <a id="simulation"></a>
 
@@ -118,13 +119,13 @@ Unproject axial depth via camera intrinsics, convert optical right/down/forward 
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** Axis preset, integer pixel centers, depth filtering, nominal intrinsics, cloud downsampling and outlier settings are Argus choices. Calibration parameters are not automatically uncertainty bounds.
+**Implementation differences:** Axis preset, integer pixel centers, depth filtering, nominal intrinsics, cloud downsampling and outlier settings are Argus choices. Calibration parameters are not automatically uncertainty bounds. SensorFrame diagnostic ground_truth_pose may be absent in the explicitly seeded owned SLAM path; fixed mounting remains nominal, not bounded calibration.
 
 **Assumptions:** Rigid calibrated body-camera mount; consistent image dimensions, frame convention, depth units and capture pose.
 
 **Remaining evidence:** Independent intrinsic, mounting, depth and pixel-to-surface envelopes remain absent; axis preset changes can invalidate accumulated clouds.
 
-- Code: [`SensorFrame.body_pose_from_camera`](../../src/bridge/sensor_types.py#L73)
+- Code: [`SensorFrame.body_pose_from_camera`](../../src/bridge/sensor_types.py#L74)
 - Code: [`depth_to_pointcloud`](../../src/slam/depth_to_cloud.py#L19)
 - Reading: [projection](sources.md#projection) (implements): Pinhole geometry and pose conventions.
 - Reading: [open3d-cloud](sources.md#open3d-cloud) (upstream): RGB-D point-cloud construction and filtering.
@@ -167,25 +168,26 @@ Estimate neighborhood normals from covariance eigenvectors, retain planar sample
 
 ## ICP pose integration and accumulated point map
 
-Use simulator pose for the initial world reference, compose accepted scan-to-scan transforms, preserve the last accepted reference on rejection, and accumulate transformed accepted scans.
+Compose accepted scan-to-scan transforms and retain the last accepted reference on rejection. Default initial world reference is simulator-assisted; the E28 opt-in path instead copies an explicitly labelled uncertified authored nominal seed without reading diagnostic truth, including bootstrap.
 
 **Classification:** adaptation; **wiring:** exploration.
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** Odometry plus accumulation, without baseline loop closure, bundle adjustment or retroactive map correction. A global cloud and per-frame cloud are different products.
+**Implementation differences:** Odometry plus accumulation, without baseline loop closure, bundle adjustment or retroactive map correction. A global cloud and per-frame cloud are different products. Explicit nominal seed is configuration, not independent accuracy evidence; reset preserves that seed choice while creating a new evidence identity. The ICP/filter/acceptance/rank algorithms and thresholds are unchanged.
 
 **Assumptions:** Seed/world-frame alignment is simulator assisted. Relative-motion errors and correlations propagate into later scans.
 
 **Remaining evidence:** The navigation map consumer now additionally requires absolute metric evidence; successful relative registration does not satisfy it. Historical long-run coverage is not current-branch proof.
 
-- Code: [`SLAMPipeline.process_frame`](../../src/slam/slam_pipeline.py#L67)
+- Code: [`SLAMPipeline.process_frame`](../../src/slam/slam_pipeline.py#L87)
 - Reading: [icp](sources.md#icp) (adapts): Pose increments and registration; integration policy is Argus-specific.
 - Existing evidence: [tests/slam/test_slam_pipeline.py](../../tests/slam/test_slam_pipeline.py)
 - Existing evidence: [tests/slam/test_icp_backend.py](../../tests/slam/test_icp_backend.py)
 - Existing evidence: [docs/notes/exploration-pose-map-validation.md](../../docs/notes/exploration-pose-map-validation.md)
+- Existing evidence: [docs/notes/exploration-stepped-owned-slam.md](../../docs/notes/exploration-stepped-owned-slam.md)
 - Conceptual inputs: [surface-icp](#surface-icp)
-- Files: [`src/slam/slam_pipeline.py`](../../src/slam/slam_pipeline.py), [`src/slam/backends/icp_backend.py`](../../src/slam/backends/icp_backend.py)
+- Files: [`src/slam/slam_pipeline.py`](../../src/slam/slam_pipeline.py), [`src/slam/backends/icp_backend.py`](../../src/slam/backends/icp_backend.py), [`tests/slam/test_explicit_nominal_seed.py`](../../tests/slam/test_explicit_nominal_seed.py)
 
 <a id="numerical-support"></a>
 
@@ -215,7 +217,7 @@ Distinguish seeded/full-rank relative support, rejected frames, and permanent lo
 
 ## Depth-only evidence provider and absolute pose/map permission gate
 
-The production depth-only provider deliberately reports unavailable bounds. The map consumer checks frame identity, exact observation time, scope, pose/sensor/history bounds and the clearance budget before admitting navigation evidence.
+The production depth-only provider deliberately reports unavailable bounds. The map consumer checks frame identity, exact observation time, scope, pose/sensor/history bounds and the clearance budget before admitting navigation evidence. E28 records distinguish legacy simulator-assisted and explicit authored nominal seed provenance; neither supplies an error certificate.
 
 **Classification:** project; **wiring:** exploration.
 
@@ -228,7 +230,7 @@ The production depth-only provider deliberately reports unavailable bounds. The 
 **Remaining evidence:** Current ICP supplies no certified provider, so its exploration path refuses mapping/motion permission. Complete old-map, heading/mount and future-motion composition remains open; a conservative stop is not useful exploration.
 
 - Code: [`PoseMapUncertainty.check`](../../src/exploration/pose_uncertainty.py#L51)
-- Code: [`DepthOnlyEvidenceProvider.observe`](../../src/slam/uncertainty.py#L85)
+- Code: [`DepthOnlyEvidenceProvider.observe`](../../src/slam/uncertainty.py#L90)
 - Reading: [planning](sources.md#planning) (background): Rigid transformation geometry.
 - Reading: [intervals](sources.md#intervals) (background): Bounded-error reasoning; no complete published pipeline is claimed.
 - Existing evidence: [tests/slam/test_uncertainty.py](../../tests/slam/test_uncertainty.py)
@@ -603,7 +605,7 @@ Intersect ray-slope intervals with closed outer occupancy boxes using exact rati
 
 ## Owned capture transactions and metadata audit
 
-Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction; separately audit hashes, IDs, declared configuration and receipt consistency.
+Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock.
 
 **Classification:** engineering; **wiring:** prototype.
 
@@ -613,14 +615,15 @@ Bind an in-memory single-use observation capability to an owned simulation lifec
 
 **Assumptions:** Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs.
 
-**Remaining evidence:** Opt-in owned transactions are composed with an RGB reference candidate in E25, but not migrated to the exposed live-navigation bridge. Serialized declarations cannot replace capability ownership, independent calibration/global reference validity or GPU freshness.
+**Remaining evidence:** Opt-in owned transactions are composed with an RGB reference candidate in E25, but not migrated to the exposed live-navigation bridge. Serialized declarations cannot replace capability ownership, independent calibration/global reference validity or GPU freshness. Writer history identifies the cooperative command protocol, not physical pose, GPU freshness, all concurrent native writers or empirical moving-domain accuracy.
 
 - Reading: [mujoco](sources.md#mujoco) (upstream): Simulator writer/capture boundary.
 - Existing evidence: [tests/bridge/test_capture_session.py](../../tests/bridge/test_capture_session.py)
 - Existing evidence: [tests/slam/test_reference_evidence.py](../../tests/slam/test_reference_evidence.py)
 - Existing evidence: [docs/notes/exploration-owned-rgb-reference.md](../../docs/notes/exploration-owned-rgb-reference.md)
+- Existing evidence: [docs/notes/exploration-stepped-owned-slam.md](../../docs/notes/exploration-stepped-owned-slam.md)
 - Conceptual inputs: [simulation](#simulation)
-- Files: [`src/bridge/capture_session.py`](../../src/bridge/capture_session.py), [`src/slam/reference_evidence.py`](../../src/slam/reference_evidence.py)
+- Files: [`src/bridge/capture_session.py`](../../src/bridge/capture_session.py), [`src/slam/reference_evidence.py`](../../src/slam/reference_evidence.py), [`tests/bridge/test_capture_writer_trace.py`](../../tests/bridge/test_capture_writer_trace.py)
 
 <a id="gl-audit"></a>
 
@@ -1784,14 +1787,14 @@ Separate sensing-surface proximity, first-visible returns, explicit empty sensin
 
 **Historical lineage:** Locally authored source-to-map interface and refusal policy. No paper reproduction or scientific/operational guarantee; does not transfer upstream library properties to assembled navigation.
 
-**Implementation differences:** Project information contract, not an inverse sensor model, accuracy estimator, map writer or motion guard. Whole query regions must fit within one declared empty region; line/proximity/floor/trajectory evidence cannot create free volume. Metadata and synthetic premises do not attest the actual source.
+**Implementation differences:** Project information contract, not an inverse sensor model, accuracy estimator, map writer or motion guard. Whole query regions must fit within one declared empty region; line/proximity/floor/trajectory evidence cannot create free volume. Metadata and synthetic premises do not attest the actual source. Observation identity can retain the E28 source writer-trace digest; None remains available to legacy/synthetic records and is not a history attestation.
 
 **Assumptions:** Synthetic v1 conformance explicitly assumes per-role evidence. E27 actual owned records are conditional on the frozen finite empirical static-domain policy and caller-owned current identity. Neither schema supplies first visibility, empty space or collision coverage.
 
 **Remaining evidence:** No production map insertion, voxel conflict/history or physical free-space model. E26 closes the tested joint1920 RGB/depth-domain composition gap; E27 adds a scoped empirical provider/preflight, not production integration. #13 history/body/future motion and #19 full map semantics remain open; #21 broader migration is separate.
 
-- Code: [`assess_map_request`](../../src/slam/source_map_contract.py#L220)
-- Code: [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L183)
+- Code: [`assess_map_request`](../../src/slam/source_map_contract.py#L222)
+- Code: [`current_source_map_handoff`](../../src/slam/source_map_contract.py#L185)
 - Reading: [projection](sources.md#projection) (background): Existing nominal axial-depth/pixel convention; no calibration claimed.
 - Reading: [octomap](sources.md#octomap) (contrast): Explicitly does not implement probabilistic octree or ray inverse sensor updates.
 - Existing evidence: [tests/slam/test_source_map_contract.py](../../tests/slam/test_source_map_contract.py)
@@ -1893,14 +1896,14 @@ Publish distinct empirical current-pose discrepancy and sensing-surface sample a
 
 **Historical lineage:** Project-authored explicit empirical admission policy and conditional rigid-transform discrepancy composition, with metre/radian units. Finite qualification and provenance are not independent peer review or operational guarantees.
 
-**Implementation differences:** Project experimental policy, not certified upper bounds, calibrated probabilities, selected-return error, solid occupancy, ray clearing, map history or motion permission. Translation and attitude discrepancies use the current tracked estimate and independent RGB reference without truth correction, averaging or residual-based accuracy claims.
+**Implementation differences:** Project experimental policy, not certified upper bounds, calibrated probabilities, selected-return error, solid occupancy, ray clearing, map history or motion permission. Translation and attitude discrepancies use the current tracked estimate and independent RGB reference without truth correction, averaging or residual-based accuracy claims. Capture identity now retains E28 writer history. This metadata extension does not expand the E27 static qualification or admit stepped observations.
 
 **Assumptions:** Only exact E26 source/audit/software identities, unstepped epoch0/time0, all full-cloud points inside the measured axial span, checked reference recipe and cooperative owned writers. Fixed allowances inherit pre-existing E26 validation criteria under the approved E22 empirical experimental direction; common calibration/global-world/driver faults are not independently ruled out.
 
 **Remaining evidence:** Finite static empirical qualification is not moving-domain or all-source evidence. GPU freshness, external world/metrology, body/mount collision coverage, production writer/provider integration, accumulated map uncertainty and useful nonzero navigation remain unsupported. Existing certified-only gate rejects these packets.
 
-- Code: [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L183)
-- Code: [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L128)
+- Code: [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L184)
+- Code: [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L129)
 - Code: [`assess_empirical_map_request`](../../src/slam/empirical_map_contract.py#L39)
 - Reading: [projection](sources.md#projection) (background): Nominal pinhole and world-from-camera pose conventions inherited from scene-checked RGBD producer; not a calibration proof.
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Exact owned authored source configuration and static capture epoch; no simulator truth enters this provider.
@@ -1909,3 +1912,28 @@ Publish distinct empirical current-pose discrepancy and sensing-surface sample a
 - Existing evidence: [docs/notes/exploration-empirical-provider-policy.md](../../docs/notes/exploration-empirical-provider-policy.md)
 - Conceptual inputs: [scene-rgbd-reference](#scene-rgbd-reference), [source-map-contract](#source-map-contract), [numerical-support](#numerical-support)
 - Files: [`src/slam/empirical_rgbd_provider.py`](../../src/slam/empirical_rgbd_provider.py), [`src/slam/empirical_map_contract.py`](../../src/slam/empirical_map_contract.py), [`tests/slam/test_empirical_rgbd_provider.py`](../../tests/slam/test_empirical_rgbd_provider.py), [`tests/slam/test_empirical_rgbd_handoff.py`](../../tests/slam/test_empirical_rgbd_handoff.py)
+
+<a id="owned-slam-reference"></a>
+
+## Owned stepped-camera actual SLAM and reference intake
+
+Process actual SLAMPipeline and existing independent RGB-D candidates inside one genuine owned source decision, using an explicitly uncertified nominal seed and no simulator-truth input. Capture/source/localization/writer identity and actual rank/provider diagnostics accompany the result.
+
+**Classification:** project; **wiring:** prototype.
+
+**Historical lineage:** Project-authored transaction wiring, explicit initial-reference handling and fixed stepped simulator qualification protocol. Existing numerical algorithms are reused without weakened rank or clearance thresholds. No new published method or operational guarantee claimed.
+
+**Implementation differences:** Opt-in integration and qualification intake using production algorithm components, not a default exploration backend or an extended empirical admission policy. Diagnostic internal ICP clouds are not an independently supported free/occupied map. Rejected and rank-lost tracker results remain distinct from independent reference availability.
+
+**Assumptions:** The restricted checked scene/camera/reference recipe, cooperative owned source and immutable capture pixels; nominal root-camera mounting and explicit authored seed are not calibrated bounds. Frozen two-sequence qualification uses short standing-control physics transients, not general locomotion or independent population trials.
+
+**Remaining evidence:** E27 static policy and certified-only production gate remain unchanged. New stepped-source applicability needs measured qualification; GPU freshness/global metrology, actual map insertion/history/collision/body/future motion and useful nonzero navigation remain open. Partial post-tracking failure or acquisition/backend lifecycle change latches instead of fabricating rollback/reset.
+
+- Code: [`OwnedSLAMReference.process_capture`](../../src/slam/owned_slam_reference.py#L106)
+- Reading: [projection](sources.md#projection) (background): Inherited nominal image projection, RGB reference and camera/world transforms; no new calibration theorem.
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Owned command-bound simulation capture and independently replayed diagnostic mesh/pose scoring; truth never enters tracker/reference intake.
+- Existing evidence: [tests/slam/test_owned_slam_reference.py](../../tests/slam/test_owned_slam_reference.py)
+- Existing evidence: [tests/slam/test_stepped_owned_slam_campaign.py](../../tests/slam/test_stepped_owned_slam_campaign.py)
+- Existing evidence: [docs/notes/exploration-stepped-owned-slam.md](../../docs/notes/exploration-stepped-owned-slam.md)
+- Conceptual inputs: [pose-chain](#pose-chain), [scene-rgbd-reference](#scene-rgbd-reference), [capture-binding](#capture-binding), [experimental-rgbd-provider](#experimental-rgbd-provider), [camera-geometry](#camera-geometry)
+- Files: [`src/slam/owned_slam_reference.py`](../../src/slam/owned_slam_reference.py), [`tests/slam/test_owned_slam_reference.py`](../../tests/slam/test_owned_slam_reference.py), [`tests/slam/test_stepped_owned_slam_campaign.py`](../../tests/slam/test_stepped_owned_slam_campaign.py)

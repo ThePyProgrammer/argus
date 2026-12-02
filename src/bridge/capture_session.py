@@ -57,6 +57,7 @@ class OwnedCapture:
     depth_digest: str
     _rgb_bytes: bytes = field(repr=False)
     _depth_bytes: bytes = field(repr=False)
+    writer_trace_sha256: str | None = None
 
     @property
     def rgb(self):
@@ -156,6 +157,9 @@ class OwnedCaptureSession:
             assets={k: _digest_bytes(v) for k, v in sorted(assets.items())}, cameras=registry,
             width=width, height=height, mujoco=mujoco.__version__, numpy=np.__version__)
         self._configuration_sha256 = _digest_bytes(json.dumps(config, sort_keys=True, separators=(',', ':')).encode())
+        self._writer_trace_sha256 = _digest_bytes(json.dumps(dict(
+            version='owned_writer_trace_v1', configuration_sha256=self._configuration_sha256),
+            sort_keys=True, separators=(',', ':')).encode())
         mujoco.mj_forward(self._model, self._data)
 
     def __enter__(self):
@@ -182,6 +186,17 @@ class OwnedCaptureSession:
         with self._lock:
             self._ready()
             return self._time()
+
+    @property
+    def writer_trace_sha256(self):
+        with self._lock:
+            self._ready()
+            return self._writer_trace_sha256
+
+    def _record_writer(self, event):
+        payload = json.dumps(event, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+        self._writer_trace_sha256 = _digest_bytes(
+            b'owned_writer_event_v1\0' + self._writer_trace_sha256.encode('ascii') + b'\0' + payload)
 
     def _ready(self):
         if self._closed:
@@ -220,6 +235,7 @@ class OwnedCaptureSession:
         with self._lock:
             self._ready()
             self._writer()
+            self._record_writer(dict(operation='step', count=count))
             try:
                 for _ in range(count):
                     self._engine.mj_step(self._model, self._data)
@@ -238,6 +254,7 @@ class OwnedCaptureSession:
                     or not np.isfinite(values).all()):
                 raise ValueError('Finite control vector matching the owned model required')
             self._writer()
+            self._record_writer(dict(operation='set_controls', values=[float(v) for v in values]))
             try:
                 self._data.ctrl[:] = values
             except Exception as error:
@@ -250,6 +267,7 @@ class OwnedCaptureSession:
                 raise CaptureBindingError('session_closed')
             self._callbacks_clear()
             self._writer()
+            self._record_writer(dict(operation='reset'))
             self._lifecycle_id = str(uuid4())
             self._sequence = 0
             try:
@@ -306,7 +324,8 @@ class OwnedCaptureSession:
                     self._sequence, self._epoch, camera_id, name, robot, self._configuration_sha256, start,
                     self._width, self._height,
                     _pixel_digest(rgb_bytes, [self._height, self._width, 3], '|u1'),
-                    _pixel_digest(depth_bytes, [self._height, self._width], '<f4'), rgb_bytes, depth_bytes)
+                    _pixel_digest(depth_bytes, [self._height, self._width], '<f4'), rgb_bytes, depth_bytes,
+                    self._writer_trace_sha256)
                 self._pending[camera_id] = exposure
                 return exposure
             except Exception as error:
@@ -326,6 +345,7 @@ class OwnedCaptureSession:
                     or exposure.robot_id != robot_id or self._pending.get(camera_id) is not exposure
                     or exposure.source_id != self._source_id or exposure.lifecycle_id != self._lifecycle_id
                     or exposure.epoch != self._epoch or exposure.configuration_sha256 != self._configuration_sha256
+                    or exposure.writer_trace_sha256 != self._writer_trace_sha256
                     or exposure.simulation_time_s != self._time()):
                 raise CaptureBindingError('capture_identity_epoch_or_replay_mismatch')
             del self._pending[camera_id]  # A failing consumer still consumes once.

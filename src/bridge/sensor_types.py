@@ -53,14 +53,15 @@ class SensorFrame:
     Attributes:
         rgb: Color image as (H, W, 3) uint8 array (BGR from OpenCV).
         depth: Depth image as (H, W) float32 in meters, or None if unavailable.
-        ground_truth_pose: 4x4 camera-to-world transform for rendered observations.
+        ground_truth_pose: Diagnostic 4x4 camera-to-world transform, or None for
+            an explicitly seeded owned SLAM path. It is not an accuracy certificate.
         sim_time: Simulation timestamp in seconds (computed as step_count * dt).
         body_from_camera: Optional fixed camera-to-body mounting calibration.
     """
 
     rgb: np.ndarray  # (H, W, 3) uint8
     depth: np.ndarray | None  # (H, W) float32 or (H, W, 3) uint8 JET; None if unavailable
-    ground_truth_pose: np.ndarray  # (4, 4) float64 homogeneous transform
+    ground_truth_pose: np.ndarray | None  # (4, 4) diagnostic transform; absent in owned path
     sim_time: float  # simulation timestamp in seconds
     imu_readings: list[IMUReading] = field(default_factory=list)
     # Fixed sensor mounting calibration, not a measured world/body pose.

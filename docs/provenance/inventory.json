@@ -858,13 +858,13 @@
     },
     "src/bridge/capture_session.py": {
       "component": "capture-binding",
-      "sha256": "38e1aee8a312e7633880a790b2628974b29960fe95362349f73b5ebdc92b533f",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "sha256": "7438744e9f246ff8437d22fad3bf64bcf1538c96a8fcd8830c3b540dea3c394f",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/bridge/cloud_config.py": {
       "component": "camera-geometry",
       "sha256": "6a2bf5c15ba4cc300d6477f57735b622b92d2940f02d907657aeb20cdcdca08c",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/bridge/collision_state.py": {
       "component": "simulation",
@@ -948,8 +948,8 @@
     },
     "src/bridge/sensor_types.py": {
       "component": "camera-geometry",
-      "sha256": "402c6bd815104debda3851be8e881ab4f05eef60b796d9aa28b0627540e435b9",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "sha256": "75de473d5fc66092632494969b1ce9f6b0f20e5bb7dd210b33a669e3ec2856f2",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/bridge/sim_bridge.py": {
       "component": "simulation",
@@ -1134,7 +1134,7 @@
     "src/exploration/pose_uncertainty.py": {
       "component": "metric-evidence",
       "sha256": "2d12132b58447387a95ce3718ef591e85d52eb4423b0a8fcd38fd09c65eabc24",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/exploration/progress_monitor.py": {
       "component": "recovery",
@@ -1369,7 +1369,7 @@
     "src/perception/geometry.py": {
       "component": "camera-geometry",
       "sha256": "40af09132d2706e55b82a80e0e1d219615f4901bd34b71970960243dbd5816d0",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/perception/lifters/__init__.py": {
       "component": "runtime-plumbing",
@@ -1469,7 +1469,7 @@
     "src/slam/backends/icp_backend.py": {
       "component": "pose-chain",
       "sha256": "3e27a09b267e92df7656391aeae09d72e9bae0aadc3729a4c8e2d3db920144de",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/backends/openvins_backend.py": {
       "component": "openvins-backend",
@@ -1499,17 +1499,17 @@
     "src/slam/depth_to_cloud.py": {
       "component": "camera-geometry",
       "sha256": "76abee1ed1250f50f366369bc2072d5892c401f073736f5fc0cf42ebd0f678fe",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/empirical_map_contract.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "8fb56902687aef09718809bc2b9b08ff8dfada8d95d06986c305a462a32deb58",
-      "reviewed_revision": "4c1388dcac972a6475569ddce7bbee67c538dfe7"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/empirical_rgbd_provider.py": {
       "component": "experimental-rgbd-provider",
-      "sha256": "432c5471d38a0763b491bc4863d4e6843fff7cd6f2bf8bf4ed5b8a42fa1decde",
-      "reviewed_revision": "4c1388dcac972a6475569ddce7bbee67c538dfe7"
+      "sha256": "ddf39d633ab37ce0db99793383fb5316c72423f8d3209b94e3e45850740e05e2",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/empirical_sensor_validation.py": {
       "component": "empirical-source-validation",
@@ -1550,6 +1550,11 @@
       "component": "owned-rgb-reference",
       "sha256": "5c1faa6d60b5c988c1e1f45bb6961b445297ac6a86bb89ecc3dd2837d97bd760",
       "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
+    },
+    "src/slam/owned_slam_reference.py": {
+      "component": "owned-slam-reference",
+      "sha256": "405a5ee12915e51425901db4afc2ddbb7a5464b3d6e1fac6fec671e94157a849",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/pixel_sampling_evidence.py": {
       "component": "pixel-support",
@@ -1594,7 +1599,7 @@
     "src/slam/reference_evidence.py": {
       "component": "capture-binding",
       "sha256": "aaac7955f11a279d62ccaf116cd5c5a02e6b3791f3ae27562f858e44bf87dc31",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/registry.py": {
       "component": "runtime-plumbing",
@@ -1618,13 +1623,13 @@
     },
     "src/slam/slam_pipeline.py": {
       "component": "pose-chain",
-      "sha256": "5c4020f04654817dace8d502e6a94054078ac94462c9a7a7a80cbecccb6ee433",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "sha256": "7a5e73f8cd08c3f26528f3b860db7807682490b700f52d6a7b3f61e58c4719c4",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/source_map_contract.py": {
       "component": "source-map-contract",
-      "sha256": "b41719c370accec11675e16eef8da78dd640186f348e7e12e9297b76e6b61157",
-      "reviewed_revision": "4c1388dcac972a6475569ddce7bbee67c538dfe7"
+      "sha256": "3c8ffccf74730266e621d7bd3e3c7e89fcd120f0d16c5aad3390866b311cc2d4",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/surface_odometry.py": {
       "component": "surface-icp",
@@ -1633,8 +1638,8 @@
     },
     "src/slam/uncertainty.py": {
       "component": "metric-evidence",
-      "sha256": "9069856290b360afb4259f10c37f5b7f1e2492d0f30521b9c23b6d43e5ad2d7d",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "sha256": "000cc739bcf8d3ce784e5884b1b0b5b65ba6b7f1f1abc658d7ef4b6e7e9c54f1",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "src/slam/visibility_enclosure.py": {
       "component": "visibility-enclosure",
@@ -1740,6 +1745,11 @@
       "component": "verification",
       "sha256": "bdc5fb90de61e6a1bae08c4fed3e2f450323888aa470d1c58d31645b24b5199c",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/bridge/test_capture_writer_trace.py": {
+      "component": "capture-binding",
+      "sha256": "546e79d8d00e1c46e57fdecf70e94f301014e831e5cad9381ddc077ef8a681a0",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "tests/bridge/test_collision_state.py": {
       "component": "verification",
@@ -2514,12 +2524,12 @@
     "tests/slam/test_empirical_rgbd_handoff.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "c20cd4cccd278f342a534c8268ce35b1c11dbe9e0b7fc508bec564462bda9234",
-      "reviewed_revision": "4c1388dcac972a6475569ddce7bbee67c538dfe7"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "tests/slam/test_empirical_rgbd_provider.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "2e1d479e6d5f955429af633387efd87e4438dc0a21e2caddc6a4429fba825405",
-      "reviewed_revision": "4c1388dcac972a6475569ddce7bbee67c538dfe7"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "tests/slam/test_empirical_sensor_validation.py": {
       "component": "empirical-source-validation",
@@ -2530,6 +2540,11 @@
       "component": "verification",
       "sha256": "d15d9805b7c7c2a7fa7af331099fd24d2a84a7764d55f4b23852fb2a41a3ec59",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_explicit_nominal_seed.py": {
+      "component": "pose-chain",
+      "sha256": "19c90698ca3beb8cbdcc50e8a02df559c2e8be30a2cb7838bc9b6df1d39d621d",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "tests/slam/test_go2_camera_transfer.py": {
       "component": "go2-surface-transfer",
@@ -2606,6 +2621,11 @@
       "sha256": "311754c819540936f6eef6b130c9011503d668203578de148175dffdca611961",
       "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
     },
+    "tests/slam/test_owned_slam_reference.py": {
+      "component": "owned-slam-reference",
+      "sha256": "0435be573d303e011459bf9633ef7e11fb46ebc4b6bed5957aefb4a76189d0f7",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+    },
     "tests/slam/test_pose_contraction.py": {
       "component": "verification",
       "sha256": "be1d897af9f881f242468b0a9a3205b4d4b272338cf7c62ac2a044f1d09b563a",
@@ -2674,7 +2694,12 @@
     "tests/slam/test_source_map_contract.py": {
       "component": "source-map-contract",
       "sha256": "56f17b1b773a7e52bbb43f2a3176100f227ee8d643eb860d9b5e371f6707bcab",
-      "reviewed_revision": "4c1388dcac972a6475569ddce7bbee67c538dfe7"
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+    },
+    "tests/slam/test_stepped_owned_slam_campaign.py": {
+      "component": "owned-slam-reference",
+      "sha256": "df4cf29825382ff005725da4b341a7990725e9fa06d7335959c0e3bd65754a08",
+      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
     "tests/slam/test_subprocess_bridge.py": {
       "component": "verification",

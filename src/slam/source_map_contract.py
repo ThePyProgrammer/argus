@@ -47,6 +47,7 @@ class ObservationIdentity:
     camera_frame_id: str
     map_frame_id: str
     observed_at_s: float
+    writer_trace_sha256: str | None = None
 
     def __post_init__(self):
         if (any(not _text(getattr(self, k)) for k in (
@@ -55,7 +56,8 @@ class ObservationIdentity:
                 or not all(_digest(v) for v in (self.configuration_sha256, self.rgb_sha256, self.depth_sha256))
                 or type(self.sequence) is not int or self.sequence < 1
                 or type(self.epoch) is not int or self.epoch < 0
-                or not _finite(self.observed_at_s)):
+                or not _finite(self.observed_at_s)
+                or (self.writer_trace_sha256 is not None and not _digest(self.writer_trace_sha256))):
             raise ValueError('Complete observation identity and finite simulation exposure time required')
 
 

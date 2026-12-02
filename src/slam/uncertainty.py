@@ -12,6 +12,8 @@ from uuid import uuid4
 
 
 POSE_SENSOR_VERSION = 'absolute_pose_sensor_evidence_v1'
+SIMULATOR_SEED = 'simulator_assisted_initial_pose_without_error_certificate'
+AUTHORED_SEED = 'authored_nominal_initial_pose_without_error_certificate'
 MISSING_EVIDENCE = (
     'initial_reference_translation_and_attitude_envelope',
     'depth_scale_offset_noise_and_intrinsic_calibration_envelope',
@@ -73,7 +75,10 @@ class DepthOnlyEvidenceProvider:
     estimator may already have accepted a transform at that timestamp. Reset
     requires a new instance; it does not reset the consumer's map ledger.
     """
-    def __init__(self):
+    def __init__(self, *, seed_provenance=SIMULATOR_SEED):
+        if seed_provenance not in (SIMULATOR_SEED, AUTHORED_SEED):
+            raise ValueError('Known uncertified initial-reference provenance required')
+        self._declared_seed_provenance = seed_provenance
         self.frame_id = 'icp:' + uuid4().hex
         self._last_time = None
         self._reference_time = None
@@ -95,7 +100,7 @@ class DepthOnlyEvidenceProvider:
             self._last_time = max(stamp, self._last_time) if self._last_time is not None else stamp
         if not self._invalid and accepted:
             if seeded and self._reference_time is None:
-                self._seed_provenance = 'simulator_assisted_initial_pose_without_error_certificate'
+                self._seed_provenance = self._declared_seed_provenance
                 self._reference_time = stamp
             elif self._reference_time is not None and not seeded:
                 self._reference_time = stamp

@@ -62,7 +62,8 @@ def capture_identity(capture, *, localization_lifecycle_id, map_frame_id=WORLD_F
     return ObservationIdentity(capture.source_id, capture.lifecycle_id, localization_lifecycle_id,
         capture.capture_id, capture.sequence, capture.epoch, capture.robot_id, capture.camera_id,
         capture.configuration_sha256, capture.rgb_digest, capture.depth_digest, capture.clock_id,
-        CAMERA_FRAME, map_frame_id, capture.simulation_time_s)
+        CAMERA_FRAME, map_frame_id, capture.simulation_time_s,
+        writer_trace_sha256=capture.writer_trace_sha256)
 
 
 @dataclass(frozen=True)
