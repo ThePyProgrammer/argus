@@ -240,6 +240,15 @@ all physical collision/body/future-motion bounds unavailable. The append-only
 prototype's raw storage grows linearly; default map/floor/planner wiring and
 support-preserving resampling remain unresolved.
 
+The [E31 lossless storage contract](../notes/exploration-lossless-surface-storage.md)
+adds an explicit optional byte-plane/zlib block encoding, with raw fallback,
+bounded immutable reads and integrity checks before ledger commit. Exact original
+sample bits, support radii and capture records remain the logical representation.
+This reduces no geometric uncertainty and supplies no free/collision/current-world
+claim. Payload savings require measured paired evidence; total history still
+grows, full materialization remains possible, and geometric compaction, production
+wiring and complete #13/#19 semantics remain open.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

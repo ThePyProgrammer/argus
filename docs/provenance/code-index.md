@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-575 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+579 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7340,37 +7340,43 @@ Owner: [owned-slam-reference](catalogue.md#owned-slam-reference).
 
 Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
 
-- [`_text`](../../src/slam/empirical_surface_history.py#L20)
-- [`_digest`](../../src/slam/empirical_surface_history.py#L24)
-- [`_native`](../../src/slam/empirical_surface_history.py#L30)
-- [`SurfaceHistoryUnavailable`](../../src/slam/empirical_surface_history.py#L34)
-- [`SurfaceHistoryEntry`](../../src/slam/empirical_surface_history.py#L39)
-- [`SurfaceHistoryEntry.snapshot`](../../src/slam/empirical_surface_history.py#L61)
-- [`StoredSurfaceBatch`](../../src/slam/empirical_surface_history.py#L68)
-- [`StoredSurfaceBatch.samples`](../../src/slam/empirical_surface_history.py#L75)
-- [`StoredSurfaceBatch.point_count`](../../src/slam/empirical_surface_history.py#L79)
-- [`SurfaceInsertion`](../../src/slam/empirical_surface_history.py#L84)
-- [`SurfaceInsertion.snapshot`](../../src/slam/empirical_surface_history.py#L91)
-- [`_Ledger`](../../src/slam/empirical_surface_history.py#L99)
-- [`EmpiricalSurfaceMap`](../../src/slam/empirical_surface_history.py#L105)
-- [`EmpiricalSurfaceMap.__init__`](../../src/slam/empirical_surface_history.py#L112)
-- [`EmpiricalSurfaceMap.map_id`](../../src/slam/empirical_surface_history.py#L129)
-- [`EmpiricalSurfaceMap.map_frame_id`](../../src/slam/empirical_surface_history.py#L133)
-- [`EmpiricalSurfaceMap.predecessor_map_id`](../../src/slam/empirical_surface_history.py#L137)
-- [`EmpiricalSurfaceMap.capabilities`](../../src/slam/empirical_surface_history.py#L141)
-- [`EmpiricalSurfaceMap.from_existing_samples`](../../src/slam/empirical_surface_history.py#L151)
-- [`EmpiricalSurfaceMap.imported_samples`](../../src/slam/empirical_surface_history.py#L160)
-- [`EmpiricalSurfaceMap.restart_empty`](../../src/slam/empirical_surface_history.py#L164)
-- [`EmpiricalSurfaceMap.invalidate_history`](../../src/slam/empirical_surface_history.py#L170)
-- [`EmpiricalSurfaceMap._reason`](../../src/slam/empirical_surface_history.py#L178)
-- [`EmpiricalSurfaceMap.history_snapshot`](../../src/slam/empirical_surface_history.py#L181)
-- [`EmpiricalSurfaceMap.retained_batches`](../../src/slam/empirical_surface_history.py#L205)
-- [`EmpiricalSurfaceMap.diagnostic_batches`](../../src/slam/empirical_surface_history.py#L211)
-- [`EmpiricalSurfaceMap._owner`](../../src/slam/empirical_surface_history.py#L217)
-- [`EmpiricalSurfaceMap._materialize`](../../src/slam/empirical_surface_history.py#L223)
-- [`EmpiricalSurfaceMap._write_batch`](../../src/slam/empirical_surface_history.py#L241)
-- [`EmpiricalSurfaceMap._commit_entry`](../../src/slam/empirical_surface_history.py#L244)
-- [`EmpiricalSurfaceMap.insert`](../../src/slam/empirical_surface_history.py#L250)
+- [`_text`](../../src/slam/empirical_surface_history.py#L24)
+- [`_digest`](../../src/slam/empirical_surface_history.py#L28)
+- [`_native`](../../src/slam/empirical_surface_history.py#L34)
+- [`SurfaceHistoryUnavailable`](../../src/slam/empirical_surface_history.py#L38)
+- [`SurfaceHistoryEntry`](../../src/slam/empirical_surface_history.py#L43)
+- [`SurfaceHistoryEntry.snapshot`](../../src/slam/empirical_surface_history.py#L68)
+- [`StoredSurfaceBatch`](../../src/slam/empirical_surface_history.py#L75)
+- [`StoredSurfaceBatch.samples`](../../src/slam/empirical_surface_history.py#L83)
+- [`StoredSurfaceBatch.point_count`](../../src/slam/empirical_surface_history.py#L89)
+- [`StoredSurfaceBatch.storage_bytes`](../../src/slam/empirical_surface_history.py#L93)
+- [`StoredSurfaceBatch.iter_sample_blocks`](../../src/slam/empirical_surface_history.py#L96)
+- [`StoredSurfaceBatch.verify`](../../src/slam/empirical_surface_history.py#L114)
+- [`SurfaceInsertion`](../../src/slam/empirical_surface_history.py#L120)
+- [`SurfaceInsertion.snapshot`](../../src/slam/empirical_surface_history.py#L127)
+- [`_Ledger`](../../src/slam/empirical_surface_history.py#L135)
+- [`EmpiricalSurfaceMap`](../../src/slam/empirical_surface_history.py#L141)
+- [`EmpiricalSurfaceMap.__init__`](../../src/slam/empirical_surface_history.py#L148)
+- [`EmpiricalSurfaceMap.map_id`](../../src/slam/empirical_surface_history.py#L169)
+- [`EmpiricalSurfaceMap.map_frame_id`](../../src/slam/empirical_surface_history.py#L173)
+- [`EmpiricalSurfaceMap.predecessor_map_id`](../../src/slam/empirical_surface_history.py#L177)
+- [`EmpiricalSurfaceMap.storage_encoding`](../../src/slam/empirical_surface_history.py#L181)
+- [`EmpiricalSurfaceMap.capabilities`](../../src/slam/empirical_surface_history.py#L185)
+- [`EmpiricalSurfaceMap.from_existing_samples`](../../src/slam/empirical_surface_history.py#L197)
+- [`EmpiricalSurfaceMap.imported_samples`](../../src/slam/empirical_surface_history.py#L206)
+- [`EmpiricalSurfaceMap.restart_empty`](../../src/slam/empirical_surface_history.py#L210)
+- [`EmpiricalSurfaceMap.invalidate_history`](../../src/slam/empirical_surface_history.py#L217)
+- [`EmpiricalSurfaceMap._reason`](../../src/slam/empirical_surface_history.py#L225)
+- [`EmpiricalSurfaceMap.history_snapshot`](../../src/slam/empirical_surface_history.py#L228)
+- [`EmpiricalSurfaceMap.retained_batches`](../../src/slam/empirical_surface_history.py#L255)
+- [`EmpiricalSurfaceMap.iter_sample_blocks`](../../src/slam/empirical_surface_history.py#L262)
+- [`EmpiricalSurfaceMap.verify_storage`](../../src/slam/empirical_surface_history.py#L284)
+- [`EmpiricalSurfaceMap.diagnostic_batches`](../../src/slam/empirical_surface_history.py#L289)
+- [`EmpiricalSurfaceMap._owner`](../../src/slam/empirical_surface_history.py#L295)
+- [`EmpiricalSurfaceMap._materialize`](../../src/slam/empirical_surface_history.py#L301)
+- [`EmpiricalSurfaceMap._write_batch`](../../src/slam/empirical_surface_history.py#L321)
+- [`EmpiricalSurfaceMap._commit_entry`](../../src/slam/empirical_surface_history.py#L324)
+- [`EmpiricalSurfaceMap.insert`](../../src/slam/empirical_surface_history.py#L330)
 
 ### [tests/slam/test_empirical_surface_history.py](../../tests/slam/test_empirical_surface_history.py)
 
@@ -7397,3 +7403,54 @@ Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
 Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
 
 - [`test_actual_owned_packets_commit_surface_data_and_retained_history`](../../tests/slam/test_empirical_surface_history_handoff.py#L28)
+
+### [src/slam/surface_sample_storage.py](../../src/slam/surface_sample_storage.py)
+
+Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
+
+- [`SampleStorageError`](../../src/slam/surface_sample_storage.py#L22)
+- [`sample_digest`](../../src/slam/surface_sample_storage.py#L26)
+- [`_sha`](../../src/slam/surface_sample_storage.py#L32)
+- [`_valid_sha`](../../src/slam/surface_sample_storage.py#L36)
+- [`SampleBlock`](../../src/slam/surface_sample_storage.py#L41)
+- [`SampleBlock.metadata`](../../src/slam/surface_sample_storage.py#L48)
+- [`SampleBlock.decode`](../../src/slam/surface_sample_storage.py#L52)
+- [`LosslessSampleStorage`](../../src/slam/surface_sample_storage.py#L82)
+- [`LosslessSampleStorage.manifest`](../../src/slam/surface_sample_storage.py#L88)
+- [`LosslessSampleStorage._manifest_digest`](../../src/slam/surface_sample_storage.py#L93)
+- [`LosslessSampleStorage.storage_bytes`](../../src/slam/surface_sample_storage.py#L98)
+- [`LosslessSampleStorage._check_manifest`](../../src/slam/surface_sample_storage.py#L101)
+- [`LosslessSampleStorage.iter_raw_blocks`](../../src/slam/surface_sample_storage.py#L114)
+- [`LosslessSampleStorage.verify`](../../src/slam/surface_sample_storage.py#L125)
+- [`LosslessSampleStorage.materialize`](../../src/slam/surface_sample_storage.py#L129)
+- [`LosslessSampleStorage.encode`](../../src/slam/surface_sample_storage.py#L133)
+
+### [tests/slam/test_surface_sample_storage.py](../../tests/slam/test_surface_sample_storage.py)
+
+Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
+
+- [`signed_manifest`](../../tests/slam/test_surface_sample_storage.py#L14)
+- [`test_exact_bits_and_bounded_blocks`](../../tests/slam/test_surface_sample_storage.py#L20)
+- [`test_raw_fallback_and_invalid_input`](../../tests/slam/test_surface_sample_storage.py#L44)
+- [`test_block_metadata_and_corruption`](../../tests/slam/test_surface_sample_storage.py#L55)
+- [`test_bounded_stream_rejects_even_when_payload_hash_is_consistent`](../../tests/slam/test_surface_sample_storage.py#L70)
+- [`test_manifest_order_and_whole_logical_digest`](../../tests/slam/test_surface_sample_storage.py#L81)
+- [`test_reordered_blocks_with_updated_manifest_still_fail_original_logical_digest`](../../tests/slam/test_surface_sample_storage.py#L94)
+
+### [tests/slam/test_compressed_surface_history.py](../../tests/slam/test_compressed_surface_history.py)
+
+Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
+
+- [`compressed`](../../tests/slam/test_compressed_surface_history.py#L14)
+- [`test_same_samples_stamps_and_retained_bias_without_raw_duplicate`](../../tests/slam/test_compressed_surface_history.py#L18)
+- [`test_compressed_failures_preserve_old_records_and_latch_only_after_write`](../../tests/slam/test_compressed_surface_history.py#L52)
+- [`test_detected_retained_corruption_invalidates_map_owned_reads`](../../tests/slam/test_compressed_surface_history.py#L79)
+- [`test_compression_cannot_authorize_unsupported_map_claims`](../../tests/slam/test_compressed_surface_history.py#L96)
+- [`test_missing_stale_frame_lineage_and_rank_remain_unavailable`](../../tests/slam/test_compressed_surface_history.py#L102)
+
+### [tests/slam/test_lossless_surface_storage_handoff.py](../../tests/slam/test_lossless_surface_storage_handoff.py)
+
+Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
+
+- [`semantic_entry`](../../tests/slam/test_lossless_surface_storage_handoff.py#L29)
+- [`test_actual_go2_packets_have_identical_history_and_meet_frozen_storage_target`](../../tests/slam/test_lossless_surface_storage_handoff.py#L35)

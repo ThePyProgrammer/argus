@@ -661,3 +661,15 @@ Open3D maintainers (0.19.0). Official software API and tagged implementation. **
 **Read for:** Float32 vertices/query coordinates and UInt32 candidate primitive IDs. CPU implementation uses Embree point queries. E24 re-evaluates distances on original-double triangles; accelerated output is not exact geometry or a first-visibility certificate.
 
 **Verification:** Installed 0.19 docstring and tagged v0.19.0 RaycastingScene.cpp inspected; source SHA256 c6e08de81776f093c1beabf09db07edbc46f0083e55d8cd3c22d347de3350aed archived. API web fetch timed out; official search excerpt and tagged source available. No binary/source equivalence or numerical guarantee claimed. Checked 2026-11-30.
+
+<a id="python-zlib"></a>
+
+## python-zlib: Python 3.12 zlib compression and bounded decompression API
+
+Python Software Foundation and Python maintainers (Python 3.12 maintained documentation). Official software API documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://docs.python.org/3.12/library/zlib.html).
+
+**Read for:** Level1 compression; default zlib headers; Decompress.decompress max_length bounds output; eof, unused_data and unconsumed_tail distinguish truncated, trailing and over-expanding streams. flush(length) and decompress(bufsize) do not bound total output. ZLIB_VERSION and ZLIB_RUNTIME_VERSION identify build/runtime.
+
+**Verification:** Primary maintainer documentation read before E31 implementation. Does not certify source accuracy, authentication, universal storage savings or map semantics. Checked 2026-12-02.

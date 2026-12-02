@@ -1518,8 +1518,8 @@
     },
     "src/slam/empirical_surface_history.py": {
       "component": "empirical-surface-history",
-      "sha256": "3998a25d71262d2bd56564b1bc8f40be90f50f98cf809729cad0366579035184",
-      "reviewed_revision": "fa2c1ce658ab2eb031a63a5d928a96a3025c0722"
+      "sha256": "6fbbcf69bc3a9e89fb7bf55595a15de534547e99e60c3aa30609f8359ee1b547",
+      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
     },
     "src/slam/enclosure_intervals.py": {
       "component": "interval-arithmetic",
@@ -1645,6 +1645,11 @@
       "component": "surface-icp",
       "sha256": "cd759d021272281c8d73017cdd62bd4537a459277e0dd20a1c2ebbafe860f078",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "src/slam/surface_sample_storage.py": {
+      "component": "empirical-surface-history",
+      "sha256": "9e55ae4b6f0b3bac02690af496135e608cd90b96fb19a9566b08adbbd24167f8",
+      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
     },
     "src/slam/uncertainty.py": {
       "component": "metric-evidence",
@@ -2531,6 +2536,11 @@
       "sha256": "9765a3289121e21f9388fface051e45d68a4030dc4fe0078e3f0aa99e4bf9524",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "tests/slam/test_compressed_surface_history.py": {
+      "component": "empirical-surface-history",
+      "sha256": "bf1d768f4f9645fe44edf85534a6d02c5deeb8520caf15c3687f94ff8341f8c2",
+      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
+    },
     "tests/slam/test_drift_metrics.py": {
       "component": "verification",
       "sha256": "7e380a2728c86694469ebb1dd68c7f13f8330981f2b4f60633c65a3ef55a313c",
@@ -2554,12 +2564,12 @@
     "tests/slam/test_empirical_surface_history.py": {
       "component": "empirical-surface-history",
       "sha256": "d30bd114dfb60a0101495a0f6bee4faf39e60847c4118c3301d89a5a771fce3f",
-      "reviewed_revision": "fa2c1ce658ab2eb031a63a5d928a96a3025c0722"
+      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
     },
     "tests/slam/test_empirical_surface_history_handoff.py": {
       "component": "empirical-surface-history",
       "sha256": "e18fd3a9302985e98778a5d2ee4e15d098c2d860a3ebf33701989e0a0c5a1b25",
-      "reviewed_revision": "fa2c1ce658ab2eb031a63a5d928a96a3025c0722"
+      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
     },
     "tests/slam/test_enclosure_intervals.py": {
       "component": "verification",
@@ -2620,6 +2630,11 @@
       "component": "verification",
       "sha256": "460fcaaef91ab0c031a6526cdfa4e731697441ef21df0f86d563f86798503f1d",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_lossless_surface_storage_handoff.py": {
+      "component": "empirical-surface-history",
+      "sha256": "c29fe2d8e64e0139ac0653d631bd16a10b36fccd7d9e7cf1d32c92bcb470e61d",
+      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
     },
     "tests/slam/test_octomap_builder.py": {
       "component": "verification",
@@ -2745,6 +2760,11 @@
       "component": "verification",
       "sha256": "9d13b4fb346fb33b968df7199af20222740fd35b9176ed0e12d31fb20f27ba7b",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_surface_sample_storage.py": {
+      "component": "empirical-surface-history",
+      "sha256": "4d76eb91af2ae6b0b78d99328f8c66d74dde2f73a8ab2b0f4f9ae99e8ff43fbe",
+      "reviewed_revision": "44026cf96026df85eae13406394bfd12fd38ef99"
     },
     "tests/slam/test_svopro_backend.py": {
       "component": "verification",

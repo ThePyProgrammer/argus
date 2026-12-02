@@ -15,6 +15,10 @@ from src.bridge.capture_session import OwnedCaptureSession
 from src.slam.empirical_map_contract import assess_empirical_map_request
 from src.slam.empirical_rgbd_provider import EmpiricalRGBDEvidence, capture_identity
 from src.slam.source_map_contract import ObservationIdentity
+from src.slam.surface_sample_storage import (
+    RAW_ENCODING, BLOCK_ENCODING, BLOCK_ROWS, ROW_BYTES, SAMPLE_HEADER,
+    LosslessSampleStorage, SampleStorageError, sample_digest,
+)
 
 
 def _text(value):
@@ -57,6 +61,9 @@ class SurfaceHistoryEntry:
     surface_support_allowance_m: float
     max_camera_range_m: float
     max_sample_support_radius_m: float
+    storage_encoding: str = RAW_ENCODING
+    storage_manifest_sha256: str | None = None
+    encoded_sample_bytes: int = 0
 
     def snapshot(self):
         return dict(version='retained_empirical_surface_entry_v1', **_native(asdict(self)),
@@ -70,14 +77,43 @@ class StoredSurfaceBatch:
     insertion_id: str
     samples_sha256: str
     _samples_bytes: bytes = field(repr=False)
+    _storage: LosslessSampleStorage | None = field(default=None, repr=False)
 
     @property
     def samples(self):
-        return np.frombuffer(self._samples_bytes, dtype='<f8').reshape(-1, 4)
+        """Explicit full materialization for compressed batches; never cached."""
+        raw = self._samples_bytes if self._storage is None else self._storage.materialize()
+        return np.frombuffer(raw, dtype='<f8').reshape(-1, 4)
 
     @property
     def point_count(self):
-        return len(self._samples_bytes) // 32
+        return len(self._samples_bytes) // ROW_BYTES if self._storage is None else self._storage.point_count
+
+    @property
+    def storage_bytes(self):
+        return len(self._samples_bytes) if self._storage is None else self._storage.storage_bytes
+
+    def iter_sample_blocks(self):
+        """Immutable blocks, at most65536 rows; exhaust for full digest checking."""
+        if self._storage is not None:
+            if self._samples_bytes or self._storage.samples_sha256 != self.samples_sha256:
+                raise SampleStorageError('ambiguous_or_mismatched_batch_storage')
+            blocks = self._storage.iter_raw_blocks()
+        else:
+            blocks = (self._samples_bytes[i:i + BLOCK_ROWS * ROW_BYTES]
+                      for i in range(0, len(self._samples_bytes), BLOCK_ROWS * ROW_BYTES))
+        digest = hashlib.sha256(SAMPLE_HEADER)
+        for raw in blocks:
+            if len(raw) % ROW_BYTES:
+                raise SampleStorageError('incomplete_sample_rows')
+            digest.update(raw)
+            yield np.frombuffer(raw, dtype='<f8').reshape(-1, 4)
+        if digest.hexdigest() != self.samples_sha256:
+            raise SampleStorageError('batch_digest_mismatch')
+
+    def verify(self):
+        for _ in self.iter_sample_blocks():
+            pass
 
 
 @dataclass(frozen=True)
@@ -109,10 +145,14 @@ class EmpiricalSurfaceMap:
     scene-persistence proof, physical collision or motion permission. The map
     exposes no in-place reset: a fresh map has a distinct UUID and empty store.
     """
-    def __init__(self, *, map_frame_id, robot_id='robot_a', camera_id='A', predecessor_map_id=None):
+    def __init__(self, *, map_frame_id, robot_id='robot_a', camera_id='A', predecessor_map_id=None,
+                 storage_encoding=RAW_ENCODING):
         if (not all(_text(v) for v in (map_frame_id, robot_id, camera_id))
                 or (predecessor_map_id is not None and not _text(predecessor_map_id))):
             raise ValueError('Explicit map frame and valid optional predecessor required')
+        if storage_encoding not in (RAW_ENCODING, BLOCK_ENCODING):
+            raise ValueError('Unsupported surface storage encoding')
+        self._storage_encoding = storage_encoding
         self._map_id = 'empirical-surface-map:' + uuid4().hex
         self._map_frame_id = map_frame_id
         self._robot_id, self._camera_id = robot_id, camera_id
@@ -138,9 +178,15 @@ class EmpiricalSurfaceMap:
         return self._predecessor_map_id
 
     @property
+    def storage_encoding(self):
+        return self._storage_encoding
+
+    @property
     def capabilities(self):
         return dict(information_contract='retained_empirical_surface_observations_v1',
             append_only=True, per_observation_support=True, immutable_samples=True,
+            storage_encoding=self.storage_encoding, lossless_sample_storage=True,
+            bounded_sample_reads=True, geometric_compaction=False,
             voxelization=False, downsampling=False, floor_classification=False,
             current_occupancy=False, ray_free_space=False, scene_persistence=False,
             physical_collision_clearance=False, certified_map_history=False,
@@ -165,7 +211,8 @@ class EmpiricalSurfaceMap:
         """Create new storage/identity; preserve this map and its unavailable state."""
         with self._lock:
             return type(self)(map_frame_id=self.map_frame_id if map_frame_id is None else map_frame_id,
-                              robot_id=self._robot_id, camera_id=self._camera_id, predecessor_map_id=self.map_id)
+                              robot_id=self._robot_id, camera_id=self._camera_id, predecessor_map_id=self.map_id,
+                              storage_encoding=self.storage_encoding)
 
     def invalidate_history(self, reason):
         """Report an unsupported external mutation; never erase samples/receipts."""
@@ -192,7 +239,10 @@ class EmpiricalSurfaceMap:
                 retained_sample_count=sum(b.point_count for b in self._batches) + len(self._imported_bytes)//24,
                 committed_sample_count=sum(e.point_count for e in self._ledger.entries),
                 uncommitted_batch_count=sum(b.insertion_id not in committed for b in self._batches),
-                storage_bytes=sum(len(b._samples_bytes) for b in self._batches) + len(self._imported_bytes),
+                storage_encoding=self.storage_encoding,
+                storage_bytes=sum(b.storage_bytes for b in self._batches) + len(self._imported_bytes),
+                logical_sample_bytes=sum(b.point_count * ROW_BYTES for b in self._batches) + len(self._imported_bytes),
+                storage_metric_scope='sample_payload_only_excludes_metadata_and_peak_memory',
                 retained_observation_support_allowance_m=self._ledger.maximum_m if status=='experimental_surface_history' else None,
                 last_committed_max_support_radius_m=self._ledger.maximum_m,
                 correlation_handling='retained_maximum_no_averaging_or_cancellation',
@@ -206,7 +256,35 @@ class EmpiricalSurfaceMap:
         with self._lock:
             if self._reason() or self._inserting:
                 raise SurfaceHistoryUnavailable(self._reason() or 'transaction_in_progress')
+            self.verify_storage()
             return self._batches
+
+    def iter_sample_blocks(self):
+        """Verified immutable retained samples; exhaust for complete integrity.
+
+        A partial iterator verifies only visited blocks, not whole-map integrity.
+        This read never grants current-world or operational evidence.
+        """
+        with self._lock:
+            if self._reason() or self._inserting:
+                raise SurfaceHistoryUnavailable(self._reason() or 'transaction_in_progress')
+            batches = self._batches
+        try:
+            for batch in batches:
+                for samples in batch.iter_sample_blocks():
+                    with self._lock:
+                        if self._reason() or self._inserting:
+                            raise SurfaceHistoryUnavailable(self._reason() or 'transaction_in_progress')
+                    yield samples
+        except SampleStorageError as error:
+            with self._lock:
+                self._unknown = self._unknown or 'retained_storage_corruption:' + str(error)
+            raise SurfaceHistoryUnavailable(self._unknown) from error
+
+    def verify_storage(self):
+        with self._lock:
+            for _ in self.iter_sample_blocks():
+                pass
 
     def diagnostic_batches(self):
         """Raw bytes even after partial failure; this getter supplies no support claim."""
@@ -227,15 +305,17 @@ class EmpiricalSurfaceMap:
             raise ValueError('Complete finite surface samples/support required before writing')
         samples = np.column_stack((world, radius)).astype('<f8').tobytes(order='C')
         insertion_id = 'surface-insertion:' + uuid4().hex
-        digest = _digest(b'world_xyz_support_radius_float64_v1\0', samples)
-        batch = StoredSurfaceBatch(insertion_id, digest, samples)
+        digest = sample_digest(samples)
+        storage = LosslessSampleStorage.encode(samples) if self.storage_encoding == BLOCK_ENCODING else None
+        batch = StoredSurfaceBatch(insertion_id, digest, samples if storage is None else b'', storage)
         entry = SurfaceHistoryEntry(self.map_id, insertion_id, len(self._ledger.entries)+1,
             packet.identity, packet.provider_lifecycle_id, packet.policy_id, packet.qualification_report_sha256,
             packet.qualification_stage, packet.scene_audit_sha256, packet.seed_provenance,
             packet.estimated_world_from_camera, packet.reference_world_from_camera,
             _digest(b'camera_xyz_float64_v1\0', packet._points_bytes), digest, n,
             packet.translation_allowance_m, packet.attitude_allowance_rad, packet.surface_support_allowance_m,
-            float(np.linalg.norm(packet.points_camera, axis=1).max()), float(radius.max()))
+            float(np.linalg.norm(packet.points_camera, axis=1).max()), float(radius.max()),
+            self.storage_encoding, None if storage is None else storage.manifest_sha256, batch.storage_bytes)
         return batch, entry
 
     def _write_batch(self, batch):
@@ -298,6 +378,7 @@ class EmpiricalSurfaceMap:
                 if (len(self._batches) != len(before)+1 or self._batches[-1] is not batch
                         or any(a is not b for a,b in zip(self._batches[:-1],before))):
                     raise SurfaceHistoryUnavailable('writer_did_not_retain_prepared_append')
+                batch.verify()  # Actual retained representation, before source postchecks/ledger commit.
                 return entry
 
             try:
