@@ -3945,6 +3945,54 @@
         "camera-geometry"
       ],
       "lineage": "Project-authored transaction wiring, explicit initial-reference handling and fixed stepped simulator qualification protocol. Existing numerical algorithms are reused without weakened rank or clearance thresholds. No new published method or operational guarantee claimed."
+    },
+    {
+      "id": "empirical-surface-history",
+      "title": "Retained empirical capture-time surface observations",
+      "basis": "project",
+      "runtime": "prototype",
+      "files": [
+        "src/slam/empirical_surface_history.py",
+        "tests/slam/test_empirical_surface_history.py",
+        "tests/slam/test_empirical_surface_history_handoff.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/empirical_surface_history.py",
+          "symbol": "EmpiricalSurfaceMap.insert"
+        },
+        {
+          "file": "src/slam/empirical_surface_history.py",
+          "symbol": "EmpiricalSurfaceMap.history_snapshot"
+        }
+      ],
+      "summary": "Own append-only immutable world sample/support batches plus an insertion ledger. Prepare/write under a genuine current owned-source receipt; commit history only after source postchecks. Retain original capture/policy/frame/pose/support identities and maximum radius without averaging or cancellation.",
+      "differences": "Historical sensing-surface observations at their capture times, not current occupancy, scene persistence, filled voxels, free rays, physical collision or certified history. No voxelization, floor classification, downsampling, in-place reset or persisted history import. A partial data/source-postcheck/commit failure latches unavailable without claiming rollback or deleting prior observations.",
+      "assumptions": "Existing scoped empirical source/reference premises, exact caller-owned expected identity, cooperative owned source and same-epoch insertion guard. Per-point radii apply to original observation placements; a maximum is only a uniform experimental allowance for the retained observation set, with no assumption of independent errors or stationary geometry.",
+      "gaps": "Default exploration integration and complete #13 historical-map/body/floor/trajectory/import/persistence/stopping/future-motion composition remain open. #19 full occupied/free/unknown model is not supplied. Imported/untracked content and lineage/rank/failure invalidation remain unavailable; all certified/current-environment/motion bounds remain null.",
+      "references": [
+        {
+          "source": "projection",
+          "relation": "background",
+          "note": "Inherited conditional world-from-camera placement and existing point/range empirical composition; not a calibration proof."
+        },
+        {
+          "source": "mujoco-geometry",
+          "relation": "background",
+          "note": "Current cooperative source receipt/epoch guard; capture-time sensing geometry is not a persistent collision world."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_empirical_surface_history.py",
+        "tests/slam/test_empirical_surface_history_handoff.py",
+        "docs/notes/exploration-empirical-map-history.md"
+      ],
+      "depends_on": [
+        "experimental-rgbd-provider",
+        "capture-binding",
+        "owned-slam-reference"
+      ],
+      "lineage": "Project-authored append-only observation representation and two-phase data/source/ledger transaction. Existing source/math premises are reused; no new published method or navigation safety guarantee claimed."
     }
   ]
 }

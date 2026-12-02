@@ -1516,6 +1516,11 @@
       "sha256": "ec793e6691a524dbe6d82679eec672a9164a4566a3676647480a052c853359c7",
       "reviewed_revision": "bcd661692848ab7a301b35e5119eb1cbbca5a9bc"
     },
+    "src/slam/empirical_surface_history.py": {
+      "component": "empirical-surface-history",
+      "sha256": "3998a25d71262d2bd56564b1bc8f40be90f50f98cf809729cad0366579035184",
+      "reviewed_revision": "fa2c1ce658ab2eb031a63a5d928a96a3025c0722"
+    },
     "src/slam/enclosure_intervals.py": {
       "component": "interval-arithmetic",
       "sha256": "3554cbc7b4578068f04273b45596e6d7b59157d4233fccb2a219ab398f2513ca",
@@ -2545,6 +2550,16 @@
       "component": "empirical-source-validation",
       "sha256": "ad99596b3f40d9081c53f534c674833a02b99492d87c0050fb46775aa55da031",
       "reviewed_revision": "bcd661692848ab7a301b35e5119eb1cbbca5a9bc"
+    },
+    "tests/slam/test_empirical_surface_history.py": {
+      "component": "empirical-surface-history",
+      "sha256": "d30bd114dfb60a0101495a0f6bee4faf39e60847c4118c3301d89a5a771fce3f",
+      "reviewed_revision": "fa2c1ce658ab2eb031a63a5d928a96a3025c0722"
+    },
+    "tests/slam/test_empirical_surface_history_handoff.py": {
+      "component": "empirical-surface-history",
+      "sha256": "e18fd3a9302985e98778a5d2ee4e15d098c2d860a3ebf33701989e0a0c5a1b25",
+      "reviewed_revision": "fa2c1ce658ab2eb031a63a5d928a96a3025c0722"
     },
     "tests/slam/test_enclosure_intervals.py": {
       "component": "verification",

@@ -86,6 +86,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Restricted scene-consistent owned RGBD candidates](#scene-rgbd-reference) | project | prototype |
 | [Static owned RGBD experimental allowance provider](#experimental-rgbd-provider) | project | prototype |
 | [Owned stepped-camera actual SLAM and reference intake](#owned-slam-reference) | project | prototype |
+| [Retained empirical capture-time surface observations](#empirical-surface-history) | project | prototype |
 
 <a id="simulation"></a>
 
@@ -1944,3 +1945,29 @@ Process actual SLAMPipeline and existing independent RGB-D candidates inside one
 - Existing evidence: [docs/notes/exploration-stepped-empirical-policy.md](../../docs/notes/exploration-stepped-empirical-policy.md)
 - Conceptual inputs: [pose-chain](#pose-chain), [scene-rgbd-reference](#scene-rgbd-reference), [capture-binding](#capture-binding), [experimental-rgbd-provider](#experimental-rgbd-provider), [camera-geometry](#camera-geometry)
 - Files: [`src/slam/owned_slam_reference.py`](../../src/slam/owned_slam_reference.py), [`tests/slam/test_owned_slam_reference.py`](../../tests/slam/test_owned_slam_reference.py), [`tests/slam/test_stepped_owned_slam_campaign.py`](../../tests/slam/test_stepped_owned_slam_campaign.py), [`tests/slam/test_stepped_empirical_policy.py`](../../tests/slam/test_stepped_empirical_policy.py), [`tests/slam/test_stepped_empirical_handoff.py`](../../tests/slam/test_stepped_empirical_handoff.py)
+
+<a id="empirical-surface-history"></a>
+
+## Retained empirical capture-time surface observations
+
+Own append-only immutable world sample/support batches plus an insertion ledger. Prepare/write under a genuine current owned-source receipt; commit history only after source postchecks. Retain original capture/policy/frame/pose/support identities and maximum radius without averaging or cancellation.
+
+**Classification:** project; **wiring:** prototype.
+
+**Historical lineage:** Project-authored append-only observation representation and two-phase data/source/ledger transaction. Existing source/math premises are reused; no new published method or navigation safety guarantee claimed.
+
+**Implementation differences:** Historical sensing-surface observations at their capture times, not current occupancy, scene persistence, filled voxels, free rays, physical collision or certified history. No voxelization, floor classification, downsampling, in-place reset or persisted history import. A partial data/source-postcheck/commit failure latches unavailable without claiming rollback or deleting prior observations.
+
+**Assumptions:** Existing scoped empirical source/reference premises, exact caller-owned expected identity, cooperative owned source and same-epoch insertion guard. Per-point radii apply to original observation placements; a maximum is only a uniform experimental allowance for the retained observation set, with no assumption of independent errors or stationary geometry.
+
+**Remaining evidence:** Default exploration integration and complete #13 historical-map/body/floor/trajectory/import/persistence/stopping/future-motion composition remain open. #19 full occupied/free/unknown model is not supplied. Imported/untracked content and lineage/rank/failure invalidation remain unavailable; all certified/current-environment/motion bounds remain null.
+
+- Code: [`EmpiricalSurfaceMap.insert`](../../src/slam/empirical_surface_history.py#L250)
+- Code: [`EmpiricalSurfaceMap.history_snapshot`](../../src/slam/empirical_surface_history.py#L181)
+- Reading: [projection](sources.md#projection) (background): Inherited conditional world-from-camera placement and existing point/range empirical composition; not a calibration proof.
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Current cooperative source receipt/epoch guard; capture-time sensing geometry is not a persistent collision world.
+- Existing evidence: [tests/slam/test_empirical_surface_history.py](../../tests/slam/test_empirical_surface_history.py)
+- Existing evidence: [tests/slam/test_empirical_surface_history_handoff.py](../../tests/slam/test_empirical_surface_history_handoff.py)
+- Existing evidence: [docs/notes/exploration-empirical-map-history.md](../../docs/notes/exploration-empirical-map-history.md)
+- Conceptual inputs: [experimental-rgbd-provider](#experimental-rgbd-provider), [capture-binding](#capture-binding), [owned-slam-reference](#owned-slam-reference)
+- Files: [`src/slam/empirical_surface_history.py`](../../src/slam/empirical_surface_history.py), [`tests/slam/test_empirical_surface_history.py`](../../tests/slam/test_empirical_surface_history.py), [`tests/slam/test_empirical_surface_history_handoff.py`](../../tests/slam/test_empirical_surface_history_handoff.py)
