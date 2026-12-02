@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-571 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+572 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -554,24 +554,25 @@ Owner: [capture-binding](catalogue.md#capture-binding).
 - [`BoundDecision`](../../src/bridge/capture_session.py#L102)
 - [`OwnedCaptureSession`](../../src/bridge/capture_session.py#L107)
 - [`OwnedCaptureSession.__init__`](../../src/bridge/capture_session.py#L115)
-- [`OwnedCaptureSession.__enter__`](../../src/bridge/capture_session.py#L165)
-- [`OwnedCaptureSession.__exit__`](../../src/bridge/capture_session.py#L168)
-- [`OwnedCaptureSession.configuration_sha256`](../../src/bridge/capture_session.py#L172)
-- [`OwnedCaptureSession.lifecycle_id`](../../src/bridge/capture_session.py#L176)
-- [`OwnedCaptureSession.clock_id`](../../src/bridge/capture_session.py#L182)
-- [`OwnedCaptureSession.simulation_time`](../../src/bridge/capture_session.py#L185)
-- [`OwnedCaptureSession.writer_trace_sha256`](../../src/bridge/capture_session.py#L191)
-- [`OwnedCaptureSession._record_writer`](../../src/bridge/capture_session.py#L196)
-- [`OwnedCaptureSession._ready`](../../src/bridge/capture_session.py#L201)
-- [`OwnedCaptureSession._callbacks_clear`](../../src/bridge/capture_session.py#L208)
-- [`OwnedCaptureSession._time`](../../src/bridge/capture_session.py#L220)
-- [`OwnedCaptureSession._writer`](../../src/bridge/capture_session.py#L226)
-- [`OwnedCaptureSession.step`](../../src/bridge/capture_session.py#L232)
-- [`OwnedCaptureSession.set_controls`](../../src/bridge/capture_session.py#L249)
-- [`OwnedCaptureSession.reset`](../../src/bridge/capture_session.py#L264)
-- [`OwnedCaptureSession.capture`](../../src/bridge/capture_session.py#L291)
-- [`OwnedCaptureSession.decide`](../../src/bridge/capture_session.py#L337)
-- [`OwnedCaptureSession.close`](../../src/bridge/capture_session.py#L365)
+- [`OwnedCaptureSession.__enter__`](../../src/bridge/capture_session.py#L166)
+- [`OwnedCaptureSession.__exit__`](../../src/bridge/capture_session.py#L169)
+- [`OwnedCaptureSession.configuration_sha256`](../../src/bridge/capture_session.py#L173)
+- [`OwnedCaptureSession.lifecycle_id`](../../src/bridge/capture_session.py#L177)
+- [`OwnedCaptureSession.clock_id`](../../src/bridge/capture_session.py#L183)
+- [`OwnedCaptureSession.simulation_time`](../../src/bridge/capture_session.py#L186)
+- [`OwnedCaptureSession.writer_trace_sha256`](../../src/bridge/capture_session.py#L192)
+- [`OwnedCaptureSession._record_writer`](../../src/bridge/capture_session.py#L197)
+- [`OwnedCaptureSession._ready`](../../src/bridge/capture_session.py#L202)
+- [`OwnedCaptureSession._callbacks_clear`](../../src/bridge/capture_session.py#L209)
+- [`OwnedCaptureSession._time`](../../src/bridge/capture_session.py#L222)
+- [`OwnedCaptureSession._writer`](../../src/bridge/capture_session.py#L228)
+- [`OwnedCaptureSession.step`](../../src/bridge/capture_session.py#L235)
+- [`OwnedCaptureSession.set_controls`](../../src/bridge/capture_session.py#L252)
+- [`OwnedCaptureSession.reset`](../../src/bridge/capture_session.py#L267)
+- [`OwnedCaptureSession.capture`](../../src/bridge/capture_session.py#L294)
+- [`OwnedCaptureSession.decide`](../../src/bridge/capture_session.py#L342)
+- [`OwnedCaptureSession.use_bound_decision`](../../src/bridge/capture_session.py#L372)
+- [`OwnedCaptureSession.close`](../../src/bridge/capture_session.py#L408)
 
 ### [src/slam/reference_evidence.py](../../src/slam/reference_evidence.py)
 
@@ -609,6 +610,19 @@ Owner: [capture-binding](catalogue.md#capture-binding).
 - [`test_same_total_steps_with_different_grouping_retains_exact_transcript`](../../tests/bridge/test_capture_writer_trace.py#L57)
 - [`test_refused_invalid_controls_and_writer_reentry_do_not_change_chain`](../../tests/bridge/test_capture_writer_trace.py#L65)
 - [`test_failed_step_cannot_mint_usable_completed_transcript`](../../tests/bridge/test_capture_writer_trace.py#L79)
+
+### [tests/bridge/test_bound_decision_use.py](../../tests/bridge/test_bound_decision_use.py)
+
+Owner: [capture-binding](catalogue.md#capture-binding).
+
+- [`bind`](../../tests/bridge/test_bound_decision_use.py#L12)
+- [`test_genuine_current_receipt_reuse_does_not_redeem_capture_again`](../../tests/bridge/test_bound_decision_use.py#L17)
+- [`test_only_current_source_minted_receipt_is_reusable`](../../tests/bridge/test_bound_decision_use.py#L28)
+- [`test_other_camera_capture_does_not_change_frozen_geometry_or_a_receipt`](../../tests/bridge/test_bound_decision_use.py#L45)
+- [`test_writers_capture_and_nested_decisions_are_denied_inside_bound_use`](../../tests/bridge/test_bound_decision_use.py#L51)
+- [`test_consumer_exception_does_not_assert_map_rollback_or_revive_capture`](../../tests/bridge/test_bound_decision_use.py#L64)
+- [`test_postcheck_failure_invalidates_receipt_and_faults_source`](../../tests/bridge/test_bound_decision_use.py#L74)
+- [`test_source_writer_waits_for_bound_transaction`](../../tests/bridge/test_bound_decision_use.py#L83)
 
 ## Active OpenGL readback diagnostics
 

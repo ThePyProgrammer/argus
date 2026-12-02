@@ -139,6 +139,7 @@ class OwnedCaptureSession:
         self._source_id, self._lifecycle_id = str(uuid4()), str(uuid4())
         self._epoch = self._sequence = 0
         self._pending, self._renderers = {}, {}
+        self._bindings = {}
         self._width, self._height = width, height
         self._callbacks_clear()
         self._model = mujoco.MjModel.from_xml_string(xml, assets)
@@ -213,6 +214,7 @@ class OwnedCaptureSession:
             getter = getattr(self._engine, 'get_mjcb_' + name, None)
             if getter is None or getter() is not None:
                 self._pending.clear()
+                self._bindings.clear()
                 self._epoch += 1
                 self._fault = 'external_callback_unsupported'
                 raise CaptureBindingError(self._fault)
@@ -228,6 +230,7 @@ class OwnedCaptureSession:
             raise CaptureBindingError('writer_or_capture_during_decision')
         self._epoch += 1
         self._pending.clear()
+        self._bindings.clear()
 
     def step(self, count=1):
         if type(count) is not int or count <= 0:
@@ -296,6 +299,7 @@ class OwnedCaptureSession:
             if camera_id not in self._cameras:
                 raise CaptureBindingError('unknown_camera')
             self._pending.pop(camera_id, None)  # Failure cannot revive a superseded exposure.
+            self._bindings.pop(camera_id, None)
             robot, name, index = self._cameras[camera_id]
             try:
                 renderer = self._renderers.get(camera_id)
@@ -331,6 +335,7 @@ class OwnedCaptureSession:
             except Exception as error:
                 # A renderer may remain in an unknown state; reset is required.
                 self._pending.clear()
+                self._bindings.clear()
                 self._fault = 'capture_failed'
                 raise CaptureBindingError(self._fault) from error
 
@@ -356,9 +361,47 @@ class OwnedCaptureSession:
                 if exposure.epoch != self._epoch or exposure.simulation_time_s != self._time():
                     self._fault = 'state_changed_during_decision'
                     self._pending.clear()
+                    self._bindings.clear()
                     raise CaptureBindingError(self._fault)
                 binding = CaptureDecisionBinding(exposure, self._time())
+                self._bindings[camera_id] = binding
                 return BoundDecision(value, binding)
+            finally:
+                self._deciding = False
+
+    def use_bound_decision(self, binding, *, consumer):
+        """Use the current genuine receipt under the frozen source epoch lock.
+
+        Intended for map transactions after provider publication. This does not
+        redeem a capture twice, create another image or certify metric accuracy.
+        Accepted writers/new captures invalidate receipts. A store must prevent
+        duplicate insertions and handle its own partial-mutation failures.
+        """
+        if not callable(consumer):
+            raise ValueError('Bound-context consumer required')
+        with self._lock:
+            self._ready()
+            if self._deciding:
+                raise CaptureBindingError('nested_decision')
+            if not isinstance(binding, CaptureDecisionBinding):
+                raise CaptureBindingError('current_source_binding_required')
+            capture = binding.capture
+            if (self._bindings.get(capture.camera_id) is not binding
+                    or capture.source_id != self._source_id or capture.lifecycle_id != self._lifecycle_id
+                    or capture.epoch != self._epoch or capture.simulation_time_s != self._time()
+                    or capture.writer_trace_sha256 != self._writer_trace_sha256):
+                raise CaptureBindingError('binding_not_current_in_source')
+            self._deciding = True
+            try:
+                value = consumer(binding)
+                self._ready()
+                if (capture.epoch != self._epoch or capture.simulation_time_s != self._time()
+                        or capture.writer_trace_sha256 != self._writer_trace_sha256):
+                    self._fault = 'state_changed_during_bound_use'
+                    self._pending.clear()
+                    self._bindings.clear()
+                    raise CaptureBindingError(self._fault)
+                return value
             finally:
                 self._deciding = False
 

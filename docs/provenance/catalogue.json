@@ -1485,11 +1485,17 @@
       "files": [
         "src/bridge/capture_session.py",
         "src/slam/reference_evidence.py",
-        "tests/bridge/test_capture_writer_trace.py"
+        "tests/bridge/test_capture_writer_trace.py",
+        "tests/bridge/test_bound_decision_use.py"
       ],
-      "entrypoints": [],
-      "summary": "Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock.",
-      "differences": "Locking/capability and metadata mechanisms are project engineering, not accuracy estimators. A matching hash proves byte identity, not truthful acquisition or small metric error.",
+      "entrypoints": [
+        {
+          "file": "src/bridge/capture_session.py",
+          "symbol": "OwnedCaptureSession.use_bound_decision"
+        }
+      ],
+      "summary": "Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock. E30 can reuse only a current source-minted receipt under the same epoch lock for map transactions after provider publication; capture redemption remains single-use.",
+      "differences": "Locking/capability and metadata mechanisms are project engineering, not accuracy estimators. A matching hash proves byte identity, not truthful acquisition or small metric error. Receipt reuse authenticates the cooperative source context, not metric accuracy or map rollback. Writers/new captures/fault/close invalidate current receipts; dependent map mutation/commit failures belong to the map owner.",
       "assumptions": "Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs.",
       "gaps": "Opt-in owned transactions are composed with an RGB reference candidate in E25, but not migrated to the exposed live-navigation bridge. Serialized declarations cannot replace capability ownership, independent calibration/global reference validity or GPU freshness. Writer history identifies the cooperative command protocol, not physical pose, GPU freshness, all concurrent native writers or empirical moving-domain accuracy.",
       "references": [
@@ -1503,7 +1509,8 @@
         "tests/bridge/test_capture_session.py",
         "tests/slam/test_reference_evidence.py",
         "docs/notes/exploration-owned-rgb-reference.md",
-        "docs/notes/exploration-stepped-owned-slam.md"
+        "docs/notes/exploration-stepped-owned-slam.md",
+        "docs/notes/exploration-empirical-map-history.md"
       ],
       "depends_on": [
         "simulation"

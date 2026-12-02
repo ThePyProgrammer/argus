@@ -605,25 +605,27 @@ Intersect ray-slope intervals with closed outer occupancy boxes using exact rati
 
 ## Owned capture transactions and metadata audit
 
-Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock.
+Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock. E30 can reuse only a current source-minted receipt under the same epoch lock for map transactions after provider publication; capture redemption remains single-use.
 
 **Classification:** engineering; **wiring:** prototype.
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** Locking/capability and metadata mechanisms are project engineering, not accuracy estimators. A matching hash proves byte identity, not truthful acquisition or small metric error.
+**Implementation differences:** Locking/capability and metadata mechanisms are project engineering, not accuracy estimators. A matching hash proves byte identity, not truthful acquisition or small metric error. Receipt reuse authenticates the cooperative source context, not metric accuracy or map rollback. Writers/new captures/fault/close invalidate current receipts; dependent map mutation/commit failures belong to the map owner.
 
 **Assumptions:** Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs.
 
 **Remaining evidence:** Opt-in owned transactions are composed with an RGB reference candidate in E25, but not migrated to the exposed live-navigation bridge. Serialized declarations cannot replace capability ownership, independent calibration/global reference validity or GPU freshness. Writer history identifies the cooperative command protocol, not physical pose, GPU freshness, all concurrent native writers or empirical moving-domain accuracy.
 
+- Code: [`OwnedCaptureSession.use_bound_decision`](../../src/bridge/capture_session.py#L372)
 - Reading: [mujoco](sources.md#mujoco) (upstream): Simulator writer/capture boundary.
 - Existing evidence: [tests/bridge/test_capture_session.py](../../tests/bridge/test_capture_session.py)
 - Existing evidence: [tests/slam/test_reference_evidence.py](../../tests/slam/test_reference_evidence.py)
 - Existing evidence: [docs/notes/exploration-owned-rgb-reference.md](../../docs/notes/exploration-owned-rgb-reference.md)
 - Existing evidence: [docs/notes/exploration-stepped-owned-slam.md](../../docs/notes/exploration-stepped-owned-slam.md)
+- Existing evidence: [docs/notes/exploration-empirical-map-history.md](../../docs/notes/exploration-empirical-map-history.md)
 - Conceptual inputs: [simulation](#simulation)
-- Files: [`src/bridge/capture_session.py`](../../src/bridge/capture_session.py), [`src/slam/reference_evidence.py`](../../src/slam/reference_evidence.py), [`tests/bridge/test_capture_writer_trace.py`](../../tests/bridge/test_capture_writer_trace.py)
+- Files: [`src/bridge/capture_session.py`](../../src/bridge/capture_session.py), [`src/slam/reference_evidence.py`](../../src/slam/reference_evidence.py), [`tests/bridge/test_capture_writer_trace.py`](../../tests/bridge/test_capture_writer_trace.py), [`tests/bridge/test_bound_decision_use.py`](../../tests/bridge/test_bound_decision_use.py)
 
 <a id="gl-audit"></a>
 

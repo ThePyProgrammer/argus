@@ -858,8 +858,8 @@
     },
     "src/bridge/capture_session.py": {
       "component": "capture-binding",
-      "sha256": "7438744e9f246ff8437d22fad3bf64bcf1538c96a8fcd8830c3b540dea3c394f",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "sha256": "2b929293d10cd34f7b612d40b92747221b48150d1fa7731ae7eb116beece97c4",
+      "reviewed_revision": "1a487435238691a3a6f480d8ab361f5728ef6e0a"
     },
     "src/bridge/cloud_config.py": {
       "component": "camera-geometry",
@@ -1599,7 +1599,7 @@
     "src/slam/reference_evidence.py": {
       "component": "capture-binding",
       "sha256": "aaac7955f11a279d62ccaf116cd5c5a02e6b3791f3ae27562f858e44bf87dc31",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "reviewed_revision": "1a487435238691a3a6f480d8ab361f5728ef6e0a"
     },
     "src/slam/registry.py": {
       "component": "runtime-plumbing",
@@ -1736,6 +1736,11 @@
       "sha256": "a339732b05874a83fda407cce19a75b94eb824aafecef0a171e27a849b586ae4",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "tests/bridge/test_bound_decision_use.py": {
+      "component": "capture-binding",
+      "sha256": "68f906b2d534f21e5effee81d03168e5bf7397b352cba50416b49959e286aae9",
+      "reviewed_revision": "1a487435238691a3a6f480d8ab361f5728ef6e0a"
+    },
     "tests/bridge/test_camera_calibration.py": {
       "component": "verification",
       "sha256": "c2b07f1617f4486862cd7b8755440b555e5cf2902dc7fbcdf5bfdcf6d35f3c31",
@@ -1754,7 +1759,7 @@
     "tests/bridge/test_capture_writer_trace.py": {
       "component": "capture-binding",
       "sha256": "546e79d8d00e1c46e57fdecf70e94f301014e831e5cad9381ddc077ef8a681a0",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "reviewed_revision": "1a487435238691a3a6f480d8ab361f5728ef6e0a"
     },
     "tests/bridge/test_collision_state.py": {
       "component": "verification",
