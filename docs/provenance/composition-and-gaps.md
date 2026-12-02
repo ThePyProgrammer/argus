@@ -215,6 +215,14 @@ certified bounds, selected-return/first-visible evidence, solid occupied volume,
 empty space or collision clearance. The current production gate still refuses
 it; moving-domain applicability, map history and useful motion remain open.
 
+The [E28 stepped owned-SLAM intake](../notes/exploration-stepped-owned-slam.md)
+binds observations to a source-owned writer transcript and runs actual ICP plus
+the RGB-D reference in the same decision without a simulator-truth seed input.
+Its frozen short physics sequences qualify only their measured source/reference
+cases; E27 admission and production navigation stay unchanged. This is prototype
+integration of existing numerical components, with explicit nominal seed and
+partial-failure/lifecycle handling, not complete #12/#13 production acceptance.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

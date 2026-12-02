@@ -3898,10 +3898,10 @@
           "symbol": "OwnedSLAMReference.process_capture"
         }
       ],
-      "summary": "Process actual SLAMPipeline and existing independent RGB-D candidates inside one genuine owned source decision, using an explicitly uncertified nominal seed and no simulator-truth input. Capture/source/localization/writer identity and actual rank/provider diagnostics accompany the result.",
+      "summary": "Process actual SLAMPipeline and existing independent RGB-D candidates inside one genuine owned source decision, using an explicitly uncertified nominal seed and no simulator-truth input. Capture/source/localization/writer identity and actual rank/provider diagnostics accompany the result. E28 records eight actual observations in two frozen stepped sequences; independent pose/surface criteria pass across18.84 million points while accepted rank6 ICP retains the deliberately biased seed.",
       "differences": "Opt-in integration and qualification intake using production algorithm components, not a default exploration backend or an extended empirical admission policy. Diagnostic internal ICP clouds are not an independently supported free/occupied map. Rejected and rank-lost tracker results remain distinct from independent reference availability.",
       "assumptions": "The restricted checked scene/camera/reference recipe, cooperative owned source and immutable capture pixels; nominal root-camera mounting and explicit authored seed are not calibrated bounds. Frozen two-sequence qualification uses short standing-control physics transients, not general locomotion or independent population trials.",
-      "gaps": "E27 static policy and certified-only production gate remain unchanged. New stepped-source applicability needs measured qualification; GPU freshness/global metrology, actual map insertion/history/collision/body/future motion and useful nonzero navigation remain open. Partial post-tracking failure or acquisition/backend lifecycle change latches instead of fabricating rollback/reset.",
+      "gaps": "Two short0--.024 s standing-control sequences are finite qualification evidence, not walking/general moving-domain authority or an extended E27 policy. Existing certified-only production gate remains unchanged. GPU freshness/global metrology, actual map insertion/history/collision/body/future motion and useful nonzero navigation remain open. Partial post-tracking failure or acquisition/backend lifecycle change latches instead of fabricating rollback/reset.",
       "references": [
         {
           "source": "projection",

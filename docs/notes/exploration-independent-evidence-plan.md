@@ -33,6 +33,12 @@ now defines the opt-in current-pose and sensing-surface support handoff for the
 four exact static configurations. Production integration, moving-domain evidence,
 historical maps, physical free space and motion acceptance remain open.
 
+Stepped actual tracker: [E28 owned Go2/SLAM qualification](exploration-stepped-owned-slam.md)
+binds captures to source writer history and runs the actual ICP pipeline plus
+independent RGB-D reference in one owned decision. It uses an explicitly
+uncertified nominal seed with no simulator-truth input; the E27 static policy
+and production navigation gate remain unchanged.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.

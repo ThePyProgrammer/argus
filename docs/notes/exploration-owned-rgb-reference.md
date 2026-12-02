@@ -1,5 +1,11 @@
 # Owned simulated RGB reference (E25 / #14 -> #12)
 
+Later contributions: [E26 scene consistency and shared RGB-D](exploration-scene-rgbd-contract.md),
+[E27 explicit empirical policy](exploration-empirical-provider-policy.md), and
+[E28 stepped capture with actual SLAM](exploration-stepped-owned-slam.md).
+The E25 measurements and limitations below remain historical results; these
+continuations do not convert them into all-domain guarantees.
+
 December1,2026 (the criteria commit was just after midnight Eastern). Start `bf3318e04b4677fb19d8faae2aa2d539b7a3d0a7`, verified clean except ignored-cache access warnings. Read AGENTS.md, independent-evidence/pose notes, E22--E24 and current #9/#12/#13/#14/#19/#21. Continue simulator-only empirical evidence. All cameras/reference panels here exist in MuJoCo, not hardware.
 
 ## Demonstrated gap and selected contribution

@@ -1917,7 +1917,7 @@ Publish distinct empirical current-pose discrepancy and sensing-surface sample a
 
 ## Owned stepped-camera actual SLAM and reference intake
 
-Process actual SLAMPipeline and existing independent RGB-D candidates inside one genuine owned source decision, using an explicitly uncertified nominal seed and no simulator-truth input. Capture/source/localization/writer identity and actual rank/provider diagnostics accompany the result.
+Process actual SLAMPipeline and existing independent RGB-D candidates inside one genuine owned source decision, using an explicitly uncertified nominal seed and no simulator-truth input. Capture/source/localization/writer identity and actual rank/provider diagnostics accompany the result. E28 records eight actual observations in two frozen stepped sequences; independent pose/surface criteria pass across18.84 million points while accepted rank6 ICP retains the deliberately biased seed.
 
 **Classification:** project; **wiring:** prototype.
 
@@ -1927,7 +1927,7 @@ Process actual SLAMPipeline and existing independent RGB-D candidates inside one
 
 **Assumptions:** The restricted checked scene/camera/reference recipe, cooperative owned source and immutable capture pixels; nominal root-camera mounting and explicit authored seed are not calibrated bounds. Frozen two-sequence qualification uses short standing-control physics transients, not general locomotion or independent population trials.
 
-**Remaining evidence:** E27 static policy and certified-only production gate remain unchanged. New stepped-source applicability needs measured qualification; GPU freshness/global metrology, actual map insertion/history/collision/body/future motion and useful nonzero navigation remain open. Partial post-tracking failure or acquisition/backend lifecycle change latches instead of fabricating rollback/reset.
+**Remaining evidence:** Two short0--.024 s standing-control sequences are finite qualification evidence, not walking/general moving-domain authority or an extended E27 policy. Existing certified-only production gate remains unchanged. GPU freshness/global metrology, actual map insertion/history/collision/body/future motion and useful nonzero navigation remain open. Partial post-tracking failure or acquisition/backend lifecycle change latches instead of fabricating rollback/reset.
 
 - Code: [`OwnedSLAMReference.process_capture`](../../src/slam/owned_slam_reference.py#L106)
 - Reading: [projection](sources.md#projection) (background): Inherited nominal image projection, RGB reference and camera/world transforms; no new calibration theorem.
