@@ -245,7 +245,8 @@ adds an explicit optional byte-plane/zlib block encoding, with raw fallback,
 bounded immutable reads and integrity checks before ledger commit. Exact original
 sample bits, support radii and capture records remain the logical representation.
 This reduces no geometric uncertainty and supplies no free/collision/current-world
-claim. Payload savings require measured paired evidence; total history still
+claim. Both repeated qualified maps preserve all bits while reducing measured
+sample payload by 46.9--47.1%; this is not a universal savings guarantee. Total history still
 grows, full materialization remains possible, and geometric compaction, production
 wiring and complete #13/#19 semantics remain open.
 

@@ -51,6 +51,12 @@ source postchecks, retaining old error without averaging and latching uncertain
 history. Its scope is past observations; current geometry persistence, physical
 free/collision space, default map integration and motion handling remain open.
 
+Storage continuation: [E31 lossless retained samples](exploration-lossless-surface-storage.md)
+preserves all original sample bits, support radii and stamps in optional bounded
+blocks. Both repeated qualified four-capture maps exceed the frozen 25% payload
+reduction target. This closes a measured storage gap without geometric merging;
+total growth, peak memory and #19/#13 production/operational semantics remain open.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.

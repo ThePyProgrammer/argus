@@ -1,5 +1,10 @@
 # Retained empirical surface history (E30 / #13, #12, #19)
 
+Follow-up: [E31 lossless surface storage](exploration-lossless-surface-storage.md)
+adds optional bounded encoding with exact sample/support/stamp preservation and
+verified corruption refusal. Its measured payload savings do not change the
+original observation scope, missing current-world evidence or default integration.
+
 ## Frozen contract before implementation and evaluation
 
 December 2, 2026. Start `7fd74ccf2f3a2b7b2ce040df87236fc5a44c02e6`, clean working tree verified. Read AGENTS.md, E29 and the current #9/#12/#13/#14/#19/#21 criteria. The user approved the retained map-history interface. E29 supplies actual current experimental pose/surface allowances, but no retained history or insertion transaction. The legacy mapper voxelizes sample coordinates and can remove floor points without per-observation provenance; do not silently treat those outputs as preserving E29's sample support.
