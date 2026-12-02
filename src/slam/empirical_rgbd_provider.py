@@ -55,6 +55,18 @@ def _pose(value):
     return tuple(tuple(float(v) for v in row) for row in pose)
 
 
+def pose_discrepancy_allowances(estimate, reference):
+    """Existing E27 conditional empirical composition, without bias averaging."""
+    estimate, reference = np.asarray(_pose(estimate)), np.asarray(_pose(reference))
+    translation = float(np.linalg.norm(estimate[:3, 3] - reference[:3, 3])) + REFERENCE_TRANSLATION_M
+    relative = estimate[:3, :3].T @ reference[:3, :3]
+    skew = np.array([relative[2, 1]-relative[1, 2], relative[0, 2]-relative[2, 0], relative[1, 0]-relative[0, 1]])
+    angle = math.atan2(float(np.linalg.norm(skew))/2, float(np.clip((np.trace(relative)-1)/2, -1., 1.)))
+    if not math.isfinite(translation):
+        raise ValueError('Nonfinite pose discrepancy')
+    return translation, min(math.pi, angle + REFERENCE_ATTITUDE_RAD)
+
+
 def capture_identity(capture, *, localization_lifecycle_id, map_frame_id=WORLD_FRAME):
     """Describe an estimate's claimed observation; redemption is inside decide()."""
     if not isinstance(capture, OwnedCapture):
@@ -94,8 +106,17 @@ class EmpiricalRGBDEvidence:
     attitude_allowance_rad: float | None = None
     surface_support_allowance_m: float | None = None
     _points_bytes: bytes = field(default=b'', repr=False)
+    policy_id: str = POLICY_ID
+    qualification_report_sha256: str = REPORT_SHA256
+    qualification_stage: int | None = None
 
     def __post_init__(self):
+        if self.policy_id == POLICY_ID:
+            if self.qualification_report_sha256 != REPORT_SHA256 or self.qualification_stage is not None:
+                raise ValueError('Static evidence must retain its original qualification identity')
+        else:
+            from src.slam.stepped_empirical_policy import validate_policy_identity
+            validate_policy_identity(self.policy_id, self.qualification_report_sha256, self.qualification_stage)
         positive = self.status == 'experimental_support'
         if (self.status not in ('experimental_support', 'unavailable', 'invalid')
                 or not _text(self.reason) or not _text(self.provider_lifecycle_id)
@@ -118,6 +139,15 @@ class EmpiricalRGBDEvidence:
                 raise ValueError('Packet identity must match its bound source capture')
             object.__setattr__(self, 'estimated_world_from_camera', _pose(self.estimated_world_from_camera))
             object.__setattr__(self, 'reference_world_from_camera', _pose(self.reference_world_from_camera))
+            if self.policy_id == POLICY_ID:
+                capture = self.binding.capture
+                if (dict(QUALIFICATIONS).get(capture.configuration_sha256) != self.scene_audit_sha256
+                        or capture.epoch != 0 or capture.simulation_time_s != 0.
+                        or self.identity.map_frame_id != WORLD_FRAME or self.identity.camera_frame_id != CAMERA_FRAME):
+                    raise ValueError('Static packet cannot relabel an unqualified stepped observation')
+            else:
+                from src.slam.stepped_empirical_policy import validate_stepped_packet
+                validate_stepped_packet(self)
         elif (self._points_bytes or any(v is not None for v in (*allowances,
                 self.estimated_world_from_camera, self.reference_world_from_camera))):
             raise ValueError('Refused evidence must not retain numeric support or old points')
@@ -140,9 +170,15 @@ class EmpiricalRGBDEvidence:
         return world, radius
 
     def snapshot(self):
+        domain = dict(width=1920, height=1440, cloud_config_key='1', min_axial_m=MIN_AXIAL_M,
+            max_axial_m=MAX_AXIAL_M, source_max_axial_m=10., epoch=0, simulation_time_s=0.)
+        if self.policy_id != POLICY_ID:
+            from src.slam.stepped_empirical_policy import qualification_domain
+            domain = qualification_domain(self.qualification_stage)
         return dict(version='experimental_pose_surface_evidence_v1', kind='experimental_empirical_allowance',
-            status=self.status, reason=self.reason, origin='actual_owned_capture', policy_id=POLICY_ID,
-            qualification_report_sha256=REPORT_SHA256, provider_lifecycle_id=self.provider_lifecycle_id,
+            status=self.status, reason=self.reason, origin='actual_owned_capture', policy_id=self.policy_id,
+            qualification_report_sha256=self.qualification_report_sha256, qualification_stage=self.qualification_stage,
+            provider_lifecycle_id=self.provider_lifecycle_id,
             identity=None if self.identity is None else asdict(self.identity),
             seed_provenance=self.seed_provenance, seed_certified=False, history_lost=self.history_lost,
             scene_audit_sha256=self.scene_audit_sha256,
@@ -152,8 +188,7 @@ class EmpiricalRGBDEvidence:
             translation_allowance_m=self.translation_allowance_m, attitude_allowance_rad=self.attitude_allowance_rad,
             surface_support_allowance_m=self.surface_support_allowance_m, point_count=len(self._points_bytes)//24,
             points_sha256=hashlib.sha256(b'camera_xyz_float64_v1\0'+self._points_bytes).hexdigest(),
-            domain=dict(width=1920, height=1440, cloud_config_key='1', min_axial_m=MIN_AXIAL_M,
-                        max_axial_m=MAX_AXIAL_M, source_max_axial_m=10., epoch=0, simulation_time_s=0.),
+            domain=domain,
             metric_status='unavailable', translation_bound_m=None, attitude_bound_rad=None,
             point_measurement_bound_m=None, historical_map_bound_m=None,
             first_visible_surface_verified=False, empty_space_verified=False,
@@ -225,17 +260,13 @@ class ExperimentalRGBDProvider:
                 if (len(points) < 400000 or not np.isfinite(points).all() or np.any(-points[:, 2] < MIN_AXIAL_M)
                         or np.any(-points[:, 2] > MAX_AXIAL_M)):
                     return refused('outside_qualified_full_cloud_domain')
-                estimate, reference = np.asarray(tracked.world_from_camera), np.asarray(_pose(reference_pose))
-                translation = float(np.linalg.norm(estimate[:3, 3] - reference[:3, 3])) + REFERENCE_TRANSLATION_M
-                relative = estimate[:3, :3].T @ reference[:3, :3]
-                # atan2 is stable at zero and pi; angular discrepancy is in [0, pi].
-                skew = np.array([relative[2, 1]-relative[1, 2], relative[0, 2]-relative[2, 0], relative[1, 0]-relative[0, 1]])
-                angle = math.atan2(float(np.linalg.norm(skew))/2, float(np.clip((np.trace(relative)-1)/2, -1., 1.)))
-                if not math.isfinite(translation):
+                try:
+                    translation, attitude = pose_discrepancy_allowances(tracked.world_from_camera, reference_pose)
+                except ValueError:
                     return refused('nonfinite_pose_discrepancy', 'invalid')
                 return dict(status='experimental_support', reason='frozen_static_empirical_policy',
                     estimated_world_from_camera=tracked.world_from_camera, reference_world_from_camera=reference_pose,
-                    translation_allowance_m=translation, attitude_allowance_rad=min(math.pi, angle+REFERENCE_ATTITUDE_RAD),
+                    translation_allowance_m=translation, attitude_allowance_rad=attitude,
                     surface_support_allowance_m=SURFACE_WITNESS_M, _points_bytes=points_bytes)
 
             try:

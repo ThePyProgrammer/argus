@@ -3838,7 +3838,8 @@
         "src/slam/empirical_rgbd_provider.py",
         "src/slam/empirical_map_contract.py",
         "tests/slam/test_empirical_rgbd_provider.py",
-        "tests/slam/test_empirical_rgbd_handoff.py"
+        "tests/slam/test_empirical_rgbd_handoff.py",
+        "src/slam/stepped_empirical_policy.py"
       ],
       "entrypoints": [
         {
@@ -3852,12 +3853,16 @@
         {
           "file": "src/slam/empirical_map_contract.py",
           "symbol": "assess_empirical_map_request"
+        },
+        {
+          "file": "src/slam/stepped_empirical_policy.py",
+          "symbol": "SteppedEmpiricalPolicy._prepare"
         }
       ],
-      "summary": "Publish distinct empirical current-pose discrepancy and sensing-surface sample allowances under an explicit four-configuration static policy. Consume one owned capture with checked reference/full cloud under the writer lock; retain rank/lifecycle loss and uncertified seed provenance.",
-      "differences": "Project experimental policy, not certified upper bounds, calibrated probabilities, selected-return error, solid occupancy, ray clearing, map history or motion permission. Translation and attitude discrepancies use the current tracked estimate and independent RGB reference without truth correction, averaging or residual-based accuracy claims. Capture identity now retains E28 writer history. This metadata extension does not expand the E27 static qualification or admit stepped observations.",
-      "assumptions": "Only exact E26 source/audit/software identities, unstepped epoch0/time0, all full-cloud points inside the measured axial span, checked reference recipe and cooperative owned writers. Fixed allowances inherit pre-existing E26 validation criteria under the approved E22 empirical experimental direction; common calibration/global-world/driver faults are not independently ruled out.",
-      "gaps": "Finite static empirical qualification is not moving-domain or all-source evidence. GPU freshness, external world/metrology, body/mount collision coverage, production writer/provider integration, accumulated map uncertainty and useful nonzero navigation remain unsupported. Existing certified-only gate rejects these packets.",
+      "summary": "Publish distinct empirical current-pose discrepancy and sensing-surface allowances. E27 retains its four static configurations; E29 explicitly selects two E28 configurations with four exact source-owned writer/capture/time stages each, using actual current tracker/reference observations inside the owned decision.",
+      "differences": "Project experimental policies, not certified/probabilistic bounds, first-visible returns, solid occupancy, ray clearing, historical map or motion permission. E29 retains the current reference discrepancy without averaging or truth correction; copied packets cannot erase it or relabel qualification/report/stage. Map preflight emits actual packet policy identity instead of hardcoded static metadata.",
+      "assumptions": "E27 static and E29 exact stepped source/audit/software domains; unchanged .002 m/.0005 rad reference and .0021002 m surface empirical allowances plus full-cloud axial/identity/age applicability. E29 is a finite two-sequence0--.024 s standing protocol with cooperative source-owned writer transcripts, not walking/general motion or physical/global metrology.",
+      "gaps": "Default exploration provider/registration, historical-map/body/collision/stopping/future-motion composition and useful nonzero navigation remain open. Source/GPU/common world/calibration faults are not universally ruled out. E29 refuses/latches after protocol/reference/rank/domain failures; every unsupported operation remains unavailable, and the certified-only gate rejects all empirical records.",
       "references": [
         {
           "source": "projection",
@@ -3873,7 +3878,10 @@
       "evidence": [
         "tests/slam/test_empirical_rgbd_provider.py",
         "tests/slam/test_empirical_rgbd_handoff.py",
-        "docs/notes/exploration-empirical-provider-policy.md"
+        "docs/notes/exploration-empirical-provider-policy.md",
+        "tests/slam/test_stepped_empirical_policy.py",
+        "tests/slam/test_stepped_empirical_handoff.py",
+        "docs/notes/exploration-stepped-empirical-policy.md"
       ],
       "depends_on": [
         "scene-rgbd-reference",
@@ -3890,7 +3898,9 @@
       "files": [
         "src/slam/owned_slam_reference.py",
         "tests/slam/test_owned_slam_reference.py",
-        "tests/slam/test_stepped_owned_slam_campaign.py"
+        "tests/slam/test_stepped_owned_slam_campaign.py",
+        "tests/slam/test_stepped_empirical_policy.py",
+        "tests/slam/test_stepped_empirical_handoff.py"
       ],
       "entrypoints": [
         {
@@ -3898,10 +3908,10 @@
           "symbol": "OwnedSLAMReference.process_capture"
         }
       ],
-      "summary": "Process actual SLAMPipeline and existing independent RGB-D candidates inside one genuine owned source decision, using an explicitly uncertified nominal seed and no simulator-truth input. Capture/source/localization/writer identity and actual rank/provider diagnostics accompany the result. E28 records eight actual observations in two frozen stepped sequences; independent pose/surface criteria pass across18.84 million points while accepted rank6 ICP retains the deliberately biased seed.",
-      "differences": "Opt-in integration and qualification intake using production algorithm components, not a default exploration backend or an extended empirical admission policy. Diagnostic internal ICP clouds are not an independently supported free/occupied map. Rejected and rank-lost tracker results remain distinct from independent reference availability.",
+      "summary": "Process actual SLAMPipeline and existing independent RGB-D candidates inside one genuine owned source decision, using an explicitly uncertified nominal seed and no simulator-truth input. Capture/source/localization/writer identity and actual rank/provider diagnostics accompany the result. E28 records eight actual observations in two frozen stepped sequences; independent pose/surface criteria pass across18.84 million points while accepted rank6 ICP retains the deliberately biased seed. E29 adds an explicit policy option that publishes typed current experimental allowances and matching registration diagnostics only after genuine source postchecks; default E28 intake remains candidate-only.",
+      "differences": "Opt-in integration and qualification intake using production algorithm components, not a default exploration backend or an extended empirical admission policy. Diagnostic internal ICP clouds are not an independently supported free/occupied map. Rejected and rank-lost tracker results remain distinct from independent reference availability. Empirical publication is explicitly selected, not default exploration registration; policy refusal has no stale point/numeric output and cannot clear a rank or adapter fault.",
       "assumptions": "The restricted checked scene/camera/reference recipe, cooperative owned source and immutable capture pixels; nominal root-camera mounting and explicit authored seed are not calibrated bounds. Frozen two-sequence qualification uses short standing-control physics transients, not general locomotion or independent population trials.",
-      "gaps": "Two short0--.024 s standing-control sequences are finite qualification evidence, not walking/general moving-domain authority or an extended E27 policy. Existing certified-only production gate remains unchanged. GPU freshness/global metrology, actual map insertion/history/collision/body/future motion and useful nonzero navigation remain open. Partial post-tracking failure or acquisition/backend lifecycle change latches instead of fabricating rollback/reset.",
+      "gaps": "The E29 opt-in path publishes scoped current empirical allowances; default production registration and broader moving-domain applicability remain unimplemented. Historical maps, free/collision/body/future-motion composition and useful exploration are still #13/#19/#9 work. No old-map bound is synthesized from a current reference.",
       "references": [
         {
           "source": "projection",
@@ -3917,7 +3927,8 @@
       "evidence": [
         "tests/slam/test_owned_slam_reference.py",
         "tests/slam/test_stepped_owned_slam_campaign.py",
-        "docs/notes/exploration-stepped-owned-slam.md"
+        "docs/notes/exploration-stepped-owned-slam.md",
+        "docs/notes/exploration-stepped-empirical-policy.md"
       ],
       "depends_on": [
         "pose-chain",

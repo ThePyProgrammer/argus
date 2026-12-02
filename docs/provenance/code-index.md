@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-568 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+571 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7189,26 +7189,27 @@ Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
 
 - [`_text`](../../src/slam/empirical_rgbd_provider.py#L44)
 - [`_pose`](../../src/slam/empirical_rgbd_provider.py#L48)
-- [`capture_identity`](../../src/slam/empirical_rgbd_provider.py#L58)
-- [`TrackedCameraPose`](../../src/slam/empirical_rgbd_provider.py#L70)
-- [`TrackedCameraPose.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L75)
-- [`EmpiricalRGBDEvidence`](../../src/slam/empirical_rgbd_provider.py#L82)
-- [`EmpiricalRGBDEvidence.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L98)
-- [`EmpiricalRGBDEvidence.points_camera`](../../src/slam/empirical_rgbd_provider.py#L126)
-- [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L129)
-- [`EmpiricalRGBDEvidence.snapshot`](../../src/slam/empirical_rgbd_provider.py#L142)
-- [`ExperimentalRGBDProvider`](../../src/slam/empirical_rgbd_provider.py#L165)
-- [`ExperimentalRGBDProvider.__init__`](../../src/slam/empirical_rgbd_provider.py#L171)
-- [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L184)
+- [`pose_discrepancy_allowances`](../../src/slam/empirical_rgbd_provider.py#L58)
+- [`capture_identity`](../../src/slam/empirical_rgbd_provider.py#L70)
+- [`TrackedCameraPose`](../../src/slam/empirical_rgbd_provider.py#L82)
+- [`TrackedCameraPose.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L87)
+- [`EmpiricalRGBDEvidence`](../../src/slam/empirical_rgbd_provider.py#L94)
+- [`EmpiricalRGBDEvidence.__post_init__`](../../src/slam/empirical_rgbd_provider.py#L113)
+- [`EmpiricalRGBDEvidence.points_camera`](../../src/slam/empirical_rgbd_provider.py#L156)
+- [`EmpiricalRGBDEvidence.sensing_surface_samples`](../../src/slam/empirical_rgbd_provider.py#L159)
+- [`EmpiricalRGBDEvidence.snapshot`](../../src/slam/empirical_rgbd_provider.py#L172)
+- [`ExperimentalRGBDProvider`](../../src/slam/empirical_rgbd_provider.py#L200)
+- [`ExperimentalRGBDProvider.__init__`](../../src/slam/empirical_rgbd_provider.py#L206)
+- [`ExperimentalRGBDProvider.evaluate`](../../src/slam/empirical_rgbd_provider.py#L219)
 
 ### [src/slam/empirical_map_contract.py](../../src/slam/empirical_map_contract.py)
 
 Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
 
-- [`EmpiricalMapPreflight`](../../src/slam/empirical_map_contract.py#L9)
-- [`EmpiricalMapPreflight.__post_init__`](../../src/slam/empirical_map_contract.py#L17)
-- [`EmpiricalMapPreflight.snapshot`](../../src/slam/empirical_map_contract.py#L26)
-- [`assess_empirical_map_request`](../../src/slam/empirical_map_contract.py#L39)
+- [`EmpiricalMapPreflight`](../../src/slam/empirical_map_contract.py#L11)
+- [`EmpiricalMapPreflight.__post_init__`](../../src/slam/empirical_map_contract.py#L22)
+- [`EmpiricalMapPreflight.snapshot`](../../src/slam/empirical_map_contract.py#L32)
+- [`assess_empirical_map_request`](../../src/slam/empirical_map_contract.py#L44)
 
 ### [tests/slam/test_empirical_rgbd_provider.py](../../tests/slam/test_empirical_rgbd_provider.py)
 
@@ -7241,6 +7242,23 @@ Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
 
 - [`test_actual_owned_go2_capture_has_positive_experimental_surface_handoff`](../../tests/slam/test_empirical_rgbd_handoff.py#L31)
 
+### [src/slam/stepped_empirical_policy.py](../../src/slam/stepped_empirical_policy.py)
+
+Owner: [experimental-rgbd-provider](catalogue.md#experimental-rgbd-provider).
+
+- [`_canonical`](../../src/slam/stepped_empirical_policy.py#L34)
+- [`qualified_writer_traces`](../../src/slam/stepped_empirical_policy.py#L38)
+- [`validate_policy_identity`](../../src/slam/stepped_empirical_policy.py#L55)
+- [`qualification_domain`](../../src/slam/stepped_empirical_policy.py#L61)
+- [`_matches_capture`](../../src/slam/stepped_empirical_policy.py#L70)
+- [`validate_stepped_packet`](../../src/slam/stepped_empirical_policy.py#L78)
+- [`SteppedEmpiricalPolicy`](../../src/slam/stepped_empirical_policy.py#L94)
+- [`SteppedEmpiricalPolicy.__init__`](../../src/slam/stepped_empirical_policy.py#L96)
+- [`SteppedEmpiricalPolicy._base`](../../src/slam/stepped_empirical_policy.py#L108)
+- [`SteppedEmpiricalPolicy._note_support`](../../src/slam/stepped_empirical_policy.py#L115)
+- [`SteppedEmpiricalPolicy.refusal`](../../src/slam/stepped_empirical_policy.py#L119)
+- [`SteppedEmpiricalPolicy._prepare`](../../src/slam/stepped_empirical_policy.py#L125)
+
 ## Owned stepped-camera actual SLAM and reference intake
 
 ### [src/slam/owned_slam_reference.py](../../src/slam/owned_slam_reference.py)
@@ -7250,12 +7268,12 @@ Owner: [owned-slam-reference](catalogue.md#owned-slam-reference).
 - [`_json`](../../src/slam/owned_slam_reference.py#L23)
 - [`nominal_camera_mount`](../../src/slam/owned_slam_reference.py#L27)
 - [`OwnedSLAMObservation`](../../src/slam/owned_slam_reference.py#L36)
-- [`OwnedSLAMObservation.__post_init__`](../../src/slam/owned_slam_reference.py#L45)
-- [`OwnedSLAMObservation.registration_snapshot`](../../src/slam/owned_slam_reference.py#L62)
-- [`OwnedSLAMObservation.snapshot`](../../src/slam/owned_slam_reference.py#L65)
-- [`OwnedSLAMReference`](../../src/slam/owned_slam_reference.py#L83)
-- [`OwnedSLAMReference.__init__`](../../src/slam/owned_slam_reference.py#L91)
-- [`OwnedSLAMReference.process_capture`](../../src/slam/owned_slam_reference.py#L106)
+- [`OwnedSLAMObservation.__post_init__`](../../src/slam/owned_slam_reference.py#L46)
+- [`OwnedSLAMObservation.registration_snapshot`](../../src/slam/owned_slam_reference.py#L71)
+- [`OwnedSLAMObservation.snapshot`](../../src/slam/owned_slam_reference.py#L74)
+- [`OwnedSLAMReference`](../../src/slam/owned_slam_reference.py#L93)
+- [`OwnedSLAMReference.__init__`](../../src/slam/owned_slam_reference.py#L101)
+- [`OwnedSLAMReference.process_capture`](../../src/slam/owned_slam_reference.py#L122)
 
 ### [tests/slam/test_owned_slam_reference.py](../../tests/slam/test_owned_slam_reference.py)
 
@@ -7274,3 +7292,29 @@ Owner: [owned-slam-reference](catalogue.md#owned-slam-reference).
 
 - [`nominal_biased_seed`](../../tests/slam/test_stepped_owned_slam_campaign.py#L39)
 - [`test_frozen_stepped_owned_go2_actual_slam_campaign`](../../tests/slam/test_stepped_owned_slam_campaign.py#L48)
+
+### [tests/slam/test_stepped_empirical_policy.py](../../tests/slam/test_stepped_empirical_policy.py)
+
+Owner: [owned-slam-reference](catalogue.md#owned-slam-reference).
+
+- [`synthetic_pixels`](../../tests/slam/test_stepped_empirical_policy.py#L33)
+- [`recipe`](../../tests/slam/test_stepped_empirical_policy.py#L44)
+- [`direct`](../../tests/slam/test_stepped_empirical_policy.py#L48)
+- [`advance`](../../tests/slam/test_stepped_empirical_policy.py#L57)
+- [`evaluate`](../../tests/slam/test_stepped_empirical_policy.py#L62)
+- [`refused`](../../tests/slam/test_stepped_empirical_policy.py#L75)
+- [`test_ordered_policy_stages_bias_not_averaged_and_consumer_labels`](../../tests/slam/test_stepped_empirical_policy.py#L84)
+- [`test_same_clock_or_similar_motion_does_not_authorize_different_protocol`](../../tests/slam/test_stepped_empirical_policy.py#L103)
+- [`test_unavailable_policy_input_latches_without_old_numeric_values`](../../tests/slam/test_stepped_empirical_policy.py#L115)
+- [`test_rank_loss_cannot_be_repaired_by_later_reference_or_relabelled_rank`](../../tests/slam/test_stepped_empirical_policy.py#L133)
+- [`test_current_capture_frame_and_localization_identity_are_enforced`](../../tests/slam/test_stepped_empirical_policy.py#L141)
+- [`test_complete_cloud_domain_edge_and_next_float`](../../tests/slam/test_stepped_empirical_policy.py#L147)
+- [`test_packet_relabel_snapshot_age_and_unsupported_spatial_claims`](../../tests/slam/test_stepped_empirical_policy.py#L154)
+- [`test_packet_copy_cannot_erase_current_seed_discrepancy`](../../tests/slam/test_stepped_empirical_policy.py#L174)
+- [`test_opt_in_actual_adapter_failure_publication_never_reuses_positive_packet`](../../tests/slam/test_stepped_empirical_policy.py#L183)
+
+### [tests/slam/test_stepped_empirical_handoff.py](../../tests/slam/test_stepped_empirical_handoff.py)
+
+Owner: [owned-slam-reference](catalogue.md#owned-slam-reference).
+
+- [`test_actual_stepped_go2_allowances_reach_experimental_map_consumer`](../../tests/slam/test_stepped_empirical_handoff.py#L30)

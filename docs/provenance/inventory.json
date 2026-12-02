@@ -1503,13 +1503,13 @@
     },
     "src/slam/empirical_map_contract.py": {
       "component": "experimental-rgbd-provider",
-      "sha256": "8fb56902687aef09718809bc2b9b08ff8dfada8d95d06986c305a462a32deb58",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "sha256": "ac08fd137bde8846470cbd4174233cd049e6dbce765ca7b42b297de0c9b60755",
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
     },
     "src/slam/empirical_rgbd_provider.py": {
       "component": "experimental-rgbd-provider",
-      "sha256": "ddf39d633ab37ce0db99793383fb5316c72423f8d3209b94e3e45850740e05e2",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "sha256": "481825905ab3c85888b3656954b109f20e4fdb80522f2a6baa71bf06a1c6cee8",
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
     },
     "src/slam/empirical_sensor_validation.py": {
       "component": "empirical-source-validation",
@@ -1553,8 +1553,8 @@
     },
     "src/slam/owned_slam_reference.py": {
       "component": "owned-slam-reference",
-      "sha256": "405a5ee12915e51425901db4afc2ddbb7a5464b3d6e1fac6fec671e94157a849",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "sha256": "9951ecefd07f296dc978bda67fe65a7ac90cb96b7dad713a090ec72b572f8f8d",
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
     },
     "src/slam/pixel_sampling_evidence.py": {
       "component": "pixel-support",
@@ -1630,6 +1630,11 @@
       "component": "source-map-contract",
       "sha256": "3c8ffccf74730266e621d7bd3e3c7e89fcd120f0d16c5aad3390866b311cc2d4",
       "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+    },
+    "src/slam/stepped_empirical_policy.py": {
+      "component": "experimental-rgbd-provider",
+      "sha256": "ede3d6815e76929e5ab505d59a04b47e2144c0469e97a03e8975a22429e445d1",
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
     },
     "src/slam/surface_odometry.py": {
       "component": "surface-icp",
@@ -2524,12 +2529,12 @@
     "tests/slam/test_empirical_rgbd_handoff.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "c20cd4cccd278f342a534c8268ce35b1c11dbe9e0b7fc508bec564462bda9234",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
     },
     "tests/slam/test_empirical_rgbd_provider.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "2e1d479e6d5f955429af633387efd87e4438dc0a21e2caddc6a4429fba825405",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
     },
     "tests/slam/test_empirical_sensor_validation.py": {
       "component": "empirical-source-validation",
@@ -2624,7 +2629,7 @@
     "tests/slam/test_owned_slam_reference.py": {
       "component": "owned-slam-reference",
       "sha256": "0435be573d303e011459bf9633ef7e11fb46ebc4b6bed5957aefb4a76189d0f7",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
     },
     "tests/slam/test_pose_contraction.py": {
       "component": "verification",
@@ -2696,10 +2701,20 @@
       "sha256": "56f17b1b773a7e52bbb43f2a3176100f227ee8d643eb860d9b5e371f6707bcab",
       "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
+    "tests/slam/test_stepped_empirical_handoff.py": {
+      "component": "owned-slam-reference",
+      "sha256": "c82aacb476049d298a822ba428e1cf1439ecea644c1479eee70904fbd23e5ca5",
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+    },
+    "tests/slam/test_stepped_empirical_policy.py": {
+      "component": "owned-slam-reference",
+      "sha256": "706e54ac1f23ffbfdff0fffdf70de2505841619f10e99454881eba7f6db6e310",
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
+    },
     "tests/slam/test_stepped_owned_slam_campaign.py": {
       "component": "owned-slam-reference",
       "sha256": "df4cf29825382ff005725da4b341a7990725e9fa06d7335959c0e3bd65754a08",
-      "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
+      "reviewed_revision": "db459366fbdfbcdd657d08e16bd778e845c14c92"
     },
     "tests/slam/test_subprocess_bridge.py": {
       "component": "verification",

@@ -1,7 +1,9 @@
 """E27 experimental sensing-surface consumer; no production map writes."""
 from dataclasses import asdict, dataclass
 
-from src.slam.empirical_rgbd_provider import EmpiricalRGBDEvidence, POLICY_ID, REPORT_SHA256
+from src.slam.empirical_rgbd_provider import EmpiricalRGBDEvidence
+# Preserve the former module's static metadata aliases; results carry actual IDs.
+from src.slam.empirical_rgbd_provider import POLICY_ID, REPORT_SHA256
 from src.slam.source_map_contract import ObservationIdentity, _finite
 
 
@@ -13,20 +15,23 @@ class EmpiricalMapPreflight:
     refusal_reasons: tuple
     identity: ObservationIdentity | None = None
     provider_lifecycle_id: str | None = None
+    policy_id: str | None = None
+    qualification_report_sha256: str | None = None
+    qualification_stage: int | None = None
 
     def __post_init__(self):
         positive = self.status == 'experimental_surface_support'
         if (self.status not in ('refused', 'experimental_surface_support')
                 or (positive and (self.operation != 'occupied_surface' or self.refusal_reasons
-                    or not isinstance(self.identity, ObservationIdentity) or not self.provider_lifecycle_id))
+                    or not isinstance(self.identity, ObservationIdentity) or not self.provider_lifecycle_id
+                    or not self.policy_id or not self.qualification_report_sha256))
                 or (not positive and not self.refusal_reasons)):
             raise ValueError('Scoped experimental sample support or explicit refusal required')
         object.__setattr__(self, 'refusal_reasons', tuple(self.refusal_reasons))
 
     def snapshot(self):
         return dict(version='experimental_source_to_map_preflight_v1', **asdict(self),
-            kind='experimental_empirical_allowance', policy_id=POLICY_ID,
-            qualification_report_sha256=REPORT_SHA256,
+            kind='experimental_empirical_allowance',
             support_kind='sensing_surface_sample_neighbourhood' if self.status == 'experimental_surface_support' else None,
             operational_updates_allowed=False, occupied_volume_verified=False,
             first_visible_surface_verified=False, empty_space_verified=False,
@@ -65,6 +70,9 @@ def assess_empirical_map_request(evidence, *, expected_identity, now_s, operatio
     return EmpiricalMapPreflight('refused' if reasons else 'experimental_surface_support',
         str(operation), tuple(reasons),
         evidence.identity if isinstance(evidence, EmpiricalRGBDEvidence) else None,
-        evidence.provider_lifecycle_id if isinstance(evidence, EmpiricalRGBDEvidence) else None)
+        evidence.provider_lifecycle_id if isinstance(evidence, EmpiricalRGBDEvidence) else None,
+        evidence.policy_id if isinstance(evidence, EmpiricalRGBDEvidence) else None,
+        evidence.qualification_report_sha256 if isinstance(evidence, EmpiricalRGBDEvidence) else None,
+        evidence.qualification_stage if isinstance(evidence, EmpiricalRGBDEvidence) else None)
 
 
