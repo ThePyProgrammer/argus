@@ -1,5 +1,10 @@
 # Lossless retained surface storage (E31 / #19 / #13)
 
+Follow-up: [E32 surface grid and constrained consumers](exploration-surface-evidence-grid.md)
+adds a verified projection/read transaction, original observation masks and an
+explicit frontier/planner handoff. It does not strengthen source evidence or
+turn retained surface support into empty space or physical collision occupancy.
+
 ## Frozen decision before implementation and evaluation
 
 December 2, 2026. Start `f0b14de5ba7ba2e5ffe57ce140c13abb85beb4d6`, clean tree verified. Read AGENTS.md, E30 and current #19/#13/#12/#14/#21/#9 criteria. E30 retains about 301 MB of raw sample buffers per four-capture map. Close that demonstrated storage gap first with **lossless bounded-block compression**, preserving every coordinate, support radius and observation stamp. Do not introduce geometric voxel merging or reinterpret the retained observations as occupied/free/current-world evidence.

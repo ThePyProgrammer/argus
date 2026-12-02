@@ -4,6 +4,12 @@ November 30, 2026. Start `9110ed9a841e85e2011570cf06aa2c2244491f90`, clean worki
 
 ## Decision and claim separation
 
+Current downstream contribution: [E32 retained surface grid](exploration-surface-evidence-grid.md)
+consumes the later E29/E30 actual empirical history in a verified bounded cover
+with original support/stamps and a constrained offline frontier/planner adapter.
+It preserves the claim distinctions below: no supported free cell, physical
+collision occupancy or operational route follows from a surface sample.
+
 Later contribution: [E27 experimental provider and consumer](exploration-empirical-provider-policy.md)
 adds an explicitly empirical sensing-surface sample packet for the four exact
 unstepped E26 configurations. It preserves the v1 interface below and still

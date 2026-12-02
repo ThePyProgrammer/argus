@@ -57,6 +57,12 @@ blocks. Both repeated qualified four-capture maps exceed the frozen 25% payload
 reduction target. This closes a measured storage gap without geometric merging;
 total growth, peak memory and #19/#13 production/operational semantics remain open.
 
+Consumer handoff: [E32 retained surface evidence grid](exploration-surface-evidence-grid.md)
+now projects original per-capture support into an explicit bounded surface/unknown
+cover and runs real frontier/planner consumers under strict unknown exclusion.
+The actual four-stage Go2 handoff preserves stamps and refuses unsupported free
+claims; no supported free producer, current collision map or useful route is claimed.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.
