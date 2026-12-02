@@ -10,6 +10,12 @@ with original support/stamps and a constrained offline frontier/planner adapter.
 It preserves the claim distinctions below: no supported free cell, physical
 collision occupancy or operational route follows from a surface sample.
 
+[E33 actual-camera free-space audit](exploration-free-space-source-audit.md)
+now supplies fixed near-clip/small-feature/excluded-collision counterexamples and
+a visible control for the existing Go2 camera path. Changed configurations refuse
+through E29. Whole-region visibility and sensing-to-collision coverage remain
+missing actual-source premises; no positive free witness is manufactured.
+
 Later contribution: [E27 experimental provider and consumer](exploration-empirical-provider-policy.md)
 adds an explicitly empirical sensing-surface sample packet for the four exact
 unstepped E26 configurations. It preserves the v1 interface below and still

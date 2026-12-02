@@ -1,5 +1,10 @@
 # Retained surface evidence grid (E32 / #19, #13)
 
+Follow-up: [E33 existing-camera free-space audit](exploration-free-space-source-audit.md)
+tests actual clip/sample/representation blind-region mechanisms and preserves
+closed source admission. It identifies the additional region/collision evidence
+needed before this surface/unknown grid can acquire any supported free producer.
+
 ## Frozen decision and completion criteria
 
 December 2, 2026. Start `a10f26b6e4bba1935bf4238770055fa681d1814d`; clean tree verified. Read AGENTS.md, the evidence/validation/source-to-map/retained-history notes and current #9/#12/#13/#14/#19/#21. E31 reduced payloads but left actual empirical observations disconnected from the map/frontier/planner information contract. Close that integration gap before introducing another sensor-bound refinement.

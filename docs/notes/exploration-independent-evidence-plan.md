@@ -63,6 +63,13 @@ cover and runs real frontier/planner consumers under strict unknown exclusion.
 The actual four-stage Go2 handoff preserves stamps and refuses unsupported free
 claims; no supported free producer, current collision map or useful route is claimed.
 
+Free-space source review: [E33 actual-camera blind-region audit](exploration-free-space-source-audit.md)
+now tests near clipping, a small between-sample feature, excluded collision
+geometry and a visible control through the unchanged Go2 capture path. The three
+blind probes preserve exact RGB/depth; altered configuration identities are
+correctly rejected by E29. This distinguishes pixel/point consistency from the
+missing whole-region/collision/pose/temporal contract; no free cells are admitted.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.
