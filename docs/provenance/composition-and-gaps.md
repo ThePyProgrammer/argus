@@ -260,6 +260,16 @@ unavailable without a route. This is a project-authored categorical prototype,
 not persistent collision occupancy, inverse-sensor mapping or completed #19/#13
 production integration. Source error bounds are unchanged.
 
+The [E33 existing-camera free-space audit](../notes/exploration-free-space-source-audit.md)
+separates configured render/contact facts from first-return, continuous-region,
+collision-coverage and pose/temporal premises. Its static report is always
+unavailable as free-space evidence; diagnostic model rays remain outside runtime
+tracking/mapping. Fixed actual-camera probes test specific blind-region mechanisms
+and unchanged rejection of altered, unqualified configurations. No sensor
+replacement, expanded qualification, ray clearing or positive free-space source
+is introduced. State/storage precision and finite point consistency do not fill
+the missing region/collision contract.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

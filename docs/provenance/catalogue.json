@@ -619,6 +619,17 @@
       "read": "Level1 compression; default zlib headers; Decompress.decompress max_length bounds output; eof, unused_data and unconsumed_tail distinguish truncated, trailing and over-expanding streams. flush(length) and decompress(bufsize) do not bound total output. ZLIB_VERSION and ZLIB_RUNTIME_VERSION identify build/runtime.",
       "verified_on": "2026-12-02",
       "verification": "Primary maintainer documentation read before E31 implementation. Does not certify source accuracy, authentication, universal storage savings or map semantics."
+    },
+    "mujoco-renderer-360": {
+      "title": "MuJoCo 3.6.0 classic Python Renderer and render_gl3 implementation",
+      "authors": "Google DeepMind / MuJoCo maintainers",
+      "year": "3.6.0 tagged source",
+      "kind": "Official tagged software source and documentation",
+      "peer_reviewed": false,
+      "url": "https://github.com/google-deepmind/mujoco/blob/3.6.0/python/mujoco/rendering/classic/renderer.py",
+      "read": "Default MjvOption/mjvScene construction, depth segment flags, float32 metric inverse conversion and vertical flip. Tagged src/render/classic/render_gl3.c and official 3.6 visualization/MJCF group/contact documentation reviewed alongside installed source. Source roles and clip/group limitations do not prove continuous-volume coverage or physical free space.",
+      "verified_on": "2026-12-02",
+      "verification": "Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage."
     }
   },
   "components": [
@@ -4072,6 +4083,57 @@
         "astar-planner"
       ],
       "lineage": "Locally authored evidence/state/projection and constrained consumer integration. Neither classic mapping reproduction nor novel sensor-bound proof. Exact represented-input rational oracles validate boundary conformance separately from actual Go2 source-handoff tests."
+    },
+    {
+      "id": "free-space-source-audit",
+      "title": "Static existing-camera free-space premise inventory and fixed Go2 diagnostics",
+      "basis": "project",
+      "runtime": "offline",
+      "files": [
+        "src/slam/free_space_source_audit.py",
+        "tests/slam/test_free_space_source_audit.py",
+        "tests/slam/test_free_space_camera_campaign.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/free_space_source_audit.py",
+          "symbol": "audit_free_space_source"
+        }
+      ],
+      "summary": "Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed actual Go2 camera probes diagnose blind regions while enforcing unchanged closed E29 admission.",
+      "differences": "No new sensor, raycarving or free-space producer. Group inclusion is not pixel visibility; mask/explicit-pair eligibility is not active contact or complete occupancy. No current mjData/model truth or diagnostic ray enters runtime tracking/map decisions. Probe variants change configuration and are unqualified, not indistinguishable full evidence packets or failures of admitted E29 cases.",
+      "assumptions": "Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only; renderer response checks are finite mechanism tests, not all-domain numeric or first-hit bounds.",
+      "gaps": "No continuous region-coverage/minimum-feature model, source-bound first-return/ray/numeric envelope, sensing-to-collision coverage/contact envelope, joint pose/mount/frame uncertainty or temporal/body/future-motion composition. All positive empty/collision/current-world/motion claims stay unavailable. Do not infer zero resolve error from disabled multisampling or replace the sensor automatically.",
+      "references": [
+        {
+          "source": "mujoco-renderer-360",
+          "relation": "background",
+          "note": "Actual upstream producer path and API roles; does not certify image values or whole-volume visibility."
+        },
+        {
+          "source": "mujoco-geometry",
+          "relation": "background",
+          "note": "Compiled nominal geometry/group/contact inventory, distinct from visual first hits and physical free volume."
+        },
+        {
+          "source": "gl-compat",
+          "relation": "background",
+          "note": "Existing reviewed sample/raster/resolve limitations retained; state queries are diagnostic, not source error envelopes."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_free_space_source_audit.py",
+        "tests/slam/test_free_space_camera_campaign.py",
+        "docs/notes/exploration-free-space-source-audit.md"
+      ],
+      "depends_on": [
+        "capture-binding",
+        "gl-audit",
+        "owned-slam-reference",
+        "retained-surface-grid",
+        "source-map-contract"
+      ],
+      "lineage": "Project-authored static premise inventory and diagnostic counterexample protocol. Existing source/provider/geometry/consumer logic is reused without weakening admission; no paper reproduction, independent metrology or positive free-space proof claimed."
     }
   ]
 }

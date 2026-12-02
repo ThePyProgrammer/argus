@@ -673,3 +673,15 @@ Python Software Foundation and Python maintainers (Python 3.12 maintained docume
 **Read for:** Level1 compression; default zlib headers; Decompress.decompress max_length bounds output; eof, unused_data and unconsumed_tail distinguish truncated, trailing and over-expanding streams. flush(length) and decompress(bufsize) do not bound total output. ZLIB_VERSION and ZLIB_RUNTIME_VERSION identify build/runtime.
 
 **Verification:** Primary maintainer documentation read before E31 implementation. Does not certify source accuracy, authentication, universal storage savings or map semantics. Checked 2026-12-02.
+
+<a id="mujoco-renderer-360"></a>
+
+## mujoco-renderer-360: MuJoCo 3.6.0 classic Python Renderer and render_gl3 implementation
+
+Google DeepMind / MuJoCo maintainers (3.6.0 tagged source). Official tagged software source and documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://github.com/google-deepmind/mujoco/blob/3.6.0/python/mujoco/rendering/classic/renderer.py).
+
+**Read for:** Default MjvOption/mjvScene construction, depth segment flags, float32 metric inverse conversion and vertical flip. Tagged src/render/classic/render_gl3.c and official 3.6 visualization/MJCF group/contact documentation reviewed alongside installed source. Source roles and clip/group limitations do not prove continuous-volume coverage or physical free space.
+
+**Verification:** Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage. Checked 2026-12-02.

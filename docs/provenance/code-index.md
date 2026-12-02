@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-583 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+586 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7511,3 +7511,31 @@ Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
 
 - [`independently_check_boxes`](../../tests/slam/test_surface_grid_handoff.py#L28)
 - [`test_actual_go2_history_projects_without_inventing_free_navigation`](../../tests/slam/test_surface_grid_handoff.py#L55)
+
+## Static existing-camera free-space premise inventory and fixed Go2 diagnostics
+
+### [src/slam/free_space_source_audit.py](../../src/slam/free_space_source_audit.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`_text`](../../src/slam/free_space_source_audit.py#L17)
+- [`_sha`](../../src/slam/free_space_source_audit.py#L21)
+- [`_canonical`](../../src/slam/free_space_source_audit.py#L25)
+- [`FreeSpaceSourceAudit`](../../src/slam/free_space_source_audit.py#L30)
+- [`FreeSpaceSourceAudit.snapshot`](../../src/slam/free_space_source_audit.py#L33)
+- [`audit_free_space_source`](../../src/slam/free_space_source_audit.py#L37)
+
+### [tests/slam/test_free_space_source_audit.py](../../tests/slam/test_free_space_source_audit.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`test_actual_owned_input_digest_and_structural_visibility_are_distinct_from_free`](../../tests/slam/test_free_space_source_audit.py#L22)
+- [`test_malformed_or_mismatched_inputs_refuse`](../../tests/slam/test_free_space_source_audit.py#L48)
+- [`test_external_inputs_cannot_be_compiled_as_bound_source`](../../tests/slam/test_free_space_source_audit.py#L58)
+
+### [tests/slam/test_free_space_camera_campaign.py](../../tests/slam/test_free_space_camera_campaign.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`recipes`](../../tests/slam/test_free_space_camera_campaign.py#L39)
+- [`test_frozen_actual_camera_free_space_premises_and_policy_refusals`](../../tests/slam/test_free_space_camera_campaign.py#L70)

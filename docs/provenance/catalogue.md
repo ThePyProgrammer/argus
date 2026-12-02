@@ -88,6 +88,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Owned stepped-camera actual SLAM and reference intake](#owned-slam-reference) | project | prototype |
 | [Retained empirical capture-time surface observations](#empirical-surface-history) | project | prototype |
 | [Categorical retained surface-support cover and constrained offline consumers](#retained-surface-grid) | project | prototype |
+| [Static existing-camera free-space premise inventory and fixed Go2 diagnostics](#free-space-source-audit) | project | offline |
 
 <a id="simulation"></a>
 
@@ -2006,3 +2007,29 @@ Project verified original samples/radii into immutable per-observation closed-bo
 - Existing evidence: [docs/notes/exploration-surface-evidence-grid.md](../../docs/notes/exploration-surface-evidence-grid.md)
 - Conceptual inputs: [empirical-surface-history](#empirical-surface-history), [planning-grid](#planning-grid), [frontiers](#frontiers), [astar-planner](#astar-planner)
 - Files: [`src/slam/surface_evidence_grid.py`](../../src/slam/surface_evidence_grid.py), [`src/exploration/surface_navigation_preview.py`](../../src/exploration/surface_navigation_preview.py), [`tests/slam/test_surface_evidence_grid.py`](../../tests/slam/test_surface_evidence_grid.py), [`tests/slam/test_surface_grid_handoff.py`](../../tests/slam/test_surface_grid_handoff.py)
+
+<a id="free-space-source-audit"></a>
+
+## Static existing-camera free-space premise inventory and fixed Go2 diagnostics
+
+Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed actual Go2 camera probes diagnose blind regions while enforcing unchanged closed E29 admission.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Project-authored static premise inventory and diagnostic counterexample protocol. Existing source/provider/geometry/consumer logic is reused without weakening admission; no paper reproduction, independent metrology or positive free-space proof claimed.
+
+**Implementation differences:** No new sensor, raycarving or free-space producer. Group inclusion is not pixel visibility; mask/explicit-pair eligibility is not active contact or complete occupancy. No current mjData/model truth or diagnostic ray enters runtime tracking/map decisions. Probe variants change configuration and are unqualified, not indistinguishable full evidence packets or failures of admitted E29 cases.
+
+**Assumptions:** Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only; renderer response checks are finite mechanism tests, not all-domain numeric or first-hit bounds.
+
+**Remaining evidence:** No continuous region-coverage/minimum-feature model, source-bound first-return/ray/numeric envelope, sensing-to-collision coverage/contact envelope, joint pose/mount/frame uncertainty or temporal/body/future-motion composition. All positive empty/collision/current-world/motion claims stay unavailable. Do not infer zero resolve error from disabled multisampling or replace the sensor automatically.
+
+- Code: [`audit_free_space_source`](../../src/slam/free_space_source_audit.py#L37)
+- Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (background): Actual upstream producer path and API roles; does not certify image values or whole-volume visibility.
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Compiled nominal geometry/group/contact inventory, distinct from visual first hits and physical free volume.
+- Reading: [gl-compat](sources.md#gl-compat) (background): Existing reviewed sample/raster/resolve limitations retained; state queries are diagnostic, not source error envelopes.
+- Existing evidence: [tests/slam/test_free_space_source_audit.py](../../tests/slam/test_free_space_source_audit.py)
+- Existing evidence: [tests/slam/test_free_space_camera_campaign.py](../../tests/slam/test_free_space_camera_campaign.py)
+- Existing evidence: [docs/notes/exploration-free-space-source-audit.md](../../docs/notes/exploration-free-space-source-audit.md)
+- Conceptual inputs: [capture-binding](#capture-binding), [gl-audit](#gl-audit), [owned-slam-reference](#owned-slam-reference), [retained-surface-grid](#retained-surface-grid), [source-map-contract](#source-map-contract)
+- Files: [`src/slam/free_space_source_audit.py`](../../src/slam/free_space_source_audit.py), [`tests/slam/test_free_space_source_audit.py`](../../tests/slam/test_free_space_source_audit.py), [`tests/slam/test_free_space_camera_campaign.py`](../../tests/slam/test_free_space_camera_campaign.py)
