@@ -1,5 +1,10 @@
 # Stepped owned Go2 capture and actual SLAM qualification (E28 / #12 / #14)
 
+Follow-up: [E29 stepped empirical publication](exploration-stepped-empirical-policy.md)
+consumes these actual tracked/reference observations under an explicitly selected
+closed policy. E28 default intake and the historical qualification results below
+remain unchanged; no general moving-world or motion permission is inferred.
+
 ## Frozen decision before evaluation
 
 December 1, 2026. Start `3348db12daf2f3d1da80dc5241f7db3d91b4fb84`, clean working tree verified. Read AGENTS.md and the current #9/#12/#13/#14/#19/#21 criteria. E27 supplies an explicit static empirical policy, but its positive handoff uses a caller-supplied test pose and cannot admit stepped captures. The next demonstrated gaps are **actual tracker wiring** and **source-owned identification of the intervening writers**. Address these before extending the empirical admission domain. No new mathematical error refinement or sensor is proposed.

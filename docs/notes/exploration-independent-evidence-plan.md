@@ -39,6 +39,12 @@ independent RGB-D reference in one owned decision. It uses an explicitly
 uncertified nominal seed with no simulator-truth input; the E27 static policy
 and production navigation gate remain unchanged.
 
+Current publication: [E29 stepped empirical policy](exploration-stepped-empirical-policy.md)
+now publishes actual tracked/reference discrepancy allowances for the exact two
+E28 configurations and four ordered writer stages, with a positive experimental
+sensing-surface preflight. Map history, physical free/collision space, default
+production registration and navigation acceptance remain open.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.

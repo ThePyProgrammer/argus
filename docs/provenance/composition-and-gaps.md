@@ -223,6 +223,14 @@ cases; E27 admission and production navigation stay unchanged. This is prototype
 integration of existing numerical components, with explicit nominal seed and
 partial-failure/lifecycle handling, not complete #12/#13 production acceptance.
 
+The [E29 stepped empirical policy](../notes/exploration-stepped-empirical-policy.md)
+now publishes positive current experimental allowances from that actual owned
+tracker/reference path for the exact two source configurations and four ordered
+writer stages each. The consumer carries the actual policy/report/stage identity.
+E27 static/default behavior stays compatible. These are current sensing-surface
+allowances, with all certified/history bounds null; historical-map, free/collision
+space, body/future-motion and default exploration integration remain open.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance
