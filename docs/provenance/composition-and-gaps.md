@@ -231,6 +231,15 @@ E27 static/default behavior stays compatible. These are current sensing-surface
 allowances, with all certified/history bounds null; historical-map, free/collision
 space, body/future-motion and default exploration integration remain open.
 
+The [E30 retained surface history](../notes/exploration-empirical-map-history.md)
+owns original sample/support batches and commits their ledger only after actual
+data retention and current-source postchecks. It preserves common bias without
+averaging and latches unknown imports/partial writes/lineage loss. This is
+capture-time observation support, with scene persistence/current occupancy and
+all physical collision/body/future-motion bounds unavailable. The append-only
+prototype's raw storage grows linearly; default map/floor/planner wiring and
+support-preserving resampling remain unresolved.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

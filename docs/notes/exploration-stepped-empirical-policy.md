@@ -1,5 +1,10 @@
 # Stepped empirical allowance publication (E29 / #12 / #14)
 
+Follow-up: [E30 retained surface history](exploration-empirical-map-history.md)
+now consumes these packets in a genuine source-bound sample insertion/ledger.
+The historical publication results below are unchanged; capture-time observation
+support does not establish present-day occupancy or motion clearance.
+
 ## Frozen implementation and verification criteria
 
 December 2, 2026. Start `162c423a3c3e9f1017b664eec817d04e7319bc53`, clean tree verified. Read AGENTS.md, E27/E28 and current #9/#12/#13/#14/#19/#21 criteria. The user approved converting the tested stepped path into experimental evidence for the mapper. This stage implements that first step; #13 owns accumulated-map/body/future-motion composition and #19 actual occupied/free/unknown updates.
