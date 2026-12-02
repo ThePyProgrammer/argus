@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-586 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+589 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7539,3 +7539,37 @@ Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
 
 - [`recipes`](../../tests/slam/test_free_space_camera_campaign.py#L39)
 - [`test_frozen_actual_camera_free_space_premises_and_policy_refusals`](../../tests/slam/test_free_space_camera_campaign.py#L70)
+
+## Nominal same-body collision/rendered-mesh association and protrusion diagnostics
+
+### [src/slam/collision_visual_correspondence.py](../../src/slam/collision_visual_correspondence.py)
+
+Owner: [collision-visual-correspondence](catalogue.md#collision-visual-correspondence).
+
+- [`_sha`](../../src/slam/collision_visual_correspondence.py#L23)
+- [`_payload`](../../src/slam/collision_visual_correspondence.py#L27)
+- [`geom_rotation`](../../src/slam/collision_visual_correspondence.py#L31)
+- [`body_mesh_vertices`](../../src/slam/collision_visual_correspondence.py#L38)
+- [`primitive_support_point`](../../src/slam/collision_visual_correspondence.py#L53)
+- [`CollisionVisualAudit`](../../src/slam/collision_visual_correspondence.py#L84)
+- [`CollisionVisualAudit.snapshot`](../../src/slam/collision_visual_correspondence.py#L87)
+- [`audit_collision_visual_correspondence`](../../src/slam/collision_visual_correspondence.py#L91)
+
+### [tests/slam/test_collision_visual_correspondence.py](../../tests/slam/test_collision_visual_correspondence.py)
+
+Owner: [collision-visual-correspondence](catalogue.md#collision-visual-correspondence).
+
+- [`test_primitive_support_membership_and_independent_oracles`](../../tests/slam/test_collision_visual_correspondence.py#L21)
+- [`test_invalid_or_unsupported_support_inputs_refuse`](../../tests/slam/test_collision_visual_correspondence.py#L51)
+- [`recipe`](../../tests/slam/test_collision_visual_correspondence.py#L60)
+- [`audit`](../../tests/slam/test_collision_visual_correspondence.py#L69)
+- [`test_actual_compiled_candidate_association_plane_and_own_margin_are_not_contact_permission`](../../tests/slam/test_collision_visual_correspondence.py#L75)
+- [`test_missing_or_other_articulated_body_visuals_do_not_get_borrowed`](../../tests/slam/test_collision_visual_correspondence.py#L98)
+- [`test_additional_unsupported_rendered_primitive_is_not_ignored_in_outer_cover`](../../tests/slam/test_collision_visual_correspondence.py#L104)
+- [`test_no_tested_plane_separation_is_not_solid_containment_or_visibility`](../../tests/slam/test_collision_visual_correspondence.py#L111)
+
+### [tests/slam/test_collision_visual_model_audit.py](../../tests/slam/test_collision_visual_model_audit.py)
+
+Owner: [collision-visual-correspondence](catalogue.md#collision-visual-correspondence).
+
+- [`test_both_qualified_models_retain_rigid_correspondence_and_explicit_unknown_coverage`](../../tests/slam/test_collision_visual_model_audit.py#L31)

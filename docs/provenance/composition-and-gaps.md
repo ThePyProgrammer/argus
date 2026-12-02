@@ -270,6 +270,14 @@ replacement, expanded qualification, ray clearing or positive free-space source
 is introduced. State/storage precision and finite point consistency do not fill
 the missing region/collision contract.
 
+The [E34 collision/visual correspondence audit](../notes/exploration-collision-visual-correspondence.md)
+associates excluded Go2 collision candidates only with rendered meshes on the
+same rigid body. Fixed nominal support-plane witnesses can expose protrusions;
+absence of a witness does not establish solid containment. Common-body rigidity
+is separate from visibility, dynamics and source calibration. Own-margin
+expansion is diagnostic, not a complete contact envelope or clearance allowance.
+No whole-region/free/collision or runtime representation bound is supplied.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

@@ -4134,6 +4134,53 @@
         "source-map-contract"
       ],
       "lineage": "Project-authored static premise inventory and diagnostic counterexample protocol. Existing source/provider/geometry/consumer logic is reused without weakening admission; no paper reproduction, independent metrology or positive free-space proof claimed."
+    },
+    {
+      "id": "collision-visual-correspondence",
+      "title": "Nominal same-body collision/rendered-mesh association and protrusion diagnostics",
+      "basis": "project",
+      "runtime": "offline",
+      "files": [
+        "src/slam/collision_visual_correspondence.py",
+        "tests/slam/test_collision_visual_correspondence.py",
+        "tests/slam/test_collision_visual_model_audit.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/collision_visual_correspondence.py",
+          "symbol": "audit_collision_visual_correspondence"
+        },
+        {
+          "file": "src/slam/collision_visual_correspondence.py",
+          "symbol": "primitive_support_point"
+        }
+      ],
+      "summary": "Account for excluded contact candidates with a fixed same-body rendered-mesh association. Compare nominal primitive support points with the visual vertex-hull support in26 frozen directions; retain explicit plane/point/geom witnesses and a separate own-margin expansion diagnostic. Input identity reuses the closed E33 source audit.",
+      "differences": "Association is not pixel/first-hit correspondence, visual-solid containment or a complete collision-coverage/representation upper bound. Nonpositive tested gaps are inconclusive. Positive gaps are nominal finite-direction separation diagnostics, not calibrated padding. Missing/sibling/unsupported rendered geometry refuses. Declared own margin is not complete mixed-pair contact activation.",
+      "assumptions": "Compiled mesh vertices and geom transforms are nominal supplied model data; compiler offsets are not applied twice. Proper common rigid body transforms preserve relative point/plane comparisons for all joint states. Support calculations assume ordinary float64 arithmetic and use a frozen1e-6 m reporting threshold; no dynamic stability/reachability, hard joint limit or source-metrology premise is inferred.",
+      "gaps": "No camera visibility or all-point region coverage, source/GPU numeric proof, whole-model/solid-containment certificate, complete distance maximum or actionable representation bound. Cross-body coverage is only diagnosed at four fixed unstepped states; an outer-AABB inclusion is not a solid inclusion. Free/collision/current-world/body/future-motion evidence stays unavailable and runtime obstacles/margins/source admission are unchanged.",
+      "references": [
+        {
+          "source": "mujoco-geometry",
+          "relation": "background",
+          "note": "Versioned mesh/geom/contact semantics and compiler recentering; actual XML/assets are pinned nominal input geometry. Association/support-plane formulas are locally authored."
+        },
+        {
+          "source": "mujoco",
+          "relation": "background",
+          "note": "Compiled body/geom transforms and offline forward kinematics; no runtime world-occupancy authority inferred."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_collision_visual_correspondence.py",
+        "tests/slam/test_collision_visual_model_audit.py",
+        "docs/notes/exploration-collision-visual-correspondence.md"
+      ],
+      "depends_on": [
+        "free-space-source-audit",
+        "go2-surface-transfer"
+      ],
+      "lineage": "Project-authored nominal model correspondence/separation diagnostics, not a published mapping algorithm or scientific calibration. Independent primitive/rational plane and world-extraction checks are conformance evidence; complete visibility/physical-free contracts remain separate."
     }
   ]
 }

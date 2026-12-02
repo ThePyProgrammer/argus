@@ -89,6 +89,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Retained empirical capture-time surface observations](#empirical-surface-history) | project | prototype |
 | [Categorical retained surface-support cover and constrained offline consumers](#retained-surface-grid) | project | prototype |
 | [Static existing-camera free-space premise inventory and fixed Go2 diagnostics](#free-space-source-audit) | project | offline |
+| [Nominal same-body collision/rendered-mesh association and protrusion diagnostics](#collision-visual-correspondence) | project | offline |
 
 <a id="simulation"></a>
 
@@ -2033,3 +2034,29 @@ Compile exact closed supplied scene inputs offline, match the owned-source confi
 - Existing evidence: [docs/notes/exploration-free-space-source-audit.md](../../docs/notes/exploration-free-space-source-audit.md)
 - Conceptual inputs: [capture-binding](#capture-binding), [gl-audit](#gl-audit), [owned-slam-reference](#owned-slam-reference), [retained-surface-grid](#retained-surface-grid), [source-map-contract](#source-map-contract)
 - Files: [`src/slam/free_space_source_audit.py`](../../src/slam/free_space_source_audit.py), [`tests/slam/test_free_space_source_audit.py`](../../tests/slam/test_free_space_source_audit.py), [`tests/slam/test_free_space_camera_campaign.py`](../../tests/slam/test_free_space_camera_campaign.py)
+
+<a id="collision-visual-correspondence"></a>
+
+## Nominal same-body collision/rendered-mesh association and protrusion diagnostics
+
+Account for excluded contact candidates with a fixed same-body rendered-mesh association. Compare nominal primitive support points with the visual vertex-hull support in26 frozen directions; retain explicit plane/point/geom witnesses and a separate own-margin expansion diagnostic. Input identity reuses the closed E33 source audit.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Project-authored nominal model correspondence/separation diagnostics, not a published mapping algorithm or scientific calibration. Independent primitive/rational plane and world-extraction checks are conformance evidence; complete visibility/physical-free contracts remain separate.
+
+**Implementation differences:** Association is not pixel/first-hit correspondence, visual-solid containment or a complete collision-coverage/representation upper bound. Nonpositive tested gaps are inconclusive. Positive gaps are nominal finite-direction separation diagnostics, not calibrated padding. Missing/sibling/unsupported rendered geometry refuses. Declared own margin is not complete mixed-pair contact activation.
+
+**Assumptions:** Compiled mesh vertices and geom transforms are nominal supplied model data; compiler offsets are not applied twice. Proper common rigid body transforms preserve relative point/plane comparisons for all joint states. Support calculations assume ordinary float64 arithmetic and use a frozen1e-6 m reporting threshold; no dynamic stability/reachability, hard joint limit or source-metrology premise is inferred.
+
+**Remaining evidence:** No camera visibility or all-point region coverage, source/GPU numeric proof, whole-model/solid-containment certificate, complete distance maximum or actionable representation bound. Cross-body coverage is only diagnosed at four fixed unstepped states; an outer-AABB inclusion is not a solid inclusion. Free/collision/current-world/body/future-motion evidence stays unavailable and runtime obstacles/margins/source admission are unchanged.
+
+- Code: [`audit_collision_visual_correspondence`](../../src/slam/collision_visual_correspondence.py#L91)
+- Code: [`primitive_support_point`](../../src/slam/collision_visual_correspondence.py#L53)
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Versioned mesh/geom/contact semantics and compiler recentering; actual XML/assets are pinned nominal input geometry. Association/support-plane formulas are locally authored.
+- Reading: [mujoco](sources.md#mujoco) (background): Compiled body/geom transforms and offline forward kinematics; no runtime world-occupancy authority inferred.
+- Existing evidence: [tests/slam/test_collision_visual_correspondence.py](../../tests/slam/test_collision_visual_correspondence.py)
+- Existing evidence: [tests/slam/test_collision_visual_model_audit.py](../../tests/slam/test_collision_visual_model_audit.py)
+- Existing evidence: [docs/notes/exploration-collision-visual-correspondence.md](../../docs/notes/exploration-collision-visual-correspondence.md)
+- Conceptual inputs: [free-space-source-audit](#free-space-source-audit), [go2-surface-transfer](#go2-surface-transfer)
+- Files: [`src/slam/collision_visual_correspondence.py`](../../src/slam/collision_visual_correspondence.py), [`tests/slam/test_collision_visual_correspondence.py`](../../tests/slam/test_collision_visual_correspondence.py), [`tests/slam/test_collision_visual_model_audit.py`](../../tests/slam/test_collision_visual_model_audit.py)

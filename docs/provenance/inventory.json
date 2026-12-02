@@ -1496,6 +1496,11 @@
       "sha256": "2c4a7340964b87b1765ed0f798e33c2607ddfaf05d5becca2160d22b17f2b2e7",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "src/slam/collision_visual_correspondence.py": {
+      "component": "collision-visual-correspondence",
+      "sha256": "14398a2f8ede1baff516290c56d1201014b87f31c761639ff2593ff0fe97995c",
+      "reviewed_revision": "9633e60596ace8a74f7bb84afd02c1071bcaa61b"
+    },
     "src/slam/compiled_radial.py": {
       "component": "compiled-proof",
       "sha256": "c55a2c38e52a3f4a518cbff5f828c42b2104ea8ef27a94380da2ec447042b8a3",
@@ -2545,6 +2550,16 @@
       "component": "verification",
       "sha256": "07222770be1c93512253861a10e71a566ccd19b4af3a7cd6c8f85ef4aa95661d",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_collision_visual_correspondence.py": {
+      "component": "collision-visual-correspondence",
+      "sha256": "c6e0736030ce7649157a71a69d5d5384a698c1eff2d883d7ae71145642502f45",
+      "reviewed_revision": "9633e60596ace8a74f7bb84afd02c1071bcaa61b"
+    },
+    "tests/slam/test_collision_visual_model_audit.py": {
+      "component": "collision-visual-correspondence",
+      "sha256": "d1d1af042251e48109e33e0082328489dd2aba2f7ad4890ef3db43a0bb4b0088",
+      "reviewed_revision": "9633e60596ace8a74f7bb84afd02c1071bcaa61b"
     },
     "tests/slam/test_compiled_radial.py": {
       "component": "verification",
