@@ -155,12 +155,39 @@ def verify_frame(rgb, depth, width, height, actual_s, expected_s):
         raise ValueError(f"Simulation timestamp {actual_s} differs from {expected_s}")
 
 
+def read_gl_identity(renderer):
+    """Verify the timing adapter even if the E33 compatibility audit refuses."""
+    import ctypes
+
+    import glfw
+    from OpenGL import GL
+
+    owner = renderer._gl_context
+    previous = glfw.get_current_context()
+    try:
+        owner.make_current()
+        identity = {}
+        for name in ("vendor", "renderer", "version"):
+            value = GL.glGetString(getattr(GL, "GL_" + name.upper()))
+            if not value:
+                raise RuntimeError(f"Missing OpenGL {name}")
+            identity[name] = value.decode("utf-8", errors="replace")
+    finally:
+        glfw.make_context_current(previous)
+        if ctypes.cast(glfw.get_current_context(), ctypes.c_void_p).value != ctypes.cast(previous, ctypes.c_void_p).value:
+            raise RuntimeError("OpenGL context restoration failed")
+    return identity
+
+
 def verify_gl(renderer, expected, report):
     audit = inspect_classic_gl(renderer).snapshot()
     report.setdefault("opengl", []).append(audit)
-    if audit["status"] != "observed" or not audit["context_restored"]:
+    if not audit["context_restored"]:
         raise RuntimeError(f"OpenGL adapter unverified: {audit['reason']}")
-    actual = audit["facts"]["vendor"] + " " + audit["facts"]["renderer"]
+    identity = audit["facts"] if audit["status"] == "observed" else read_gl_identity(renderer)
+    actual = identity["vendor"] + " " + identity["renderer"]
+    report.setdefault("opengl_identity", []).append(
+        {key: identity[key] for key in ("vendor", "renderer", "version")})
     if expected.casefold() not in actual.casefold():
         raise RuntimeError(f"Requested OpenGL adapter {expected!r}; observed {actual!r}")
 

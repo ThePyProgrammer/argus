@@ -36,7 +36,7 @@ class BenchmarkContracts(unittest.TestCase):
     def test_requested_gl_adapter_fails_closed(self):
         report = {}
         audit = dict(status="observed", context_restored=True,
-                     facts=dict(vendor="Integrated vendor", renderer="Default adapter"))
+                     facts=dict(vendor="Integrated vendor", renderer="Default adapter", version="4.6"))
         with patch("scripts.benchmark_mujoco_warp.inspect_classic_gl",
                    return_value=SimpleNamespace(snapshot=lambda: audit)):
             with self.assertRaisesRegex(RuntimeError, "Requested OpenGL adapter"):
@@ -47,6 +47,17 @@ class BenchmarkContracts(unittest.TestCase):
                    return_value=SimpleNamespace(snapshot=lambda: audit)):
             with self.assertRaisesRegex(RuntimeError, "adapter unverified"):
                 verify_gl(object(), "", report)
+
+    def test_renderer_identity_independent_of_compatibility_audit(self):
+        report = {}
+        audit = dict(status="unavailable", context_restored=True, reason="profile unsupported")
+        identity = dict(vendor="discrete vendor", renderer="GPU", version="4.6")
+        with patch("scripts.benchmark_mujoco_warp.inspect_classic_gl",
+                   return_value=SimpleNamespace(snapshot=lambda: audit)):
+            with patch("scripts.benchmark_mujoco_warp.read_gl_identity", return_value=identity):
+                verify_gl(object(), "discrete", report)
+        self.assertEqual(report["opengl_identity"], [identity])
+        self.assertEqual(report["opengl"], [audit])
 
 
 if __name__ == "__main__":
