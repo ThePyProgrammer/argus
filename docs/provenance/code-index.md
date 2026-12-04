@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-589 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+592 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7573,3 +7573,58 @@ Owner: [collision-visual-correspondence](catalogue.md#collision-visual-correspon
 Owner: [collision-visual-correspondence](catalogue.md#collision-visual-correspondence).
 
 - [`test_both_qualified_models_retain_rigid_correspondence_and_explicit_unknown_coverage`](../../tests/slam/test_collision_visual_model_audit.py#L31)
+
+## Complete conditional nominal collision-volume to mesh-surface covers
+
+### [src/slam/collision_volume_cover.py](../../src/slam/collision_volume_cover.py)
+
+Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
+
+- [`_payload`](../../src/slam/collision_volume_cover.py#L25)
+- [`_sha`](../../src/slam/collision_volume_cover.py#L29)
+- [`_pose`](../../src/slam/collision_volume_cover.py#L33)
+- [`_exact_pose`](../../src/slam/collision_volume_cover.py#L42)
+- [`_affine`](../../src/slam/collision_volume_cover.py#L46)
+- [`_norm`](../../src/slam/collision_volume_cover.py#L50)
+- [`AffineMeshSurface`](../../src/slam/collision_volume_cover.py#L55)
+- [`AffineMeshSurface.__post_init__`](../../src/slam/collision_volume_cover.py#L63)
+- [`AffineMeshSurface.from_arrays`](../../src/slam/collision_volume_cover.py#L76)
+- [`AffineMeshSurface.vertices`](../../src/slam/collision_volume_cover.py#L87)
+- [`AffineMeshSurface.faces`](../../src/slam/collision_volume_cover.py#L91)
+- [`AffineMeshSurface.referenced_indices`](../../src/slam/collision_volume_cover.py#L95)
+- [`AffineMeshSurface.snapshot`](../../src/slam/collision_volume_cover.py#L98)
+- [`NominalVolumeCover`](../../src/slam/collision_volume_cover.py#L105)
+- [`NominalVolumeCover.snapshot`](../../src/slam/collision_volume_cover.py#L112)
+- [`NominalVolumeCover.arrays`](../../src/slam/collision_volume_cover.py#L115)
+- [`enclosing_halfsize`](../../src/slam/collision_volume_cover.py#L122)
+- [`build_nominal_volume_cover`](../../src/slam/collision_volume_cover.py#L135)
+- [`model_surface`](../../src/slam/collision_volume_cover.py#L204)
+- [`ModelVolumeCovers`](../../src/slam/collision_volume_cover.py#L214)
+- [`ModelVolumeCovers.snapshot`](../../src/slam/collision_volume_cover.py#L218)
+- [`audit_model_volume_covers`](../../src/slam/collision_volume_cover.py#L221)
+
+### [tests/slam/test_collision_volume_cover.py](../../tests/slam/test_collision_volume_cover.py)
+
+Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
+
+- [`affine`](../../tests/slam/test_collision_volume_cover.py#L19)
+- [`verify_small`](../../tests/slam/test_collision_volume_cover.py#L23)
+- [`triangle`](../../tests/slam/test_collision_volume_cover.py#L49)
+- [`test_complete_exact_cells_corners_and_outward_distances`](../../tests/slam/test_collision_volume_cover.py#L56)
+- [`test_volume_interior_cannot_be_replaced_by_boundary_distance`](../../tests/slam/test_collision_volume_cover.py#L65)
+- [`test_unused_vertex_at_collider_centre_cannot_be_a_surface_witness`](../../tests/slam/test_collision_volume_cover.py#L77)
+- [`test_valid_non_nearest_selector_can_only_change_component_tightness`](../../tests/slam/test_collision_volume_cover.py#L86)
+- [`test_bad_vertex_selection_refuses_without_partial_bound`](../../tests/slam/test_collision_volume_cover.py#L97)
+- [`test_kd_distances_are_not_bound_inputs`](../../tests/slam/test_collision_volume_cover.py#L102)
+- [`test_unavailable_inputs_and_work_limit_do_not_produce_a_bound`](../../tests/slam/test_collision_volume_cover.py#L114)
+- [`test_direct_mesh_construction_cannot_bypass_referenced_vertex_validation`](../../tests/slam/test_collision_volume_cover.py#L120)
+- [`test_cover_and_mesh_arrays_snapshots_remain_immutable_and_untrusted_by_consumer`](../../tests/slam/test_collision_volume_cover.py#L125)
+- [`test_model_component_aggregate_requires_every_candidate`](../../tests/slam/test_collision_volume_cover.py#L136)
+
+### [tests/slam/test_collision_volume_model_audit.py](../../tests/slam/test_collision_volume_model_audit.py)
+
+Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
+
+- [`exact_affine`](../../tests/slam/test_collision_volume_model_audit.py#L31)
+- [`independent_certificate_checks`](../../tests/slam/test_collision_volume_model_audit.py#L35)
+- [`test_both_qualified_models_have_complete_checkable_nominal_volume_components`](../../tests/slam/test_collision_volume_model_audit.py#L104)

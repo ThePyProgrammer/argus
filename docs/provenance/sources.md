@@ -685,3 +685,15 @@ Google DeepMind / MuJoCo maintainers (3.6.0 tagged source). Official tagged soft
 **Read for:** Default MjvOption/mjvScene construction, depth segment flags, float32 metric inverse conversion and vertical flip. Tagged src/render/classic/render_gl3.c and official 3.6 visualization/MJCF group/contact documentation reviewed alongside installed source. Source roles and clip/group limitations do not prove continuous-volume coverage or physical free space.
 
 **Verification:** Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage. Checked 2026-12-02.
+
+<a id="scipy-kdtree-query"></a>
+
+## scipy-kdtree-query: SciPy cKDTree query API
+
+SciPy maintainers (1.17 API / installed1.17.1). Official software API documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.spatial.cKDTree.query.html).
+
+**Read for:** Query returns distances and vertex indices; missing neighbours use self.n. E35 uses selected in-range indices only, not returned distances or nearest accuracy, and recomputes exact nominal geometry distances.
+
+**Verification:** Official versioned API and installed1.17.1 docstring inspected. Acceleration is a witness selector, not a geometry/source bound or native correctness certificate. Checked 2026-12-03.

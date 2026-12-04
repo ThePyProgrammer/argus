@@ -90,6 +90,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Categorical retained surface-support cover and constrained offline consumers](#retained-surface-grid) | project | prototype |
 | [Static existing-camera free-space premise inventory and fixed Go2 diagnostics](#free-space-source-audit) | project | offline |
 | [Nominal same-body collision/rendered-mesh association and protrusion diagnostics](#collision-visual-correspondence) | project | offline |
+| [Complete conditional nominal collision-volume to mesh-surface covers](#collision-volume-cover) | project | offline |
 
 <a id="simulation"></a>
 
@@ -2060,3 +2061,30 @@ Account for excluded contact candidates with a fixed same-body rendered-mesh ass
 - Existing evidence: [docs/notes/exploration-collision-visual-correspondence.md](../../docs/notes/exploration-collision-visual-correspondence.md)
 - Conceptual inputs: [free-space-source-audit](#free-space-source-audit), [go2-surface-transfer](#go2-surface-transfer)
 - Files: [`src/slam/collision_visual_correspondence.py`](../../src/slam/collision_visual_correspondence.py), [`tests/slam/test_collision_visual_correspondence.py`](../../tests/slam/test_collision_visual_correspondence.py), [`tests/slam/test_collision_visual_model_audit.py`](../../tests/slam/test_collision_visual_model_audit.py)
+
+<a id="collision-volume-cover"></a>
+
+## Complete conditional nominal collision-volume to mesh-surface covers
+
+Cover entire nominal collision primitive bounding boxes with complete closed cells of at most10mm side, capped at250000 cells/primitive. Triangle-referenced visual vertices are checked witnesses. Exact rational affine centres/vertices and outward norms plus a complete cell radius give a conditional nominal whole-volume upper component.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Project-authored complete finite nominal volume-cover and transfer argument closing the missing upper component from E34. Conditional analytical model geometry only; all actual-source/world/motion premises remain separate.
+
+**Implementation differences:** Includes collision interiors, not only boundary or26-direction samples. KD floating distances and nearest accuracy are unused for correctness; arbitrary valid referenced witnesses may loosen bounds. Uses supplied ideal affine/primitive/mesh definitions, not observed surfaces, renderer/GPU/model metrology or a complete contact-pair envelope. Runtime source representation bound remains null and all free/collision/motion permissions false.
+
+**Assumptions:** Binary inputs interpreted as exact rational affine coefficients. A complete enclosing-box partition and exact-comparison outward arithmetic support the triangle-inequality derivation. Every chosen vertex is referenced by a declared triangle. Common proper rigid motion preserves the relation for all joint angles without treating targets/qpos0/soft limits as measurements. Work/shape/witness failures refuse instead of dropping cells.
+
+**Remaining evidence:** No actual capture-bound joint sensor, pixel/region visibility, calibrated sensing/collision geometry, current body/map/temporal or future-motion evidence. Nominal model coverage is not a world-occupancy prior or certified physical clearance. Missing counterpart/partial/work-limited results keep the aggregate unavailable; no new operational error budget is adopted.
+
+- Code: [`build_nominal_volume_cover`](../../src/slam/collision_volume_cover.py#L135)
+- Code: [`audit_model_volume_covers`](../../src/slam/collision_volume_cover.py#L221)
+- Reading: [scipy-kdtree-query](sources.md#scipy-kdtree-query) (upstream): Select in-range referenced surface vertex indices. Recompute distances independently; no reliance on returned nearest distances.
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Nominal compiled primitive/mesh/geom definitions and local affine inputs; compiler transforms not applied twice.
+- Reading: [intervals](sources.md#intervals) (background): Exact represented-input arithmetic and outward conversions reuse reviewed project helpers; this locally authored conditional geometric cover is not a paper reproduction.
+- Existing evidence: [tests/slam/test_collision_volume_cover.py](../../tests/slam/test_collision_volume_cover.py)
+- Existing evidence: [tests/slam/test_collision_volume_model_audit.py](../../tests/slam/test_collision_volume_model_audit.py)
+- Existing evidence: [docs/notes/exploration-collision-volume-cover.md](../../docs/notes/exploration-collision-volume-cover.md)
+- Conceptual inputs: [collision-visual-correspondence](#collision-visual-correspondence), [sensor-budget](#sensor-budget)
+- Files: [`src/slam/collision_volume_cover.py`](../../src/slam/collision_volume_cover.py), [`tests/slam/test_collision_volume_cover.py`](../../tests/slam/test_collision_volume_cover.py), [`tests/slam/test_collision_volume_model_audit.py`](../../tests/slam/test_collision_volume_model_audit.py)

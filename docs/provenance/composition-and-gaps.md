@@ -278,6 +278,16 @@ is separate from visibility, dynamics and source calibration. Own-margin
 expansion is diagnostic, not a complete contact envelope or clearance allowance.
 No whole-region/free/collision or runtime representation bound is supplied.
 
+The [E35 complete nominal collision-volume cover](../notes/exploration-collision-volume-cover.md)
+adds a conditional upper geometric component for entire primitive volumes,
+including interiors. Complete cells and triangle-referenced vertex witnesses
+use exact rational affine distances and outward radii; KD distances are not
+bound inputs. Common proper body motion avoids relying on unavailable joint
+measurements or assuming motor targets were reached. This is a nominal model
+component, not observed surface coverage, source calibration, contact-pair
+activation or a free/motion permit; runtime representation/world bounds remain
+unavailable and no operational error budget changes.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

@@ -1501,6 +1501,11 @@
       "sha256": "14398a2f8ede1baff516290c56d1201014b87f31c761639ff2593ff0fe97995c",
       "reviewed_revision": "9633e60596ace8a74f7bb84afd02c1071bcaa61b"
     },
+    "src/slam/collision_volume_cover.py": {
+      "component": "collision-volume-cover",
+      "sha256": "b788ad928452b27bb15372958c1b99f97696df520afb0db7b356569965eae3d5",
+      "reviewed_revision": "703806d0aff8c1273874f3f1cb824dc13cf29287"
+    },
     "src/slam/compiled_radial.py": {
       "component": "compiled-proof",
       "sha256": "c55a2c38e52a3f4a518cbff5f828c42b2104ea8ef27a94380da2ec447042b8a3",
@@ -2560,6 +2565,16 @@
       "component": "collision-visual-correspondence",
       "sha256": "d1d1af042251e48109e33e0082328489dd2aba2f7ad4890ef3db43a0bb4b0088",
       "reviewed_revision": "9633e60596ace8a74f7bb84afd02c1071bcaa61b"
+    },
+    "tests/slam/test_collision_volume_cover.py": {
+      "component": "collision-volume-cover",
+      "sha256": "b6d033c1d1985f3b43c26de959acf6e91903b1cd8386dc71e85c5bbc4405036a",
+      "reviewed_revision": "703806d0aff8c1273874f3f1cb824dc13cf29287"
+    },
+    "tests/slam/test_collision_volume_model_audit.py": {
+      "component": "collision-volume-cover",
+      "sha256": "4808103203cef7c9c34d198566af18f63982f53a25fcf10b468c1598cfda292d",
+      "reviewed_revision": "703806d0aff8c1273874f3f1cb824dc13cf29287"
     },
     "tests/slam/test_compiled_radial.py": {
       "component": "verification",

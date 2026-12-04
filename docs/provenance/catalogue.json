@@ -630,6 +630,17 @@
       "read": "Default MjvOption/mjvScene construction, depth segment flags, float32 metric inverse conversion and vertical flip. Tagged src/render/classic/render_gl3.c and official 3.6 visualization/MJCF group/contact documentation reviewed alongside installed source. Source roles and clip/group limitations do not prove continuous-volume coverage or physical free space.",
       "verified_on": "2026-12-02",
       "verification": "Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage."
+    },
+    "scipy-kdtree-query": {
+      "title": "SciPy cKDTree query API",
+      "authors": "SciPy maintainers",
+      "year": "1.17 API / installed1.17.1",
+      "kind": "Official software API documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.spatial.cKDTree.query.html",
+      "read": "Query returns distances and vertex indices; missing neighbours use self.n. E35 uses selected in-range indices only, not returned distances or nearest accuracy, and recomputes exact nominal geometry distances.",
+      "verified_on": "2026-12-03",
+      "verification": "Official versioned API and installed1.17.1 docstring inspected. Acceleration is a witness selector, not a geometry/source bound or native correctness certificate."
     }
   },
   "components": [
@@ -4181,6 +4192,58 @@
         "go2-surface-transfer"
       ],
       "lineage": "Project-authored nominal model correspondence/separation diagnostics, not a published mapping algorithm or scientific calibration. Independent primitive/rational plane and world-extraction checks are conformance evidence; complete visibility/physical-free contracts remain separate."
+    },
+    {
+      "id": "collision-volume-cover",
+      "title": "Complete conditional nominal collision-volume to mesh-surface covers",
+      "basis": "project",
+      "runtime": "offline",
+      "files": [
+        "src/slam/collision_volume_cover.py",
+        "tests/slam/test_collision_volume_cover.py",
+        "tests/slam/test_collision_volume_model_audit.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/slam/collision_volume_cover.py",
+          "symbol": "build_nominal_volume_cover"
+        },
+        {
+          "file": "src/slam/collision_volume_cover.py",
+          "symbol": "audit_model_volume_covers"
+        }
+      ],
+      "summary": "Cover entire nominal collision primitive bounding boxes with complete closed cells of at most10mm side, capped at250000 cells/primitive. Triangle-referenced visual vertices are checked witnesses. Exact rational affine centres/vertices and outward norms plus a complete cell radius give a conditional nominal whole-volume upper component.",
+      "differences": "Includes collision interiors, not only boundary or26-direction samples. KD floating distances and nearest accuracy are unused for correctness; arbitrary valid referenced witnesses may loosen bounds. Uses supplied ideal affine/primitive/mesh definitions, not observed surfaces, renderer/GPU/model metrology or a complete contact-pair envelope. Runtime source representation bound remains null and all free/collision/motion permissions false.",
+      "assumptions": "Binary inputs interpreted as exact rational affine coefficients. A complete enclosing-box partition and exact-comparison outward arithmetic support the triangle-inequality derivation. Every chosen vertex is referenced by a declared triangle. Common proper rigid motion preserves the relation for all joint angles without treating targets/qpos0/soft limits as measurements. Work/shape/witness failures refuse instead of dropping cells.",
+      "gaps": "No actual capture-bound joint sensor, pixel/region visibility, calibrated sensing/collision geometry, current body/map/temporal or future-motion evidence. Nominal model coverage is not a world-occupancy prior or certified physical clearance. Missing counterpart/partial/work-limited results keep the aggregate unavailable; no new operational error budget is adopted.",
+      "references": [
+        {
+          "source": "scipy-kdtree-query",
+          "relation": "upstream",
+          "note": "Select in-range referenced surface vertex indices. Recompute distances independently; no reliance on returned nearest distances."
+        },
+        {
+          "source": "mujoco-geometry",
+          "relation": "background",
+          "note": "Nominal compiled primitive/mesh/geom definitions and local affine inputs; compiler transforms not applied twice."
+        },
+        {
+          "source": "intervals",
+          "relation": "background",
+          "note": "Exact represented-input arithmetic and outward conversions reuse reviewed project helpers; this locally authored conditional geometric cover is not a paper reproduction."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_collision_volume_cover.py",
+        "tests/slam/test_collision_volume_model_audit.py",
+        "docs/notes/exploration-collision-volume-cover.md"
+      ],
+      "depends_on": [
+        "collision-visual-correspondence",
+        "sensor-budget"
+      ],
+      "lineage": "Project-authored complete finite nominal volume-cover and transfer argument closing the missing upper component from E34. Conditional analytical model geometry only; all actual-source/world/motion premises remain separate."
     }
   ]
 }
