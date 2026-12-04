@@ -2133,7 +2133,7 @@ Version and bind a single authored flat box scene and its synchronous simulator 
 
 **Remaining evidence:** No external pose observation, model-to-real registration, moving obstacle prediction, arbitrary scene support, camera-only free-space or useful-map acceptance. Measured test performance cannot certify clearance.
 
-- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L178)
+- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L177)
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Versioned box shape, pose, and contact-input conventions for static world binding.
 - Existing evidence: [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 - Existing evidence: [docs/notes/exploration-simulator-scene-prior-pilot.md](../../docs/notes/exploration-simulator-scene-prior-pilot.md)

@@ -91,7 +91,6 @@ class ScenePriorNavigation:
     """Evaluation-only navigation role used by the ordinary coordinator tick."""
 
     def __init__(self, baseline, bridge, *, grid, geometry, parked_xy, parked_radius, active):
-        self._baseline = baseline
         self.config = baseline.config
         self.frontier_detector = baseline.frontier_detector
         self.slam_backend_type = baseline.slam_backend_type
@@ -112,18 +111,18 @@ class ScenePriorNavigation:
 
     @property
     def measurement_state(self):
-        state = self._baseline.measurement_state
         last = self._guard.last
-        state.update(
+        role = "parked" if not self._active else "arrived" if self._runner.is_complete else "waypoint"
+        return dict(
+            recovering=False, planning_attempts=(), selection_latency_ms=(), tracking_status="not_used",
             goal_id=VERSION if self._active and not self._runner.is_complete else None,
             motion_clearance=dict(reason=self._reason, scale=last.scale,
                                   stopping_clear=last.stopping_clear, clearance_m=last.clearance_m),
+            navigation={"state": role, "reason": self._reason,
+                        VERSION: dict(active=self._active, goal=list(GOAL) if self._active else None,
+                                      scene_geometry="authored_static_boxes",
+                                      pose="synchronized_simulator_body_state")},
         )
-        state["navigation"][VERSION] = dict(active=self._active, reason=self._reason,
-                                             goal=list(GOAL) if self._active else None,
-                                             scene_geometry="authored_static_boxes",
-                                             pose="synchronized_simulator_body_state")
-        return state
 
     def step_once(self, frame, step, score_fn=None):
         if not self._active:
@@ -188,9 +187,15 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path):
     parked_spawn = scene.sample(seed).spawn_poses[1]
     parked_xy = np.asarray([parked_spawn.x, parked_spawn.y])
     episode = ExplorationEpisode.from_scenario(scenario_id, seed, horizon_s=horizon)
+    provenance_fields = ("sample", "exploration_config", "gait_config", "gait_rule", "gait_idle_rule",
+                         "gait_transition_rule", "gait_stride_rule", "camera_calibration", "execution_geometry")
+    episode.provenance = {key: episode.provenance[key] for key in provenance_fields}
     episode.provenance.update(method=VERSION, slam_backend="unused", merge_strategy="unused",
                               planning_free_space="authored_static_scene_whole_cells",
                               navigation_pose="synchronized_simulator_body_state",
+                              navigation_target_rule="fixed_waypoint_after_direct_route_check",
+                              stopping_guard="existing_swept_stop_model_with_simulator_state",
+                              placement_padding_m=PLACEMENT_PADDING_M, parked_reserve_m=PARKED_LIMIT_M,
                               configuration_sha256=SCENE_SHA256, goal=list(GOAL))
     report = {}
     try:

@@ -1103,8 +1103,8 @@
     },
     "src/exploration/evaluation/scene_prior.py": {
       "component": "simulator-scene-prior",
-      "sha256": "8c52a55e582ea273d21a8f2e1bb4c9ec430f966350896741e797fc60963ee405",
-      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
+      "sha256": "09bc74394dbc56125ede03af474d946ad5af42b120a4223397b7a20a320f146a",
+      "reviewed_revision": "99117c800fc4d20b966798a005d6f4b934d8f530"
     },
     "src/exploration/exploration_loop.py": {
       "component": "exploration-loop",
@@ -2138,8 +2138,8 @@
     },
     "tests/exploration/test_scene_prior.py": {
       "component": "simulator-scene-prior",
-      "sha256": "d1cf3686f480de8362b08211777e8932ba2965b2441bca0a806abb2fc6ab567c",
-      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
+      "sha256": "03fa4b25dd16117d9250bbbfce39ccc167f89734f06e15b24b12ba78f99ccd22",
+      "reviewed_revision": "99117c800fc4d20b966798a005d6f4b934d8f530"
     },
     "tests/exploration/test_trace_comparison.py": {
       "component": "verification",

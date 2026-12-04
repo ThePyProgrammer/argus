@@ -7,10 +7,11 @@ import mujoco
 import numpy as np
 import pytest
 
+from src.exploration.config import ExplorationConfig
 from src.exploration.evaluation.episode import _benchmark_model
 from src.exploration.evaluation.scenarios import load_scenario
 from src.exploration.evaluation.scene_prior import (
-    GOAL, SCENARIO, SEED, fresh_body_poses, prior_grid, run_scene_prior, static_geometry,
+    GOAL, SCENARIO, SEED, VERSION, ScenePriorNavigation, fresh_body_poses, prior_grid, run_scene_prior, static_geometry,
 )
 from src.exploration.occupancy_grid import CELL_FREE, CELL_OCCUPIED, CELL_UNKNOWN
 
@@ -78,3 +79,14 @@ def test_scene_and_pose_binding(scene_inputs, mutation, reason):
 def test_evaluation_scope_refuses_unregistered_scenario(tmp_path):
     with pytest.raises(ValueError, match="requires cluttered_room"):
         run_scene_prior("connected_rooms", SEED, 10., tmp_path)
+
+
+def test_prior_diagnostics_name_the_actual_navigation_sources():
+    baseline = SimpleNamespace(config=ExplorationConfig(), frontier_detector=None, slam_backend_type=object)
+    policy = ScenePriorNavigation(baseline, SimpleNamespace(mj_model=None), grid=None, geometry={},
+                                  parked_xy=np.zeros(2), parked_radius=.35, active=True)
+    state = policy.measurement_state
+    assert state["tracking_status"] == "not_used"
+    assert state["navigation"]["state"] == "waypoint"
+    assert state["navigation"][VERSION]["pose"] == "synchronized_simulator_body_state"
+    assert "pose_map_support" not in state["navigation"]

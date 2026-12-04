@@ -7659,17 +7659,18 @@ Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 - [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L67)
 - [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L90)
 - [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L93)
-- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L110)
-- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L114)
-- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L128)
-- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L153)
-- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L178)
+- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L109)
+- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L113)
+- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L127)
+- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L152)
+- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L177)
 
 ### [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`scene_inputs`](../../tests/exploration/test_scene_prior.py#L19)
-- [`test_prior_uses_whole_cells_and_keeps_exterior_unknown`](../../tests/exploration/test_scene_prior.py#L27)
-- [`test_scene_and_pose_binding`](../../tests/exploration/test_scene_prior.py#L49)
-- [`test_evaluation_scope_refuses_unregistered_scenario`](../../tests/exploration/test_scene_prior.py#L78)
+- [`scene_inputs`](../../tests/exploration/test_scene_prior.py#L20)
+- [`test_prior_uses_whole_cells_and_keeps_exterior_unknown`](../../tests/exploration/test_scene_prior.py#L28)
+- [`test_scene_and_pose_binding`](../../tests/exploration/test_scene_prior.py#L50)
+- [`test_evaluation_scope_refuses_unregistered_scenario`](../../tests/exploration/test_scene_prior.py#L79)
+- [`test_prior_diagnostics_name_the_actual_navigation_sources`](../../tests/exploration/test_scene_prior.py#L84)
