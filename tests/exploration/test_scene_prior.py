@@ -8,11 +8,12 @@ import numpy as np
 import pytest
 
 from src.exploration.config import ExplorationConfig
+from src.exploration.path_planner import PathPlanner
 from src.exploration.evaluation.episode import _benchmark_model
 from src.exploration.evaluation.scenarios import load_scenario
 from src.exploration.evaluation.scene_prior import (
-    GOAL, REVOKED, SCENARIO, SEED, VERSION, ScenePriorNavigation, fresh_body_poses, prior_grid, run_scene_prior,
-    static_geometry,
+    GOAL, HELD_OUT_ROUTE, HELD_OUT_SEED, REVOKED, SCENARIO, SEED, VERSION, ScenePriorNavigation,
+    fresh_body_poses, prior_grid, run_scene_prior, static_geometry,
 )
 from src.exploration.occupancy_grid import CELL_FREE, CELL_OCCUPIED, CELL_UNKNOWN
 
@@ -109,3 +110,23 @@ def test_withdrawal_latches_idle_while_valid_pose_frames_continue(monkeypatch):
         assert np.all(policy.planning_grid().grid == CELL_UNKNOWN)
         policy._withdraw_at = None
         frame.sim_time += .01
+
+
+def test_held_out_fixture_requires_a_detour(scene_inputs):
+    from src.bridge.platforms.go2_geometry import audit_go2_envelope
+    from src.bridge.sensor_types import fixed_camera_mount
+    from src.exploration.evaluation.scene_prior import PLACEMENT_PADDING_M, RESOLUTION_M
+
+    scene, _, geometry = scene_inputs
+    a, b = scene.sample(HELD_OUT_SEED).spawn_poses
+    model = _benchmark_model(scene, {p.robot_id: (p.x, p.y, p.z) for p in (a, b)})
+    radii = {p.robot_id: audit_go2_envelope(model, p.robot_id, calf_range=None)["collision_radius_bound_m"]
+             for p in (a, b)}
+    mount = fixed_camera_mount(model, model.camera("robot_a_cam").id, model.body("robot_a_base").id)
+    radius = ExplorationConfig().planning_radius(np.linalg.norm(mount[:3, 3]), RESOLUTION_M,
+                                                 radii["robot_a"]) + PLACEMENT_PADDING_M
+    grid = prior_grid(scene.bounds, geometry, np.asarray([b.x, b.y]), radii["robot_b"])
+    check = PathPlanner(allow_unknown=False, clearance_radius=radius)
+    points = [np.asarray(p) for p in ((a.x, a.y, a.z), *HELD_OUT_ROUTE)]
+    assert not check.path_is_clear([points[0], points[-1]], grid)
+    assert check.path_is_clear(points, grid)

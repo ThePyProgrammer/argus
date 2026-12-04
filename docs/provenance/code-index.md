@@ -7654,17 +7654,17 @@ Owner: [admitted-region-audit](catalogue.md#admitted-region-audit).
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L34)
-- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L45)
-- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L71)
-- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L94)
-- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L97)
-- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L115)
-- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L121)
-- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L138)
-- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L171)
-- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L196)
-- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L227)
+- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L36)
+- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L47)
+- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L73)
+- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L96)
+- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L99)
+- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L119)
+- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L125)
+- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L143)
+- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L180)
+- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L216)
+- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L247)
 
 ### [scripts/verify_scene_prior_pair.py](../../scripts/verify_scene_prior_pair.py)
 
@@ -7678,9 +7678,10 @@ Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`scene_inputs`](../../tests/exploration/test_scene_prior.py#L21)
-- [`test_prior_uses_whole_cells_and_keeps_exterior_unknown`](../../tests/exploration/test_scene_prior.py#L29)
-- [`test_scene_and_pose_binding`](../../tests/exploration/test_scene_prior.py#L51)
-- [`test_evaluation_scope_refuses_unregistered_scenario`](../../tests/exploration/test_scene_prior.py#L80)
-- [`test_prior_diagnostics_name_the_actual_navigation_sources`](../../tests/exploration/test_scene_prior.py#L85)
-- [`test_withdrawal_latches_idle_while_valid_pose_frames_continue`](../../tests/exploration/test_scene_prior.py#L96)
+- [`scene_inputs`](../../tests/exploration/test_scene_prior.py#L22)
+- [`test_prior_uses_whole_cells_and_keeps_exterior_unknown`](../../tests/exploration/test_scene_prior.py#L30)
+- [`test_scene_and_pose_binding`](../../tests/exploration/test_scene_prior.py#L52)
+- [`test_evaluation_scope_refuses_unregistered_scenario`](../../tests/exploration/test_scene_prior.py#L81)
+- [`test_prior_diagnostics_name_the_actual_navigation_sources`](../../tests/exploration/test_scene_prior.py#L86)
+- [`test_withdrawal_latches_idle_while_valid_pose_frames_continue`](../../tests/exploration/test_scene_prior.py#L97)
+- [`test_held_out_fixture_requires_a_detour`](../../tests/exploration/test_scene_prior.py#L115)

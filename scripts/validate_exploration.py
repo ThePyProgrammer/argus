@@ -72,7 +72,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="New attempt directory")
     parser.add_argument("--record-scans", action="store_true", help="Archive accepted clouds for offline pose/map diagnosis")
     parser.add_argument("--scene-prior", action="store_true", help="Run the frozen simulator-only scene-prior pilot")
-    parser.add_argument("--scene-prior-case", choices=("pilot", "withdrawal"), default="pilot",
+    parser.add_argument("--scene-prior-case", choices=("pilot", "withdrawal", "held-out"), default="pilot",
                         help="Choose a frozen validation case for --scene-prior")
     args = parser.parse_args()
     report = validate(args.scenario, args.seed, args.horizon, args.output,

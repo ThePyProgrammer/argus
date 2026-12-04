@@ -819,7 +819,7 @@
     "scripts/render_exploration_video.py": {
       "component": "exploration-evaluation",
       "sha256": "de1198e1e734b7d0d7654f52c6896d7fe4ce4e9643f824e52e6589c7683ab843",
-      "reviewed_revision": "401f051cd1311f85a618f86e940aa804e1861b28"
+      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
     },
     "scripts/replay_pose_map.py": {
       "component": "pose-map-replay",
@@ -829,7 +829,7 @@
     "scripts/run_exploration_smoke.py": {
       "component": "exploration-evaluation",
       "sha256": "a9fe9194a02f04745ec2fb99edccf71a38255203354349ed14a2b648042ff4f1",
-      "reviewed_revision": "401f051cd1311f85a618f86e940aa804e1861b28"
+      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
     },
     "scripts/setup_boxer_subprocess.py": {
       "component": "boxer-detection",
@@ -843,13 +843,13 @@
     },
     "scripts/validate_exploration.py": {
       "component": "exploration-evaluation",
-      "sha256": "7be4dac2777cd3ab757f9c0ba6acce7f96dcf0034c72f2d6d281da4245ba23ff",
-      "reviewed_revision": "401f051cd1311f85a618f86e940aa804e1861b28"
+      "sha256": "ebbf48818556692c7bd2c022fcbc4b49097759fb676b9a54dc2b49e4ec9c171b",
+      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
     },
     "scripts/verify_scene_prior_pair.py": {
       "component": "simulator-scene-prior",
       "sha256": "e21e6cbe6fc41f8719bd4b355dc69bd03aadf41ce3333a7526275584aa56f06d",
-      "reviewed_revision": "401f051cd1311f85a618f86e940aa804e1861b28"
+      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
     },
     "src/__init__.py": {
       "component": "runtime-plumbing",
@@ -1094,7 +1094,7 @@
     "src/exploration/evaluation/episode.py": {
       "component": "exploration-evaluation",
       "sha256": "ec4d0e34be2a3d945fed474496eb8b2d020579b77b8d1ec3edd33e86c42e6a6f",
-      "reviewed_revision": "401f051cd1311f85a618f86e940aa804e1861b28"
+      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
     },
     "src/exploration/evaluation/geometry_audit.py": {
       "component": "geometry-envelope",
@@ -1104,12 +1104,12 @@
     "src/exploration/evaluation/scenarios.py": {
       "component": "exploration-evaluation",
       "sha256": "2f6efa7c83775396ffff83e296cff4a8a42891accaa95e1d51df327a5358512b",
-      "reviewed_revision": "401f051cd1311f85a618f86e940aa804e1861b28"
+      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
     },
     "src/exploration/evaluation/scene_prior.py": {
       "component": "simulator-scene-prior",
-      "sha256": "5554d48311d6c7ab861852470e3fb017432f0a6fc1fc9624563e36b006fe2fe9",
-      "reviewed_revision": "401f051cd1311f85a618f86e940aa804e1861b28"
+      "sha256": "453c799836ff2feaa23464d3d69ece7b65266ce7c07288ece6d990d2ee401aeb",
+      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
     },
     "src/exploration/exploration_loop.py": {
       "component": "exploration-loop",
@@ -2143,8 +2143,8 @@
     },
     "tests/exploration/test_scene_prior.py": {
       "component": "simulator-scene-prior",
-      "sha256": "e1fc844d26d3366496b47592f09f85d4ef7980a314b429ee0b304f65b7b2864e",
-      "reviewed_revision": "401f051cd1311f85a618f86e940aa804e1861b28"
+      "sha256": "a211d4f98644f41d1cb640ddedfa1206e289fd3daac1de8fc694b05a61b3954d",
+      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
     },
     "tests/exploration/test_trace_comparison.py": {
       "component": "verification",
