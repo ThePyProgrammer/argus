@@ -2121,7 +2121,7 @@ Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo 
 
 ## Opt-in known-scene waypoint pilot using simulator state
 
-Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior, reserve a parked Go2 envelope, and evaluate one guarded waypoint using the standard recorded episode and camera coverage.
+Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior, reserve a parked Go2 envelope, and evaluate guarded waypoints using the standard recorded episode and camera coverage. Test loss of the map binding with a latched idle tail and a hash-verified matched archival comparison.
 
 **Classification:** project; **wiring:** exploration.
 
@@ -2133,9 +2133,10 @@ Version and bind a single authored flat box scene and its synchronous simulator 
 
 **Remaining evidence:** No external pose observation, model-to-real registration, moving obstacle prediction, arbitrary scene support, camera-only free-space or useful-map acceptance. Measured test performance cannot certify clearance.
 
-- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L177)
+- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L227)
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Versioned box shape, pose, and contact-input conventions for static world binding.
 - Existing evidence: [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 - Existing evidence: [docs/notes/exploration-simulator-scene-prior-pilot.md](../../docs/notes/exploration-simulator-scene-prior-pilot.md)
+- Existing evidence: [docs/notes/exploration-scene-prior-withdrawal-and-transfer.md](../../docs/notes/exploration-scene-prior-withdrawal-and-transfer.md)
 - Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [planning-grid](#planning-grid), [astar-planner](#astar-planner), [motion-guard](#motion-guard), [waypoint-control](#waypoint-control)
-- Files: [`src/exploration/evaluation/scene_prior.py`](../../src/exploration/evaluation/scene_prior.py), [`tests/exploration/test_scene_prior.py`](../../tests/exploration/test_scene_prior.py)
+- Files: [`src/exploration/evaluation/scene_prior.py`](../../src/exploration/evaluation/scene_prior.py), [`scripts/verify_scene_prior_pair.py`](../../scripts/verify_scene_prior_pair.py), [`tests/exploration/test_scene_prior.py`](../../tests/exploration/test_scene_prior.py)

@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-596 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+597 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -1924,7 +1924,7 @@ Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
 
 - [`check_encoder`](../../scripts/validate_exploration.py#L17)
 - [`validate`](../../scripts/validate_exploration.py#L25)
-- [`main`](../../scripts/validate_exploration.py#L63)
+- [`main`](../../scripts/validate_exploration.py#L67)
 
 ### [scripts/run_exploration_smoke.py](../../scripts/run_exploration_smoke.py)
 
@@ -7654,23 +7654,33 @@ Owner: [admitted-region-audit](catalogue.md#admitted-region-audit).
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L30)
-- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L41)
-- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L67)
-- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L90)
-- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L93)
-- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L109)
-- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L113)
-- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L127)
-- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L152)
-- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L177)
+- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L34)
+- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L45)
+- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L71)
+- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L94)
+- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L97)
+- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L115)
+- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L121)
+- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L138)
+- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L171)
+- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L196)
+- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L227)
+
+### [scripts/verify_scene_prior_pair.py](../../scripts/verify_scene_prior_pair.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`max_gap`](../../scripts/verify_scene_prior_pair.py#L18)
+- [`verify_pair`](../../scripts/verify_scene_prior_pair.py#L24)
+- [`main`](../../scripts/verify_scene_prior_pair.py#L91)
 
 ### [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`scene_inputs`](../../tests/exploration/test_scene_prior.py#L20)
-- [`test_prior_uses_whole_cells_and_keeps_exterior_unknown`](../../tests/exploration/test_scene_prior.py#L28)
-- [`test_scene_and_pose_binding`](../../tests/exploration/test_scene_prior.py#L50)
-- [`test_evaluation_scope_refuses_unregistered_scenario`](../../tests/exploration/test_scene_prior.py#L79)
-- [`test_prior_diagnostics_name_the_actual_navigation_sources`](../../tests/exploration/test_scene_prior.py#L84)
+- [`scene_inputs`](../../tests/exploration/test_scene_prior.py#L21)
+- [`test_prior_uses_whole_cells_and_keeps_exterior_unknown`](../../tests/exploration/test_scene_prior.py#L29)
+- [`test_scene_and_pose_binding`](../../tests/exploration/test_scene_prior.py#L51)
+- [`test_evaluation_scope_refuses_unregistered_scenario`](../../tests/exploration/test_scene_prior.py#L80)
+- [`test_prior_diagnostics_name_the_actual_navigation_sources`](../../tests/exploration/test_scene_prior.py#L85)
+- [`test_withdrawal_latches_idle_while_valid_pose_frames_continue`](../../tests/exploration/test_scene_prior.py#L96)

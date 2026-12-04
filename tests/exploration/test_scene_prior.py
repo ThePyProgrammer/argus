@@ -11,7 +11,8 @@ from src.exploration.config import ExplorationConfig
 from src.exploration.evaluation.episode import _benchmark_model
 from src.exploration.evaluation.scenarios import load_scenario
 from src.exploration.evaluation.scene_prior import (
-    GOAL, SCENARIO, SEED, VERSION, ScenePriorNavigation, fresh_body_poses, prior_grid, run_scene_prior, static_geometry,
+    GOAL, REVOKED, SCENARIO, SEED, VERSION, ScenePriorNavigation, fresh_body_poses, prior_grid, run_scene_prior,
+    static_geometry,
 )
 from src.exploration.occupancy_grid import CELL_FREE, CELL_OCCUPIED, CELL_UNKNOWN
 
@@ -90,3 +91,21 @@ def test_prior_diagnostics_name_the_actual_navigation_sources():
     assert state["navigation"]["state"] == "waypoint"
     assert state["navigation"][VERSION]["pose"] == "synchronized_simulator_body_state"
     assert "pose_map_support" not in state["navigation"]
+
+
+def test_withdrawal_latches_idle_while_valid_pose_frames_continue(monkeypatch):
+    baseline = SimpleNamespace(config=ExplorationConfig(), frontier_detector=None, slam_backend_type=object)
+    policy = ScenePriorNavigation(baseline, SimpleNamespace(mj_model=None), grid=None, geometry={},
+                                  parked_xy=np.zeros(2), parked_radius=.35, active=True, withdraw_at=3.)
+    monkeypatch.setattr("src.exploration.evaluation.scene_prior.fresh_body_poses",
+                        lambda *args: (np.eye(4), None))
+    frame = SimpleNamespace(sim_time=3., body_from_camera=np.eye(4), collision_radius_m=.35)
+    for step in (301, 302):
+        linear, yaw, metrics = policy.step_once(frame, step)
+        assert np.array_equal(linear, [0., 0.]) and yaw == 0.
+        assert not metrics.terminated and metrics.error is None
+        assert policy.measurement_state["motion_clearance"]["reason"] == REVOKED
+        assert policy.measurement_state["navigation"][VERSION]["prior_bound"] is False
+        assert np.all(policy.planning_grid().grid == CELL_UNKNOWN)
+        policy._withdraw_at = None
+        frame.sim_time += .01

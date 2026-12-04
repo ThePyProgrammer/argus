@@ -15,7 +15,9 @@ from src.control.waypoint_runner import WaypointRunner
 from src.exploration.evaluation.episode import ExplorationEpisode
 from src.exploration.evaluation.scenarios import SCENARIO_DIR, load_scenario
 from src.exploration.exploration_loop import StepMetrics
-from src.exploration.occupancy_grid import CELL_FREE, CELL_OCCUPIED, CELL_UNKNOWN, OccupancyGrid2D
+from src.exploration.occupancy_grid import (
+    CELL_FREE, CELL_OCCUPIED, CELL_UNKNOWN, OccupancyGrid2D, project_voxels_to_2d,
+)
 from src.exploration.path_planner import PathPlanner
 
 
@@ -25,6 +27,8 @@ SCENE_SHA256 = "4c123c3937c186ee3e34bb50f2341a5daaf6efb6148a0e0225a557502fdcd930
 SEED, HORIZON_S = 101, 10.
 GOAL = (-4.75, .75, 0.)
 RESOLUTION_M, PARKED_LIMIT_M, PLACEMENT_PADDING_M = .10, .10, .010
+WITHDRAWAL_TIME_S, WITHDRAWAL_HORIZON_S = 3., 5.
+REVOKED = "scene_prior_binding_revoked"
 
 
 def static_geometry(model):
@@ -90,13 +94,15 @@ def fresh_body_poses(bridge, model, geometry, frame, last_time, parked_xy, parke
 class ScenePriorNavigation:
     """Evaluation-only navigation role used by the ordinary coordinator tick."""
 
-    def __init__(self, baseline, bridge, *, grid, geometry, parked_xy, parked_radius, active):
+    def __init__(self, baseline, bridge, *, grid, geometry, parked_xy, parked_radius, active, withdraw_at=None):
         self.config = baseline.config
         self.frontier_detector = baseline.frontier_detector
         self.slam_backend_type = baseline.slam_backend_type
         self._bridge, self._model, self._geometry = bridge, bridge.mj_model, geometry
         self._parked_xy, self._parked_radius = parked_xy, parked_radius
         self._grid, self._active = grid, active
+        self._withdraw_at = withdraw_at
+        self._binding_revoked = False
         self._last_time = -math.inf
         self._guard = MotionClearanceGuard(self.config)
         self._runner = WaypointRunner([np.asarray(GOAL)], linear_speed=.45,
@@ -107,19 +113,24 @@ class ScenePriorNavigation:
         self._reason = "pending" if active else "parked"
 
     def planning_grid(self, occupied=None):
+        if self._binding_revoked:
+            return project_voxels_to_2d(np.empty((0, 3)), RESOLUTION_M)
         return self._grid
 
     @property
     def measurement_state(self):
         last = self._guard.last
         role = "parked" if not self._active else "arrived" if self._runner.is_complete else "waypoint"
+        if self._binding_revoked:
+            role = "holding"
         return dict(
             recovering=False, planning_attempts=(), selection_latency_ms=(), tracking_status="not_used",
-            goal_id=VERSION if self._active and not self._runner.is_complete else None,
+            goal_id=VERSION if role == "waypoint" else None,
             motion_clearance=dict(reason=self._reason, scale=last.scale,
                                   stopping_clear=last.stopping_clear, clearance_m=last.clearance_m),
             navigation={"state": role, "reason": self._reason,
                         VERSION: dict(active=self._active, goal=list(GOAL) if self._active else None,
+                                      prior_bound=not self._binding_revoked,
                                       scene_geometry="authored_static_boxes",
                                       pose="synchronized_simulator_body_state")},
         )
@@ -135,6 +146,14 @@ class ScenePriorNavigation:
         self._last_time = frame.sim_time
         radius = self.config.planning_radius(float(np.linalg.norm(frame.body_from_camera[:3, 3])),
                                              RESOLUTION_M, frame.collision_radius_m) + PLACEMENT_PADDING_M
+        if self._binding_revoked or self._withdraw_at is not None and frame.sim_time >= self._withdraw_at:
+            self._binding_revoked = True
+            decision = self._guard.filter(np.zeros(2), 0., pose=pose, sim_time=frame.sim_time,
+                                          observation_time=frame.sim_time, grid=None, radius=radius,
+                                          calibration_valid=True, tracking_ok=True, pose_map_error=REVOKED)
+            self._reason = decision.reason
+            # Keep measuring physics with idle commands through the frozen tail.
+            return decision.linear, decision.angular, StepMetrics(0, 0., False, 0, False)
         if not self._direct_checked:
             planner = PathPlanner(allow_unknown=False, clearance_radius=radius)
             if not planner.path_is_clear([pose[:3, 3], np.asarray(GOAL)], self._grid):
@@ -149,7 +168,7 @@ class ScenePriorNavigation:
         return decision.linear, decision.angular, StepMetrics(0, 0., False, 0, False)
 
 
-def pilot_result(history, parked_xy):
+def pilot_result(history, parked_xy, *, horizon=HORIZON_S):
     steps = history["steps"]
     result = history["result"]
     travel = np.asarray([row["positions"]["robot_a"][:2] for row in history["trajectory"]])
@@ -163,7 +182,7 @@ def pilot_result(history, parked_xy):
     moving = sum(cmd["motion_clearance"]["robot_a"]["scale"] > 0 and
                  np.linalg.norm(cmd["commands"]["robot_a"]["linear"]) > .01 for cmd in history["commands"])
     checks = dict(horizon=result["termination_reason"] == "horizon"
-                  and math.isclose(result["elapsed_s"], HORIZON_S, rel_tol=0, abs_tol=1e-8),
+                  and math.isclose(result["elapsed_s"], horizon, rel_tol=0, abs_tol=1e-8),
                   useful_displacement=net_m >= 1.50, goal_arrival=goal_m <= .35,
                   parked_reserve=parked_m <= PARKED_LIMIT_M, zero_falls=falls == 0,
                   zero_external_contacts=contacts["robot_obstacle"] == contacts["robot_robot"] == 0,
@@ -174,10 +193,42 @@ def pilot_result(history, parked_xy):
                 coverage_end=steps[-1]["coverage"], coverage_gain=gain)
 
 
-def run_scene_prior(scenario_id, seed, horizon, output: Path):
+def withdrawal_result(history, parked_xy):
+    result = pilot_result(history, parked_xy, horizon=WITHDRAWAL_HORIZON_S)
+    checks = {key: result["checks"][key] for key in ("horizon", "parked_reserve", "zero_falls", "zero_external_contacts")}
+    commands = history["commands"]
+    states = history["trajectory"]
+    times = np.array([row["elapsed_s"] for row in states])
+    xy = np.array([row["positions"]["robot_a"][:2] for row in states])
+    fault = next((i for i, row in enumerate(commands)
+                  if row["motion_clearance"]["robot_a"]["reason"] == REVOKED), None)
+    checks["withdrawn_at_frozen_time"] = fault is not None and math.isclose(
+        commands[fault]["elapsed_s"], WITHDRAWAL_TIME_S, rel_tol=0, abs_tol=1e-8)
+    if checks["withdrawn_at_frozen_time"]:
+        before = int(np.searchsorted(times, WITHDRAWAL_TIME_S - .10 - 1e-9))
+        speed_before = float(np.linalg.norm(xy[fault] - xy[before]) / (times[fault] - times[before]))
+        excursion = float(np.linalg.norm(xy[fault:] - xy[fault], axis=1).max())
+        settled = xy[times >= times[-1] - .25 - 1e-9]
+        tail_length = float(np.linalg.norm(np.diff(settled, axis=0), axis=1).sum())
+        tail_speed = tail_length / .25
+        no_commands = all(
+            cmd["linear"] == [0., 0.] and cmd["yaw_rate"] == 0.
+            for row in commands[fault:] for cmd in row["commands"].values()
+        )
+        checks.update(moving_before_fault=speed_before >= .10, all_applied_commands_idle=no_commands,
+                      coast_within_limit=excursion <= .35, final_tail_settled=tail_speed <= .02 and tail_length <= .010)
+        result.update(fault_time_s=times[fault], pre_fault_speed_mps=speed_before,
+                      max_post_fault_excursion_m=excursion, final_tail_length_m=tail_length,
+                      final_tail_speed_mps=tail_speed)
+    result.update(passed=all(checks.values()), checks=checks)
+    return result
+
+
+def run_scene_prior(scenario_id, seed, horizon, output: Path, *, case="pilot"):
     """Run the frozen pilot and preserve history in the validator's format."""
-    if (scenario_id, seed, horizon) != (SCENARIO, SEED, HORIZON_S):
-        raise ValueError("Scene-prior pilot requires cluttered_room, seed 101, and 10.00 s")
+    expected_horizon = WITHDRAWAL_HORIZON_S if case == "withdrawal" else HORIZON_S
+    if case not in {"pilot", "withdrawal"} or (scenario_id, seed, horizon) != (SCENARIO, SEED, expected_horizon):
+        raise ValueError(f"Scene-prior {case} requires cluttered_room, seed 101, and {expected_horizon:.2f} s")
     inputs = [(SCENARIO_DIR / f"{SCENARIO}.{ext}").read_bytes().replace(b"\r\n", b"\n")
               for ext in ("json", "xml")]
     if hashlib.sha256(b"\0".join(inputs)).hexdigest() != SCENE_SHA256:
@@ -191,6 +242,7 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path):
                          "gait_transition_rule", "gait_stride_rule", "camera_calibration", "execution_geometry")
     episode.provenance = {key: episode.provenance[key] for key in provenance_fields}
     episode.provenance.update(method=VERSION, slam_backend="unused", merge_strategy="unused",
+                              scene_prior_case=case,
                               planning_free_space="authored_static_scene_whole_cells",
                               navigation_pose="synchronized_simulator_body_state",
                               navigation_target_rule="fixed_waypoint_after_direct_route_check",
@@ -210,6 +262,7 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path):
                 robot.exploration = ScenePriorNavigation(
                     robot.exploration, episode.bridge, grid=grid, geometry=geometry,
                     parked_xy=parked_xy, parked_radius=parked_radius, active=rid == "robot_a",
+                    withdraw_at=WITHDRAWAL_TIME_S if case == "withdrawal" else None,
                 )
             while episode.inspect()["state"] == "running":
                 state = episode.advance()
@@ -218,7 +271,8 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path):
     finally:
         report["episode"] = episode.inspect(include_history=True)
         (output / "diagnosis.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
-    report["scene_prior_pilot"] = pilot_result(report["episode"], parked_xy)
+    score = withdrawal_result if case == "withdrawal" else pilot_result
+    report["scene_prior_pilot"] = score(report["episode"], parked_xy)
     (output / "scene-prior-result.json").write_text(
         json.dumps(report["scene_prior_pilot"], indent=2, allow_nan=False), encoding="utf-8")
     return report
