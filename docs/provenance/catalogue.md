@@ -92,6 +92,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Nominal same-body collision/rendered-mesh association and protrusion diagnostics](#collision-visual-correspondence) | project | offline |
 | [Complete conditional nominal collision-volume to mesh-surface covers](#collision-volume-cover) | project | offline |
 | [Archived Go2 depth versus nominal ray and geometry diagnostics](#admitted-region-audit) | project | offline |
+| [Opt-in known-scene waypoint pilot using simulator state](#simulator-scene-prior) | project | exploration |
 
 <a id="simulation"></a>
 
@@ -1507,7 +1508,7 @@ Build versioned static two-robot fixtures, record actual episode outcomes/comman
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** Current runnable method is ICP/legacy_voronoi/icp_union; broader independent/joint-allocation batch study remains proposed. Artifact-complete is distinct from successful useful exploration.
+**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes a separately labelled opt-in scene-prior waypoint pilot. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.
 
 **Assumptions:** Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.
 
@@ -2115,3 +2116,26 @@ Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo 
 - Existing evidence: [docs/notes/exploration-admitted-region-source-audit.md](../../docs/notes/exploration-admitted-region-source-audit.md)
 - Conceptual inputs: [free-space-source-audit](#free-space-source-audit), [collision-volume-cover](#collision-volume-cover)
 - Files: [`scripts/audit_admitted_go2_region.py`](../../scripts/audit_admitted_go2_region.py)
+
+<a id="simulator-scene-prior"></a>
+
+## Opt-in known-scene waypoint pilot using simulator state
+
+Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior, reserve a parked Go2 envelope, and evaluate one guarded waypoint using the standard recorded episode and camera coverage.
+
+**Classification:** project; **wiring:** exploration.
+
+**Historical lineage:** Project-authored opt-in different evidence contract. Existing controls and independent coverage collection are reused.
+
+**Implementation differences:** Evaluation-only policy uses static model geometry and same-step simulator body poses explicitly. No camera or localization outputs are upgraded to geometry or pose evidence. Camera observations measure coverage independently from the static navigation grid.
+
+**Assumptions:** One unmodified box-only world, benchmark-owned physics writer, synchronized frames, parked-centre displacement within its declared model reserve, existing Go2 articulation calibration and modeled stopping/drift allowances. The placement padding and pilot thresholds are project choices.
+
+**Remaining evidence:** No external pose observation, model-to-real registration, moving obstacle prediction, arbitrary scene support, camera-only free-space or useful-map acceptance. Measured test performance cannot certify clearance.
+
+- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L178)
+- Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Versioned box shape, pose, and contact-input conventions for static world binding.
+- Existing evidence: [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
+- Existing evidence: [docs/notes/exploration-simulator-scene-prior-pilot.md](../../docs/notes/exploration-simulator-scene-prior-pilot.md)
+- Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [planning-grid](#planning-grid), [astar-planner](#astar-planner), [motion-guard](#motion-guard), [waypoint-control](#waypoint-control)
+- Files: [`src/exploration/evaluation/scene_prior.py`](../../src/exploration/evaluation/scene_prior.py), [`tests/exploration/test_scene_prior.py`](../../tests/exploration/test_scene_prior.py)

@@ -2899,7 +2899,7 @@
       ],
       "entrypoints": [],
       "summary": "Build versioned static two-robot fixtures, record actual episode outcomes/commands/coverage/contact diagnostics, replay commands and verify trajectory correspondence before declaring video export complete.",
-      "differences": "Current runnable method is ICP/legacy_voronoi/icp_union; broader independent/joint-allocation batch study remains proposed. Artifact-complete is distinct from successful useful exploration.",
+      "differences": "The default method is ICP/legacy_voronoi/icp_union. The validator also exposes a separately labelled opt-in scene-prior waypoint pilot. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.",
       "assumptions": "Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.",
       "gaps": "No fresh live attempt for this provenance task. Do not reinterpret old revision successes as current permission-gate success; record actual durations, missing video and remaining failures.",
       "references": [],
@@ -4280,6 +4280,32 @@
       "evidence": ["docs/notes/exploration-admitted-region-source-audit.md"],
       "depends_on": ["free-space-source-audit", "collision-volume-cover"],
       "lineage": "Project-authored archive comparison and nominal broad phase. A result from the model is not evidence acquired by the camera."
+    },
+    {
+      "id": "simulator-scene-prior",
+      "title": "Opt-in known-scene waypoint pilot using simulator state",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/evaluation/scene_prior.py",
+        "tests/exploration/test_scene_prior.py"
+      ],
+      "entrypoints": [
+        {"file": "src/exploration/evaluation/scene_prior.py", "symbol": "run_scene_prior"}
+      ],
+      "summary": "Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior, reserve a parked Go2 envelope, and evaluate one guarded waypoint using the standard recorded episode and camera coverage.",
+      "differences": "Evaluation-only policy uses static model geometry and same-step simulator body poses explicitly. No camera or localization outputs are upgraded to geometry or pose evidence. Camera observations measure coverage independently from the static navigation grid.",
+      "assumptions": "One unmodified box-only world, benchmark-owned physics writer, synchronized frames, parked-centre displacement within its declared model reserve, existing Go2 articulation calibration and modeled stopping/drift allowances. The placement padding and pilot thresholds are project choices.",
+      "gaps": "No external pose observation, model-to-real registration, moving obstacle prediction, arbitrary scene support, camera-only free-space or useful-map acceptance. Measured test performance cannot certify clearance.",
+      "references": [
+        {"source": "mujoco-geometry", "relation": "background", "note": "Versioned box shape, pose, and contact-input conventions for static world binding."}
+      ],
+      "evidence": [
+        "tests/exploration/test_scene_prior.py",
+        "docs/notes/exploration-simulator-scene-prior-pilot.md"
+      ],
+      "depends_on": ["exploration-evaluation", "planning-grid", "astar-planner", "motion-guard", "waypoint-control"],
+      "lineage": "Project-authored opt-in different evidence contract. Existing controls and independent coverage collection are reused."
     }
   ]
 }

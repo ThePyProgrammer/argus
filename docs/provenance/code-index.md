@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-594 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+596 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -1924,7 +1924,7 @@ Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
 
 - [`check_encoder`](../../scripts/validate_exploration.py#L17)
 - [`validate`](../../scripts/validate_exploration.py#L25)
-- [`main`](../../scripts/validate_exploration.py#L55)
+- [`main`](../../scripts/validate_exploration.py#L63)
 
 ### [scripts/run_exploration_smoke.py](../../scripts/run_exploration_smoke.py)
 
@@ -7647,3 +7647,29 @@ Owner: [admitted-region-audit](catalogue.md#admitted-region-audit).
 - [`geometry_separation`](../../scripts/audit_admitted_go2_region.py#L113)
 - [`audit_region`](../../scripts/audit_admitted_go2_region.py#L135)
 - [`main`](../../scripts/audit_admitted_go2_region.py#L191)
+
+## Opt-in known-scene waypoint pilot using simulator state
+
+### [src/exploration/evaluation/scene_prior.py](../../src/exploration/evaluation/scene_prior.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L30)
+- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L41)
+- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L67)
+- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L90)
+- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L93)
+- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L110)
+- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L114)
+- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L128)
+- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L153)
+- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L178)
+
+### [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`scene_inputs`](../../tests/exploration/test_scene_prior.py#L19)
+- [`test_prior_uses_whole_cells_and_keeps_exterior_unknown`](../../tests/exploration/test_scene_prior.py#L27)
+- [`test_scene_and_pose_binding`](../../tests/exploration/test_scene_prior.py#L49)
+- [`test_evaluation_scope_refuses_unregistered_scenario`](../../tests/exploration/test_scene_prior.py#L78)

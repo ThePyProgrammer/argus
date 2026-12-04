@@ -819,7 +819,7 @@
     "scripts/render_exploration_video.py": {
       "component": "exploration-evaluation",
       "sha256": "de1198e1e734b7d0d7654f52c6896d7fe4ce4e9643f824e52e6589c7683ab843",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
     },
     "scripts/replay_pose_map.py": {
       "component": "pose-map-replay",
@@ -829,7 +829,7 @@
     "scripts/run_exploration_smoke.py": {
       "component": "exploration-evaluation",
       "sha256": "a9fe9194a02f04745ec2fb99edccf71a38255203354349ed14a2b648042ff4f1",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
     },
     "scripts/setup_boxer_subprocess.py": {
       "component": "boxer-detection",
@@ -843,8 +843,8 @@
     },
     "scripts/validate_exploration.py": {
       "component": "exploration-evaluation",
-      "sha256": "61b30be8a8533c83c988ae866e3516f05e4c1de161addab7c7d8a8cf6ad2d1b7",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "sha256": "a90e7f13b6fc8de94db01a1800990e022ba8c24f6125759711d970e9ed4aaf55",
+      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
     },
     "src/__init__.py": {
       "component": "runtime-plumbing",
@@ -1089,7 +1089,7 @@
     "src/exploration/evaluation/episode.py": {
       "component": "exploration-evaluation",
       "sha256": "ec4d0e34be2a3d945fed474496eb8b2d020579b77b8d1ec3edd33e86c42e6a6f",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
     },
     "src/exploration/evaluation/geometry_audit.py": {
       "component": "geometry-envelope",
@@ -1099,7 +1099,12 @@
     "src/exploration/evaluation/scenarios.py": {
       "component": "exploration-evaluation",
       "sha256": "2f6efa7c83775396ffff83e296cff4a8a42891accaa95e1d51df327a5358512b",
-      "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
+    },
+    "src/exploration/evaluation/scene_prior.py": {
+      "component": "simulator-scene-prior",
+      "sha256": "8c52a55e582ea273d21a8f2e1bb4c9ec430f966350896741e797fc60963ee405",
+      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
     },
     "src/exploration/exploration_loop.py": {
       "component": "exploration-loop",
@@ -2130,6 +2135,11 @@
       "component": "verification",
       "sha256": "5e1df1c1b20b876b1291112fec22e119ede821023e6ba15f4d9eff5bf079fa8c",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/exploration/test_scene_prior.py": {
+      "component": "simulator-scene-prior",
+      "sha256": "d1cf3686f480de8362b08211777e8932ba2965b2441bca0a806abb2fc6ab567c",
+      "reviewed_revision": "890531ac78b3f67d6b0f7e8ae14fde7481a58215"
     },
     "tests/exploration/test_trace_comparison.py": {
       "component": "verification",
