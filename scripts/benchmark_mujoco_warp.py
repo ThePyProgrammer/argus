@@ -193,7 +193,10 @@ def verify_gl(renderer, expected, report):
 
 
 def unpack_rgb(packed):
-    return np.stack((packed >> 16, packed >> 8, packed), axis=-1).astype(np.uint8)
+    # The pinned renderer writes 0xAARRGGBB. Reorder its little-endian
+    # bytes without building three full-size uint32 intermediate images.
+    pixel_bytes = np.ascontiguousarray(packed, dtype="<u4").view(np.uint8)
+    return pixel_bytes.reshape((*packed.shape, 4))[..., 2::-1].copy()
 
 
 class ClassicCamera:

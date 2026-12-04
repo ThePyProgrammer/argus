@@ -4270,7 +4270,7 @@
         "gl-audit"
       ],
       "assumptions": "MuJoCo and MuJoCo Warp 3.6.0, Warp 1.12.0, rigid scenes with fixed cameras, matching CPU-forwarded state for the render comparison, deterministic frozen inputs, observed classic GL context and explicit CUDA selection.",
-      "differences": "Warp uses float32, ray-cast visibility and packed readback. The benchmark times prescribed transfers and clean-up; its offline observations are not source-owned evidence and cannot pass the empirical free-space preflight. The GL adapter identity query is independent of the optional full compatibility-profile readback audit.",
+      "differences": "Warp uses float32, ray-cast visibility and packed readback. The benchmark times prescribed transfers and clean-up; its offline observations are not source-owned evidence and cannot pass the empirical free-space preflight. The GL adapter identity query is independent of the optional full compatibility-profile readback audit. Host byte unpack preserves the tagged renderer's 0xAARRGGBB channel order.",
       "evidence": [
         "tests/test_mujoco_warp_benchmark.py",
         "tests/slam/test_free_space_camera_campaign.py",
