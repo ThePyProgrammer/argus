@@ -641,6 +641,17 @@
       "read": "Query returns distances and vertex indices; missing neighbours use self.n. E35 uses selected in-range indices only, not returned distances or nearest accuracy, and recomputes exact nominal geometry distances.",
       "verified_on": "2026-12-03",
       "verification": "Official versioned API and installed1.17.1 docstring inspected. Acceleration is a witness selector, not a geometry/source bound or native correctness certificate."
+    },
+    "mujoco-warp-360": {
+      "title": "MuJoCo Warp 3.6.0 implementation and API",
+      "authors": "Google DeepMind and NVIDIA",
+      "year": 2026,
+      "kind": "upstream implementation",
+      "url": "https://github.com/google-deepmind/mujoco_warp/tree/v3.6.0",
+      "peer_reviewed": false,
+      "read": "Pinned source for CUDA physics, BVH ray casting, axial-depth output and packed colour.",
+      "verified_on": "2026-12-04",
+      "verification": "Official v3.6.0 sources, versioned API and installed render, buffer, broadphase and data-transfer implementation reviewed. This does not validate the native kernels or certify output equivalence."
     }
   },
   "components": [
@@ -4244,6 +4255,59 @@
         "sensor-budget"
       ],
       "lineage": "Project-authored complete finite nominal volume-cover and transfer argument closing the missing upper component from E34. Conditional analytical model geometry only; all actual-source/world/motion premises remain separate."
+    },
+    {
+      "id": "mujoco-warp-offline-benchmark",
+      "title": "Offline classic MuJoCo and Warp comparison",
+      "basis": "upstream",
+      "runtime": "offline",
+      "summary": "Separately compare synchronized CUDA ray-cast readback on frozen CPU-forwarded rigid states and CUDA stepping under frozen actuator inputs. Time the existing classic bridge and the owned E33 capture, and measure diagnostic pixels, contact pairs, host consumption and sampled device-wide memory.",
+      "files": [
+        "scripts/benchmark_mujoco_warp.py",
+        "tests/test_mujoco_warp_benchmark.py"
+      ],
+      "depends_on": [
+        "gl-audit"
+      ],
+      "assumptions": "MuJoCo and MuJoCo Warp 3.6.0, Warp 1.12.0, rigid scenes with fixed cameras, matching CPU-forwarded state for the render comparison, deterministic frozen inputs, observed classic GL context and explicit CUDA selection.",
+      "differences": "Warp uses float32, ray-cast visibility and packed readback. The benchmark times prescribed transfers and clean-up; its offline observations are not source-owned evidence and cannot pass the empirical free-space preflight.",
+      "evidence": [
+        "tests/test_mujoco_warp_benchmark.py",
+        "tests/slam/test_free_space_camera_campaign.py",
+        "docs/notes/mujoco-warp-benchmark-protocol.md"
+      ],
+      "gaps": "Desktop device allocation peaks are sampled, not certified. Camera probes, contact counts, geometry-pair differences and observed latency do not certify general renderer or physics equivalence.",
+      "entrypoints": [
+        {
+          "file": "scripts/benchmark_mujoco_warp.py",
+          "symbol": "main"
+        },
+        {
+          "file": "scripts/benchmark_mujoco_warp.py",
+          "symbol": "timed_frames"
+        },
+        {
+          "file": "scripts/benchmark_mujoco_warp.py",
+          "symbol": "step_replay"
+        },
+        {
+          "file": "scripts/benchmark_mujoco_warp.py",
+          "symbol": "e33"
+        }
+      ],
+      "references": [
+        {
+          "source": "mujoco-warp-360",
+          "relation": "upstream",
+          "note": "Pinned put_model, put_data, step, render and buffer layout."
+        },
+        {
+          "source": "mujoco-renderer-360",
+          "relation": "upstream",
+          "note": "Classic GLFW camera readback returns metric axis depth; the public renderer bundles draw and transfer."
+        }
+      ],
+      "lineage": "Pinned upstream implementations with project-defined fixture replay, timing and compatibility scoring."
     }
   ]
 }
