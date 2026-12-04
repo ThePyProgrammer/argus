@@ -297,6 +297,13 @@ The current source lacks a justified whole-region detection premise and a
 source-bound empty-segment contract. All free-space and motion claims remain
 unavailable.
 
+The [E37 admitted-region archive audit](../notes/exploration-admitted-region-source-audit.md)
+compares a fixed Go2 depth footprint with nominal CPU first hits and complete
+nominal geom screening at the archived initial state. Both paths put the
+observed surface beyond the candidate region, and the nominal model screening
+separates every geom from it. This offline geometry result cannot supply a
+source-bound ray-prefix or scene-class premise. The runtime region stays unknown.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance
