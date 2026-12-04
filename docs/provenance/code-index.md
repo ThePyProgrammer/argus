@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-593 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+594 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7635,3 +7635,15 @@ Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
 - [`exact_affine`](../../tests/slam/test_collision_volume_model_audit.py#L31)
 - [`independent_certificate_checks`](../../tests/slam/test_collision_volume_model_audit.py#L35)
 - [`test_both_qualified_models_have_complete_checkable_nominal_volume_components`](../../tests/slam/test_collision_volume_model_audit.py#L104)
+
+## Archived Go2 depth versus nominal ray and geometry diagnostics
+
+### [scripts/audit_admitted_go2_region.py](../../scripts/audit_admitted_go2_region.py)
+
+Owner: [admitted-region-audit](catalogue.md#admitted-region-audit).
+
+- [`read_baseline`](../../scripts/audit_admitted_go2_region.py#L29)
+- [`ray_report`](../../scripts/audit_admitted_go2_region.py#L61)
+- [`geometry_separation`](../../scripts/audit_admitted_go2_region.py#L110)
+- [`audit_region`](../../scripts/audit_admitted_go2_region.py#L132)
+- [`main`](../../scripts/audit_admitted_go2_region.py#L188)

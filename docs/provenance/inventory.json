@@ -696,6 +696,11 @@
       "sha256": "617fee1e719c87ebd7072b6a77b7f5fb09056967242ec7454feb69147774cc82",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "scripts/audit_admitted_go2_region.py": {
+      "component": "admitted-region-audit",
+      "sha256": "6ed952450ffd4baba36c66376aabbaed1475d3051347462c874cd6b7dd24a6ef",
+      "reviewed_revision": "2ecad36b78f587da4bf9084c8989826269e85c4c"
+    },
     "scripts/audit_planning_envelope.py": {
       "component": "geometry-envelope",
       "sha256": "bd50d340b91595ac9de71f10cbea85dc37514a70811f0c46393076ea4fafcbca",

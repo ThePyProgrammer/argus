@@ -686,6 +686,18 @@ Google DeepMind / MuJoCo maintainers (3.6.0 tagged source). Official tagged soft
 
 **Verification:** Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage. Checked 2026-12-02.
 
+<a id="mujoco-ray-360"></a>
+
+## mujoco-ray-360: MuJoCo 3.6.0 CPU ray intersections and visibility filtering
+
+Google DeepMind / MuJoCo maintainers (3.6.0 tagged source). Official tagged software source and API documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://raw.githubusercontent.com/google-deepmind/mujoco/3.6.0/src/engine/engine_ray.c).
+
+**Read for:** Scalar and batched nominal surface queries, single-origin acceleration, and group, body, static and fully transparent exclusions. This is a distinct query from classical graphics raster, clipping, depth test and resolve.
+
+**Verification:** Tagged source, versioned API and installed Python signatures inspected. Scalar and batched comparisons serve as diagnostic consistency checks. Checked 2026-12-04.
+
 <a id="scipy-kdtree-query"></a>
 
 ## scipy-kdtree-query: SciPy cKDTree query API

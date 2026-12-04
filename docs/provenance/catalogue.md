@@ -91,6 +91,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Static existing-camera free-space premise inventory and fixed Go2 diagnostics](#free-space-source-audit) | project | offline |
 | [Nominal same-body collision/rendered-mesh association and protrusion diagnostics](#collision-visual-correspondence) | project | offline |
 | [Complete conditional nominal collision-volume to mesh-surface covers](#collision-volume-cover) | project | offline |
+| [Archived Go2 depth versus nominal ray and geometry diagnostics](#admitted-region-audit) | project | offline |
 
 <a id="simulation"></a>
 
@@ -2090,3 +2091,27 @@ Cover entire nominal collision primitive bounding boxes with complete closed cel
 - Existing evidence: [docs/notes/exploration-collision-volume-cover.md](../../docs/notes/exploration-collision-volume-cover.md)
 - Conceptual inputs: [collision-visual-correspondence](#collision-visual-correspondence), [sensor-budget](#sensor-budget)
 - Files: [`src/slam/collision_volume_cover.py`](../../src/slam/collision_volume_cover.py), [`tests/slam/test_collision_volume_cover.py`](../../tests/slam/test_collision_volume_cover.py), [`tests/slam/test_collision_volume_model_audit.py`](../../tests/slam/test_collision_volume_model_audit.py)
+
+<a id="admitted-region-audit"></a>
+
+## Archived Go2 depth versus nominal ray and geometry diagnostics
+
+Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo CPU ray results and inventory broad-phase posed geom separation from candidate camera-local regions. Preserve both geometric and rendering hypotheses as diagnostics.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Project-authored archive comparison and nominal broad phase. A result from the model is not evidence acquired by the camera.
+
+**Implementation differences:** CPU raycasts intersect nominal surfaces under their own geom rules. Classic rendering rasterizes, clips, depth-tests and resolves fragments under different rules. The separate geometry screen includes render-excluded geoms and nominal plane half-spaces without estimating contact envelopes or map occupancy.
+
+**Assumptions:** One supplied stage-zero model and camera, fixed E36 dimensions and pixel rectangle, nominal perspective projection, and ordinary float64 arithmetic. Compiler mesh transforms are applied once. Float guards are reporting conventions rather than outward certified bounds.
+
+**Remaining evidence:** No source-derived first-return or complete empty segment, scene-class guarantee, calibrated physical geometry, contact envelope, pose and history, or operational free/motion evidence. Runtime receives no diagnostic information.
+
+- Code: [`audit_region`](../../scripts/audit_admitted_go2_region.py#L132)
+- Reading: [mujoco-ray-360](sources.md#mujoco-ray-360) (upstream): Nominal batched query and fixed scalar checks, used for offline comparison only.
+- Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (background): Archived producer and the distinction between sampled render depth and CPU model rays.
+- Reading: [gl-compat](sources.md#gl-compat) (background): Scope of rasterization, depth testing, and multisample resolve semantics.
+- Existing evidence: [docs/notes/exploration-admitted-region-source-audit.md](../../docs/notes/exploration-admitted-region-source-audit.md)
+- Conceptual inputs: [free-space-source-audit](#free-space-source-audit), [collision-volume-cover](#collision-volume-cover)
+- Files: [`scripts/audit_admitted_go2_region.py`](../../scripts/audit_admitted_go2_region.py)

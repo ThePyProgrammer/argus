@@ -631,6 +631,17 @@
       "verified_on": "2026-12-02",
       "verification": "Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage."
     },
+    "mujoco-ray-360": {
+      "title": "MuJoCo 3.6.0 CPU ray intersections and visibility filtering",
+      "authors": "Google DeepMind / MuJoCo maintainers",
+      "year": "3.6.0 tagged source",
+      "kind": "Official tagged software source and API documentation",
+      "peer_reviewed": false,
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco/3.6.0/src/engine/engine_ray.c",
+      "read": "Scalar and batched nominal surface queries, single-origin acceleration, and group, body, static and fully transparent exclusions. This is a distinct query from classical graphics raster, clipping, depth test and resolve.",
+      "verified_on": "2026-12-04",
+      "verification": "Tagged source, versioned API and installed Python signatures inspected. Scalar and batched comparisons serve as diagnostic consistency checks."
+    },
     "scipy-kdtree-query": {
       "title": "SciPy cKDTree query API",
       "authors": "SciPy maintainers",
@@ -4247,6 +4258,28 @@
         "sensor-budget"
       ],
       "lineage": "Project-authored complete finite nominal volume-cover and transfer argument closing the missing upper component from E34. Conditional analytical model geometry only; all actual-source/world/motion premises remain separate."
+    },
+    {
+      "id": "admitted-region-audit",
+      "title": "Archived Go2 depth versus nominal ray and geometry diagnostics",
+      "basis": "project",
+      "runtime": "offline",
+      "files": ["scripts/audit_admitted_go2_region.py"],
+      "entrypoints": [
+        {"file": "scripts/audit_admitted_go2_region.py", "symbol": "audit_region"}
+      ],
+      "summary": "Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo CPU ray results and inventory broad-phase posed geom separation from candidate camera-local regions. Preserve both geometric and rendering hypotheses as diagnostics.",
+      "differences": "CPU raycasts intersect nominal surfaces under their own geom rules. Classic rendering rasterizes, clips, depth-tests and resolves fragments under different rules. The separate geometry screen includes render-excluded geoms and nominal plane half-spaces without estimating contact envelopes or map occupancy.",
+      "assumptions": "One supplied stage-zero model and camera, fixed E36 dimensions and pixel rectangle, nominal perspective projection, and ordinary float64 arithmetic. Compiler mesh transforms are applied once. Float guards are reporting conventions rather than outward certified bounds.",
+      "gaps": "No source-derived first-return or complete empty segment, scene-class guarantee, calibrated physical geometry, contact envelope, pose and history, or operational free/motion evidence. Runtime receives no diagnostic information.",
+      "references": [
+        {"source": "mujoco-ray-360", "relation": "upstream", "note": "Nominal batched query and fixed scalar checks, used for offline comparison only."},
+        {"source": "mujoco-renderer-360", "relation": "background", "note": "Archived producer and the distinction between sampled render depth and CPU model rays."},
+        {"source": "gl-compat", "relation": "background", "note": "Scope of rasterization, depth testing, and multisample resolve semantics."}
+      ],
+      "evidence": ["docs/notes/exploration-admitted-region-source-audit.md"],
+      "depends_on": ["free-space-source-audit", "collision-volume-cover"],
+      "lineage": "Project-authored archive comparison and nominal broad phase. A result from the model is not evidence acquired by the camera."
     }
   ]
 }
