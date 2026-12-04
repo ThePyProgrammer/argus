@@ -1544,7 +1544,7 @@
     "src/slam/free_space_source_audit.py": {
       "component": "free-space-source-audit",
       "sha256": "d7966366164ab6e32f6fe68838b42208f492e97d2ca119616787dddde99994e0",
-      "reviewed_revision": "7bbdc52170519f2caeb36cd2765c7979685505fd"
+      "reviewed_revision": "8bc7f9bd64b415d3dae46119c4937068aef9f3e9"
     },
     "src/slam/interval_tape.py": {
       "component": "compiled-proof",
@@ -2626,15 +2626,20 @@
       "sha256": "19c90698ca3beb8cbdcc50e8a02df559c2e8be30a2cb7838bc9b6df1d39d621d",
       "reviewed_revision": "ed31b8760bed39e4463564311e51a71ffaf01c81"
     },
+    "tests/slam/test_free_region_feasibility.py": {
+      "component": "free-space-source-audit",
+      "sha256": "da2892314a5d546bfa84c1f2bd4439d2f9589d61d162fc5cba39506f4ef55743",
+      "reviewed_revision": "8bc7f9bd64b415d3dae46119c4937068aef9f3e9"
+    },
     "tests/slam/test_free_space_camera_campaign.py": {
       "component": "free-space-source-audit",
       "sha256": "10a8f3a31db6258e46d92b61423b524b48d72c91f3e669bd13cbdbf7fe23e012",
-      "reviewed_revision": "7bbdc52170519f2caeb36cd2765c7979685505fd"
+      "reviewed_revision": "8bc7f9bd64b415d3dae46119c4937068aef9f3e9"
     },
     "tests/slam/test_free_space_source_audit.py": {
       "component": "free-space-source-audit",
       "sha256": "67cee2b757374f42aba0b5868964d065f87d83511e85baa7bb45a1d3bb5a583b",
-      "reviewed_revision": "7bbdc52170519f2caeb36cd2765c7979685505fd"
+      "reviewed_revision": "8bc7f9bd64b415d3dae46119c4937068aef9f3e9"
     },
     "tests/slam/test_go2_camera_transfer.py": {
       "component": "go2-surface-transfer",

@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-592 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+593 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7539,6 +7539,13 @@ Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
 
 - [`recipes`](../../tests/slam/test_free_space_camera_campaign.py#L39)
 - [`test_frozen_actual_camera_free_space_premises_and_policy_refusals`](../../tests/slam/test_free_space_camera_campaign.py#L70)
+
+### [tests/slam/test_free_region_feasibility.py](../../tests/slam/test_free_region_feasibility.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`sphere_probe_xml`](../../tests/slam/test_free_region_feasibility.py#L36)
+- [`test_frozen_go2_region_sampling_premises`](../../tests/slam/test_free_region_feasibility.py#L47)
 
 ## Nominal same-body collision/rendered-mesh association and protrusion diagnostics
 

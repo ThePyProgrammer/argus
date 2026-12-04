@@ -2014,7 +2014,7 @@ Project verified original samples/radii into immutable per-observation closed-bo
 
 ## Static existing-camera free-space premise inventory and fixed Go2 diagnostics
 
-Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed actual Go2 camera probes diagnose blind regions while enforcing unchanged closed E29 admission.
+Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed actual Go2 camera probes diagnose blind regions and test selected ideal sphere-sampling predictions while preserving closed E29 admission.
 
 **Classification:** project; **wiring:** offline.
 
@@ -2024,7 +2024,7 @@ Compile exact closed supplied scene inputs offline, match the owned-source confi
 
 **Assumptions:** Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only; renderer response checks are finite mechanism tests, not all-domain numeric or first-hit bounds.
 
-**Remaining evidence:** No continuous region-coverage/minimum-feature model, source-bound first-return/ray/numeric envelope, sensing-to-collision coverage/contact envelope, joint pose/mount/frame uncertainty or temporal/body/future-motion composition. All positive empty/collision/current-world/motion claims stay unavailable. Do not infer zero resolve error from disabled multisampling or replace the sensor automatically.
+**Remaining evidence:** The conditional detection-witness derivation needs a scene-class guarantee and a source-bound first-return/ray/numeric envelope. Neither is established by the finite sphere probes or current scene admission. Sensing-to-collision coverage/contact envelopes, pose/mount/frame uncertainty and temporal/body/future-motion composition remain open. All positive empty/collision/current-world/motion claims stay unavailable.
 
 - Code: [`audit_free_space_source`](../../src/slam/free_space_source_audit.py#L37)
 - Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (background): Actual upstream producer path and API roles; does not certify image values or whole-volume visibility.
@@ -2033,8 +2033,10 @@ Compile exact closed supplied scene inputs offline, match the owned-source confi
 - Existing evidence: [tests/slam/test_free_space_source_audit.py](../../tests/slam/test_free_space_source_audit.py)
 - Existing evidence: [tests/slam/test_free_space_camera_campaign.py](../../tests/slam/test_free_space_camera_campaign.py)
 - Existing evidence: [docs/notes/exploration-free-space-source-audit.md](../../docs/notes/exploration-free-space-source-audit.md)
+- Existing evidence: [tests/slam/test_free_region_feasibility.py](../../tests/slam/test_free_region_feasibility.py)
+- Existing evidence: [docs/notes/exploration-free-region-feasibility.md](../../docs/notes/exploration-free-region-feasibility.md)
 - Conceptual inputs: [capture-binding](#capture-binding), [gl-audit](#gl-audit), [owned-slam-reference](#owned-slam-reference), [retained-surface-grid](#retained-surface-grid), [source-map-contract](#source-map-contract)
-- Files: [`src/slam/free_space_source_audit.py`](../../src/slam/free_space_source_audit.py), [`tests/slam/test_free_space_source_audit.py`](../../tests/slam/test_free_space_source_audit.py), [`tests/slam/test_free_space_camera_campaign.py`](../../tests/slam/test_free_space_camera_campaign.py)
+- Files: [`src/slam/free_space_source_audit.py`](../../src/slam/free_space_source_audit.py), [`tests/slam/test_free_space_source_audit.py`](../../tests/slam/test_free_space_source_audit.py), [`tests/slam/test_free_space_camera_campaign.py`](../../tests/slam/test_free_space_camera_campaign.py), [`tests/slam/test_free_region_feasibility.py`](../../tests/slam/test_free_region_feasibility.py)
 
 <a id="collision-visual-correspondence"></a>
 
