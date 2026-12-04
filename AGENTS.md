@@ -6,6 +6,13 @@
 - After each live attempt finishes, tell the user where its video is with a clickable path. Include the latest video links in the final response.
 - Commit changes in small, logical commits. Keep validation notes clear about actual end times, coverage, and remaining failures.
 
+# GPU acceleration
+
+- Choose acceleration case by case. Review architecture, end-to-end speed, and long-term maintenance and reproducibility before selecting a GPU. Keep a supported CPU path or reference. GPU availability by itself does not establish a need to change the backend.
+- Profile the current workflow first. Use a GPU when the workload can benefit after initialization, data transfers, synchronization, and memory costs. Compare representative inputs and outputs against the reference, and record measured speed and memory separately from estimates.
+- Keep experimental GPU dependencies and backend changes opt-in. Treat changes in renderer, precision, physics, or determinism as changes to the evidence domain. Verify the affected contracts before relying on earlier results, and preserve refusal behavior for unsupported inputs.
+- Keep personal hardware details in local diagnostics. Use hardware-neutral guidance and report only the environment details needed to interpret published results, with approval before disclosing personal machine specifics.
+
 # Algorithm provenance
 
 - Maintain [the research provenance catalogue](docs/provenance/README.md) when changing algorithms, numerical assumptions, maps, sensing, control, metrics, models, or their wiring. Record actual primary sources, implementation differences, assumptions and missing evidence; label project heuristics and conditional derivations honestly. A related paper does not certify the implementation or its composition.
