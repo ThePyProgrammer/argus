@@ -288,6 +288,15 @@ component, not observed surface coverage, source calibration, contact-pair
 activation or a free/motion permit; runtime representation/world bounds remain
 unavailable and no operational error budget changes.
 
+The [E36 Go2 region feasibility test](../notes/exploration-free-region-feasibility.md)
+defines a camera-local box and a conditional detection-witness premise for a
+bounded scene class. All baseline depths in its nominal projected footprint
+passed the numeric screen. The fixed small sphere was invisible and the larger
+sphere changed the four predicted pixels. Neither altered input was admitted.
+The current source lacks a justified whole-region detection premise and a
+source-bound empty-segment contract. All free-space and motion claims remain
+unavailable.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

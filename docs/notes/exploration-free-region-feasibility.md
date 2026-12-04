@@ -25,3 +25,29 @@ For nominal collision geometry covered by E35, let C be a nominal collision volu
 3. Use `OwnedCaptureSession.capture('A')` without stepping. Keep model transforms on the offline probe-authoring side. Require capture configuration IDs to distinguish the baseline and variants, the stepped empirical policy to refuse both variants with no numeric support, and the existing free and collision requests to refuse for all cases. Record all failures without adjusting radii, poses or tolerances.
 4. Use the supported research environment for the historical OpenCV policy version. Preserve per-case RGB/depth, exact input XML/assets, hashes, renderer facts and wall time in a fresh ignored directory. The calculation and three camera captures use the existing stack. The computation is small, and changing devices or renderers would also change the source under examination. Escalate to GPU benchmarking under #22 only for a separately measured workload.
 5. Decide whether the retained scene/source contract establishes both the detection-witness and empty-segment premises. If it does not, state the exact missing guarantees, retain unavailable outputs, and document the decision for #14/#9. These are stationary unit-render fixtures, with no live exploration or operational claims.
+
+## Measured results
+
+Frozen criteria `8bc7f9bd64b415d3dae46119c4937068aef9f3e9`. The camera diagnostic passed at `85b3924c8a2fe9512ef204e46e8fc38e43c27014` and finished at 13:55:36 Eastern on December 4, 2026. The recorded loop took 9.146 s wall time. It used classic MuJoCo 3.6.0, OpenCV 5.0.0 and NumPy 2.4.3. All three captures were at simulation time 0 s. There were zero physics steps and zero live exploration attempts.
+
+The nominal coverage radius anywhere in B was **0.182232 mm**. At the sphere plane, the nearest nominal ray points were **0.173293 mm** from the optical axis. The original capture passed the entire **94,864-pixel** nominal depth screen, with a minimum return of **2.378037 m**. The inclusive rectangle was columns 806–1113 and rows 566–873, using zero-based coordinates. Configured clips were about 0.008 m and 80 m. These are nominal geometry and observed sample values.
+
+| Camera input | Actual pixels | Admission and map preflight |
+| --- | --- | --- |
+| Original E33 recipe | All rectangle returns beyond B | Experimental surface support. Both free requests refused. |
+| 0.075 mm sphere | Exact RGB and depth equality to original | Configuration refused with no numeric support. Both free requests refused. |
+| 0.250 mm sphere | Exactly four RGB and depth pixels changed. Maximum axial error versus the ideal sphere intersection was 0.584 µm. | Configuration refused with no numeric support. Both free requests refused. |
+
+The two altered configurations test individual sampling predictions with the actual camera. The source identities of the three captures differ. The identical small-sphere images therefore demonstrate a failure of a pixel-only inference for an expanded scene class. The E29 allowlist distinguished the inputs and refused the variants. The measurements cannot allocate a renderer error bound or validate a minimum obstacle feature size throughout an admitted domain.
+
+All 26 XML, asset, and array artifact digests matched the report manifest. The local-only directory is `outputs/exploration-planning/independent-evidence-14/free-region-feasibility-01/actual-camera-01/`. The report SHA-256 is `d24083f21e6d35f0a883c0663cab8b7429a38b5503e5e79f5e2b29ea3f7f7b3e`.
+
+To reproduce, set `ARGUS_FREE_REGION_ARTIFACTS` to a new output directory and run `python -m pytest -q tests/slam/test_free_region_feasibility.py` in the research environment. The related source-audit, source-to-map, grid, empirical-policy, and collision-volume selection passed **180 tests in 56.68 s**, with three dependency syntax warnings from `evo`. Provenance passed for 83 components, 593 files and 58 primary sources. All 16 provenance checker tests passed.
+
+## Design decision for #14 and #9
+
+Keep Q unavailable as an actual-source sensing-free or collision-free witness. The original capture passes the nominal screen, but the current source contract does not establish an empty sample segment or a uniform detection-witness premise for admitted geometry. Finite centreline samples leave gaps even with ideal ray casting. Clips, excluded geometry, tessellation, rasterization, and readback add source-specific proof obligations. The exact configuration allowlist gives identity and applicability checks for the existing experimental surface claim. It does not attest to occupied geometry or first returns.
+
+A future positive experiment needs a separately approved scene class whose opaque obstacles have a justified detection witness within a bounded neighbourhood, plus evidence for the actual ray and first-return relationship. Alternatively, it would need an explicit change to the evidence contract, such as admitting a separately justified scene prior. Its decision must identify which information comes from images and which comes from that prior. Physical free space would additionally require coverage of the relevant collision representation and any E35 neighbourhood after pose uncertainty. Useful motion still depends on #12/#13/#19 integration and #9 acceptance. #21 retains ownership of accurate capability names. No change to source, sensor, map, or navigation admission is warranted by this result.
+
+The geometric screen runs as a small NumPy calculation and the actual test finishes in seconds. A new GPU device or renderer would change the source under test and add a reproduction condition. The measured workload provided no case for that trade. #22 remains the separate place to compare devices and backends on a representative performance workload.
