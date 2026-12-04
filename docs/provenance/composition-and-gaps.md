@@ -304,6 +304,13 @@ observed surface beyond the candidate region, and the nominal model screening
 separates every geom from it. This offline geometry result cannot supply a
 source-bound ray-prefix or scene-class premise. The runtime region stays unknown.
 
+The [opt-in simulator scene-prior pilot](../notes/exploration-simulator-scene-prior-pilot.md)
+uses authored static boxes and synchronized simulator body state as declared
+navigation inputs for one frozen waypoint run. The motion guard remained active
+and RGB-D coverage was measured separately. This result characterizes that
+simulator-only contract. Camera-derived free space and the standard exploration
+gate retain their original requirements.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

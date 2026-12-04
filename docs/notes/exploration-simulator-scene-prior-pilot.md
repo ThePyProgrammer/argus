@@ -12,3 +12,27 @@ The user approved a narrow experiment that uses authored simulator scene geometr
 - Before going live, exercise unsupported scenes, mismatched live geometry, stale/replayed timestamps, occupied and unknown grid semantics, reserve escape, and the default camera path. Run required provenance checks. Run the single live pilot through `scripts/validate_exploration.py --scene-prior --scenario cluttered_room --seed 101 --horizon 10` in a fresh output directory. Archive failed outcomes as well as successful outcomes and verify the coverage video. Compare to archival camera-only evidence with its revision and duration explicitly labelled. A new camera-only replay is outside the pilot unless required to resolve a control question.
 
 The pilot has one known scene, one seed and one fixed waypoint. Measurements can support useful motion under the declared prior and pose access. They cannot validate a sensor-only source, collision certificate, or broad exploration policy. Keep the standard exploration path and its unknown behavior intact.
+
+## Measured pilot and acceptance
+
+Criteria `890531ac78b3f67d6b0f7e8ae14fde7481a58215`. Live validation used `99117c800fc4d20b966798a005d6f4b934d8f530`, MuJoCo 3.6.0, and `OMP_NUM_THREADS=2`, through `scripts/validate_exploration.py` with 320×240 camera capture. The episode ended at **10.00 s** measured time and recorded **5,000** physics steps, with **0.40 s** startup settling excluded. Episode wall time was 427.76 s. Diagnostics were saved at 14:28:49 Eastern on December 4, 2026, and video verification finished at 14:29:56 Eastern.
+
+| Frozen criterion | Actual result | Pass |
+| --- | --- | --- |
+| Horizon 10.00 s | 10.00 s, horizon termination | Yes |
+| Net robot A displacement ≥ 1.50 m | 1.884 m net and 2.000 m travelled | Yes |
+| Final waypoint error ≤ 0.35 m | 0.167 m | Yes |
+| Maximum robot B displacement from authored spawn ≤ 0.10 m | 0.0129 m. All B translation and yaw commands were zero. | Yes |
+| Zero falls and zero obstacle or inter-robot contact episodes | Zero falls, obstacle contacts and inter-robot contacts. Eight foot-floor episodes, and zero leg-floor or body-floor episodes. | Yes |
+| At least one nonzero guarded velocity | 639 guarded translation ticks. The guard initially held for a velocity observation and reported clear at the remaining 999 decisions. | Yes |
+| Coverage gain ≥ 1 percentage point | 14.6569% → 48.0882%, a gain of 33.4314 percentage points | Yes |
+
+The historical camera-path `cluttered_room` seed 101 attempt at `68605d3` ended at 0.00 s of its requested 16.00 s with 14.6569% coverage and no movement. The resolved scene/spawn sample, recorded starting poses and initial coverage match exactly. This comparison describes outcomes under two different evidence and control contracts. It does not isolate the effect of the geometry prior from synchronized pose access or the fixed waypoint. [Historical camera-path validation](exploration-pose-evidence-validation.md#fresh-live-permission-regression)
+
+Local artifacts are under `outputs/exploration-planning/simulator-scene-prior-01/attempt-01/`. `diagnosis.json` SHA-256 is `bc010cd2c09c6fc99fdb2f44cdbacb9378be84b6cba0dc9eb446d706e509a577`. The validated `top-view.mp4` SHA-256 is `64684417f5a7b714c0957a3e24b6ff5a00db35e1d5fc6fd85a72899ec69ba0cc`. Replay matched all 1,001 recorded body samples with 0 m maximum difference. An independent decoder read all 601 frames at 1600×900. Playback is 24.04 s including start and end holds. Recorded camera coverage is displayed alongside the replay.
+
+Before live validation, 82 focused tests and 16 provenance checker tests passed. The live archive retains inherited idle ICP and frontier metadata labels from the evaluation harness. Reporting commit `959b69e941074e90794d91a70912efd2dac9e69a` corrects those labels for later runs and identifies which pose and map inputs were actually used. The underlying command, geometry, physics and coverage code are unchanged. The updated selection passed 83 focused tests and 16 checker tests. The live evidence remains attributed to `99117c8`.
+
+## Decision
+
+The pilot demonstrates useful guarded motion and new camera coverage within one declared simulator scene when authored geometry and current simulator body state are explicit navigation inputs. The recorded final coverage stays below the wider benchmark's 90% threshold. A broader experiment would need paired comparisons that separate the static prior from pose access and route choice, cover additional starts and obstacles, and measure fail-closed behavior when assumptions expire. #14 still needs camera-derived first-return and scene coverage evidence. #9 still owns useful exploration under its original contract. The existing renderer and CPU path were retained so the prior could be evaluated on the same simulator and coverage measurement path.
