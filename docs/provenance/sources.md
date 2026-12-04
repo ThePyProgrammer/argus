@@ -697,3 +697,15 @@ SciPy maintainers (1.17 API / installed1.17.1). Official software API documentat
 **Read for:** Query returns distances and vertex indices; missing neighbours use self.n. E35 uses selected in-range indices only, not returned distances or nearest accuracy, and recomputes exact nominal geometry distances.
 
 **Verification:** Official versioned API and installed1.17.1 docstring inspected. Acceleration is a witness selector, not a geometry/source bound or native correctness certificate. Checked 2026-12-03.
+
+<a id="mujoco-warp-360"></a>
+
+## mujoco-warp-360: MuJoCo Warp 3.6.0 implementation and API
+
+Google DeepMind and NVIDIA (2026). upstream implementation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://github.com/google-deepmind/mujoco_warp/tree/v3.6.0).
+
+**Read for:** Pinned source for CUDA physics, BVH ray casting, axial-depth output and packed colour.
+
+**Verification:** Official v3.6.0 sources, versioned API and installed render, buffer, broadphase and data-transfer implementation reviewed. This does not validate the native kernels or certify output equivalence. Checked 2026-12-04.

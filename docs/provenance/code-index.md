@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-592 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+594 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7628,3 +7628,46 @@ Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
 - [`exact_affine`](../../tests/slam/test_collision_volume_model_audit.py#L31)
 - [`independent_certificate_checks`](../../tests/slam/test_collision_volume_model_audit.py#L35)
 - [`test_both_qualified_models_have_complete_checkable_nominal_volume_components`](../../tests/slam/test_collision_volume_model_audit.py#L104)
+
+## Offline classic MuJoCo and Warp comparison
+
+### [scripts/benchmark_mujoco_warp.py](../../scripts/benchmark_mujoco_warp.py)
+
+Owner: [mujoco-warp-offline-benchmark](catalogue.md#mujoco-warp-offline-benchmark).
+
+- [`save_json`](../../scripts/benchmark_mujoco_warp.py#L44)
+- [`request`](../../scripts/benchmark_mujoco_warp.py#L48)
+- [`record_vram`](../../scripts/benchmark_mujoco_warp.py#L57)
+- [`dashboard`](../../scripts/benchmark_mujoco_warp.py#L88)
+- [`command_frame`](../../scripts/benchmark_mujoco_warp.py#L96)
+- [`freeze_dashboard`](../../scripts/benchmark_mujoco_warp.py#L104)
+- [`camera_settings`](../../scripts/benchmark_mujoco_warp.py#L139)
+- [`verify_frame`](../../scripts/benchmark_mujoco_warp.py#L149)
+- [`verify_gl`](../../scripts/benchmark_mujoco_warp.py#L158)
+- [`unpack_rgb`](../../scripts/benchmark_mujoco_warp.py#L168)
+- [`ClassicCamera`](../../scripts/benchmark_mujoco_warp.py#L172)
+- [`ClassicCamera.__init__`](../../scripts/benchmark_mujoco_warp.py#L173)
+- [`ClassicCamera.capture`](../../scripts/benchmark_mujoco_warp.py#L189)
+- [`ClassicCamera.close`](../../scripts/benchmark_mujoco_warp.py#L206)
+- [`WarpCamera`](../../scripts/benchmark_mujoco_warp.py#L210)
+- [`WarpCamera.__init__`](../../scripts/benchmark_mujoco_warp.py#L211)
+- [`WarpCamera.capture`](../../scripts/benchmark_mujoco_warp.py#L239)
+- [`WarpCamera.close`](../../scripts/benchmark_mujoco_warp.py#L265)
+- [`make_consumers`](../../scripts/benchmark_mujoco_warp.py#L269)
+- [`summarize`](../../scripts/benchmark_mujoco_warp.py#L278)
+- [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L286)
+- [`frozen_render`](../../scripts/benchmark_mujoco_warp.py#L335)
+- [`bridge_run`](../../scripts/benchmark_mujoco_warp.py#L353)
+- [`contact_pairs`](../../scripts/benchmark_mujoco_warp.py#L409)
+- [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L413)
+- [`e33`](../../scripts/benchmark_mujoco_warp.py#L508)
+- [`main`](../../scripts/benchmark_mujoco_warp.py#L602)
+
+### [tests/test_mujoco_warp_benchmark.py](../../tests/test_mujoco_warp_benchmark.py)
+
+Owner: [mujoco-warp-offline-benchmark](catalogue.md#mujoco-warp-offline-benchmark).
+
+- [`BenchmarkContracts`](../../tests/test_mujoco_warp_benchmark.py#L14)
+- [`BenchmarkContracts.test_packed_rgb_order_and_axial_metres`](../../tests/test_mujoco_warp_benchmark.py#L15)
+- [`BenchmarkContracts.test_no_return_far_cutoff_and_free_space_refusal`](../../tests/test_mujoco_warp_benchmark.py#L28)
+- [`BenchmarkContracts.test_requested_gl_adapter_fails_closed`](../../tests/test_mujoco_warp_benchmark.py#L36)
