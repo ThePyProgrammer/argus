@@ -7643,7 +7643,7 @@ Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
 Owner: [admitted-region-audit](catalogue.md#admitted-region-audit).
 
 - [`read_baseline`](../../scripts/audit_admitted_go2_region.py#L29)
-- [`ray_report`](../../scripts/audit_admitted_go2_region.py#L61)
-- [`geometry_separation`](../../scripts/audit_admitted_go2_region.py#L110)
-- [`audit_region`](../../scripts/audit_admitted_go2_region.py#L132)
-- [`main`](../../scripts/audit_admitted_go2_region.py#L188)
+- [`ray_report`](../../scripts/audit_admitted_go2_region.py#L64)
+- [`geometry_separation`](../../scripts/audit_admitted_go2_region.py#L113)
+- [`audit_region`](../../scripts/audit_admitted_go2_region.py#L135)
+- [`main`](../../scripts/audit_admitted_go2_region.py#L191)

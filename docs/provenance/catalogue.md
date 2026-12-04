@@ -2108,7 +2108,7 @@ Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo 
 
 **Remaining evidence:** No source-derived first-return or complete empty segment, scene-class guarantee, calibrated physical geometry, contact envelope, pose and history, or operational free/motion evidence. Runtime receives no diagnostic information.
 
-- Code: [`audit_region`](../../scripts/audit_admitted_go2_region.py#L132)
+- Code: [`audit_region`](../../scripts/audit_admitted_go2_region.py#L135)
 - Reading: [mujoco-ray-360](sources.md#mujoco-ray-360) (upstream): Nominal batched query and fixed scalar checks, used for offline comparison only.
 - Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (background): Archived producer and the distinction between sampled render depth and CPU model rays.
 - Reading: [gl-compat](sources.md#gl-compat) (background): Scope of rasterization, depth testing, and multisample resolve semantics.

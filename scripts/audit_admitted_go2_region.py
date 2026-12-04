@@ -55,7 +55,10 @@ def read_baseline(archive):
         depth = pixels["depth"]
     if depth.shape != (capture["height"], capture["width"]):
         raise ValueError("Archive depth dimensions differ from the capture")
-    return raw["baseline.xml"].decode("utf-8"), assets, capture, depth
+    # E36 exported the input string through Windows text-mode write_text.
+    # Verify the on-disk bytes above and the reconstructed source digest below.
+    xml = raw["baseline.xml"].decode("utf-8").replace("\r\n", "\n")
+    return xml, assets, capture, depth
 
 
 def ray_report(model, data, origin, axes, slopes, observed, pixels, groups, clips):
