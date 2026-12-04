@@ -76,6 +76,12 @@ in both qualified model recipes. Fixed nominal planes expose same-part
 protrusions; separate joint-state outer-box checks retain the limits of borrowing
 neighbouring visual parts. No uniform padding, visibility or free-space bound follows.
 
+Complete nominal component: [E35 collision-volume surface cover](exploration-collision-volume-cover.md)
+now covers all 46 collision primitives in each existing recipe, including interiors,
+with an independently checked conditional upper component of 0.09207098779734307 m.
+Same-body rigidity avoids assuming joint feedback. This is proximity to full nominal
+mesh surfaces; observation/visibility, physical free space and motion remain unavailable.
+
 Initial RGB experiment: [rendered landmark reference results](exploration-independent-evidence-design.md#d14-2-results-rendered-rgb-reference-prototype-november-29-2026). The prototype passes its smoke tests but misses the unchanged useful-reference targets in all six cases; #14 remains open and blocks #12.
 
 Continuation: [joint-error requirements and higher-resolution results](exploration-independent-evidence-design.md#d14-3-results-conditional-requirements-and-resolution-evaluation-november-29-2026). At 1920x1440 all eight empirical pose cases pass, but proposed pixel/ray requirements and timing still fail; no operational certificate is delivered.

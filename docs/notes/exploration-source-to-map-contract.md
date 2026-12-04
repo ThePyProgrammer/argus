@@ -21,6 +21,13 @@ adds complete same-rigid-body candidate accounting and concrete separating
 points for the qualified Go2 model geometry. Association/protrusion diagnostics
 do not certify visual-solid containment, pixel visibility or collision-free volume.
 
+[E35 complete nominal collision-volume cover](exploration-collision-volume-cover.md)
+now provides an independently checked complete upper component from nominal
+collision volumes to their full same-body mesh surfaces, including interiors.
+It is not proximity to observed points. It supplies neither a source-level
+representation bound nor first visibility, empty-space or collision permission.
+No current source-to-map field gains operational validity from this component alone.
+
 Later contribution: [E27 experimental provider and consumer](exploration-empirical-provider-policy.md)
 adds an explicitly empirical sensing-surface sample packet for the four exact
 unstepped E26 configurations. It preserves the v1 interface below and still

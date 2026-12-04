@@ -1,5 +1,10 @@
 # Collision-to-rendered-part correspondence (E34 / #14, #19, #13)
 
+Follow-up: [E35 complete nominal collision-volume cover](exploration-collision-volume-cover.md)
+supplies the previously missing complete upper geometry component for both exact
+recipes, including interiors. The E34 separation witnesses below remain lower
+diagnostics; E35 does not turn them into source visibility or free-space evidence.
+
 ## Frozen contract before new geometric outcomes
 
 December 2, 2026. Start `9bbe9fcc9cad47e3824ab1b1f275f0653c699509`; clean tree verified. Read AGENTS.md, E33/E32/source-to-map notes, current #9/#12/#13/#14/#19/#21, actual Go2 XML/scene construction/mesh extraction/envelope code and primary MuJoCo mesh/geom/contact documentation. The user authorized matching the qualified model's 46 excluded collision candidates to rendered counterparts and checking protrusion across robot states, without inventing visibility/coverage assumptions or weakening motion criteria.
