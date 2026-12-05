@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-594 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+601 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -1924,7 +1924,7 @@ Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
 
 - [`check_encoder`](../../scripts/validate_exploration.py#L17)
 - [`validate`](../../scripts/validate_exploration.py#L25)
-- [`main`](../../scripts/validate_exploration.py#L55)
+- [`main`](../../scripts/validate_exploration.py#L67)
 
 ### [scripts/run_exploration_smoke.py](../../scripts/run_exploration_smoke.py)
 
@@ -7462,19 +7462,21 @@ Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
 
 Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
 
-- [`_coordinate`](../../src/slam/surface_evidence_grid.py#L22)
-- [`SurfaceGridSpec`](../../src/slam/surface_evidence_grid.py#L27)
-- [`SurfaceGridSpec.__post_init__`](../../src/slam/surface_evidence_grid.py#L36)
-- [`SurfaceGridSpec.snapshot`](../../src/slam/surface_evidence_grid.py#L50)
-- [`SurfaceObservationMask`](../../src/slam/surface_evidence_grid.py#L57)
-- [`SurfaceObservationMask.snapshot`](../../src/slam/surface_evidence_grid.py#L63)
-- [`RetainedSurfaceGrid`](../../src/slam/surface_evidence_grid.py#L70)
-- [`RetainedSurfaceGrid.states`](../../src/slam/surface_evidence_grid.py#L78)
-- [`RetainedSurfaceGrid.cell`](../../src/slam/surface_evidence_grid.py#L81)
-- [`RetainedSurfaceGrid.snapshot`](../../src/slam/surface_evidence_grid.py#L94)
-- [`_raster_indices`](../../src/slam/surface_evidence_grid.py#L108)
-- [`_observation_mask`](../../src/slam/surface_evidence_grid.py#L125)
-- [`project_surface_history`](../../src/slam/surface_evidence_grid.py#L143)
+- [`_coordinate`](../../src/slam/surface_evidence_grid.py#L23)
+- [`SurfaceGridSpec`](../../src/slam/surface_evidence_grid.py#L28)
+- [`SurfaceGridSpec.__post_init__`](../../src/slam/surface_evidence_grid.py#L37)
+- [`SurfaceGridSpec.snapshot`](../../src/slam/surface_evidence_grid.py#L51)
+- [`SurfaceObservationMask`](../../src/slam/surface_evidence_grid.py#L58)
+- [`SurfaceObservationMask.snapshot`](../../src/slam/surface_evidence_grid.py#L64)
+- [`RetainedSurfaceGrid`](../../src/slam/surface_evidence_grid.py#L71)
+- [`RetainedSurfaceGrid.states`](../../src/slam/surface_evidence_grid.py#L79)
+- [`RetainedSurfaceGrid.cell`](../../src/slam/surface_evidence_grid.py#L82)
+- [`RetainedSurfaceGrid.query_cell`](../../src/slam/surface_evidence_grid.py#L95)
+- [`RetainedSurfaceGrid.snapshot`](../../src/slam/surface_evidence_grid.py#L106)
+- [`_raster_indices`](../../src/slam/surface_evidence_grid.py#L121)
+- [`_observation_mask`](../../src/slam/surface_evidence_grid.py#L138)
+- [`_project_verified_observations`](../../src/slam/surface_evidence_grid.py#L156)
+- [`project_surface_history`](../../src/slam/surface_evidence_grid.py#L164)
 
 ### [src/exploration/surface_navigation_preview.py](../../src/exploration/surface_navigation_preview.py)
 
@@ -7497,13 +7499,15 @@ Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
 - [`test_unsupported_sample_domain_is_not_clamped`](../../tests/slam/test_surface_evidence_grid.py#L84)
 - [`test_original_stamps_bias_and_union_survive_revisits`](../../tests/slam/test_surface_evidence_grid.py#L89)
 - [`test_empty_owned_map_is_unknown_not_free_and_wrong_inputs_refuse`](../../tests/slam/test_surface_evidence_grid.py#L116)
-- [`test_unsupported_negative_evidence_cannot_delete_old_support`](../../tests/slam/test_surface_evidence_grid.py#L127)
-- [`test_read_transaction_refuses_reentrancy_and_discards_invalidated_candidate`](../../tests/slam/test_surface_evidence_grid.py#L137)
-- [`test_writer_waits_for_consistent_read_and_old_view_has_old_revision`](../../tests/slam/test_surface_evidence_grid.py#L154)
-- [`test_projection_detects_corrupt_storage_even_if_consumer_reads_nothing`](../../tests/slam/test_surface_evidence_grid.py#L172)
-- [`test_unknown_histories_cannot_project`](../../tests/slam/test_surface_evidence_grid.py#L183)
-- [`test_real_consumers_do_not_route_through_unknown`](../../tests/slam/test_surface_evidence_grid.py#L201)
-- [`test_stale_foreign_invalidated_and_injected_free_compatibility_views_refuse`](../../tests/slam/test_surface_evidence_grid.py#L216)
+- [`test_categorical_query_distinguishes_support_unknown_outside_and_unsupported`](../../tests/slam/test_surface_evidence_grid.py#L126)
+- [`test_unsupported_negative_evidence_cannot_delete_old_support`](../../tests/slam/test_surface_evidence_grid.py#L154)
+- [`test_missing_and_expired_updates_preserve_cells_and_reset_requires_new_owner`](../../tests/slam/test_surface_evidence_grid.py#L164)
+- [`test_read_transaction_refuses_reentrancy_and_discards_invalidated_candidate`](../../tests/slam/test_surface_evidence_grid.py#L185)
+- [`test_writer_waits_for_consistent_read_and_old_view_has_old_revision`](../../tests/slam/test_surface_evidence_grid.py#L202)
+- [`test_projection_detects_corrupt_storage_even_if_consumer_reads_nothing`](../../tests/slam/test_surface_evidence_grid.py#L220)
+- [`test_unknown_histories_cannot_project`](../../tests/slam/test_surface_evidence_grid.py#L231)
+- [`test_real_consumers_do_not_route_through_unknown`](../../tests/slam/test_surface_evidence_grid.py#L249)
+- [`test_stale_foreign_invalidated_and_injected_free_compatibility_views_refuse`](../../tests/slam/test_surface_evidence_grid.py#L264)
 
 ### [tests/slam/test_surface_grid_handoff.py](../../tests/slam/test_surface_grid_handoff.py)
 
@@ -7511,6 +7515,12 @@ Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
 
 - [`independently_check_boxes`](../../tests/slam/test_surface_grid_handoff.py#L28)
 - [`test_actual_go2_history_projects_without_inventing_free_navigation`](../../tests/slam/test_surface_grid_handoff.py#L55)
+
+### [tests/slam/test_categorical_map_camera_replay.py](../../tests/slam/test_categorical_map_camera_replay.py)
+
+Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
+
+- [`test_actual_camera_replay_keeps_unsupported_regions_unknown`](../../tests/slam/test_categorical_map_camera_replay.py#L36)
 
 ## Static existing-camera free-space premise inventory and fixed Go2 diagnostics
 
@@ -7539,6 +7549,25 @@ Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
 
 - [`recipes`](../../tests/slam/test_free_space_camera_campaign.py#L39)
 - [`test_frozen_actual_camera_free_space_premises_and_policy_refusals`](../../tests/slam/test_free_space_camera_campaign.py#L70)
+
+### [tests/slam/test_free_region_feasibility.py](../../tests/slam/test_free_region_feasibility.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`sphere_probe_xml`](../../tests/slam/test_free_region_feasibility.py#L36)
+- [`test_frozen_go2_region_sampling_premises`](../../tests/slam/test_free_region_feasibility.py#L47)
+
+### [tests/slam/test_restricted_depth_screen.py](../../tests/slam/test_restricted_depth_screen.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`screen_depth`](../../tests/slam/test_restricted_depth_screen.py#L57)
+- [`test_depth_screen_cutoff_and_invalid_returns`](../../tests/slam/test_restricted_depth_screen.py#L72)
+- [`camera_geometry`](../../tests/slam/test_restricted_depth_screen.py#L76)
+- [`probe_xml`](../../tests/slam/test_restricted_depth_screen.py#L86)
+- [`score_visible_sphere`](../../tests/slam/test_restricted_depth_screen.py#L111)
+- [`check_map_preflight`](../../tests/slam/test_restricted_depth_screen.py#L134)
+- [`test_frozen_restricted_go2_depth_screen`](../../tests/slam/test_restricted_depth_screen.py#L148)
 
 ## Nominal same-body collision/rendered-mesh association and protrusion diagnostics
 
@@ -7628,6 +7657,58 @@ Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
 - [`exact_affine`](../../tests/slam/test_collision_volume_model_audit.py#L31)
 - [`independent_certificate_checks`](../../tests/slam/test_collision_volume_model_audit.py#L35)
 - [`test_both_qualified_models_have_complete_checkable_nominal_volume_components`](../../tests/slam/test_collision_volume_model_audit.py#L104)
+
+## Archived Go2 depth versus nominal ray and geometry diagnostics
+
+### [scripts/audit_admitted_go2_region.py](../../scripts/audit_admitted_go2_region.py)
+
+Owner: [admitted-region-audit](catalogue.md#admitted-region-audit).
+
+- [`read_baseline`](../../scripts/audit_admitted_go2_region.py#L29)
+- [`ray_report`](../../scripts/audit_admitted_go2_region.py#L64)
+- [`geometry_separation`](../../scripts/audit_admitted_go2_region.py#L113)
+- [`audit_region`](../../scripts/audit_admitted_go2_region.py#L135)
+- [`main`](../../scripts/audit_admitted_go2_region.py#L191)
+
+## Opt-in known-scene waypoint pilot using simulator state
+
+### [src/exploration/evaluation/scene_prior.py](../../src/exploration/evaluation/scene_prior.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L36)
+- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L47)
+- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L73)
+- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L96)
+- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L99)
+- [`ScenePriorNavigation._runner_for_leg`](../../src/exploration/evaluation/scene_prior.py#L117)
+- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L123)
+- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L129)
+- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L148)
+- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L188)
+- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L224)
+- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L255)
+
+### [scripts/verify_scene_prior_pair.py](../../scripts/verify_scene_prior_pair.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`max_gap`](../../scripts/verify_scene_prior_pair.py#L18)
+- [`verify_pair`](../../scripts/verify_scene_prior_pair.py#L24)
+- [`main`](../../scripts/verify_scene_prior_pair.py#L91)
+
+### [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`scene_inputs`](../../tests/exploration/test_scene_prior.py#L22)
+- [`test_prior_uses_whole_cells_and_keeps_exterior_unknown`](../../tests/exploration/test_scene_prior.py#L30)
+- [`test_scene_and_pose_binding`](../../tests/exploration/test_scene_prior.py#L52)
+- [`test_evaluation_scope_refuses_unregistered_scenario`](../../tests/exploration/test_scene_prior.py#L81)
+- [`test_prior_diagnostics_name_the_actual_navigation_sources`](../../tests/exploration/test_scene_prior.py#L86)
+- [`test_withdrawal_latches_idle_while_valid_pose_frames_continue`](../../tests/exploration/test_scene_prior.py#L97)
+- [`test_held_out_fixture_requires_a_detour`](../../tests/exploration/test_scene_prior.py#L115)
+- [`test_held_out_follower_reaches_the_bend_before_aiming_for_goal`](../../tests/exploration/test_scene_prior.py#L135)
 
 ## Offline classic MuJoCo and Warp comparison
 

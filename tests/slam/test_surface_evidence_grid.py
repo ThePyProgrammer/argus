@@ -123,7 +123,34 @@ def test_empty_owned_map_is_unknown_not_free_and_wrong_inputs_refuse():
         with pytest.raises(SurfaceHistoryUnavailable):project_surface_history(source,grid,expected_map_id=identity)
 
 
-@pytest.mark.parametrize('operation', ('free_sensing_volume','free_collision_volume','floor','trajectory','downsample','motion_clearance'))
+def test_categorical_query_distinguishes_support_unknown_outside_and_unsupported(direct):
+    source = direct[0]
+    store = EmpiricalSurfaceMap(map_frame_id=WORLD)
+    committed = insert(store, evaluate(direct), source)
+    assert committed.status == 'committed'
+    view = project_surface_history(store, spec(), expected_map_id=store.map_id)
+
+    supported = view.query_cell(8, 8)
+    unknown_row, unknown_col = map(int, np.argwhere(view.states == 0)[0])
+    unknown = view.query_cell(unknown_row, unknown_col)
+    outside = view.query_cell(-1, 0)
+    assert (supported['status'], supported['state'], supported['navigation_cell']) == ('ok', 'surface_support', 'blocked')
+    assert supported['observation_insertion_ids'] == [committed.entry.insertion_id]
+    assert (unknown['status'], unknown['state'], unknown['navigation_cell']) == ('ok', 'unknown', 'unknown')
+    assert outside['status'] == outside['state'] == 'outside_view' and outside['navigation_cell'] is None
+    assert not unknown['observation_insertion_ids'] and not outside['observation_insertion_ids']
+    for operation in ('ray_prefix', 'occupancy_probability', 'current_occupancy', 'free_sensing_volume',
+                      'free_collision_volume', 'conflict_resolution', 'other'):
+        response = view.query_cell(8, 8, operation=operation)
+        assert response['status'] == 'unsupported' and response['navigation_cell'] is None
+        assert response['operation'] == operation and response['state'] == 'surface_support'
+        assert response['observation_insertion_ids'] == supported['observation_insertion_ids']
+        assert not response['confirmed_free'] and not response['confirmed_occupied']
+    assert view.snapshot()['supported_cell_operations'] == ['cell_evidence']
+
+
+@pytest.mark.parametrize('operation', ('free_sensing_volume','free_collision_volume','floor','trajectory',
+                                       'downsample','motion_clearance','conflict_resolution'))
 def test_unsupported_negative_evidence_cannot_delete_old_support(direct, operation):
     source=direct[0];packet=evaluate(direct);store=EmpiricalSurfaceMap(map_frame_id=WORLD)
     assert insert(store,packet,source).status=='committed'
@@ -132,6 +159,27 @@ def test_unsupported_negative_evidence_cannot_delete_old_support(direct, operati
     assert insert(store,current,source,operation=operation).status=='refused'
     new=project_surface_history(store,spec(),expected_map_id=store.map_id)
     assert old==new
+
+
+def test_missing_and_expired_updates_preserve_cells_and_reset_requires_new_owner(direct):
+    source = direct[0]
+    store = EmpiricalSurfaceMap(map_frame_id=WORLD)
+    assert insert(store, evaluate(direct), source).status == 'committed'
+    view = project_surface_history(store, spec(), expected_map_id=store.map_id)
+    advance(source, 1)
+    later = evaluate(direct, 1)
+    missing = store.insert(None, source=source, expected_identity=later.identity)
+    stale = insert(store, later, source, clock_uncertainty_s=.011)
+    assert missing.reason == 'typed_packet_and_owned_source_required'
+    assert stale.status == 'refused' and 'stale_or_future_empirical_evidence' in stale.reason
+    assert project_surface_history(store, spec(), expected_map_id=store.map_id) == view
+
+    restarted = store.restart_empty()
+    empty = project_surface_history(restarted, spec(), expected_map_id=restarted.map_id)
+    assert empty.map_id != view.map_id and empty.committed_revision == 0
+    assert empty.snapshot()['unknown_cells'] == 256 and empty.query_cell(8, 8)['state'] == 'unknown'
+    result = surface_navigation_preview(restarted, view, start_world=[-.9, -.9], goal_world=[.9, .9])
+    assert result.refusal_reasons == ('stale_or_foreign_projection',)
 
 
 def test_read_transaction_refuses_reentrancy_and_discards_invalidated_candidate(direct):
@@ -224,6 +272,11 @@ def test_stale_foreign_invalidated_and_injected_free_compatibility_views_refuse(
     assert surface_navigation_preview(store,foreign,**kwargs).refusal_reasons==('stale_or_foreign_projection',)
     corrupt=replace(view,_states_bytes=bytes([255])*256)
     assert surface_navigation_preview(store,corrupt,**kwargs).refusal_reasons==('invalid_surface_cover_codes',)
+    erased = bytes(256)
+    altered_aggregate = replace(view, _states_bytes=erased)
+    altered_stamps = replace(altered_aggregate, observations=(replace(view.observations[0], _mask_bytes=erased),))
+    for altered in (altered_aggregate, altered_stamps):
+        assert surface_navigation_preview(store, altered, **kwargs).refusal_reasons == ('projection_support_mismatch',)
     original=module.OccupancyGrid2D
     def falsely_free(*args,**kw):
         grid=original(*args,**kw);grid.grid[:]=0;return grid

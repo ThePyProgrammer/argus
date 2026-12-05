@@ -288,6 +288,51 @@ component, not observed surface coverage, source calibration, contact-pair
 activation or a free/motion permit; runtime representation/world bounds remain
 unavailable and no operational error budget changes.
 
+The [E36 Go2 region feasibility test](../notes/exploration-free-region-feasibility.md)
+defines a camera-local box and a conditional detection-witness premise for a
+bounded scene class. All baseline depths in its nominal projected footprint
+passed the numeric screen. The fixed small sphere was invisible and the larger
+sphere changed the four predicted pixels. Neither altered input was admitted.
+The current source lacks a justified whole-region detection premise and a
+source-bound empty-segment contract. All free-space and motion claims remain
+unavailable.
+
+The [E37 admitted-region archive audit](../notes/exploration-admitted-region-source-audit.md)
+compares a fixed Go2 depth footprint with nominal CPU first hits and complete
+nominal geom screening at the archived initial state. Both paths put the
+observed surface beyond the candidate region, and the nominal model screening
+separates every geom from it. This offline geometry result cannot supply a
+source-bound ray-prefix or scene-class premise. The runtime region stays unknown.
+
+The [restricted depth-screen panel](../notes/exploration-restricted-depth-screen.md)
+separates the two clear cases from five visible spheres using the same fixed
+depth footprint. An occluded empty/occupied pair has identical footprint
+depths, and the two out-of-class occupied controls have the same full depth
+images as the clear baseline. The threshold is a diagnostic statistic for
+this finite panel. Free-space use still needs source and scene applicability
+evidence, and each runtime free request remains refused.
+
+The [retained categorical map contract](../notes/exploration-categorical-map-contract.md)
+gives callers versioned per-cell support and unknown queries. The offline preview
+checks each submitted mask against the owner before using it as a planning
+blocker. All eleven camera reacquisitions preserved the source admission and
+produced zero free cells. The selected model supplies no current solid
+occupancy, negative update, free-space or production motion evidence.
+
+The [opt-in simulator scene-prior pilot](../notes/exploration-simulator-scene-prior-pilot.md)
+uses authored static boxes and synchronized simulator body state as declared
+navigation inputs for one frozen waypoint run. The motion guard remained active
+and RGB-D coverage was measured separately. This result characterizes that
+simulator-only contract. Camera-derived free space and the standard exploration
+gate retain their original requirements.
+
+The [prior withdrawal and held-out route checks](../notes/exploration-scene-prior-withdrawal-and-transfer.md)
+test latched idle and measured coasting when the map binding is withdrawn. They
+compare with a matched archived control, then exercise an authored obstacle turn
+from a second start. A failed first attempt exposed a lookahead shortcut. The
+corrected evaluation follows ordered leg endpoints with the same motion guard.
+The results depend on simulator pose and static geometry in the declared room.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance

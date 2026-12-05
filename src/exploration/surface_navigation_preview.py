@@ -7,7 +7,7 @@ from src.exploration.frontier_detector import FrontierDetector
 from src.exploration.occupancy_grid import OccupancyGrid2D, CELL_OCCUPIED, CELL_UNKNOWN
 from src.exploration.path_planner import PathPlanner
 from src.slam.empirical_surface_history import EmpiricalSurfaceMap, SurfaceHistoryUnavailable
-from src.slam.surface_evidence_grid import RetainedSurfaceGrid
+from src.slam.surface_evidence_grid import RetainedSurfaceGrid, SurfaceGridSpec, _project_verified_observations
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,8 @@ def surface_navigation_preview(surface, view, *, start_world, goal_world):
     No mutable legacy grid is returned or trusted as evidence. Even at a known
     revision, original surface observations provide no supported free region.
     """
-    if not isinstance(surface, EmpiricalSurfaceMap) or not isinstance(view, RetainedSurfaceGrid):
+    if (not isinstance(surface, EmpiricalSurfaceMap) or not isinstance(view, RetainedSurfaceGrid)
+            or not isinstance(view.spec, SurfaceGridSpec)):
         return SurfaceNavigationPreview(None, None, ('typed_history_and_view_required',))
     start, goal = np.asarray(start_world), np.asarray(goal_world)
     if any(v.shape not in ((2,), (3,)) or v.dtype.kind not in 'fiu' or not np.isfinite(v).all() for v in (start, goal)):
@@ -47,11 +48,14 @@ def surface_navigation_preview(surface, view, *, start_world, goal_world):
                 or view.committed_revision != len(entries)
                 or tuple(o.entry for o in view.observations) != entries):
             return SurfaceNavigationPreview(view.map_id, view.committed_revision, ('stale_or_foreign_projection',))
-        # A frozen view is cooperative data, not a certified occupancy source.
-        # Reject injected/free/invalid codes; never reuse a caller-mutated grid.
+        # Verify the submitted aggregate and original stamps while the owner
+        # holds the read transaction used by the planner.
         if len(view._states_bytes) != view.spec.width*view.spec.height or any(v not in (0, 1) for v in view._states_bytes):
             return SurfaceNavigationPreview(view.map_id, view.committed_revision, ('invalid_surface_cover_codes',))
-        grid = OccupancyGrid2D(np.where(view.states, CELL_OCCUPIED, CELL_UNKNOWN).astype(np.int8),
+        canonical = _project_verified_observations(view.spec, surface.map_id, entries, batches)
+        if view != canonical:
+            return SurfaceNavigationPreview(view.map_id, view.committed_revision, ('projection_support_mismatch',))
+        grid = OccupancyGrid2D(np.where(canonical.states, CELL_OCCUPIED, CELL_UNKNOWN).astype(np.int8),
             view.spec.resolution_m, np.array(view.spec.origin_xy_m), view.spec.width, view.spec.height)
         planner = PathPlanner(allow_unknown=False)
         frontiers = FrontierDetector(resolution=view.spec.resolution_m).detect(np.empty((0, 3)), grid)
@@ -61,7 +65,7 @@ def surface_navigation_preview(surface, view, *, start_world, goal_world):
             return SurfaceNavigationPreview(view.map_id, view.committed_revision, ('consumer_contract_violation',))
         return SurfaceNavigationPreview(view.map_id, view.committed_revision,
             ('supported_free_space_unavailable', 'scene_persistence_unavailable', 'collision_representation_unavailable'),
-            support_blocker_cells=int(np.count_nonzero(view.states)))
+            support_blocker_cells=int(np.count_nonzero(canonical.states)))
     try:
         return surface.read_retained_observations(preview)
     except SurfaceHistoryUnavailable as error:

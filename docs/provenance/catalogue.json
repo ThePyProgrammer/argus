@@ -631,6 +631,17 @@
       "verified_on": "2026-12-02",
       "verification": "Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage."
     },
+    "mujoco-ray-360": {
+      "title": "MuJoCo 3.6.0 CPU ray intersections and visibility filtering",
+      "authors": "Google DeepMind / MuJoCo maintainers",
+      "year": "3.6.0 tagged source",
+      "kind": "Official tagged software source and API documentation",
+      "peer_reviewed": false,
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco/3.6.0/src/engine/engine_ray.c",
+      "read": "Scalar and batched nominal surface queries, single-origin acceleration, and group, body, static and fully transparent exclusions. This is a distinct query from classical graphics raster, clipping, depth test and resolve.",
+      "verified_on": "2026-12-04",
+      "verification": "Tagged source, versioned API and installed Python signatures inspected. Scalar and batched comparisons serve as diagnostic consistency checks."
+    },
     "scipy-kdtree-query": {
       "title": "SciPy cKDTree query API",
       "authors": "SciPy maintainers",
@@ -2899,7 +2910,7 @@
       ],
       "entrypoints": [],
       "summary": "Build versioned static two-robot fixtures, record actual episode outcomes/commands/coverage/contact diagnostics, replay commands and verify trajectory correspondence before declaring video export complete.",
-      "differences": "Current runnable method is ICP/legacy_voronoi/icp_union; broader independent/joint-allocation batch study remains proposed. Artifact-complete is distinct from successful useful exploration.",
+      "differences": "The default method is ICP/legacy_voronoi/icp_union. The validator also exposes a separately labelled opt-in scene-prior waypoint pilot. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.",
       "assumptions": "Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.",
       "gaps": "No fresh live attempt for this provenance task. Do not reinterpret old revision successes as current permission-gate success; record actual durations, missing video and remaining failures.",
       "references": [],
@@ -4070,7 +4081,8 @@
         "src/slam/surface_evidence_grid.py",
         "src/exploration/surface_navigation_preview.py",
         "tests/slam/test_surface_evidence_grid.py",
-        "tests/slam/test_surface_grid_handoff.py"
+        "tests/slam/test_surface_grid_handoff.py",
+        "tests/slam/test_categorical_map_camera_replay.py"
       ],
       "entrypoints": [
         {
@@ -4078,13 +4090,17 @@
           "symbol": "project_surface_history"
         },
         {
+          "file": "src/slam/surface_evidence_grid.py",
+          "symbol": "RetainedSurfaceGrid.query_cell"
+        },
+        {
           "file": "src/exploration/surface_navigation_preview.py",
           "symbol": "surface_navigation_preview"
         }
       ],
-      "summary": "Project verified original samples/radii into immutable per-observation closed-box candidate covers; union without removing old support/stamps. Versioned surface-support/unknown states, explicit finite frame/view/slab. Run actual frontier/planner consumers with unknown traversal disabled and return unavailable without a route.",
+      "summary": "Project verified original samples/radii into immutable per-observation closed-box candidate covers; union without removing old support/stamps. Versioned cell queries distinguish support blockers, unknown, out of view and unsupported requests. Before the actual frontier/planner run with unknown traversal disabled, reproject and compare aggregate and per-observation masks against the current owned history.",
       "differences": "Project-authored categorical outer cover, not probabilistic OctoMap, filled occupancy, ray clearing, a first-visible model or current collision geometry. A compatibility CELL_OCCUPIED means policy blocker only; no bare compatibility grid is returned. No supported free cell exists in this profile. Displaced positive past observations coexist; unsupported negative/floor/trajectory assertions cannot erase history.",
-      "assumptions": "Scoped empirical original-observation premises and complete owned data/ledger read; float64 nextafter outward arithmetic and finite numerical grid domain. Boxes outer-cover neighbourhoods but are not physical solid balls. Caller selects the explicit bounded view and map UUID/frame; consumer requires the same known revision and entries. No independence or common-bias cancellation.",
+      "assumptions": "Scoped empirical original-observation premises and complete owned data/ledger read; float64 nextafter outward arithmetic and finite numerical grid domain. Boxes outer-cover neighbourhoods but are not physical solid balls. Caller selects the explicit bounded view and map UUID/frame; comparison and navigation use one verified owner read transaction. Camera archives can be reacquired for diagnostics but serialized pixels or metadata supply no owned capture capability. No independence or common-bias cancellation.",
       "gaps": "No current-world persistence, physical collision representation, supported empty/free region, probabilistic/conflicting negative-evidence update, floor/trajectory classification, imported-history repair or motion permission. Default production map/planner wiring is unchanged. Full #19 update model and #13 body/history/future-motion composition remain open; finite rational fixtures are conformance, not independent peer review or source calibration.",
       "references": [
         {
@@ -4096,7 +4112,9 @@
       "evidence": [
         "tests/slam/test_surface_evidence_grid.py",
         "tests/slam/test_surface_grid_handoff.py",
-        "docs/notes/exploration-surface-evidence-grid.md"
+        "tests/slam/test_categorical_map_camera_replay.py",
+        "docs/notes/exploration-surface-evidence-grid.md",
+        "docs/notes/exploration-categorical-map-contract.md"
       ],
       "depends_on": [
         "empirical-surface-history",
@@ -4114,7 +4132,9 @@
       "files": [
         "src/slam/free_space_source_audit.py",
         "tests/slam/test_free_space_source_audit.py",
-        "tests/slam/test_free_space_camera_campaign.py"
+        "tests/slam/test_free_space_camera_campaign.py",
+        "tests/slam/test_free_region_feasibility.py",
+        "tests/slam/test_restricted_depth_screen.py"
       ],
       "entrypoints": [
         {
@@ -4122,10 +4142,10 @@
           "symbol": "audit_free_space_source"
         }
       ],
-      "summary": "Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed actual Go2 camera probes diagnose blind regions while enforcing unchanged closed E29 admission.",
+      "summary": "Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed actual Go2 camera probes diagnose blind regions, test selected ideal sphere-sampling predictions, and score a restricted numeric screen with authored clear, occupied, occluded and out-of-class examples while preserving closed E29 admission.",
       "differences": "No new sensor, raycarving or free-space producer. Group inclusion is not pixel visibility; mask/explicit-pair eligibility is not active contact or complete occupancy. No current mjData/model truth or diagnostic ray enters runtime tracking/map decisions. Probe variants change configuration and are unqualified, not indistinguishable full evidence packets or failures of admitted E29 cases.",
-      "assumptions": "Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only; renderer response checks are finite mechanism tests, not all-domain numeric or first-hit bounds.",
-      "gaps": "No continuous region-coverage/minimum-feature model, source-bound first-return/ray/numeric envelope, sensing-to-collision coverage/contact envelope, joint pose/mount/frame uncertainty or temporal/body/future-motion composition. All positive empty/collision/current-world/motion claims stay unavailable. Do not infer zero resolve error from disabled multisampling or replace the sensor automatically.",
+      "assumptions": "Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only. The restricted screen uses one fixed camera-local footprint and a project-selected 2 mm diagnostic margin. Its finite cases supply no renderer or first-hit bound and no runtime scene-class attestation.",
+      "gaps": "The conditional detection-witness derivation needs a scene-class guarantee and a source-bound first-return/ray/numeric envelope. Neither is established by the finite sphere probes or current scene admission. Sensing-to-collision coverage/contact envelopes, pose/mount/frame uncertainty and temporal/body/future-motion composition remain open. All positive empty/collision/current-world/motion claims stay unavailable.",
       "references": [
         {
           "source": "mujoco-renderer-360",
@@ -4146,7 +4166,11 @@
       "evidence": [
         "tests/slam/test_free_space_source_audit.py",
         "tests/slam/test_free_space_camera_campaign.py",
-        "docs/notes/exploration-free-space-source-audit.md"
+        "docs/notes/exploration-free-space-source-audit.md",
+        "tests/slam/test_free_region_feasibility.py",
+        "docs/notes/exploration-free-region-feasibility.md",
+        "tests/slam/test_restricted_depth_screen.py",
+        "docs/notes/exploration-restricted-depth-screen.md"
       ],
       "depends_on": [
         "capture-binding",
@@ -4255,6 +4279,56 @@
         "sensor-budget"
       ],
       "lineage": "Project-authored complete finite nominal volume-cover and transfer argument closing the missing upper component from E34. Conditional analytical model geometry only; all actual-source/world/motion premises remain separate."
+    },
+    {
+      "id": "admitted-region-audit",
+      "title": "Archived Go2 depth versus nominal ray and geometry diagnostics",
+      "basis": "project",
+      "runtime": "offline",
+      "files": ["scripts/audit_admitted_go2_region.py"],
+      "entrypoints": [
+        {"file": "scripts/audit_admitted_go2_region.py", "symbol": "audit_region"}
+      ],
+      "summary": "Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo CPU ray results and inventory broad-phase posed geom separation from candidate camera-local regions. Preserve both geometric and rendering hypotheses as diagnostics.",
+      "differences": "CPU raycasts intersect nominal surfaces under their own geom rules. Classic rendering rasterizes, clips, depth-tests and resolves fragments under different rules. The separate geometry screen includes render-excluded geoms and nominal plane half-spaces without estimating contact envelopes or map occupancy.",
+      "assumptions": "One supplied stage-zero model and camera, fixed E36 dimensions and pixel rectangle, nominal perspective projection, and ordinary float64 arithmetic. Compiler mesh transforms are applied once. Float guards are reporting conventions rather than outward certified bounds.",
+      "gaps": "No source-derived first-return or complete empty segment, scene-class guarantee, calibrated physical geometry, contact envelope, pose and history, or operational free/motion evidence. Runtime receives no diagnostic information.",
+      "references": [
+        {"source": "mujoco-ray-360", "relation": "upstream", "note": "Nominal batched query and fixed scalar checks, used for offline comparison only."},
+        {"source": "mujoco-renderer-360", "relation": "background", "note": "Archived producer and the distinction between sampled render depth and CPU model rays."},
+        {"source": "gl-compat", "relation": "background", "note": "Scope of rasterization, depth testing, and multisample resolve semantics."}
+      ],
+      "evidence": ["docs/notes/exploration-admitted-region-source-audit.md"],
+      "depends_on": ["free-space-source-audit", "collision-volume-cover"],
+      "lineage": "Project-authored archive comparison and nominal broad phase. A result from the model is not evidence acquired by the camera."
+    },
+    {
+      "id": "simulator-scene-prior",
+      "title": "Opt-in known-scene waypoint pilot using simulator state",
+      "basis": "project",
+      "runtime": "exploration",
+      "files": [
+        "src/exploration/evaluation/scene_prior.py",
+        "scripts/verify_scene_prior_pair.py",
+        "tests/exploration/test_scene_prior.py"
+      ],
+      "entrypoints": [
+        {"file": "src/exploration/evaluation/scene_prior.py", "symbol": "run_scene_prior"}
+      ],
+      "summary": "Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior, reserve a parked Go2 envelope, and evaluate guarded waypoints in order using the standard recorded episode and camera coverage. Test loss of the map binding with a latched idle tail and a hash-verified matched archival comparison.",
+      "differences": "Evaluation-only policy uses static model geometry and same-step simulator body poses explicitly. No camera or localization outputs are upgraded to geometry or pose evidence. Camera observations measure coverage independently from the static navigation grid.",
+      "assumptions": "One unmodified box-only world, benchmark-owned physics writer, synchronized frames, parked-centre displacement within its declared model reserve, existing Go2 articulation calibration and modeled stopping/drift allowances. The placement padding and pilot thresholds are project choices.",
+      "gaps": "No external pose observation, model-to-real registration, moving obstacle prediction, arbitrary scene support, camera-only free-space or useful-map acceptance. Measured test performance cannot certify clearance.",
+      "references": [
+        {"source": "mujoco-geometry", "relation": "background", "note": "Versioned box shape, pose, and contact-input conventions for static world binding."}
+      ],
+      "evidence": [
+        "tests/exploration/test_scene_prior.py",
+        "docs/notes/exploration-simulator-scene-prior-pilot.md",
+        "docs/notes/exploration-scene-prior-withdrawal-and-transfer.md"
+      ],
+      "depends_on": ["exploration-evaluation", "planning-grid", "astar-planner", "motion-guard", "waypoint-control"],
+      "lineage": "Project-authored opt-in different evidence contract. Existing controls and independent coverage collection are reused."
     },
     {
       "id": "mujoco-warp-offline-benchmark",
