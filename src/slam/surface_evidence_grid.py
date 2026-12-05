@@ -16,6 +16,7 @@ from src.slam.empirical_surface_history import EmpiricalSurfaceMap, SurfaceHisto
 UNKNOWN = 0
 SURFACE_SUPPORT = 1
 VERSION = 'retained_surface_support_grid_v1'
+CELL_EVIDENCE_VERSION = 'retained_surface_cell_evidence_v1'
 LIMIT_M = 1024.
 
 
@@ -91,12 +92,24 @@ class RetainedSurfaceGrid:
         return dict(common, state='surface_support' if self._states_bytes[offset] else 'unknown',
                     observation_insertion_ids=[o.entry.insertion_id for o in self.observations if o._mask_bytes[offset]])
 
+    def query_cell(self, row, col, *, operation='cell_evidence'):
+        """Describe capture-time support and its planner interpretation."""
+        evidence = self.cell(row, col)
+        state = evidence['state']
+        status = 'ok' if state != 'outside_view' else 'outside_view'
+        if operation != 'cell_evidence':
+            status = 'unsupported'
+        navigation_cell = {'surface_support': 'blocked', 'unknown': 'unknown', 'outside_view': None}
+        return dict(evidence, version=CELL_EVIDENCE_VERSION, operation=operation, status=status,
+                    navigation_cell=navigation_cell[state] if status == 'ok' else None)
+
     def snapshot(self):
         support = self._states_bytes.count(SURFACE_SUPPORT)
         return dict(version=VERSION, map_id=self.map_id, committed_revision=self.committed_revision,
                     spec=self.spec.snapshot(), observations=[o.snapshot() for o in self.observations],
                     support_cells=support, unknown_cells=self.spec.width*self.spec.height-support, free_cells=0,
                     states_sha256=hashlib.sha256(self._states_bytes).hexdigest(),
+                    cell_evidence_query=CELL_EVIDENCE_VERSION, supported_cell_operations=['cell_evidence'],
                     support_semantics='outer_box_candidate_cover_not_filled_or_current_occupancy',
                     conflict_semantics='positive_past_observations_coexist_no_negative_evidence_admitted',
                     scene_persistence_verified=False, first_visible_surface_verified=False,
@@ -140,16 +153,20 @@ def _observation_mask(entry, batch, spec):
     return SurfaceObservationMask(entry, mask, count, visible)
 
 
+def _project_verified_observations(spec, map_id, entries, batches):
+    observations = tuple(_observation_mask(e, b, spec) for e, b in zip(entries, batches, strict=True))
+    states = np.zeros((spec.height, spec.width), dtype=np.uint8)
+    for observation in observations:
+        states |= np.frombuffer(observation._mask_bytes, dtype=np.uint8).reshape(states.shape)
+    return RetainedSurfaceGrid(spec, map_id, len(entries), observations, states.tobytes())
+
+
 def project_surface_history(surface, spec, *, expected_map_id):
     """Project one owned, verified revision; no caller arrays/imported history."""
     if not isinstance(surface, EmpiricalSurfaceMap) or not isinstance(spec, SurfaceGridSpec):
         raise SurfaceHistoryUnavailable('typed_owned_history_and_grid_spec_required')
     if surface.map_id != expected_map_id or surface.map_frame_id != spec.map_frame_id:
         raise SurfaceHistoryUnavailable('map_identity_or_frame_mismatch')
-    def project(entries, batches):
-        observations = tuple(_observation_mask(e, b, spec) for e, b in zip(entries, batches, strict=True))
-        states = np.zeros((spec.height, spec.width), dtype=np.uint8)
-        for observation in observations:
-            states |= np.frombuffer(observation._mask_bytes, dtype=np.uint8).reshape(states.shape)
-        return RetainedSurfaceGrid(spec, surface.map_id, len(entries), observations, states.tobytes())
-    return surface.read_retained_observations(project)
+    return surface.read_retained_observations(
+        lambda entries, batches: _project_verified_observations(spec, surface.map_id, entries, batches),
+    )

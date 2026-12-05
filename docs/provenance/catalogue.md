@@ -1991,7 +1991,7 @@ Own append-only immutable world sample/support batches plus an insertion ledger.
 
 ## Categorical retained surface-support cover and constrained offline consumers
 
-Project verified original samples/radii into immutable per-observation closed-box candidate covers; union without removing old support/stamps. Versioned surface-support/unknown states, explicit finite frame/view/slab. Run actual frontier/planner consumers with unknown traversal disabled and return unavailable without a route.
+Project verified original samples/radii into immutable per-observation closed-box candidate covers; union without removing old support/stamps. Versioned cell queries distinguish support blockers, unknown, out of view and unsupported requests. Before the actual frontier/planner run with unknown traversal disabled, reproject and compare aggregate and per-observation masks against the current owned history.
 
 **Classification:** project; **wiring:** prototype.
 
@@ -1999,18 +1999,21 @@ Project verified original samples/radii into immutable per-observation closed-bo
 
 **Implementation differences:** Project-authored categorical outer cover, not probabilistic OctoMap, filled occupancy, ray clearing, a first-visible model or current collision geometry. A compatibility CELL_OCCUPIED means policy blocker only; no bare compatibility grid is returned. No supported free cell exists in this profile. Displaced positive past observations coexist; unsupported negative/floor/trajectory assertions cannot erase history.
 
-**Assumptions:** Scoped empirical original-observation premises and complete owned data/ledger read; float64 nextafter outward arithmetic and finite numerical grid domain. Boxes outer-cover neighbourhoods but are not physical solid balls. Caller selects the explicit bounded view and map UUID/frame; consumer requires the same known revision and entries. No independence or common-bias cancellation.
+**Assumptions:** Scoped empirical original-observation premises and complete owned data/ledger read; float64 nextafter outward arithmetic and finite numerical grid domain. Boxes outer-cover neighbourhoods but are not physical solid balls. Caller selects the explicit bounded view and map UUID/frame; comparison and navigation use one verified owner read transaction. Camera archives can be reacquired for diagnostics but serialized pixels or metadata supply no owned capture capability. No independence or common-bias cancellation.
 
 **Remaining evidence:** No current-world persistence, physical collision representation, supported empty/free region, probabilistic/conflicting negative-evidence update, floor/trajectory classification, imported-history repair or motion permission. Default production map/planner wiring is unchanged. Full #19 update model and #13 body/history/future-motion composition remain open; finite rational fixtures are conformance, not independent peer review or source calibration.
 
-- Code: [`project_surface_history`](../../src/slam/surface_evidence_grid.py#L143)
+- Code: [`project_surface_history`](../../src/slam/surface_evidence_grid.py#L164)
+- Code: [`RetainedSurfaceGrid.query_cell`](../../src/slam/surface_evidence_grid.py#L95)
 - Code: [`surface_navigation_preview`](../../src/exploration/surface_navigation_preview.py#L34)
 - Reading: [projection](sources.md#projection) (background): Existing conditional estimated-world placement/support is retained, not recertified. Closed box/raster/prefix accumulator and restricted consumer contract are project-authored.
 - Existing evidence: [tests/slam/test_surface_evidence_grid.py](../../tests/slam/test_surface_evidence_grid.py)
 - Existing evidence: [tests/slam/test_surface_grid_handoff.py](../../tests/slam/test_surface_grid_handoff.py)
+- Existing evidence: [tests/slam/test_categorical_map_camera_replay.py](../../tests/slam/test_categorical_map_camera_replay.py)
 - Existing evidence: [docs/notes/exploration-surface-evidence-grid.md](../../docs/notes/exploration-surface-evidence-grid.md)
+- Existing evidence: [docs/notes/exploration-categorical-map-contract.md](../../docs/notes/exploration-categorical-map-contract.md)
 - Conceptual inputs: [empirical-surface-history](#empirical-surface-history), [planning-grid](#planning-grid), [frontiers](#frontiers), [astar-planner](#astar-planner)
-- Files: [`src/slam/surface_evidence_grid.py`](../../src/slam/surface_evidence_grid.py), [`src/exploration/surface_navigation_preview.py`](../../src/exploration/surface_navigation_preview.py), [`tests/slam/test_surface_evidence_grid.py`](../../tests/slam/test_surface_evidence_grid.py), [`tests/slam/test_surface_grid_handoff.py`](../../tests/slam/test_surface_grid_handoff.py)
+- Files: [`src/slam/surface_evidence_grid.py`](../../src/slam/surface_evidence_grid.py), [`src/exploration/surface_navigation_preview.py`](../../src/exploration/surface_navigation_preview.py), [`tests/slam/test_surface_evidence_grid.py`](../../tests/slam/test_surface_evidence_grid.py), [`tests/slam/test_surface_grid_handoff.py`](../../tests/slam/test_surface_grid_handoff.py), [`tests/slam/test_categorical_map_camera_replay.py`](../../tests/slam/test_categorical_map_camera_replay.py)
 
 <a id="free-space-source-audit"></a>
 

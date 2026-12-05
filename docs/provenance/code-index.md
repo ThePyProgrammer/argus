@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-598 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+599 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7462,19 +7462,21 @@ Owner: [empirical-surface-history](catalogue.md#empirical-surface-history).
 
 Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
 
-- [`_coordinate`](../../src/slam/surface_evidence_grid.py#L22)
-- [`SurfaceGridSpec`](../../src/slam/surface_evidence_grid.py#L27)
-- [`SurfaceGridSpec.__post_init__`](../../src/slam/surface_evidence_grid.py#L36)
-- [`SurfaceGridSpec.snapshot`](../../src/slam/surface_evidence_grid.py#L50)
-- [`SurfaceObservationMask`](../../src/slam/surface_evidence_grid.py#L57)
-- [`SurfaceObservationMask.snapshot`](../../src/slam/surface_evidence_grid.py#L63)
-- [`RetainedSurfaceGrid`](../../src/slam/surface_evidence_grid.py#L70)
-- [`RetainedSurfaceGrid.states`](../../src/slam/surface_evidence_grid.py#L78)
-- [`RetainedSurfaceGrid.cell`](../../src/slam/surface_evidence_grid.py#L81)
-- [`RetainedSurfaceGrid.snapshot`](../../src/slam/surface_evidence_grid.py#L94)
-- [`_raster_indices`](../../src/slam/surface_evidence_grid.py#L108)
-- [`_observation_mask`](../../src/slam/surface_evidence_grid.py#L125)
-- [`project_surface_history`](../../src/slam/surface_evidence_grid.py#L143)
+- [`_coordinate`](../../src/slam/surface_evidence_grid.py#L23)
+- [`SurfaceGridSpec`](../../src/slam/surface_evidence_grid.py#L28)
+- [`SurfaceGridSpec.__post_init__`](../../src/slam/surface_evidence_grid.py#L37)
+- [`SurfaceGridSpec.snapshot`](../../src/slam/surface_evidence_grid.py#L51)
+- [`SurfaceObservationMask`](../../src/slam/surface_evidence_grid.py#L58)
+- [`SurfaceObservationMask.snapshot`](../../src/slam/surface_evidence_grid.py#L64)
+- [`RetainedSurfaceGrid`](../../src/slam/surface_evidence_grid.py#L71)
+- [`RetainedSurfaceGrid.states`](../../src/slam/surface_evidence_grid.py#L79)
+- [`RetainedSurfaceGrid.cell`](../../src/slam/surface_evidence_grid.py#L82)
+- [`RetainedSurfaceGrid.query_cell`](../../src/slam/surface_evidence_grid.py#L95)
+- [`RetainedSurfaceGrid.snapshot`](../../src/slam/surface_evidence_grid.py#L106)
+- [`_raster_indices`](../../src/slam/surface_evidence_grid.py#L121)
+- [`_observation_mask`](../../src/slam/surface_evidence_grid.py#L138)
+- [`_project_verified_observations`](../../src/slam/surface_evidence_grid.py#L156)
+- [`project_surface_history`](../../src/slam/surface_evidence_grid.py#L164)
 
 ### [src/exploration/surface_navigation_preview.py](../../src/exploration/surface_navigation_preview.py)
 
@@ -7497,13 +7499,15 @@ Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
 - [`test_unsupported_sample_domain_is_not_clamped`](../../tests/slam/test_surface_evidence_grid.py#L84)
 - [`test_original_stamps_bias_and_union_survive_revisits`](../../tests/slam/test_surface_evidence_grid.py#L89)
 - [`test_empty_owned_map_is_unknown_not_free_and_wrong_inputs_refuse`](../../tests/slam/test_surface_evidence_grid.py#L116)
-- [`test_unsupported_negative_evidence_cannot_delete_old_support`](../../tests/slam/test_surface_evidence_grid.py#L127)
-- [`test_read_transaction_refuses_reentrancy_and_discards_invalidated_candidate`](../../tests/slam/test_surface_evidence_grid.py#L137)
-- [`test_writer_waits_for_consistent_read_and_old_view_has_old_revision`](../../tests/slam/test_surface_evidence_grid.py#L154)
-- [`test_projection_detects_corrupt_storage_even_if_consumer_reads_nothing`](../../tests/slam/test_surface_evidence_grid.py#L172)
-- [`test_unknown_histories_cannot_project`](../../tests/slam/test_surface_evidence_grid.py#L183)
-- [`test_real_consumers_do_not_route_through_unknown`](../../tests/slam/test_surface_evidence_grid.py#L201)
-- [`test_stale_foreign_invalidated_and_injected_free_compatibility_views_refuse`](../../tests/slam/test_surface_evidence_grid.py#L216)
+- [`test_categorical_query_distinguishes_support_unknown_outside_and_unsupported`](../../tests/slam/test_surface_evidence_grid.py#L126)
+- [`test_unsupported_negative_evidence_cannot_delete_old_support`](../../tests/slam/test_surface_evidence_grid.py#L154)
+- [`test_missing_and_expired_updates_preserve_cells_and_reset_requires_new_owner`](../../tests/slam/test_surface_evidence_grid.py#L164)
+- [`test_read_transaction_refuses_reentrancy_and_discards_invalidated_candidate`](../../tests/slam/test_surface_evidence_grid.py#L185)
+- [`test_writer_waits_for_consistent_read_and_old_view_has_old_revision`](../../tests/slam/test_surface_evidence_grid.py#L202)
+- [`test_projection_detects_corrupt_storage_even_if_consumer_reads_nothing`](../../tests/slam/test_surface_evidence_grid.py#L220)
+- [`test_unknown_histories_cannot_project`](../../tests/slam/test_surface_evidence_grid.py#L231)
+- [`test_real_consumers_do_not_route_through_unknown`](../../tests/slam/test_surface_evidence_grid.py#L249)
+- [`test_stale_foreign_invalidated_and_injected_free_compatibility_views_refuse`](../../tests/slam/test_surface_evidence_grid.py#L264)
 
 ### [tests/slam/test_surface_grid_handoff.py](../../tests/slam/test_surface_grid_handoff.py)
 
@@ -7511,6 +7515,12 @@ Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
 
 - [`independently_check_boxes`](../../tests/slam/test_surface_grid_handoff.py#L28)
 - [`test_actual_go2_history_projects_without_inventing_free_navigation`](../../tests/slam/test_surface_grid_handoff.py#L55)
+
+### [tests/slam/test_categorical_map_camera_replay.py](../../tests/slam/test_categorical_map_camera_replay.py)
+
+Owner: [retained-surface-grid](catalogue.md#retained-surface-grid).
+
+- [`test_actual_camera_replay_keeps_unsupported_regions_unknown`](../../tests/slam/test_categorical_map_camera_replay.py#L36)
 
 ## Static existing-camera free-space premise inventory and fixed Go2 diagnostics
 

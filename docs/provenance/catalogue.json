@@ -4070,7 +4070,8 @@
         "src/slam/surface_evidence_grid.py",
         "src/exploration/surface_navigation_preview.py",
         "tests/slam/test_surface_evidence_grid.py",
-        "tests/slam/test_surface_grid_handoff.py"
+        "tests/slam/test_surface_grid_handoff.py",
+        "tests/slam/test_categorical_map_camera_replay.py"
       ],
       "entrypoints": [
         {
@@ -4078,13 +4079,17 @@
           "symbol": "project_surface_history"
         },
         {
+          "file": "src/slam/surface_evidence_grid.py",
+          "symbol": "RetainedSurfaceGrid.query_cell"
+        },
+        {
           "file": "src/exploration/surface_navigation_preview.py",
           "symbol": "surface_navigation_preview"
         }
       ],
-      "summary": "Project verified original samples/radii into immutable per-observation closed-box candidate covers; union without removing old support/stamps. Versioned surface-support/unknown states, explicit finite frame/view/slab. Run actual frontier/planner consumers with unknown traversal disabled and return unavailable without a route.",
+      "summary": "Project verified original samples/radii into immutable per-observation closed-box candidate covers; union without removing old support/stamps. Versioned cell queries distinguish support blockers, unknown, out of view and unsupported requests. Before the actual frontier/planner run with unknown traversal disabled, reproject and compare aggregate and per-observation masks against the current owned history.",
       "differences": "Project-authored categorical outer cover, not probabilistic OctoMap, filled occupancy, ray clearing, a first-visible model or current collision geometry. A compatibility CELL_OCCUPIED means policy blocker only; no bare compatibility grid is returned. No supported free cell exists in this profile. Displaced positive past observations coexist; unsupported negative/floor/trajectory assertions cannot erase history.",
-      "assumptions": "Scoped empirical original-observation premises and complete owned data/ledger read; float64 nextafter outward arithmetic and finite numerical grid domain. Boxes outer-cover neighbourhoods but are not physical solid balls. Caller selects the explicit bounded view and map UUID/frame; consumer requires the same known revision and entries. No independence or common-bias cancellation.",
+      "assumptions": "Scoped empirical original-observation premises and complete owned data/ledger read; float64 nextafter outward arithmetic and finite numerical grid domain. Boxes outer-cover neighbourhoods but are not physical solid balls. Caller selects the explicit bounded view and map UUID/frame; comparison and navigation use one verified owner read transaction. Camera archives can be reacquired for diagnostics but serialized pixels or metadata supply no owned capture capability. No independence or common-bias cancellation.",
       "gaps": "No current-world persistence, physical collision representation, supported empty/free region, probabilistic/conflicting negative-evidence update, floor/trajectory classification, imported-history repair or motion permission. Default production map/planner wiring is unchanged. Full #19 update model and #13 body/history/future-motion composition remain open; finite rational fixtures are conformance, not independent peer review or source calibration.",
       "references": [
         {
@@ -4096,7 +4101,9 @@
       "evidence": [
         "tests/slam/test_surface_evidence_grid.py",
         "tests/slam/test_surface_grid_handoff.py",
-        "docs/notes/exploration-surface-evidence-grid.md"
+        "tests/slam/test_categorical_map_camera_replay.py",
+        "docs/notes/exploration-surface-evidence-grid.md",
+        "docs/notes/exploration-categorical-map-contract.md"
       ],
       "depends_on": [
         "empirical-surface-history",
