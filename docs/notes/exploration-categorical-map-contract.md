@@ -60,3 +60,55 @@ raster and comparisons. Record projection and preview time separately so the
 cost of verifying masks is visible. These stationary unit fixtures use no
 exploration episodes. Wider production mapping, dynamic conflict resolution,
 first-return evidence and live motion remain under #19, #14, #12 and #13.
+
+## Measured camera replay
+
+Frozen protocol `b2750c2ffb2ec035c035bd30549cb9adb86a5182`. The replay ran at
+`a89b978bbc269a491a779a978dbf42b3e33a1a81` and finished December 5, 2026 at
+18:15:46 Eastern. It took **28.53 s** on MuJoCo 3.6.0, OpenCV 5.0.0 and
+NumPy 2.4.3. The camera captures were at simulation time zero with zero
+physics steps.
+
+| Replay check | Measured outcome |
+| --- | --- |
+| Source integrity and image reproduction | All 42 source artifact hashes matched. All 11 fresh captures reproduced archived RGB and depth byte for byte with matching configuration IDs and distinct capture IDs. |
+| Archived evidence at the update boundary | All 22 insertion attempts using archived arrays or metadata refused. |
+| Fresh owned updates | Only the qualified baseline committed. It produced 1,550 surface-support cells and 63,986 unknown cells in revision 1. Each of the other 10 maps remained at revision 0 with 65,536 unknown cells. |
+| Ambiguous camera evidence | The occluded empty/occupied pair remained indistinguishable in depth. Both out-of-class captures still matched the clear baseline in depth. |
+| Map-to-planner result | All 11 had zero free cells, zero reachable cells and zero frontiers. No route was produced. |
+
+The admitted baseline's projection took **1.771 s**. The preview took
+**1.627 s**, including owner-read checks, reprojection and navigation
+consumers. These are single measured offline calls. The preview performs a
+second projection to compare the supplied view against the owned samples.
+No production performance or real-time claim follows from these timings.
+
+The independently checked result is local under
+`outputs/exploration-planning/independent-evidence-14/categorical-map-replay-01/`.
+The report SHA-256 is
+`995ef1b6259303f24310a1d3869b42c2eca88988b18ae65d6edbf833605656e4`.
+To reproduce, set `ARGUS_CATEGORICAL_MAP_ARCHIVE` to the original
+`restricted-depth-screen-02` directory and
+`ARGUS_CATEGORICAL_MAP_ARTIFACTS` to a fresh directory, then run
+`python -m pytest -q tests/slam/test_categorical_map_camera_replay.py`
+with the historical OpenCV package on `PYTHONPATH`.
+
+## Regressions and remaining scope
+
+The **265-test** regression selection passed in **128.24 s** at the replay
+revision. It covered supported, unknown, outside and unsupported cell
+queries; unchanged rational support masks; replayed and shifted stamps;
+refused negative, floor, trajectory, missing and expired updates; reset,
+invalidated history and partial writes; and aggregate and per-insertion
+mask substitution. The selection exercised the existing source preflight,
+retained history, voxel builder, floor, frontier, path planner, pose
+history and simulator scene-prior tests. The provenance check passed for
+85 components, 599 files and 59 primary sources. All **16** provenance
+checker tests passed.
+
+The production exploration grid, its motion gates and the evaluator geometry
+and denominator retain their existing contracts. This contribution covers
+the retained offline path. #14 and #12 still need to establish usable
+free-space and placement evidence. #13 owns the history and motion
+composition needed before production integration. #19 remains open for
+those consumers and any future supported negative or dynamic map updates.

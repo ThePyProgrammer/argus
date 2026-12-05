@@ -312,6 +312,13 @@ images as the clear baseline. The threshold is a diagnostic statistic for
 this finite panel. Free-space use still needs source and scene applicability
 evidence, and each runtime free request remains refused.
 
+The [retained categorical map contract](../notes/exploration-categorical-map-contract.md)
+gives callers versioned per-cell support and unknown queries. The offline preview
+checks each submitted mask against the owner before using it as a planning
+blocker. All eleven camera reacquisitions preserved the source admission and
+produced zero free cells. The selected model supplies no current solid
+occupancy, negative update, free-space or production motion evidence.
+
 The [opt-in simulator scene-prior pilot](../notes/exploration-simulator-scene-prior-pilot.md)
 uses authored static boxes and synchronized simulator body state as declared
 navigation inputs for one frozen waypoint run. The motion guard remained active
