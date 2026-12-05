@@ -711,6 +711,11 @@
       "sha256": "85cf6ff9cf3ebe325c7377b6c3dd50df40c6a0825c30346d7b08adb253afffd2",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "scripts/benchmark_mujoco_warp.py": {
+      "component": "mujoco-warp-offline-benchmark",
+      "sha256": "abb24b091ebe2988075e289f8a8cb541ab5d405c41f74fb69eec858934f70c41",
+      "reviewed_revision": "e3d4915e075bde8660c187ab5e3fd92c7e11460c"
+    },
     "scripts/boxer_worker.py": {
       "component": "boxer-detection",
       "sha256": "1233fdd6694c6e0ca0f0c8970738a16edb14a71e2d288c508380fa342b607992",
@@ -2910,6 +2915,11 @@
       "component": "verification",
       "sha256": "0c18eda888b72e1fdf023d1f3dfbdfe11fbf120f57fc083de030a3476797c0cc",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/test_mujoco_warp_benchmark.py": {
+      "component": "mujoco-warp-offline-benchmark",
+      "sha256": "f6e994752ff7372de5ce98098be639dc2129dff13191f05bf6d7bf05997c81b8",
+      "reviewed_revision": "e3d4915e075bde8660c187ab5e3fd92c7e11460c"
     },
     "tests/test_provenance.py": {
       "component": "verification",

@@ -93,6 +93,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Complete conditional nominal collision-volume to mesh-surface covers](#collision-volume-cover) | project | offline |
 | [Archived Go2 depth versus nominal ray and geometry diagnostics](#admitted-region-audit) | project | offline |
 | [Opt-in known-scene waypoint pilot using simulator state](#simulator-scene-prior) | project | exploration |
+| [Offline classic MuJoCo and Warp comparison](#mujoco-warp-offline-benchmark) | upstream | offline |
 
 <a id="simulation"></a>
 
@@ -2145,3 +2146,31 @@ Version and bind a single authored flat box scene and its synchronous simulator 
 - Existing evidence: [docs/notes/exploration-scene-prior-withdrawal-and-transfer.md](../../docs/notes/exploration-scene-prior-withdrawal-and-transfer.md)
 - Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [planning-grid](#planning-grid), [astar-planner](#astar-planner), [motion-guard](#motion-guard), [waypoint-control](#waypoint-control)
 - Files: [`src/exploration/evaluation/scene_prior.py`](../../src/exploration/evaluation/scene_prior.py), [`scripts/verify_scene_prior_pair.py`](../../scripts/verify_scene_prior_pair.py), [`tests/exploration/test_scene_prior.py`](../../tests/exploration/test_scene_prior.py)
+
+<a id="mujoco-warp-offline-benchmark"></a>
+
+## Offline classic MuJoCo and Warp comparison
+
+Separately compare synchronized CUDA ray-cast readback on frozen CPU-forwarded rigid states and CUDA stepping under frozen actuator inputs. Time the existing classic bridge and the owned E33 capture, and measure diagnostic pixels, contact pairs, host consumption and sampled device-wide memory.
+
+**Classification:** upstream; **wiring:** offline.
+
+**Historical lineage:** Pinned upstream implementations with project-defined fixture replay, timing and compatibility scoring.
+
+**Implementation differences:** Warp uses float32, ray-cast visibility and packed readback. The benchmark times prescribed transfers and clean-up; its offline observations are not source-owned evidence and cannot pass the empirical free-space preflight. The GL adapter identity query is independent of the optional full compatibility-profile readback audit. Host byte unpack preserves the tagged renderer's 0xAARRGGBB channel order.
+
+**Assumptions:** MuJoCo and MuJoCo Warp 3.6.0, Warp 1.12.0, rigid scenes with fixed cameras, matching CPU-forwarded state for the render comparison, deterministic frozen inputs, observed classic GL context and explicit CUDA selection.
+
+**Remaining evidence:** Desktop device allocation peaks are sampled, not certified. Camera probes, contact counts, geometry-pair differences and observed latency do not certify general renderer or physics equivalence.
+
+- Code: [`main`](../../scripts/benchmark_mujoco_warp.py#L632)
+- Code: [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L316)
+- Code: [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L443)
+- Code: [`e33`](../../scripts/benchmark_mujoco_warp.py#L538)
+- Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned put_model, put_data, step, render and buffer layout.
+- Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (upstream): Classic GLFW camera readback returns metric axis depth; the public renderer bundles draw and transfer.
+- Existing evidence: [tests/test_mujoco_warp_benchmark.py](../../tests/test_mujoco_warp_benchmark.py)
+- Existing evidence: [tests/slam/test_free_space_camera_campaign.py](../../tests/slam/test_free_space_camera_campaign.py)
+- Existing evidence: [docs/notes/mujoco-warp-benchmark-protocol.md](../../docs/notes/mujoco-warp-benchmark-protocol.md)
+- Conceptual inputs: [gl-audit](#gl-audit)
+- Files: [`scripts/benchmark_mujoco_warp.py`](../../scripts/benchmark_mujoco_warp.py), [`tests/test_mujoco_warp_benchmark.py`](../../tests/test_mujoco_warp_benchmark.py)
