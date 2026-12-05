@@ -78,3 +78,61 @@ clearance by itself.
 
 [MuJoCo 3.6.0 camera frame and optical conventions](https://mujoco.readthedocs.io/en/3.6.0/XMLreference.html#body-camera)
 · [MuJoCo 3.6.0 nominal CPU ray API](https://mujoco.readthedocs.io/en/3.6.0/APIreference/APIfunctions.html#mj-ray)
+
+## Measured result
+
+Frozen at `5600b62aa397bf6e48be68aaafea35e89b35911a`. The actual camera
+panel passed at `aa342dec32d84d2cd3c6cb6d87de82090ba7fd4c` and finished
+December 5, 2026 at 18:24:07 Eastern. The loop took **15.03 s**, including
+archive I/O, using classic MuJoCo 3.6.0 and NumPy 2.4.3. Both views were at
+simulation time 0 s in the same owned source session for each variant.
+The four original A depth images reproduced byte for byte.
+
+| Pair | Camera A, short returns | Camera S, short returns | Observed distinction |
+| --- | --- | --- | --- |
+| One occluder, empty / occupied | 94,864 / 94,864 | 0 / 30 | A's footprint matched. S distinguished the pair. |
+| Two occluders, empty / occupied | 94,864 / 94,864 | 10,384 / 10,384 | Both footprint pairs matched. |
+| Render-excluded obstacle, empty / occupied | 0 / 0 | 0 / 0 | Both full depth image pairs matched. |
+
+Both footprints had zero invalid samples. The secondary footprint had
+10,384 samples and a nominal cutoff of **0.690077 m**. Its smallest return
+in the single-occluder empty case was **6.239595 m**. In the occupied case
+the nominated pixel returned **0.644182 m**, within **1.73 µm** of the
+independently evaluated sphere intersection at that pixel. Both view rays
+hit the render-excluded sphere when the nominal CPU ray query ignored
+group filtering. The default mask and actual depth images both missed it.
+The measured residual at one pixel and these finite masks supply no
+transferable depth-error or renderer bound.
+
+The existing source reference refused the extra camera registry in all
+six configurations. Sensing-free and collision-free preflights refused
+throughout. No runtime source, map, or navigation admission was changed.
+
+All 42 input artifact hashes, 18 newly archived artifact hashes, and 24
+capture pixel digests verified. An independent read recomputed 631,488
+footprint classifications and the pair equalities. The local archive is
+`outputs/exploration-planning/independent-evidence-14/second-depth-view-01/`,
+with report SHA-256
+`e44a560b5d55892c67fcc592ac5d838342b418124ef7487066079f2e850123d9`.
+To reproduce, set `ARGUS_SECOND_DEPTH_ARCHIVE` to the restricted-depth
+source directory and `ARGUS_SECOND_DEPTH_ARTIFACTS` to a fresh directory,
+then run `python -m pytest -q tests/slam/test_second_depth_view.py`.
+
+The **280-test** regression selection passed in **61.91 s**, covering owned
+capture, source audit, visibility, scene reference, stepped source policy,
+retained-grid and source-to-map contracts. Provenance verified 85 components,
+600 files, and 59 primary sources. All **16** provenance checker tests passed.
+
+## Evidence needed for a free-space producer
+
+One added view was enough to expose the original sphere behind A's
+panel. The two controls separate view-dependent occlusion from a geometry
+class excluded in every capture. A camera-only declaration needs a
+source-backed relationship from each in-scope obstacle intersecting the
+query to a detectable witness in at least one valid view. Each contributing
+view then needs an independently justified footprint and empty ray
+segment, including a check for earlier occlusion, clip, and first-return
+ambiguities. A common blind representation must be detected or excluded
+by a separately verified source contract. Outside that domain, #19 keeps
+the region unknown. #12 owns placement and capture identity, and #13 owns
+the world-frame, history, collision, and future-motion composition.

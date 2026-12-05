@@ -312,6 +312,14 @@ images as the clear baseline. The threshold is a diagnostic statistic for
 this finite panel. Free-space use still needs source and scene applicability
 evidence, and each runtime free request remains refused.
 
+The [second depth-view experiment](../notes/exploration-second-depth-view.md)
+adds an offline fixed view to the same query. It distinguishes the original
+single-occluder pair, while the two-view occlusion and render-excluded
+controls remain ambiguous. The new registry is unqualified and every
+free-space request remains refused. A positive multi-view claim still
+requires view placement, first-return and detectable-witness coverage over
+the declared scene domain.
+
 The [retained categorical map contract](../notes/exploration-categorical-map-contract.md)
 gives callers versioned per-cell support and unknown queries. The offline preview
 checks each submitted mask against the owner before using it as a planning
