@@ -311,6 +311,13 @@ and RGB-D coverage was measured separately. This result characterizes that
 simulator-only contract. Camera-derived free space and the standard exploration
 gate retain their original requirements.
 
+The [prior withdrawal and held-out route checks](../notes/exploration-scene-prior-withdrawal-and-transfer.md)
+test latched idle and measured coasting when the map binding is withdrawn. They
+compare with a matched archived control, then exercise an authored obstacle turn
+from a second start. A failed first attempt exposed a lookahead shortcut. The
+corrected evaluation follows ordered leg endpoints with the same motion guard.
+The results depend on simulator pose and static geometry in the declared room.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance
