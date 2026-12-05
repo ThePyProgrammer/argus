@@ -129,6 +129,19 @@ to the `second-depth-view-01` directory, and
 `ARGUS_GEOM_PARTICIPATION_ARTIFACTS` to a fresh directory. Run
 `python -m pytest -q tests/slam/test_depth_geometry_participation.py`.
 
+## Regression and integration check
+
+Local merge `c485823cb76247c44aae2f8f41107081637ec716` integrated the
+published Warp benchmark branch without changing the classic audit or
+existing SLAM and exploration source. The **284-test** regression selection
+passed in **31.93 s** on the merged tree, including capture, source audit,
+visibility, scene reference, source policy, retained grid, source-to-map,
+and four Warp benchmark contract tests. The combined provenance check
+verified 86 components, 603 files and 60 primary sources. All **16**
+provenance checker tests passed.
+
+## Remaining source evidence
+
 The audit supplies three distinct observations for #14: configured group,
 actual list submission, and reported object-ID pixels in a separate pass.
 To extend source applicability, the next evidence must cover the omitted
