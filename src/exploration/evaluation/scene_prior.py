@@ -109,12 +109,16 @@ class ScenePriorNavigation:
         self._last_time = -math.inf
         self._guard = MotionClearanceGuard(self.config)
         self._route = [np.asarray(point) for point in route]
-        self._runner = WaypointRunner(self._route, linear_speed=.45,
-                                      angular_speed=self.config.angular_speed,
-                                      arrival_threshold=.25,
-                                      heading_tolerance_rad=self.config.forward_heading_tolerance_rad)
+        self._leg = 0
+        self._runner = self._runner_for_leg()
         self._direct_clear = self._route_clear = None
         self._reason = "pending" if active else "parked"
+
+    def _runner_for_leg(self):
+        # Continuous lookahead may shortcut the bend of a validated polyline.
+        return WaypointRunner([self._route[self._leg]], linear_speed=.45,
+                              angular_speed=self.config.angular_speed, arrival_threshold=.25,
+                              heading_tolerance_rad=self.config.forward_heading_tolerance_rad)
 
     def planning_grid(self, occupied=None):
         if self._binding_revoked:
@@ -134,6 +138,7 @@ class ScenePriorNavigation:
                                   stopping_clear=last.stopping_clear, clearance_m=last.clearance_m),
             navigation={"state": role, "reason": self._reason,
                         VERSION: dict(active=self._active, goal=self._route[-1].tolist() if self._active else None,
+                                      next_route_leg=self._leg + 1 if role == "waypoint" else None,
                                       prior_bound=not self._binding_revoked,
                                       direct_clear=self._direct_clear, route_clear=self._route_clear,
                                       scene_geometry="authored_static_boxes",
@@ -170,6 +175,9 @@ class ScenePriorNavigation:
                                 else "scene_prior_direct_route_blocked")
                 return np.zeros(2), 0., StepMetrics(0, 0., True, 0, False, self._reason)
         linear, angular = self._runner.get_velocity(pose)
+        if self._runner.is_complete and self._leg + 1 < len(self._route):
+            self._leg += 1
+            self._runner = self._runner_for_leg()
         decision = self._guard.filter(linear, angular, pose=pose, sim_time=frame.sim_time,
                                       observation_time=frame.sim_time, grid=self._grid, radius=radius,
                                       calibration_valid=True, tracking_ok=True)
@@ -272,6 +280,7 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path, *, case="pilot"):
                               navigation_pose="synchronized_simulator_body_state",
                               navigation_target_rule="fixed_detour_after_direct_and_polyline_checks" if case == "held-out"
                               else "fixed_waypoint_after_direct_route_check",
+                              route_following="ordered_waypoint_legs",
                               stopping_guard="existing_swept_stop_model_with_simulator_state",
                               placement_padding_m=PLACEMENT_PADDING_M, parked_reserve_m=PARKED_LIMIT_M,
                               configuration_sha256=SCENE_SHA256, goal=list(route[-1]), route=route)

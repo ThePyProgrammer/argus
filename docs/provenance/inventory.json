@@ -849,7 +849,7 @@
     "scripts/verify_scene_prior_pair.py": {
       "component": "simulator-scene-prior",
       "sha256": "e21e6cbe6fc41f8719bd4b355dc69bd03aadf41ce3333a7526275584aa56f06d",
-      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
+      "reviewed_revision": "d06c857182e57f977ff0d6c775785e051bbb24e7"
     },
     "src/__init__.py": {
       "component": "runtime-plumbing",
@@ -1108,8 +1108,8 @@
     },
     "src/exploration/evaluation/scene_prior.py": {
       "component": "simulator-scene-prior",
-      "sha256": "453c799836ff2feaa23464d3d69ece7b65266ce7c07288ece6d990d2ee401aeb",
-      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
+      "sha256": "e25e155cab219c33c0e226840f64c08378437fefac0160fafb5741493cfec254",
+      "reviewed_revision": "d06c857182e57f977ff0d6c775785e051bbb24e7"
     },
     "src/exploration/exploration_loop.py": {
       "component": "exploration-loop",
@@ -2143,8 +2143,8 @@
     },
     "tests/exploration/test_scene_prior.py": {
       "component": "simulator-scene-prior",
-      "sha256": "a211d4f98644f41d1cb640ddedfa1206e289fd3daac1de8fc694b05a61b3954d",
-      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
+      "sha256": "a378568aa049ecf7bd70b508c4caabdcff0e1283da9ce6c61ad8e9473f0dadfe",
+      "reviewed_revision": "d06c857182e57f977ff0d6c775785e051bbb24e7"
     },
     "tests/exploration/test_trace_comparison.py": {
       "component": "verification",

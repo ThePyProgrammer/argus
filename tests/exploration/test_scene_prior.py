@@ -130,3 +130,31 @@ def test_held_out_fixture_requires_a_detour(scene_inputs):
     points = [np.asarray(p) for p in ((a.x, a.y, a.z), *HELD_OUT_ROUTE)]
     assert not check.path_is_clear([points[0], points[-1]], grid)
     assert check.path_is_clear(points, grid)
+
+
+def test_held_out_follower_reaches_the_bend_before_aiming_for_goal(monkeypatch):
+    baseline = SimpleNamespace(config=ExplorationConfig(), frontier_detector=None, slam_backend_type=object)
+    policy = ScenePriorNavigation(baseline, SimpleNamespace(mj_model=None), grid=None, geometry={},
+                                  parked_xy=np.zeros(2), parked_radius=.35, active=True, route=HELD_OUT_ROUTE)
+    policy._route_clear = True  # Route geometry is independently checked above.
+    pose = np.eye(4)
+    pose[:2, :2] = [[0, -1], [1, 0]]
+    pose[:3, 3] = [-4.8, -2.8, .3]
+    monkeypatch.setattr("src.exploration.evaluation.scene_prior.fresh_body_poses", lambda *args: (pose, None))
+    monkeypatch.setattr(policy._guard, "filter", lambda linear, yaw, **kw: SimpleNamespace(
+        linear=linear, angular=yaw, reason="test_passthrough"))
+    frame = SimpleNamespace(sim_time=0., body_from_camera=np.eye(4), collision_radius_m=.35)
+
+    linear, yaw, _ = policy.step_once(frame, 1)
+    assert linear[0] > 0. and abs(yaw) < .25
+    assert policy.measurement_state["navigation"][VERSION]["next_route_leg"] == 1
+
+    pose[:2, 3] = HELD_OUT_ROUTE[0][:2]
+    frame.sim_time += .01
+    linear, yaw, _ = policy.step_once(frame, 2)
+    assert np.array_equal(linear, [0., 0.]) and yaw == 0.
+    assert policy.measurement_state["navigation"][VERSION]["next_route_leg"] == 2
+
+    frame.sim_time += .01
+    linear, yaw, _ = policy.step_once(frame, 3)
+    assert np.array_equal(linear, [0., 0.]) and yaw < -.95
