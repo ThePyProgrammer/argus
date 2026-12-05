@@ -7551,13 +7551,13 @@ Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
 
 Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
 
-- [`screen_depth`](../../tests/slam/test_restricted_depth_screen.py#L56)
-- [`test_depth_screen_cutoff_and_invalid_returns`](../../tests/slam/test_restricted_depth_screen.py#L71)
-- [`camera_geometry`](../../tests/slam/test_restricted_depth_screen.py#L75)
-- [`probe_xml`](../../tests/slam/test_restricted_depth_screen.py#L85)
-- [`score_visible_sphere`](../../tests/slam/test_restricted_depth_screen.py#L110)
-- [`check_map_preflight`](../../tests/slam/test_restricted_depth_screen.py#L133)
-- [`test_frozen_restricted_go2_depth_screen`](../../tests/slam/test_restricted_depth_screen.py#L147)
+- [`screen_depth`](../../tests/slam/test_restricted_depth_screen.py#L57)
+- [`test_depth_screen_cutoff_and_invalid_returns`](../../tests/slam/test_restricted_depth_screen.py#L72)
+- [`camera_geometry`](../../tests/slam/test_restricted_depth_screen.py#L76)
+- [`probe_xml`](../../tests/slam/test_restricted_depth_screen.py#L86)
+- [`score_visible_sphere`](../../tests/slam/test_restricted_depth_screen.py#L111)
+- [`check_map_preflight`](../../tests/slam/test_restricted_depth_screen.py#L134)
+- [`test_frozen_restricted_go2_depth_screen`](../../tests/slam/test_restricted_depth_screen.py#L148)
 
 ## Nominal same-body collision/rendered-mesh association and protrusion diagnostics
 

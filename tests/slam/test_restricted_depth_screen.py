@@ -34,6 +34,7 @@ Q_MIN = np.array([-.030, -.030, .240])
 Q_MAX = np.array([.030, .030, .260])
 B_MIN = np.array([-.035, -.035, .235])
 B_MAX = np.array([.035, .035, .265])
+B_NEAR_M, B_FAR_M = .235, .265
 CENTRE = (0, 0, .240, .002)
 PANEL = (0, 0, .200, .030, .030, .005)
 
@@ -182,7 +183,7 @@ def test_frozen_restricted_go2_depth_screen():
                 geometry = camera_geometry(xml, assets)
                 checks['same_pose_intrinsics_and_clips'] = all(
                     np.array_equal(actual, expected) for actual, expected in zip(geometry, baseline_geometry)
-                ) and geometry[2] == 70 and 0 < geometry[3] < B_MIN[2] < B_MAX[2] < geometry[4]
+                ) and geometry[2] == 70 and 0 < geometry[3] < B_NEAR_M < B_FAR_M < geometry[4]
                 with OwnedCaptureSession(xml, CAMERAS, assets=assets, width=WIDTH, height=HEIGHT) as source:
                     capture = source.capture('A')
                     depth = capture.depth
@@ -219,7 +220,7 @@ def test_frozen_restricted_go2_depth_screen():
                     checks['authored_query_geometry'] = bool(touches_query) == (label != 'clear')
                     if label == 'occupied':
                         checks['in_class_witness'] = bool(np.all((centre >= B_MIN) & (centre <= B_MAX))) and (
-                            .002 <= sphere[3] <= .004 and group == 2 and centre[2] - sphere[3] > geometry[3]
+                            .002 <= sphere[3] <= .004 and group == 2 and sphere[2] - sphere[3] > geometry[3]
                         )
                     if label in ('clear', 'occupied'):
                         score = score_visible_sphere(sphere, focal, depth, baseline_depth)
@@ -227,7 +228,7 @@ def test_frozen_restricted_go2_depth_screen():
                         checks['visible_sphere_depth'] = (score['valid'] and abs(score['residual_m']) <= .002
                                                           and score['baseline_reduction_m'] >= .010)
                 if label == 'occluded':
-                    checks['panel_in_front_of_query'] = PANEL[2] + PANEL[5] < Q_MIN[2]
+                    checks['panel_in_front_of_query'] = PANEL[2] + PANEL[5] < float(Q_MIN[2])
                     if name == 'occluded-empty':
                         occluded_depth = depth[FOOTPRINT].tobytes()
                     else:
