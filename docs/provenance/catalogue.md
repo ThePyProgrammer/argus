@@ -2019,7 +2019,7 @@ Project verified original samples/radii into immutable per-observation closed-bo
 
 ## Static existing-camera free-space premise inventory and fixed Go2 diagnostics
 
-Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed Go2 camera probes diagnose blind regions and score restricted long-return screens, including paired single-view and two-view occlusion and render-excluded controls. Preserve closed E29 admission.
+Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed Go2 diagnostics compare restricted paired depth screens, actual renderer submission, and separate object label readback, with group/alpha omission and occlusion controls. Preserve closed E29 admission.
 
 **Classification:** project; **wiring:** offline.
 
@@ -2044,8 +2044,10 @@ Compile exact closed supplied scene inputs offline, match the owned-source confi
 - Existing evidence: [docs/notes/exploration-restricted-depth-screen.md](../../docs/notes/exploration-restricted-depth-screen.md)
 - Existing evidence: [tests/slam/test_second_depth_view.py](../../tests/slam/test_second_depth_view.py)
 - Existing evidence: [docs/notes/exploration-second-depth-view.md](../../docs/notes/exploration-second-depth-view.md)
+- Existing evidence: [tests/slam/test_depth_geometry_participation.py](../../tests/slam/test_depth_geometry_participation.py)
+- Existing evidence: [docs/notes/exploration-depth-geometry-participation.md](../../docs/notes/exploration-depth-geometry-participation.md)
 - Conceptual inputs: [capture-binding](#capture-binding), [gl-audit](#gl-audit), [owned-slam-reference](#owned-slam-reference), [retained-surface-grid](#retained-surface-grid), [source-map-contract](#source-map-contract)
-- Files: [`src/slam/free_space_source_audit.py`](../../src/slam/free_space_source_audit.py), [`tests/slam/test_free_space_source_audit.py`](../../tests/slam/test_free_space_source_audit.py), [`tests/slam/test_free_space_camera_campaign.py`](../../tests/slam/test_free_space_camera_campaign.py), [`tests/slam/test_free_region_feasibility.py`](../../tests/slam/test_free_region_feasibility.py), [`tests/slam/test_restricted_depth_screen.py`](../../tests/slam/test_restricted_depth_screen.py), [`tests/slam/test_second_depth_view.py`](../../tests/slam/test_second_depth_view.py)
+- Files: [`src/slam/free_space_source_audit.py`](../../src/slam/free_space_source_audit.py), [`tests/slam/test_free_space_source_audit.py`](../../tests/slam/test_free_space_source_audit.py), [`tests/slam/test_free_space_camera_campaign.py`](../../tests/slam/test_free_space_camera_campaign.py), [`tests/slam/test_free_region_feasibility.py`](../../tests/slam/test_free_region_feasibility.py), [`tests/slam/test_restricted_depth_screen.py`](../../tests/slam/test_restricted_depth_screen.py), [`tests/slam/test_second_depth_view.py`](../../tests/slam/test_second_depth_view.py), [`tests/slam/test_depth_geometry_participation.py`](../../tests/slam/test_depth_geometry_participation.py)
 
 <a id="collision-visual-correspondence"></a>
 

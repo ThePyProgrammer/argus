@@ -627,9 +627,9 @@
       "kind": "Official tagged software source and documentation",
       "peer_reviewed": false,
       "url": "https://github.com/google-deepmind/mujoco/blob/3.6.0/python/mujoco/rendering/classic/renderer.py",
-      "read": "Default MjvOption/mjvScene construction, depth segment flags, float32 metric inverse conversion and vertical flip. Tagged src/render/classic/render_gl3.c and official 3.6 visualization/MJCF group/contact documentation reviewed alongside installed source. Source roles and clip/group limitations do not prove continuous-volume coverage or physical free space.",
-      "verified_on": "2026-12-02",
-      "verification": "Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage."
+      "read": "Default MjvOption/mjvScene construction, depth segment flags, float32 metric inverse conversion and vertical flip. Tagged engine_vis_visualize.c sets category, group, material and effective alpha before releasing entries to the render list. Tagged render_gl3.c disables multisample rasterization for the segment draw branch; the render_gl2.c framebuffer resolve path is a separate step. These source stages do not prove continuous-volume coverage or physical free space.",
+      "verified_on": "2026-12-05",
+      "verification": "Official tagged source and installed 3.6.0 Python implementation inspected; E33 retains its source hashes. The geometry-participation diagnostic compares actual submitted IDs and separate segmentation outputs. Version/source identity does not prove native binary/GPU arithmetic, all first hits or collision coverage."
     },
     "mujoco-ray-360": {
       "title": "MuJoCo 3.6.0 CPU ray intersections and visibility filtering",
@@ -4124,7 +4124,8 @@
         "tests/slam/test_free_space_camera_campaign.py",
         "tests/slam/test_free_region_feasibility.py",
         "tests/slam/test_restricted_depth_screen.py",
-        "tests/slam/test_second_depth_view.py"
+        "tests/slam/test_second_depth_view.py",
+        "tests/slam/test_depth_geometry_participation.py"
       ],
       "entrypoints": [
         {
@@ -4132,7 +4133,7 @@
           "symbol": "audit_free_space_source"
         }
       ],
-      "summary": "Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed Go2 camera probes diagnose blind regions and score restricted long-return screens, including paired single-view and two-view occlusion and render-excluded controls. Preserve closed E29 admission.",
+      "summary": "Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed Go2 diagnostics compare restricted paired depth screens, actual renderer submission, and separate object label readback, with group/alpha omission and occlusion controls. Preserve closed E29 admission.",
       "differences": "No new sensor, raycarving or free-space producer. Group inclusion is not pixel visibility; mask/explicit-pair eligibility is not active contact or complete occupancy. No current mjData/model truth or diagnostic ray enters runtime tracking/map decisions. Probe variants change configuration and are unqualified, not indistinguishable full evidence packets or failures of admitted E29 cases.",
       "assumptions": "Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only. Restricted long-return screens use nominal projected footprints and a project-selected 2 mm diagnostic margin. The second camera is a fixed authoring/scoring fixture, with no operational frame or extrinsic evidence. Finite cases supply no renderer or first-hit bound and no runtime scene-class attestation.",
       "gaps": "The conditional detection-witness derivation needs a scene-class guarantee and a source-bound first-return/ray/numeric envelope. Neither is established by the finite sphere probes or current scene admission. Sensing-to-collision coverage/contact envelopes, pose/mount/frame uncertainty and temporal/body/future-motion composition remain open. All positive empty/collision/current-world/motion claims stay unavailable.",
@@ -4162,7 +4163,9 @@
         "tests/slam/test_restricted_depth_screen.py",
         "docs/notes/exploration-restricted-depth-screen.md",
         "tests/slam/test_second_depth_view.py",
-        "docs/notes/exploration-second-depth-view.md"
+        "docs/notes/exploration-second-depth-view.md",
+        "tests/slam/test_depth_geometry_participation.py",
+        "docs/notes/exploration-depth-geometry-participation.md"
       ],
       "depends_on": [
         "capture-binding",

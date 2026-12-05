@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-600 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+601 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7582,6 +7582,18 @@ Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
 - [`check_nominated_hits`](../../tests/slam/test_second_depth_view.py#L119)
 - [`check_pair`](../../tests/slam/test_second_depth_view.py#L134)
 - [`test_second_depth_view_on_fixed_go2_pairs`](../../tests/slam/test_second_depth_view.py#L155)
+
+### [tests/slam/test_depth_geometry_participation.py](../../tests/slam/test_depth_geometry_participation.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`verified_report`](../../tests/slam/test_depth_geometry_participation.py#L34)
+- [`alpha_variant`](../../tests/slam/test_depth_geometry_participation.py#L45)
+- [`submitted_inventory`](../../tests/slam/test_depth_geometry_participation.py#L57)
+- [`label_identity_digest`](../../tests/slam/test_depth_geometry_participation.py#L103)
+- [`render_view`](../../tests/slam/test_depth_geometry_participation.py#L115)
+- [`sphere_check`](../../tests/slam/test_depth_geometry_participation.py#L132)
+- [`test_classic_depth_geometry_participation`](../../tests/slam/test_depth_geometry_participation.py#L153)
 
 ## Nominal same-body collision/rendered-mesh association and protrusion diagnostics
 

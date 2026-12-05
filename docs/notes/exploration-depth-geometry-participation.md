@@ -29,6 +29,11 @@ class nor positive camera-derived free-space evidence.
   with the previous capture archive. The separate segmentation readback
   is a diagnostic attribution, with no runtime proof of the producer or
   first hit of any individual metric depth.
+- Compare cross-scene label images by object identity. Use the model body's
+  ID and the geom's ordinal within that body, with object type and ID for
+  other elements. The fixture changes only an appended world geom, so
+  earlier body-local identities are retained when global numeric geom IDs
+  shift. Preserve and verify the unmodified segmentation arrays as well.
 - The pinned Python wrapper selects segmented ID-colour rendering for
   both modes. The classic C path disables multisample rasterization in
   that draw branch. The configured offscreen sample count and the use
