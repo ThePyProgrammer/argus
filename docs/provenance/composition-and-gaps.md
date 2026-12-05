@@ -320,6 +320,13 @@ free-space request remains refused. A positive multi-view claim still
 requires view placement, first-return and detectable-witness coverage over
 the declared scene domain.
 
+The [classic depth geometry participation audit](../notes/exploration-depth-geometry-participation.md)
+checks submitted geom IDs and separate object-ID readback. It distinguishes
+group and alpha omission before submission from submitted geometry without
+reported pixels in a view. The measured offscreen sample allocation is
+distinct from multisample rasterization in the segmentation draw branch.
+Neither diagnostic supplies a ray-prefix witness or proxy-coverage claim.
+
 The [retained categorical map contract](../notes/exploration-categorical-map-contract.md)
 gives callers versioned per-cell support and unknown queries. The offline preview
 checks each submitted mask against the owner before using it as a planning

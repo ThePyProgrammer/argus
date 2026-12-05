@@ -80,3 +80,59 @@ class nor positive camera-derived free-space evidence.
 [MuJoCo 3.6.0 scene geom and material selection](https://github.com/google-deepmind/mujoco/blob/3.6.0/src/engine/engine_vis_visualize.c)
 · [Classic segmentation draw branch](https://github.com/google-deepmind/mujoco/blob/3.6.0/src/render/classic/render_gl3.c)
 · [Python rendering and readback](https://github.com/google-deepmind/mujoco/blob/3.6.0/python/mujoco/rendering/classic/renderer.py)
+
+## Measured results
+
+Criteria frozen at `763542a073acfaa1ba1c92ff701523532c98675b`. The nine-case,
+18-view audit passed at `fce6274f7fe4b1b70f3805ded63c472e1787620c` and
+finished December 5, 2026 at 18:55:35 Eastern. The loop took **14.40 s**
+with classic MuJoCo 3.6.0 and NumPy 2.4.3, including archives. There were
+zero physics and live exploration steps.
+
+| Sphere control | Submitted to camera A / S | Reported pixels A / S |
+| --- | --- | --- |
+| One occluder | Yes / yes | 0 / 30 |
+| Two occluders | Yes / yes | 0 / 0 |
+| Disabled render group | No / no | 0 / 0 |
+| Enabled group, transparent material | No / no | 0 / 0 |
+| Explicit opaque geom over transparent material | Yes / yes | 824 / 122 |
+| Explicit transparent geom over opaque material | No / no | 0 / 0 |
+
+All 12 previous cleaned depth frames reproduced byte for byte. The group
+and transparency omissions matched the corresponding empty-view depth
+arrays and object identities. Raw S numeric label values changed after
+the compiler inserted a new geom and shifted its later global IDs. An
+independent check remapped by body and body-local ordinal and matched
+all six omitted-vs-empty label arrays.
+
+Both views of each original scene omit **46** nominal contact candidates
+from disabled render groups before draw-list submission. The injected
+group-3 sphere raised this count to 47. The two alpha-zero variants each
+added an omitted geom in an enabled group. Other visual geoms may serve
+as proxies. Counting absent original geom IDs does not establish the
+presence or absence of complete proxy coverage.
+
+Post-segmentation GL inspection succeeded for all **18** views. Each
+recorded a four-sample offscreen context and disabled multisample
+rasterization. This matches the segmented draw branch inspected in the
+tagged source. The later resolve depends on the framebuffer sample count.
+The state observation supplies no ray footprint or numerical bound.
+
+All 60 source artifact hashes and all 27 new XML/array hashes verified.
+An independent read checked the per-geom label counts over **49,766,400**
+label pixels. The local report under
+`outputs/exploration-planning/independent-evidence-14/depth-geometry-participation-01/`
+has SHA-256 `d4c4c9630902266712096ddcaa6ac861bdcebec8f3a5bff8023332536c22358b`.
+To reproduce, set `ARGUS_SECOND_DEPTH_ARCHIVE` to the original
+`restricted-depth-screen-02` directory, `ARGUS_GEOM_PARTICIPATION_INPUT`
+to the `second-depth-view-01` directory, and
+`ARGUS_GEOM_PARTICIPATION_ARTIFACTS` to a fresh directory. Run
+`python -m pytest -q tests/slam/test_depth_geometry_participation.py`.
+
+The audit supplies three distinct observations for #14: configured group,
+actual list submission, and reported object-ID pixels in a separate pass.
+To extend source applicability, the next evidence must cover the omitted
+collision geoms with independently justified visual proxies or explicit
+exclusions for the declared operating domain. A contributing view still
+needs conservative footprint and first-return evidence for the observed
+geometry. #19 retains unknown space and its existing admission rules.
