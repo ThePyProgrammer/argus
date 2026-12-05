@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-599 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+600 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7568,6 +7568,20 @@ Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
 - [`score_visible_sphere`](../../tests/slam/test_restricted_depth_screen.py#L111)
 - [`check_map_preflight`](../../tests/slam/test_restricted_depth_screen.py#L134)
 - [`test_frozen_restricted_go2_depth_screen`](../../tests/slam/test_restricted_depth_screen.py#L148)
+
+### [tests/slam/test_second_depth_view.py](../../tests/slam/test_second_depth_view.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`authored_xml`](../../tests/slam/test_second_depth_view.py#L42)
+- [`camera_frame`](../../tests/slam/test_second_depth_view.py#L63)
+- [`clip_distances`](../../tests/slam/test_second_depth_view.py#L68)
+- [`project_pixels`](../../tests/slam/test_second_depth_view.py#L72)
+- [`nominal_ray`](../../tests/slam/test_second_depth_view.py#L80)
+- [`score_view`](../../tests/slam/test_second_depth_view.py#L92)
+- [`check_nominated_hits`](../../tests/slam/test_second_depth_view.py#L119)
+- [`check_pair`](../../tests/slam/test_second_depth_view.py#L134)
+- [`test_second_depth_view_on_fixed_go2_pairs`](../../tests/slam/test_second_depth_view.py#L155)
 
 ## Nominal same-body collision/rendered-mesh association and protrusion diagnostics
 

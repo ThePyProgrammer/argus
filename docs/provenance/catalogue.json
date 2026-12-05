@@ -4123,7 +4123,8 @@
         "tests/slam/test_free_space_source_audit.py",
         "tests/slam/test_free_space_camera_campaign.py",
         "tests/slam/test_free_region_feasibility.py",
-        "tests/slam/test_restricted_depth_screen.py"
+        "tests/slam/test_restricted_depth_screen.py",
+        "tests/slam/test_second_depth_view.py"
       ],
       "entrypoints": [
         {
@@ -4131,9 +4132,9 @@
           "symbol": "audit_free_space_source"
         }
       ],
-      "summary": "Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed actual Go2 camera probes diagnose blind regions, test selected ideal sphere-sampling predictions, and score a restricted numeric screen with authored clear, occupied, occluded and out-of-class examples while preserving closed E29 admission.",
+      "summary": "Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed Go2 camera probes diagnose blind regions and score restricted long-return screens, including paired single-view and two-view occlusion and render-excluded controls. Preserve closed E29 admission.",
       "differences": "No new sensor, raycarving or free-space producer. Group inclusion is not pixel visibility; mask/explicit-pair eligibility is not active contact or complete occupancy. No current mjData/model truth or diagnostic ray enters runtime tracking/map decisions. Probe variants change configuration and are unqualified, not indistinguishable full evidence packets or failures of admitted E29 cases.",
-      "assumptions": "Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only. The restricted screen uses one fixed camera-local footprint and a project-selected 2 mm diagnostic margin. Its finite cases supply no renderer or first-hit bound and no runtime scene-class attestation.",
+      "assumptions": "Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only. Restricted long-return screens use nominal projected footprints and a project-selected 2 mm diagnostic margin. The second camera is a fixed authoring/scoring fixture, with no operational frame or extrinsic evidence. Finite cases supply no renderer or first-hit bound and no runtime scene-class attestation.",
       "gaps": "The conditional detection-witness derivation needs a scene-class guarantee and a source-bound first-return/ray/numeric envelope. Neither is established by the finite sphere probes or current scene admission. Sensing-to-collision coverage/contact envelopes, pose/mount/frame uncertainty and temporal/body/future-motion composition remain open. All positive empty/collision/current-world/motion claims stay unavailable.",
       "references": [
         {
@@ -4159,7 +4160,9 @@
         "tests/slam/test_free_region_feasibility.py",
         "docs/notes/exploration-free-region-feasibility.md",
         "tests/slam/test_restricted_depth_screen.py",
-        "docs/notes/exploration-restricted-depth-screen.md"
+        "docs/notes/exploration-restricted-depth-screen.md",
+        "tests/slam/test_second_depth_view.py",
+        "docs/notes/exploration-second-depth-view.md"
       ],
       "depends_on": [
         "capture-binding",

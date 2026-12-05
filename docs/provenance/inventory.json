@@ -1559,7 +1559,7 @@
     "src/slam/free_space_source_audit.py": {
       "component": "free-space-source-audit",
       "sha256": "d7966366164ab6e32f6fe68838b42208f492e97d2ca119616787dddde99994e0",
-      "reviewed_revision": "d8de950b9fec9b7e9058f30a025f9433456ad943"
+      "reviewed_revision": "5600b62aa397bf6e48be68aaafea35e89b35911a"
     },
     "src/slam/interval_tape.py": {
       "component": "compiled-proof",
@@ -2654,17 +2654,17 @@
     "tests/slam/test_free_region_feasibility.py": {
       "component": "free-space-source-audit",
       "sha256": "da2892314a5d546bfa84c1f2bd4439d2f9589d61d162fc5cba39506f4ef55743",
-      "reviewed_revision": "d8de950b9fec9b7e9058f30a025f9433456ad943"
+      "reviewed_revision": "5600b62aa397bf6e48be68aaafea35e89b35911a"
     },
     "tests/slam/test_free_space_camera_campaign.py": {
       "component": "free-space-source-audit",
       "sha256": "10a8f3a31db6258e46d92b61423b524b48d72c91f3e669bd13cbdbf7fe23e012",
-      "reviewed_revision": "d8de950b9fec9b7e9058f30a025f9433456ad943"
+      "reviewed_revision": "5600b62aa397bf6e48be68aaafea35e89b35911a"
     },
     "tests/slam/test_free_space_source_audit.py": {
       "component": "free-space-source-audit",
       "sha256": "67cee2b757374f42aba0b5868964d065f87d83511e85baa7bb45a1d3bb5a583b",
-      "reviewed_revision": "d8de950b9fec9b7e9058f30a025f9433456ad943"
+      "reviewed_revision": "5600b62aa397bf6e48be68aaafea35e89b35911a"
     },
     "tests/slam/test_go2_camera_transfer.py": {
       "component": "go2-surface-transfer",
@@ -2794,7 +2794,7 @@
     "tests/slam/test_restricted_depth_screen.py": {
       "component": "free-space-source-audit",
       "sha256": "35cfa3184bf46660441afab9c457e7cee8ed7fe35bd53f21551493c06bfedf95",
-      "reviewed_revision": "d8de950b9fec9b7e9058f30a025f9433456ad943"
+      "reviewed_revision": "5600b62aa397bf6e48be68aaafea35e89b35911a"
     },
     "tests/slam/test_rgb_proof_diagnostic.py": {
       "component": "verification",
@@ -2810,6 +2810,11 @@
       "component": "scene-rgbd-reference",
       "sha256": "fd9da7279a769165751f32b897c93bf08bb5deda0b9228474b2b63078095239a",
       "reviewed_revision": "4c1388dcac972a6475569ddce7bbee67c538dfe7"
+    },
+    "tests/slam/test_second_depth_view.py": {
+      "component": "free-space-source-audit",
+      "sha256": "8b86745a0949cf4434ca1906632e981bfe56219c86878b92ed7c5ede10fef5dc",
+      "reviewed_revision": "5600b62aa397bf6e48be68aaafea35e89b35911a"
     },
     "tests/slam/test_simulator_sensor_bounds.py": {
       "component": "verification",

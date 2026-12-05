@@ -2019,7 +2019,7 @@ Project verified original samples/radii into immutable per-observation closed-bo
 
 ## Static existing-camera free-space premise inventory and fixed Go2 diagnostics
 
-Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed actual Go2 camera probes diagnose blind regions, test selected ideal sphere-sampling predictions, and score a restricted numeric screen with authored clear, occupied, occluded and out-of-class examples while preserving closed E29 admission.
+Compile exact closed supplied scene inputs offline, match the owned-source configuration digest, inventory default render groups/clip/camera and contact-mask/explicit-pair candidates. Return immutable unavailable-only reports with missing first-return/volume/collision/pose/temporal premises. Fixed Go2 camera probes diagnose blind regions and score restricted long-return screens, including paired single-view and two-view occlusion and render-excluded controls. Preserve closed E29 admission.
 
 **Classification:** project; **wiring:** offline.
 
@@ -2027,7 +2027,7 @@ Compile exact closed supplied scene inputs offline, match the owned-source confi
 
 **Implementation differences:** No new sensor, raycarving or free-space producer. Group inclusion is not pixel visibility; mask/explicit-pair eligibility is not active contact or complete occupancy. No current mjData/model truth or diagnostic ray enters runtime tracking/map decisions. Probe variants change configuration and are unqualified, not indistinguishable full evidence packets or failures of admitted E29 cases.
 
-**Assumptions:** Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only. The restricted screen uses one fixed camera-local footprint and a project-selected 2 mm diagnostic margin. Its finite cases supply no renderer or first-hit bound and no runtime scene-class attestation.
+**Assumptions:** Ordinary installed MuJoCo/default Renderer path and supplied XML/assets/camera registry/viewport/software identity. Static metadata is input identity rather than attestation. Diagnostic model poses/rays author and score fixed probes only. Restricted long-return screens use nominal projected footprints and a project-selected 2 mm diagnostic margin. The second camera is a fixed authoring/scoring fixture, with no operational frame or extrinsic evidence. Finite cases supply no renderer or first-hit bound and no runtime scene-class attestation.
 
 **Remaining evidence:** The conditional detection-witness derivation needs a scene-class guarantee and a source-bound first-return/ray/numeric envelope. Neither is established by the finite sphere probes or current scene admission. Sensing-to-collision coverage/contact envelopes, pose/mount/frame uncertainty and temporal/body/future-motion composition remain open. All positive empty/collision/current-world/motion claims stay unavailable.
 
@@ -2042,8 +2042,10 @@ Compile exact closed supplied scene inputs offline, match the owned-source confi
 - Existing evidence: [docs/notes/exploration-free-region-feasibility.md](../../docs/notes/exploration-free-region-feasibility.md)
 - Existing evidence: [tests/slam/test_restricted_depth_screen.py](../../tests/slam/test_restricted_depth_screen.py)
 - Existing evidence: [docs/notes/exploration-restricted-depth-screen.md](../../docs/notes/exploration-restricted-depth-screen.md)
+- Existing evidence: [tests/slam/test_second_depth_view.py](../../tests/slam/test_second_depth_view.py)
+- Existing evidence: [docs/notes/exploration-second-depth-view.md](../../docs/notes/exploration-second-depth-view.md)
 - Conceptual inputs: [capture-binding](#capture-binding), [gl-audit](#gl-audit), [owned-slam-reference](#owned-slam-reference), [retained-surface-grid](#retained-surface-grid), [source-map-contract](#source-map-contract)
-- Files: [`src/slam/free_space_source_audit.py`](../../src/slam/free_space_source_audit.py), [`tests/slam/test_free_space_source_audit.py`](../../tests/slam/test_free_space_source_audit.py), [`tests/slam/test_free_space_camera_campaign.py`](../../tests/slam/test_free_space_camera_campaign.py), [`tests/slam/test_free_region_feasibility.py`](../../tests/slam/test_free_region_feasibility.py), [`tests/slam/test_restricted_depth_screen.py`](../../tests/slam/test_restricted_depth_screen.py)
+- Files: [`src/slam/free_space_source_audit.py`](../../src/slam/free_space_source_audit.py), [`tests/slam/test_free_space_source_audit.py`](../../tests/slam/test_free_space_source_audit.py), [`tests/slam/test_free_space_camera_campaign.py`](../../tests/slam/test_free_space_camera_campaign.py), [`tests/slam/test_free_region_feasibility.py`](../../tests/slam/test_free_region_feasibility.py), [`tests/slam/test_restricted_depth_screen.py`](../../tests/slam/test_restricted_depth_screen.py), [`tests/slam/test_second_depth_view.py`](../../tests/slam/test_second_depth_view.py)
 
 <a id="collision-visual-correspondence"></a>
 
