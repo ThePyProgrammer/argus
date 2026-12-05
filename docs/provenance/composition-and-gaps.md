@@ -304,6 +304,14 @@ observed surface beyond the candidate region, and the nominal model screening
 separates every geom from it. This offline geometry result cannot supply a
 source-bound ray-prefix or scene-class premise. The runtime region stays unknown.
 
+The [restricted depth-screen panel](../notes/exploration-restricted-depth-screen.md)
+separates the two clear cases from five visible spheres using the same fixed
+depth footprint. An occluded empty/occupied pair has identical footprint
+depths, and the two out-of-class occupied controls have the same full depth
+images as the clear baseline. The threshold is a diagnostic statistic for
+this finite panel. Free-space use still needs source and scene applicability
+evidence, and each runtime free request remains refused.
+
 The [opt-in simulator scene-prior pilot](../notes/exploration-simulator-scene-prior-pilot.md)
 uses authored static boxes and synchronized simulator body state as declared
 navigation inputs for one frozen waypoint run. The motion guard remained active

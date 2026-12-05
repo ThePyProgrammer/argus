@@ -88,3 +88,58 @@ References: [E36 sampling premise](exploration-free-region-feasibility.md),
 [E37 source audit](exploration-admitted-region-source-audit.md),
 [MuJoCo 3.6.0 classic renderer](https://github.com/google-deepmind/mujoco/blob/3.6.0/python/mujoco/rendering/classic/renderer.py),
 [OpenGL compatibility specification](https://registry.khronos.org/OpenGL/specs/gl/glspec46.compatibility.pdf).
+
+## Measured results
+
+Criteria revision `9557516636a66985c67a1f77b5f54838339b1bc4`. The full panel
+ran at `4726618a7b63022cd8b1e17606bbcf4a135577cb` and finished December 5,
+2026 at 10:35:47 Eastern. Its wall time was **24.13 s** including archive
+writes, on MuJoCo 3.6.0, OpenCV 5.0.0 and NumPy 2.4.3. All 11 captures were
+at simulation time 0 s. The run used the existing classic renderer and CPU
+analysis. An isolated `uv` target with `opencv-python-headless==5.0.0.93`
+matched E36's policy version without changing project dependencies.
+
+| Case group | Observed screen | Runtime result |
+| --- | --- | --- |
+| Clear baseline and farther return | 2/2 long, with minimum depths 2.378037 m and 0.296006 m respectively | Both free requests refused |
+| Five in-class occupied placements | 0/5 long. Short-return counts in protocol order were 232, 201, 208, 772 and 937 | Both free requests refused |
+| Occluded pair | Footprint depth matched byte for byte. All 94,864 samples in each view were short | Both free requests refused |
+| Small-feature and render-excluded controls | Both whole depth images matched the clear baseline byte for byte. Both screened long despite intersecting Q | Both free requests refused |
+
+All six nominated visible-sphere rays were within **1.62 µm** of their
+nominal analytic front hits in these captures. This maximum describes the
+selected sample rays. All eleven configuration digests differed. The baseline
+retained empirical surface support and all ten modified configurations were
+refused by that policy. Six cutoff/invalid-depth unit cases passed. The full
+targeted regression suite passed **135 tests** in **63.03 s**. Provenance
+checked 85 components, 598 files and 59 primary sources, with **16** passing
+checker tests.
+
+The first run, at `d8de950b9fec9b7e9058f30a025f9433456ad943`, captured the
+baseline and stopped while serializing a NumPy boolean. Its partial capture
+and failure log remain under `restricted-depth-screen-01`. The correction
+converted the check values to Python booleans via ordinary scalar comparisons.
+The retry retained the original camera, authored cases and decision thresholds.
+
+The archive and its independent verification are local under
+`outputs/exploration-planning/independent-evidence-14/`. The independent read
+verified all 42 artifact hashes and 22 capture pixel digests, recomputed
+1,043,504 footprint classifications, and checked both image-equality
+findings. `restricted-depth-screen-02/report.json` has SHA-256
+`c6c1f40c8e9fb86b1122706c0e4fefd2727f292656e8fbc9edebb154bbfce59d`.
+To reproduce, use `python -m pytest -q tests/slam/test_restricted_depth_screen.py`
+with `ARGUS_RESTRICTED_DEPTH_ARTIFACTS` pointing to a new directory and the
+historical OpenCV package on `PYTHONPATH`.
+
+## Handoff
+
+The screen distinguishes the preregistered visible spheres from the two
+clear examples. The full-frame equality controls show why #19 must keep a
+long-return footprint unknown when the obstacle class and first-return
+relationship are unverified. The next positive evidence needs to establish
+how the actual source restricts or independently detects those excluded
+geometries, and what conservative ray and first-return allowance the source
+supports in that restricted domain. #12 still needs a valid pose and mount
+binding before a camera-local inference could be placed in the map. The
+experiment supplies no new production permissions and took no exploration
+steps.
