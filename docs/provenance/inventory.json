@@ -1559,7 +1559,7 @@
     "src/slam/free_space_source_audit.py": {
       "component": "free-space-source-audit",
       "sha256": "d7966366164ab6e32f6fe68838b42208f492e97d2ca119616787dddde99994e0",
-      "reviewed_revision": "8bc7f9bd64b415d3dae46119c4937068aef9f3e9"
+      "reviewed_revision": "9557516636a66985c67a1f77b5f54838339b1bc4"
     },
     "src/slam/interval_tape.py": {
       "component": "compiled-proof",
@@ -2649,17 +2649,17 @@
     "tests/slam/test_free_region_feasibility.py": {
       "component": "free-space-source-audit",
       "sha256": "da2892314a5d546bfa84c1f2bd4439d2f9589d61d162fc5cba39506f4ef55743",
-      "reviewed_revision": "8bc7f9bd64b415d3dae46119c4937068aef9f3e9"
+      "reviewed_revision": "9557516636a66985c67a1f77b5f54838339b1bc4"
     },
     "tests/slam/test_free_space_camera_campaign.py": {
       "component": "free-space-source-audit",
       "sha256": "10a8f3a31db6258e46d92b61423b524b48d72c91f3e669bd13cbdbf7fe23e012",
-      "reviewed_revision": "8bc7f9bd64b415d3dae46119c4937068aef9f3e9"
+      "reviewed_revision": "9557516636a66985c67a1f77b5f54838339b1bc4"
     },
     "tests/slam/test_free_space_source_audit.py": {
       "component": "free-space-source-audit",
       "sha256": "67cee2b757374f42aba0b5868964d065f87d83511e85baa7bb45a1d3bb5a583b",
-      "reviewed_revision": "8bc7f9bd64b415d3dae46119c4937068aef9f3e9"
+      "reviewed_revision": "9557516636a66985c67a1f77b5f54838339b1bc4"
     },
     "tests/slam/test_go2_camera_transfer.py": {
       "component": "go2-surface-transfer",
@@ -2785,6 +2785,11 @@
       "component": "verification",
       "sha256": "6d551b2b4ceb85bb0ebeb35f211cffb498c6b0de7bf8b9450b133d66662c5fc1",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_restricted_depth_screen.py": {
+      "component": "free-space-source-audit",
+      "sha256": "40e9c657c62875d7335b374c875eb2931c93d944c89fdcc793ee4720a4c2b71c",
+      "reviewed_revision": "9557516636a66985c67a1f77b5f54838339b1bc4"
     },
     "tests/slam/test_rgb_proof_diagnostic.py": {
       "component": "verification",

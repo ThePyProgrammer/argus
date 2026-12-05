@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-597 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+598 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7546,6 +7546,18 @@ Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
 
 - [`sphere_probe_xml`](../../tests/slam/test_free_region_feasibility.py#L36)
 - [`test_frozen_go2_region_sampling_premises`](../../tests/slam/test_free_region_feasibility.py#L47)
+
+### [tests/slam/test_restricted_depth_screen.py](../../tests/slam/test_restricted_depth_screen.py)
+
+Owner: [free-space-source-audit](catalogue.md#free-space-source-audit).
+
+- [`screen_depth`](../../tests/slam/test_restricted_depth_screen.py#L56)
+- [`test_depth_screen_cutoff_and_invalid_returns`](../../tests/slam/test_restricted_depth_screen.py#L71)
+- [`camera_geometry`](../../tests/slam/test_restricted_depth_screen.py#L75)
+- [`probe_xml`](../../tests/slam/test_restricted_depth_screen.py#L85)
+- [`score_visible_sphere`](../../tests/slam/test_restricted_depth_screen.py#L110)
+- [`check_map_preflight`](../../tests/slam/test_restricted_depth_screen.py#L133)
+- [`test_frozen_restricted_go2_depth_screen`](../../tests/slam/test_restricted_depth_screen.py#L147)
 
 ## Nominal same-body collision/rendered-mesh association and protrusion diagnostics
 
