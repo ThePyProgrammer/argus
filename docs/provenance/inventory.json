@@ -716,6 +716,11 @@
       "sha256": "abb24b091ebe2988075e289f8a8cb541ab5d405c41f74fb69eec858934f70c41",
       "reviewed_revision": "e3d4915e075bde8660c187ab5e3fd92c7e11460c"
     },
+    "scripts/benchmark_slam_gpu.py": {
+      "component": "slam-gpu-offline-benchmark",
+      "sha256": "18824acfe8d22b7c5c2c4c005770f3c8c35cd714d817a116c9d819b78c4be2e6",
+      "reviewed_revision": "5ce03c6632b2c0e9a0b2d8927b7160391c110ce1"
+    },
     "scripts/boxer_worker.py": {
       "component": "boxer-detection",
       "sha256": "1233fdd6694c6e0ca0f0c8970738a16edb14a71e2d288c508380fa342b607992",
@@ -845,6 +850,11 @@
       "component": "boxer-detection",
       "sha256": "3a511706268132612c46d3320bf8a93b3b1e390e1bb703b865fa3d49162bd20f",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "scripts/slam_warp_correspondence.py": {
+      "component": "slam-gpu-offline-benchmark",
+      "sha256": "7a05e870ed75e5c29ff22f5514d9367e30278efde719a86b5f3e60ad97f74193",
+      "reviewed_revision": "5ce03c6632b2c0e9a0b2d8927b7160391c110ce1"
     },
     "scripts/validate_exploration.py": {
       "component": "exploration-evaluation",
@@ -2820,6 +2830,11 @@
       "component": "verification",
       "sha256": "394c53d11bdc1300f6dd21d1ab180c75c1c1099c905714d49ccbc27ce1222541",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/slam/test_slam_gpu_benchmark.py": {
+      "component": "slam-gpu-offline-benchmark",
+      "sha256": "732813eaae681abf2a6f56f7608f880331957533d7deb0b7efd5c190fd05ee7f",
+      "reviewed_revision": "5ce03c6632b2c0e9a0b2d8927b7160391c110ce1"
     },
     "tests/slam/test_slam_pipeline.py": {
       "component": "verification",

@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-601 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+604 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7754,3 +7754,42 @@ Owner: [mujoco-warp-offline-benchmark](catalogue.md#mujoco-warp-offline-benchmar
 - [`BenchmarkContracts.test_no_return_far_cutoff_and_free_space_refusal`](../../tests/test_mujoco_warp_benchmark.py#L28)
 - [`BenchmarkContracts.test_requested_gl_adapter_fails_closed`](../../tests/test_mujoco_warp_benchmark.py#L36)
 - [`BenchmarkContracts.test_renderer_identity_independent_of_compatibility_audit`](../../tests/test_mujoco_warp_benchmark.py#L51)
+
+## Offline RGB-D SLAM correspondence benchmark
+
+### [scripts/benchmark_slam_gpu.py](../../scripts/benchmark_slam_gpu.py)
+
+Owner: [slam-gpu-offline-benchmark](catalogue.md#slam-gpu-offline-benchmark).
+
+- [`timestamp`](../../scripts/benchmark_slam_gpu.py#L43)
+- [`sha256`](../../scripts/benchmark_slam_gpu.py#L47)
+- [`write_json`](../../scripts/benchmark_slam_gpu.py#L52)
+- [`revision`](../../scripts/benchmark_slam_gpu.py#L56)
+- [`capture`](../../scripts/benchmark_slam_gpu.py#L60)
+- [`read_replay`](../../scripts/benchmark_slam_gpu.py#L114)
+- [`pipeline`](../../scripts/benchmark_slam_gpu.py#L133)
+- [`registration_row`](../../scripts/benchmark_slam_gpu.py#L141)
+- [`rejection_cases`](../../scripts/benchmark_slam_gpu.py#L148)
+- [`replay`](../../scripts/benchmark_slam_gpu.py#L187)
+- [`correspondences`](../../scripts/benchmark_slam_gpu.py#L225)
+- [`pose_errors`](../../scripts/benchmark_slam_gpu.py#L259)
+- [`compare`](../../scripts/benchmark_slam_gpu.py#L266)
+- [`main`](../../scripts/benchmark_slam_gpu.py#L317)
+
+### [scripts/slam_warp_correspondence.py](../../scripts/slam_warp_correspondence.py)
+
+Owner: [slam-gpu-offline-benchmark](catalogue.md#slam-gpu-offline-benchmark).
+
+- [`bounded_nearest`](../../scripts/slam_warp_correspondence.py#L11)
+- [`WarpCorrespondence`](../../scripts/slam_warp_correspondence.py#L46)
+- [`WarpCorrespondence.__init__`](../../scripts/slam_warp_correspondence.py#L49)
+- [`WarpCorrespondence.query`](../../scripts/slam_warp_correspondence.py#L61)
+
+### [tests/slam/test_slam_gpu_benchmark.py](../../tests/slam/test_slam_gpu_benchmark.py)
+
+Owner: [slam-gpu-offline-benchmark](catalogue.md#slam-gpu-offline-benchmark).
+
+- [`ReplayContracts`](../../tests/slam/test_slam_gpu_benchmark.py#L14)
+- [`ReplayContracts.test_rejects_changed_archive_and_out_of_order_clock`](../../tests/slam/test_slam_gpu_benchmark.py#L15)
+- [`ReplayContracts.test_cpu_refuses_invalid_overlap_and_rank_loss`](../../tests/slam/test_slam_gpu_benchmark.py#L30)
+- [`ReplayContracts.test_cuda_resolves_ties_and_preserves_strict_cutoff`](../../tests/slam/test_slam_gpu_benchmark.py#L39)
