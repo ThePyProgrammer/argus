@@ -160,7 +160,7 @@ def restrict_cover(old, model, cells, surfaces, eligible):
     )
     data = cover.arrays()
     assert np.array_equal(data['cell_indices'], cells) and eligible[data['witness_indices']].all()
-    verified = independent_certificate_checks(model, cover)
+    verified, _ = independent_certificate_checks(model, cover)
     assert verified['cells_verified'] == len(cells)
     return cover
 

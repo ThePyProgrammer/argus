@@ -1524,7 +1524,7 @@
     "src/slam/collision_volume_cover.py": {
       "component": "collision-volume-cover",
       "sha256": "b788ad928452b27bb15372958c1b99f97696df520afb0db7b356569965eae3d5",
-      "reviewed_revision": "fd7960185af5502186f82e9431b99cfdfcfcf7ee"
+      "reviewed_revision": "850fd80527915238f46f89a4d75f73953c59ad91"
     },
     "src/slam/compiled_radial.py": {
       "component": "compiled-proof",
@@ -2583,8 +2583,8 @@
     },
     "tests/slam/test_camera_matched_collision_cover.py": {
       "component": "collision-volume-cover",
-      "sha256": "9e8244cfdc7530e95edd91b45bca2c23a17c1de04e5048dfa0ee2635d5d5243a",
-      "reviewed_revision": "fd7960185af5502186f82e9431b99cfdfcfcf7ee"
+      "sha256": "ed59963a73ad9658fff8b9d44d2815f519dc41b063568e4e30282d52faf10366",
+      "reviewed_revision": "850fd80527915238f46f89a4d75f73953c59ad91"
     },
     "tests/slam/test_categorical_map_camera_replay.py": {
       "component": "retained-surface-grid",
@@ -2604,12 +2604,12 @@
     "tests/slam/test_collision_volume_cover.py": {
       "component": "collision-volume-cover",
       "sha256": "b6d033c1d1985f3b43c26de959acf6e91903b1cd8386dc71e85c5bbc4405036a",
-      "reviewed_revision": "fd7960185af5502186f82e9431b99cfdfcfcf7ee"
+      "reviewed_revision": "850fd80527915238f46f89a4d75f73953c59ad91"
     },
     "tests/slam/test_collision_volume_model_audit.py": {
       "component": "collision-volume-cover",
       "sha256": "4808103203cef7c9c34d198566af18f63982f53a25fcf10b468c1598cfda292d",
-      "reviewed_revision": "fd7960185af5502186f82e9431b99cfdfcfcf7ee"
+      "reviewed_revision": "850fd80527915238f46f89a4d75f73953c59ad91"
     },
     "tests/slam/test_compiled_radial.py": {
       "component": "verification",
