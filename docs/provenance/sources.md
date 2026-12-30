@@ -682,9 +682,9 @@ Google DeepMind / MuJoCo maintainers (3.6.0 tagged source). Official tagged soft
 
 [Primary source](https://github.com/google-deepmind/mujoco/blob/3.6.0/python/mujoco/rendering/classic/renderer.py).
 
-**Read for:** Default MjvOption/mjvScene construction, depth segment flags, float32 metric inverse conversion and vertical flip. Tagged src/render/classic/render_gl3.c and official 3.6 visualization/MJCF group/contact documentation reviewed alongside installed source. Source roles and clip/group limitations do not prove continuous-volume coverage or physical free space.
+**Read for:** Default MjvOption/mjvScene construction, depth segment flags, float32 metric inverse conversion and vertical flip. Tagged engine_vis_visualize.c sets category, group, material and effective alpha before releasing entries to the render list. Tagged render_gl3.c disables multisample rasterization for the segment draw branch; the render_gl2.c framebuffer resolve path is a separate step. These source stages do not prove continuous-volume coverage or physical free space.
 
-**Verification:** Official tagged source and installed 3.6.0 Python implementation inspected; complete source artifacts/hashes retained in E33. Version/source identity is not a proof of native binary/GPU arithmetic, all first hits or collision coverage. Checked 2026-12-02.
+**Verification:** Official tagged source and installed 3.6.0 Python implementation inspected; E33 retains its source hashes. The geometry-participation diagnostic compares actual submitted IDs and separate segmentation outputs. Version/source identity does not prove native binary/GPU arithmetic, all first hits or collision coverage. Checked 2026-12-05.
 
 <a id="mujoco-ray-360"></a>
 
