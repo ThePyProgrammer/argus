@@ -2080,7 +2080,7 @@ Account for excluded contact candidates with a fixed same-body rendered-mesh ass
 
 ## Complete conditional nominal collision-volume to mesh-surface covers
 
-Cover entire nominal collision primitive bounding boxes with complete closed cells of at most10mm side, capped at250000 cells/primitive. Triangle-referenced visual vertices are checked witnesses. Exact rational affine centres/vertices and outward norms plus a complete cell radius give a conditional nominal whole-volume upper component.
+Cover entire nominal collision primitive bounding boxes with complete closed cells of at most10mm side, capped at250000 cells/primitive. Triangle-referenced visual vertices are checked witnesses. Exact rational affine centres/vertices and outward norms plus a complete cell radius give a conditional nominal whole-volume upper component. An offline diagnostic restricts witnesses to vertices with configured-camera label and metric depth proximity matches, and accounts for unavailable parts.
 
 **Classification:** project; **wiring:** offline.
 
@@ -2088,7 +2088,7 @@ Cover entire nominal collision primitive bounding boxes with complete closed cel
 
 **Implementation differences:** Includes collision interiors, not only boundary or26-direction samples. KD floating distances and nearest accuracy are unused for correctness; arbitrary valid referenced witnesses may loosen bounds. Uses supplied ideal affine/primitive/mesh definitions, not observed surfaces, renderer/GPU/model metrology or a complete contact-pair envelope. Runtime source representation bound remains null and all free/collision/motion permissions false.
 
-**Assumptions:** Binary inputs interpreted as exact rational affine coefficients. A complete enclosing-box partition and exact-comparison outward arithmetic support the triangle-inequality derivation. Every chosen vertex is referenced by a declared triangle. Common proper rigid motion preserves the relation for all joint angles without treating targets/qpos0/soft limits as measurements. Work/shape/witness failures refuse instead of dropping cells.
+**Assumptions:** Binary inputs interpreted as exact rational affine coefficients. A complete enclosing-box partition and exact-comparison outward arithmetic support the triangle-inequality derivation. Every chosen vertex is referenced by a declared triangle. Common proper rigid motion preserves the full nominal geometry relation for all joint angles. The restricted diagnostic uses only initial nominal body/camera state offline, nearest pixel centres, matching separate geom labels, and a project-selected 5mm metric discrepancy threshold. Empty witness subsets and invalid indices cannot yield a finite cover.
 
 **Remaining evidence:** No actual capture-bound joint sensor, pixel/region visibility, calibrated sensing/collision geometry, current body/map/temporal or future-motion evidence. Nominal model coverage is not a world-occupancy prior or certified physical clearance. Missing counterpart/partial/work-limited results keep the aggregate unavailable; no new operational error budget is adopted.
 
@@ -2097,11 +2097,14 @@ Cover entire nominal collision primitive bounding boxes with complete closed cel
 - Reading: [scipy-kdtree-query](sources.md#scipy-kdtree-query) (upstream): Select in-range referenced surface vertex indices. Recompute distances independently; no reliance on returned nearest distances.
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Nominal compiled primitive/mesh/geom definitions and local affine inputs; compiler transforms not applied twice.
 - Reading: [intervals](sources.md#intervals) (background): Exact represented-input arithmetic and outward conversions reuse reviewed project helpers; this locally authored conditional geometric cover is not a paper reproduction.
+- Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (background): The separate segmented render output and nominal pinhole camera frame are used for empirical vertex association only. A matched vertex is not certified observed geometry.
 - Existing evidence: [tests/slam/test_collision_volume_cover.py](../../tests/slam/test_collision_volume_cover.py)
 - Existing evidence: [tests/slam/test_collision_volume_model_audit.py](../../tests/slam/test_collision_volume_model_audit.py)
 - Existing evidence: [docs/notes/exploration-collision-volume-cover.md](../../docs/notes/exploration-collision-volume-cover.md)
-- Conceptual inputs: [collision-visual-correspondence](#collision-visual-correspondence), [sensor-budget](#sensor-budget)
-- Files: [`src/slam/collision_volume_cover.py`](../../src/slam/collision_volume_cover.py), [`tests/slam/test_collision_volume_cover.py`](../../tests/slam/test_collision_volume_cover.py), [`tests/slam/test_collision_volume_model_audit.py`](../../tests/slam/test_collision_volume_model_audit.py)
+- Existing evidence: [tests/slam/test_camera_matched_collision_cover.py](../../tests/slam/test_camera_matched_collision_cover.py)
+- Existing evidence: [docs/notes/exploration-camera-matched-collision-cover.md](../../docs/notes/exploration-camera-matched-collision-cover.md)
+- Conceptual inputs: [collision-visual-correspondence](#collision-visual-correspondence), [sensor-budget](#sensor-budget), [free-space-source-audit](#free-space-source-audit)
+- Files: [`src/slam/collision_volume_cover.py`](../../src/slam/collision_volume_cover.py), [`tests/slam/test_collision_volume_cover.py`](../../tests/slam/test_collision_volume_cover.py), [`tests/slam/test_collision_volume_model_audit.py`](../../tests/slam/test_collision_volume_model_audit.py), [`tests/slam/test_camera_matched_collision_cover.py`](../../tests/slam/test_camera_matched_collision_cover.py)
 
 <a id="admitted-region-audit"></a>
 

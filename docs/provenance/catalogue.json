@@ -4242,7 +4242,8 @@
       "files": [
         "src/slam/collision_volume_cover.py",
         "tests/slam/test_collision_volume_cover.py",
-        "tests/slam/test_collision_volume_model_audit.py"
+        "tests/slam/test_collision_volume_model_audit.py",
+        "tests/slam/test_camera_matched_collision_cover.py"
       ],
       "entrypoints": [
         {
@@ -4254,9 +4255,9 @@
           "symbol": "audit_model_volume_covers"
         }
       ],
-      "summary": "Cover entire nominal collision primitive bounding boxes with complete closed cells of at most10mm side, capped at250000 cells/primitive. Triangle-referenced visual vertices are checked witnesses. Exact rational affine centres/vertices and outward norms plus a complete cell radius give a conditional nominal whole-volume upper component.",
+      "summary": "Cover entire nominal collision primitive bounding boxes with complete closed cells of at most10mm side, capped at250000 cells/primitive. Triangle-referenced visual vertices are checked witnesses. Exact rational affine centres/vertices and outward norms plus a complete cell radius give a conditional nominal whole-volume upper component. An offline diagnostic restricts witnesses to vertices with configured-camera label and metric depth proximity matches, and accounts for unavailable parts.",
       "differences": "Includes collision interiors, not only boundary or26-direction samples. KD floating distances and nearest accuracy are unused for correctness; arbitrary valid referenced witnesses may loosen bounds. Uses supplied ideal affine/primitive/mesh definitions, not observed surfaces, renderer/GPU/model metrology or a complete contact-pair envelope. Runtime source representation bound remains null and all free/collision/motion permissions false.",
-      "assumptions": "Binary inputs interpreted as exact rational affine coefficients. A complete enclosing-box partition and exact-comparison outward arithmetic support the triangle-inequality derivation. Every chosen vertex is referenced by a declared triangle. Common proper rigid motion preserves the relation for all joint angles without treating targets/qpos0/soft limits as measurements. Work/shape/witness failures refuse instead of dropping cells.",
+      "assumptions": "Binary inputs interpreted as exact rational affine coefficients. A complete enclosing-box partition and exact-comparison outward arithmetic support the triangle-inequality derivation. Every chosen vertex is referenced by a declared triangle. Common proper rigid motion preserves the full nominal geometry relation for all joint angles. The restricted diagnostic uses only initial nominal body/camera state offline, nearest pixel centres, matching separate geom labels, and a project-selected 5mm metric discrepancy threshold. Empty witness subsets and invalid indices cannot yield a finite cover.",
       "gaps": "No actual capture-bound joint sensor, pixel/region visibility, calibrated sensing/collision geometry, current body/map/temporal or future-motion evidence. Nominal model coverage is not a world-occupancy prior or certified physical clearance. Missing counterpart/partial/work-limited results keep the aggregate unavailable; no new operational error budget is adopted.",
       "references": [
         {
@@ -4273,16 +4274,24 @@
           "source": "intervals",
           "relation": "background",
           "note": "Exact represented-input arithmetic and outward conversions reuse reviewed project helpers; this locally authored conditional geometric cover is not a paper reproduction."
+        },
+        {
+          "source": "mujoco-renderer-360",
+          "relation": "background",
+          "note": "The separate segmented render output and nominal pinhole camera frame are used for empirical vertex association only. A matched vertex is not certified observed geometry."
         }
       ],
       "evidence": [
         "tests/slam/test_collision_volume_cover.py",
         "tests/slam/test_collision_volume_model_audit.py",
-        "docs/notes/exploration-collision-volume-cover.md"
+        "docs/notes/exploration-collision-volume-cover.md",
+        "tests/slam/test_camera_matched_collision_cover.py",
+        "docs/notes/exploration-camera-matched-collision-cover.md"
       ],
       "depends_on": [
         "collision-visual-correspondence",
-        "sensor-budget"
+        "sensor-budget",
+        "free-space-source-audit"
       ],
       "lineage": "Project-authored complete finite nominal volume-cover and transfer argument closing the missing upper component from E34. Conditional analytical model geometry only; all actual-source/world/motion premises remain separate."
     },

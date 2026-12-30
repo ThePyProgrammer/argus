@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-603 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+604 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7683,6 +7683,18 @@ Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
 - [`exact_affine`](../../tests/slam/test_collision_volume_model_audit.py#L31)
 - [`independent_certificate_checks`](../../tests/slam/test_collision_volume_model_audit.py#L35)
 - [`test_both_qualified_models_have_complete_checkable_nominal_volume_components`](../../tests/slam/test_collision_volume_model_audit.py#L104)
+
+### [tests/slam/test_camera_matched_collision_cover.py](../../tests/slam/test_camera_matched_collision_cover.py)
+
+Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
+
+- [`match_vertices`](../../tests/slam/test_camera_matched_collision_cover.py#L34)
+- [`test_camera_matching_requires_label_depth_and_metric_agreement`](../../tests/slam/test_camera_matched_collision_cover.py#L65)
+- [`capture_views`](../../tests/slam/test_camera_matched_collision_cover.py#L81)
+- [`evaluate_surface`](../../tests/slam/test_camera_matched_collision_cover.py#L114)
+- [`restrict_cover`](../../tests/slam/test_camera_matched_collision_cover.py#L145)
+- [`evaluate_model`](../../tests/slam/test_camera_matched_collision_cover.py#L167)
+- [`test_camera_matched_collision_cover_on_both_archived_models`](../../tests/slam/test_camera_matched_collision_cover.py#L234)
 
 ## Archived Go2 depth versus nominal ray and geometry diagnostics
 
