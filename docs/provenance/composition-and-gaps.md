@@ -327,6 +327,14 @@ reported pixels in a view. The measured offscreen sample allocation is
 distinct from multisample rasterization in the segmentation draw branch.
 Neither diagnostic supplies a ray-prefix witness or proxy-coverage claim.
 
+The [camera-matched collision cover audit](../notes/exploration-camera-matched-collision-cover.md)
+reuses E35's same-body triangle-referenced witnesses and the actual
+configured A/B camera acquisitions. All 46 candidate primitives per
+recipe have no matched vertex in the tested initial poses because every
+associated mesh vertex lies behind the views. The full nominal cover is
+separate from this source-level observation; the restricted aggregate
+remains unavailable.
+
 The [retained categorical map contract](../notes/exploration-categorical-map-contract.md)
 gives callers versioned per-cell support and unknown queries. The offline preview
 checks each submitted mask against the owner before using it as a planning

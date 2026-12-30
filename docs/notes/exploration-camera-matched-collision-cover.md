@@ -78,3 +78,71 @@ The CPU is the existing exact-cover reference and the screen is limited to
 stored mesh vertices. The specialized renderer and backend are unchanged.
 Measure matching and cover time separately. This is a stationary unit
 fixture, with zero physics and exploration steps.
+
+## Measured result
+
+The protocol was frozen at `4a7c2fa26e82d993e8c055cc4c010b8d3eee5102`.
+Both actual-camera fixtures passed at
+`fd7960185af5502186f82e9431b99cfdfcfcf7ee` on **2026-12-30 at
+15:17:10 UTC**, in **18.50 s** of measured wall time. All four independent
+diagnostic depth images matched the corresponding owned capture bytes.
+The E35 source hashes and both model configuration identities agreed.
+
+| Result | step-d | step-h |
+| --- | ---: | ---: |
+| Excluded collision primitives accounted for | 46/46 | 46/46 |
+| Associated visual mesh instances submitted in each camera | 66/66 | 66/66 |
+| Referenced vertices across those instances | 838,046 | 838,046 |
+| Camera A or B pixels labelled with any of those mesh IDs | 0 | 0 |
+| Unique vertices matched in either view | 0 | 0 |
+| Conditional restricted components | 0/46 | 0/46 |
+| Original E35 cells with a matched witness | 0/21,778 | 0/21,778 |
+
+Each of the **3,352,184** vertex/view comparisons was behind the camera
+plane. Independent reconstruction from the compiled mesh and camera
+transforms confirmed the closest nominal vertex in every camera was
+0.06804 m behind the plane. Camera A's minimum axial depths were
+−0.668 m and −0.820 m in step-d and step-h, respectively. Camera B's
+minima were −0.720 m and −0.748 m. The actual layout of these initial
+poses causes a field-of-view exclusion of every same-body visual witness.
+The closest-vertex matches therefore remain unavailable independent
+of the chosen 5 mm proximity threshold in these poses.
+
+The whole-model restricted component is null for both scenes. The original
+full-mesh conditional component remains 0.09207098779734307 m. There was
+no matched witness to support a restricted recomputation on any part.
+Both free-space preflights refused. The matching loops took **4.28 s** and
+**5.44 s**, and the empty-subset cover accounting took **0.07 s** and
+**0.08 s**. These are offline timings.
+
+The independent read verified all **138 output hashes**, eight owned
+capture pixel digests, each recorded camera-space vertex and the full
+missing-witness disposition. The local archive is
+`outputs/exploration-planning/independent-evidence-14/camera-matched-collision-cover-01/`;
+report SHA-256 is
+`621780d5d5b45d046fad9c78c3149b1313aa0c69e8ba178b7c5226c2bb8a44f3`.
+Reproduce with `ARGUS_CAMERA_MATCH_COVER_INPUT` pointing to the E35
+`actual-model-covers-01` archive and `ARGUS_CAMERA_MATCH_COVER_ARTIFACTS`
+pointing to a fresh directory, then run
+`python -m pytest -q tests/slam/test_camera_matched_collision_cover.py`.
+
+The real camera run did not exercise the nonempty subset branch. A new
+synthetic one-witness control at `850fd80` exposed an incorrect unpacking
+of the existing independent certificate checker's return value. The
+regression log preserves the failure. The fix at `f3a56ae` changes only
+that result unpacking, leaving the original measured empty subset
+disposition attributable to the capture revision above.
+
+## Remaining source and collision evidence
+
+The camera poses evaluated here cannot independently observe any of the
+robot-surface proxies. A production design needs a source-backed way to
+obtain body geometry and placement evidence for self and peer robots,
+including poses where those robots lie outside all configured views.
+Possible camera observation at other poses remains a separate domain
+question. #14 still needs a source-bound detection/first-return relation
+for relevant environment obstacles, #12 owns valid pose and source
+publication, #13 owns current body/peer/history/stop envelopes, and
+#19 retains unknown where the source lacks support.
+
+[MuJoCo 3.6.0 camera-frame convention](https://mujoco.readthedocs.io/en/3.6.0/XMLreference.html#body-camera)
