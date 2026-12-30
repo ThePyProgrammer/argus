@@ -147,7 +147,10 @@ def timing(args, report, output):
     if args.device == "cuda:0" and not torch.cuda.is_available():
         raise RuntimeError("Explicit CUDA device unavailable")
     torch.set_num_threads(4)
-    torch.set_num_interop_threads(1)
+    # The Argus registry may already have configured interop at import time.
+    if torch.get_num_interop_threads() != 1:
+        torch.set_num_interop_threads(1)
+    report["torch_threads"] = dict(intraop=torch.get_num_threads(), interop=torch.get_num_interop_threads())
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     before = perf_counter()
