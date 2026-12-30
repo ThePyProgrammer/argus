@@ -18,6 +18,7 @@ from scipy.spatial import cKDTree
 from src.bridge.capture_session import OwnedCaptureSession
 from src.bridge.depth import clean_metric_depth
 from src.slam.collision_volume_cover import build_nominal_volume_cover, model_surface
+from src.slam.collision_visual_correspondence import geom_rotation
 from src.slam.empirical_map_contract import assess_empirical_map_request
 from src.slam.scene_rgbd_reference import CAMERAS, HEIGHT, WIDTH
 from tests.slam.test_collision_volume_model_audit import independent_certificate_checks
@@ -162,6 +163,27 @@ def restrict_cover(old, model, cells, surfaces, eligible):
     verified = independent_certificate_checks(model, cover)
     assert verified['cells_verified'] == len(cells)
     return cover
+
+
+def test_restricted_cover_uses_only_selected_referenced_vertices():
+    xml = """<mujoco><asset><mesh name="proxy" vertex="0 0 0 .06 0 0 0 .06 0 0 0 .06"/></asset>
+    <worldbody><geom name="collision" type="sphere" size=".011"/>
+    <geom name="visual" type="mesh" mesh="proxy" contype="0" conaffinity="0"/></worldbody></mujoco>"""
+    model = mujoco.MjModel.from_xml_string(xml)
+    geom = model.geom('collision').id
+    surface = model_surface(model, model.geom('visual').id)
+    surfaces = (surface,)
+    full = build_nominal_volume_cover(
+        model.geom_type[geom], model.geom_size[geom], model.geom_pos[geom], geom_rotation(model, geom), surfaces,
+    )
+    old = dict(geom_id=geom, proof=full.snapshot())
+    cells = full.arrays()['cell_indices']
+    eligible = np.zeros(len(surface.referenced_indices), dtype=bool)
+    assert restrict_cover(old, model, cells, surfaces, eligible) is None
+    eligible[-1] = True
+    restricted = restrict_cover(old, model, cells, surfaces, eligible)
+    assert restricted is not None and np.all(restricted.arrays()['witness_indices'] == len(eligible) - 1)
+    assert restricted.snapshot()['cell_count'] == full.snapshot()['cell_count']
 
 
 def evaluate_model(old_model, archive, assets, out, row):

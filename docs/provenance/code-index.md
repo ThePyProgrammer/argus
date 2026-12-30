@@ -7688,13 +7688,14 @@ Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
 
 Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
 
-- [`match_vertices`](../../tests/slam/test_camera_matched_collision_cover.py#L34)
-- [`test_camera_matching_requires_label_depth_and_metric_agreement`](../../tests/slam/test_camera_matched_collision_cover.py#L65)
-- [`capture_views`](../../tests/slam/test_camera_matched_collision_cover.py#L81)
-- [`evaluate_surface`](../../tests/slam/test_camera_matched_collision_cover.py#L114)
-- [`restrict_cover`](../../tests/slam/test_camera_matched_collision_cover.py#L145)
-- [`evaluate_model`](../../tests/slam/test_camera_matched_collision_cover.py#L167)
-- [`test_camera_matched_collision_cover_on_both_archived_models`](../../tests/slam/test_camera_matched_collision_cover.py#L234)
+- [`match_vertices`](../../tests/slam/test_camera_matched_collision_cover.py#L35)
+- [`test_camera_matching_requires_label_depth_and_metric_agreement`](../../tests/slam/test_camera_matched_collision_cover.py#L66)
+- [`capture_views`](../../tests/slam/test_camera_matched_collision_cover.py#L82)
+- [`evaluate_surface`](../../tests/slam/test_camera_matched_collision_cover.py#L115)
+- [`restrict_cover`](../../tests/slam/test_camera_matched_collision_cover.py#L146)
+- [`test_restricted_cover_uses_only_selected_referenced_vertices`](../../tests/slam/test_camera_matched_collision_cover.py#L168)
+- [`evaluate_model`](../../tests/slam/test_camera_matched_collision_cover.py#L189)
+- [`test_camera_matched_collision_cover_on_both_archived_models`](../../tests/slam/test_camera_matched_collision_cover.py#L256)
 
 ## Archived Go2 depth versus nominal ray and geometry diagnostics
 
