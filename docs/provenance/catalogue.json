@@ -674,6 +674,39 @@
       "read": "Hash-grid query iteration and precision overloads, checked against the installed 1.12.0 HashGrid construction and query registration.",
       "verified_on": "2026-12-05",
       "verification": "The source specifies candidate enumeration. Argus still performs the strict distance test and independently compares captured replay results."
+    },
+    "ultralytics-predict": {
+      "title": "Ultralytics prediction settings",
+      "authors": "Library or dataset maintainers",
+      "year": "maintained",
+      "kind": "Official documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.ultralytics.com/modes/predict/",
+      "read": "Device, precision, inference image sizing, confidence and NMS options.",
+      "verified_on": "2026-12-30",
+      "verification": "Primary maintainer documentation inspected for the benchmark settings and data identity."
+    },
+    "pytorch-cuda-releases": {
+      "title": "PyTorch previous versions and CUDA wheels",
+      "authors": "Library or dataset maintainers",
+      "year": "maintained",
+      "kind": "Official documentation",
+      "peer_reviewed": false,
+      "url": "https://pytorch.org/get-started/previous-versions/",
+      "read": "Pinned torch 2.10.0 and torchvision 0.25.0 CUDA 12.8 wheel channel.",
+      "verified_on": "2026-12-30",
+      "verification": "Primary maintainer documentation inspected for the benchmark settings and data identity."
+    },
+    "ultralytics-coco8": {
+      "title": "Ultralytics COCO8 dataset",
+      "authors": "Library or dataset maintainers",
+      "year": "maintained",
+      "kind": "Official documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.ultralytics.com/datasets/detect/coco8/",
+      "read": "Eight-image COCO-derived labeled sample and training/validation split.",
+      "verified_on": "2026-12-30",
+      "verification": "Primary maintainer documentation inspected for the benchmark settings and data identity."
     }
   },
   "components": [
@@ -4453,6 +4486,70 @@
         "mujoco-warp-offline-benchmark"
       ],
       "lineage": "Pinned library candidate enumeration with project-authored bounded search and paired replay scoring."
+    },
+    {
+      "id": "yolo-gpu-offline-benchmark",
+      "title": "Offline YOLO CPU and CUDA comparison",
+      "basis": "engineering",
+      "runtime": "offline",
+      "files": [
+        "scripts/benchmark_yolo_gpu.py",
+        "tests/perception/test_yolo_gpu_benchmark.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "scripts/benchmark_yolo_gpu.py",
+          "symbol": "timing"
+        },
+        {
+          "file": "scripts/benchmark_yolo_gpu.py",
+          "symbol": "match"
+        },
+        {
+          "file": "scripts/benchmark_yolo_gpu.py",
+          "symbol": "compare_rows"
+        },
+        {
+          "file": "scripts/benchmark_yolo_gpu.py",
+          "symbol": "label_score"
+        }
+      ],
+      "summary": "Compare explicit CPU and CUDA FP32 backend inference on frozen camera archives with standalone and concurrent classic rendering and CPU SLAM.",
+      "differences": "Project-authored bounded FIFO replay isolates contention, includes external synchronization, and scores one-to-one same-class box matching and labeled subset precision and recall.",
+      "assumptions": "Pinned local checkpoint and identical camera bytes, fixed thresholds, explicit devices and three paired fresh processes. Rendered frame differences are logged while archived frames feed consumers.",
+      "gaps": "Finite fixed replay and tiny labeled subset cannot establish general model accuracy, production overload behavior, or live exploration performance. Bounded replay prevents production latest-wins drops.",
+      "references": [
+        {
+          "source": "yolo11",
+          "relation": "upstream",
+          "note": "Existing checkpoint and backend."
+        },
+        {
+          "source": "ultralytics-predict",
+          "relation": "upstream",
+          "note": "Predictor options and device."
+        },
+        {
+          "source": "pytorch-cuda-releases",
+          "relation": "upstream",
+          "note": "Pinned CUDA runtime build."
+        },
+        {
+          "source": "ultralytics-coco8",
+          "relation": "upstream",
+          "note": "Labeled smoke subset."
+        }
+      ],
+      "evidence": [
+        "tests/perception/test_yolo_gpu_benchmark.py",
+        "docs/notes/yolo-gpu-benchmark-protocol.md"
+      ],
+      "depends_on": [
+        "yolo-detection",
+        "slam-gpu-offline-benchmark",
+        "mujoco-warp-offline-benchmark"
+      ],
+      "lineage": "Benchmark-specific orchestration, matching and scoring; upstream inference, rendering and SLAM are retained."
     }
   ]
 }
