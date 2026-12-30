@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-606 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+608 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7819,3 +7819,30 @@ Owner: [slam-gpu-offline-benchmark](catalogue.md#slam-gpu-offline-benchmark).
 - [`ReplayContracts.test_rejects_changed_archive_and_out_of_order_clock`](../../tests/slam/test_slam_gpu_benchmark.py#L15)
 - [`ReplayContracts.test_cpu_refuses_invalid_overlap_and_rank_loss`](../../tests/slam/test_slam_gpu_benchmark.py#L30)
 - [`ReplayContracts.test_cuda_resolves_ties_and_preserves_strict_cutoff`](../../tests/slam/test_slam_gpu_benchmark.py#L39)
+
+## Offline YOLO CPU and CUDA comparison
+
+### [scripts/benchmark_yolo_gpu.py](../../scripts/benchmark_yolo_gpu.py)
+
+Owner: [yolo-gpu-offline-benchmark](catalogue.md#yolo-gpu-offline-benchmark).
+
+- [`iou`](../../scripts/benchmark_yolo_gpu.py#L32)
+- [`match`](../../scripts/benchmark_yolo_gpu.py#L40)
+- [`detect`](../../scripts/benchmark_yolo_gpu.py#L64)
+- [`verify_backend`](../../scripts/benchmark_yolo_gpu.py#L76)
+- [`diagnostic_images`](../../scripts/benchmark_yolo_gpu.py#L87)
+- [`diagnostics`](../../scripts/benchmark_yolo_gpu.py#L114)
+- [`render_one`](../../scripts/benchmark_yolo_gpu.py#L130)
+- [`timing`](../../scripts/benchmark_yolo_gpu.py#L142)
+- [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L232)
+- [`label_score`](../../scripts/benchmark_yolo_gpu.py#L254)
+- [`main`](../../scripts/benchmark_yolo_gpu.py#L266)
+
+### [tests/perception/test_yolo_gpu_benchmark.py](../../tests/perception/test_yolo_gpu_benchmark.py)
+
+Owner: [yolo-gpu-offline-benchmark](catalogue.md#yolo-gpu-offline-benchmark).
+
+- [`box`](../../tests/perception/test_yolo_gpu_benchmark.py#L9)
+- [`test_matching_uses_cardinality_and_class_gate`](../../tests/perception/test_yolo_gpu_benchmark.py#L13)
+- [`test_empty_and_threshold_flip_denominator`](../../tests/perception/test_yolo_gpu_benchmark.py#L23)
+- [`test_label_score_ignores_unlabeled_images`](../../tests/perception/test_yolo_gpu_benchmark.py#L36)

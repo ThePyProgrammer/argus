@@ -721,6 +721,11 @@
       "sha256": "18824acfe8d22b7c5c2c4c005770f3c8c35cd714d817a116c9d819b78c4be2e6",
       "reviewed_revision": "5ce03c6632b2c0e9a0b2d8927b7160391c110ce1"
     },
+    "scripts/benchmark_yolo_gpu.py": {
+      "component": "yolo-gpu-offline-benchmark",
+      "sha256": "2fd9a81e6274cb304ff1ec79f13601ca4867799a676f0f3abf1b91a5dbafb8ad",
+      "reviewed_revision": "66426be3ff956b96184e2bcc7acbbf8069e667d1"
+    },
     "scripts/boxer_worker.py": {
       "component": "boxer-detection",
       "sha256": "1233fdd6694c6e0ca0f0c8970738a16edb14a71e2d288c508380fa342b607992",
@@ -2550,6 +2555,11 @@
       "component": "verification",
       "sha256": "238e037d894eb1a4c88b521ad0eead7964f85050ff5ada4a067c232db6daf30a",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/perception/test_yolo_gpu_benchmark.py": {
+      "component": "yolo-gpu-offline-benchmark",
+      "sha256": "5e194e5a92fd8e48c2e58b981da6a47ac232bb8aad8de40489b876e3b3415c00",
+      "reviewed_revision": "66426be3ff956b96184e2bcc7acbbf8069e667d1"
     },
     "tests/representation/__init__.py": {
       "component": "verification",
