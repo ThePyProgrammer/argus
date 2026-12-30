@@ -663,6 +663,17 @@
       "read": "Pinned source for CUDA physics, BVH ray casting, axial-depth output and packed colour.",
       "verified_on": "2026-12-04",
       "verification": "Official v3.6.0 sources, versioned API and installed render, buffer, broadphase and data-transfer implementation reviewed. This does not validate the native kernels or certify output equivalence."
+    },
+    "warp-hash-grid-112": {
+      "title": "Warp 1.12 hash-grid neighbour query",
+      "authors": "NVIDIA Warp maintainers",
+      "year": "1.12 tagged release",
+      "kind": "Official pinned software documentation and implementation",
+      "peer_reviewed": false,
+      "url": "https://nvidia.github.io/warp/v1.12/language_reference/builtins.html",
+      "read": "Hash-grid query iteration and precision overloads, checked against the installed 1.12.0 HashGrid construction and query registration.",
+      "verified_on": "2026-12-05",
+      "verification": "The source specifies candidate enumeration. Argus still performs the strict distance test and independently compares captured replay results."
     }
   },
   "components": [
@@ -4388,6 +4399,60 @@
         }
       ],
       "lineage": "Pinned upstream implementations with project-defined fixture replay, timing and compatibility scoring."
+    },
+    {
+      "id": "slam-gpu-offline-benchmark",
+      "title": "Offline RGB-D SLAM correspondence benchmark",
+      "basis": "upstream",
+      "runtime": "offline",
+      "files": [
+        "scripts/benchmark_slam_gpu.py",
+        "scripts/slam_warp_correspondence.py",
+        "tests/slam/test_slam_gpu_benchmark.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "scripts/benchmark_slam_gpu.py",
+          "symbol": "capture"
+        },
+        {
+          "file": "scripts/benchmark_slam_gpu.py",
+          "symbol": "replay"
+        },
+        {
+          "file": "scripts/benchmark_slam_gpu.py",
+          "symbol": "compare"
+        },
+        {
+          "file": "scripts/slam_warp_correspondence.py",
+          "symbol": "WarpCorrespondence"
+        }
+      ],
+      "summary": "Freeze classic RGB-D inputs, replay existing SLAM and compare host SciPy queries with a radius-bounded CUDA float64 hash-grid candidate. Time the full consumer and compare decisions, poses and refusal fixtures.",
+      "differences": "The experiment scopes the correspondence replacement to its process. GPU candidates use an expanded search radius and CPU tie or cutoff resolution. The existing strict admissible radius, conditioned pose update and evidence logic remain in use.",
+      "assumptions": "Identical archived RGB-D with calibrated fixed mounts and monotonically increasing simulation clocks, a fixed correspondence radius from the experiment voxel size, and optional pinned Warp CUDA in a separate environment. Reference poses are used only for offline scoring.",
+      "gaps": "Finite replay equivalence and sampled latency do not establish general correspondence identity, deployment safety or independently calibrated pose accuracy. Timing includes the candidate host transfers.",
+      "references": [
+        {
+          "source": "warp-hash-grid-112",
+          "relation": "upstream",
+          "note": "Float64 point hashing and device-side radius candidates."
+        },
+        {
+          "source": "scipy-kdtree-query",
+          "relation": "upstream",
+          "note": "Reference nearest neighbour, bounded CPU comparison and candidate tie or cutoff fallback."
+        }
+      ],
+      "evidence": [
+        "tests/slam/test_slam_gpu_benchmark.py",
+        "docs/notes/slam-gpu-benchmark-protocol.md"
+      ],
+      "depends_on": [
+        "surface-icp",
+        "mujoco-warp-offline-benchmark"
+      ],
+      "lineage": "Pinned library candidate enumeration with project-authored bounded search and paired replay scoring."
     }
   ]
 }
