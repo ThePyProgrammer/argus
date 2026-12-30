@@ -94,6 +94,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Archived Go2 depth versus nominal ray and geometry diagnostics](#admitted-region-audit) | project | offline |
 | [Opt-in known-scene waypoint pilot using simulator state](#simulator-scene-prior) | project | exploration |
 | [Offline classic MuJoCo and Warp comparison](#mujoco-warp-offline-benchmark) | upstream | offline |
+| [Offline RGB-D SLAM correspondence benchmark](#slam-gpu-offline-benchmark) | upstream | offline |
 
 <a id="simulation"></a>
 
@@ -2181,3 +2182,30 @@ Separately compare synchronized CUDA ray-cast readback on frozen CPU-forwarded r
 - Existing evidence: [docs/notes/mujoco-warp-benchmark-protocol.md](../../docs/notes/mujoco-warp-benchmark-protocol.md)
 - Conceptual inputs: [gl-audit](#gl-audit)
 - Files: [`scripts/benchmark_mujoco_warp.py`](../../scripts/benchmark_mujoco_warp.py), [`tests/test_mujoco_warp_benchmark.py`](../../tests/test_mujoco_warp_benchmark.py)
+
+<a id="slam-gpu-offline-benchmark"></a>
+
+## Offline RGB-D SLAM correspondence benchmark
+
+Freeze classic RGB-D inputs, replay existing SLAM and compare host SciPy queries with a radius-bounded CUDA float64 hash-grid candidate. Time the full consumer and compare decisions, poses and refusal fixtures.
+
+**Classification:** upstream; **wiring:** offline.
+
+**Historical lineage:** Pinned library candidate enumeration with project-authored bounded search and paired replay scoring.
+
+**Implementation differences:** The experiment scopes the correspondence replacement to its process. GPU candidates use an expanded search radius and CPU tie or cutoff resolution. The existing strict admissible radius, conditioned pose update and evidence logic remain in use.
+
+**Assumptions:** Identical archived RGB-D with calibrated fixed mounts and monotonically increasing simulation clocks, a fixed correspondence radius from the experiment voxel size, and optional pinned Warp CUDA in a separate environment. Reference poses are used only for offline scoring.
+
+**Remaining evidence:** Finite replay equivalence and sampled latency do not establish general correspondence identity, deployment safety or independently calibrated pose accuracy. Timing includes the candidate host transfers.
+
+- Code: [`capture`](../../scripts/benchmark_slam_gpu.py#L60)
+- Code: [`replay`](../../scripts/benchmark_slam_gpu.py#L187)
+- Code: [`compare`](../../scripts/benchmark_slam_gpu.py#L266)
+- Code: [`WarpCorrespondence`](../../scripts/slam_warp_correspondence.py#L46)
+- Reading: [warp-hash-grid-112](sources.md#warp-hash-grid-112) (upstream): Float64 point hashing and device-side radius candidates.
+- Reading: [scipy-kdtree-query](sources.md#scipy-kdtree-query) (upstream): Reference nearest neighbour, bounded CPU comparison and candidate tie or cutoff fallback.
+- Existing evidence: [tests/slam/test_slam_gpu_benchmark.py](../../tests/slam/test_slam_gpu_benchmark.py)
+- Existing evidence: [docs/notes/slam-gpu-benchmark-protocol.md](../../docs/notes/slam-gpu-benchmark-protocol.md)
+- Conceptual inputs: [surface-icp](#surface-icp), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
+- Files: [`scripts/benchmark_slam_gpu.py`](../../scripts/benchmark_slam_gpu.py), [`scripts/slam_warp_correspondence.py`](../../scripts/slam_warp_correspondence.py), [`tests/slam/test_slam_gpu_benchmark.py`](../../tests/slam/test_slam_gpu_benchmark.py)

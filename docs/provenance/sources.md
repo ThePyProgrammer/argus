@@ -721,3 +721,15 @@ Google DeepMind and NVIDIA (2026). upstream implementation. **Peer-reviewed pape
 **Read for:** Pinned source for CUDA physics, BVH ray casting, axial-depth output and packed colour.
 
 **Verification:** Official v3.6.0 sources, versioned API and installed render, buffer, broadphase and data-transfer implementation reviewed. This does not validate the native kernels or certify output equivalence. Checked 2026-12-04.
+
+<a id="warp-hash-grid-112"></a>
+
+## warp-hash-grid-112: Warp 1.12 hash-grid neighbour query
+
+NVIDIA Warp maintainers (1.12 tagged release). Official pinned software documentation and implementation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://nvidia.github.io/warp/v1.12/language_reference/builtins.html).
+
+**Read for:** Hash-grid query iteration and precision overloads, checked against the installed 1.12.0 HashGrid construction and query registration.
+
+**Verification:** The source specifies candidate enumeration. Argus still performs the strict distance test and independently compares captured replay results. Checked 2026-12-05.
