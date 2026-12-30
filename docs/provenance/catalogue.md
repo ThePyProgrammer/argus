@@ -2224,10 +2224,10 @@ Compare explicit CPU and CUDA FP32 backend inference on frozen camera archives w
 
 **Remaining evidence:** Finite fixed replay and tiny labeled subset cannot establish general model accuracy, production overload behavior, or live exploration performance. Bounded replay prevents production latest-wins drops.
 
-- Code: [`timing`](../../scripts/benchmark_yolo_gpu.py#L142)
-- Code: [`match`](../../scripts/benchmark_yolo_gpu.py#L40)
-- Code: [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L235)
-- Code: [`label_score`](../../scripts/benchmark_yolo_gpu.py#L257)
+- Code: [`timing`](../../scripts/benchmark_yolo_gpu.py#L144)
+- Code: [`match`](../../scripts/benchmark_yolo_gpu.py#L42)
+- Code: [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L248)
+- Code: [`label_score`](../../scripts/benchmark_yolo_gpu.py#L270)
 - Reading: [yolo11](sources.md#yolo11) (upstream): Existing checkpoint and backend.
 - Reading: [ultralytics-predict](sources.md#ultralytics-predict) (upstream): Predictor options and device.
 - Reading: [pytorch-cuda-releases](sources.md#pytorch-cuda-releases) (upstream): Pinned CUDA runtime build.

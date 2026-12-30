@@ -7826,17 +7826,17 @@ Owner: [slam-gpu-offline-benchmark](catalogue.md#slam-gpu-offline-benchmark).
 
 Owner: [yolo-gpu-offline-benchmark](catalogue.md#yolo-gpu-offline-benchmark).
 
-- [`iou`](../../scripts/benchmark_yolo_gpu.py#L32)
-- [`match`](../../scripts/benchmark_yolo_gpu.py#L40)
-- [`detect`](../../scripts/benchmark_yolo_gpu.py#L64)
-- [`verify_backend`](../../scripts/benchmark_yolo_gpu.py#L76)
-- [`diagnostic_images`](../../scripts/benchmark_yolo_gpu.py#L87)
-- [`diagnostics`](../../scripts/benchmark_yolo_gpu.py#L114)
-- [`render_one`](../../scripts/benchmark_yolo_gpu.py#L130)
-- [`timing`](../../scripts/benchmark_yolo_gpu.py#L142)
-- [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L235)
-- [`label_score`](../../scripts/benchmark_yolo_gpu.py#L257)
-- [`main`](../../scripts/benchmark_yolo_gpu.py#L269)
+- [`iou`](../../scripts/benchmark_yolo_gpu.py#L34)
+- [`match`](../../scripts/benchmark_yolo_gpu.py#L42)
+- [`detect`](../../scripts/benchmark_yolo_gpu.py#L66)
+- [`verify_backend`](../../scripts/benchmark_yolo_gpu.py#L78)
+- [`diagnostic_images`](../../scripts/benchmark_yolo_gpu.py#L89)
+- [`diagnostics`](../../scripts/benchmark_yolo_gpu.py#L116)
+- [`render_one`](../../scripts/benchmark_yolo_gpu.py#L132)
+- [`timing`](../../scripts/benchmark_yolo_gpu.py#L144)
+- [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L248)
+- [`label_score`](../../scripts/benchmark_yolo_gpu.py#L270)
+- [`main`](../../scripts/benchmark_yolo_gpu.py#L282)
 
 ### [tests/perception/test_yolo_gpu_benchmark.py](../../tests/perception/test_yolo_gpu_benchmark.py)
 
