@@ -2226,8 +2226,8 @@ Compare explicit CPU and CUDA FP32 backend inference on frozen camera archives w
 
 - Code: [`timing`](../../scripts/benchmark_yolo_gpu.py#L142)
 - Code: [`match`](../../scripts/benchmark_yolo_gpu.py#L40)
-- Code: [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L232)
-- Code: [`label_score`](../../scripts/benchmark_yolo_gpu.py#L254)
+- Code: [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L235)
+- Code: [`label_score`](../../scripts/benchmark_yolo_gpu.py#L257)
 - Reading: [yolo11](sources.md#yolo11) (upstream): Existing checkpoint and backend.
 - Reading: [ultralytics-predict](sources.md#ultralytics-predict) (upstream): Predictor options and device.
 - Reading: [pytorch-cuda-releases](sources.md#pytorch-cuda-releases) (upstream): Pinned CUDA runtime build.

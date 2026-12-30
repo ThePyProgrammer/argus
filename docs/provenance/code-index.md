@@ -7834,9 +7834,9 @@ Owner: [yolo-gpu-offline-benchmark](catalogue.md#yolo-gpu-offline-benchmark).
 - [`diagnostics`](../../scripts/benchmark_yolo_gpu.py#L114)
 - [`render_one`](../../scripts/benchmark_yolo_gpu.py#L130)
 - [`timing`](../../scripts/benchmark_yolo_gpu.py#L142)
-- [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L232)
-- [`label_score`](../../scripts/benchmark_yolo_gpu.py#L254)
-- [`main`](../../scripts/benchmark_yolo_gpu.py#L266)
+- [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L235)
+- [`label_score`](../../scripts/benchmark_yolo_gpu.py#L257)
+- [`main`](../../scripts/benchmark_yolo_gpu.py#L269)
 
 ### [tests/perception/test_yolo_gpu_benchmark.py](../../tests/perception/test_yolo_gpu_benchmark.py)
 
