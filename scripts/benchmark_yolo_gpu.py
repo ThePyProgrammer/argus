@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256 as array_sha256
 from importlib.metadata import version
 import json
 from pathlib import Path
@@ -27,6 +28,7 @@ from src.perception.backends.yolov11_backend import INDOOR_CLASSES, YOLOv11Backe
 WEIGHT_SHA = "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1"
 ARCHIVE_SHA = "ca832b12a35acee70d1760e976c570aeca5a14d172040baa560bb6a54bd31dcf"
 COCO_SHA = "54c67fe9ef88313e021ec0e92b73c200167bb0a86633e8df8658d832cca828c9"
+BUS_SHA = "c02019c4979c191eb739ddd944445ef408dad5679acab6fd520ef9d434bfbc63"
 
 
 def iou(a, b):
@@ -85,8 +87,8 @@ def verify_backend(backend, device):
 
 
 def diagnostic_images(args):
-    if sha256(args.coco / "coco8.zip") != COCO_SHA:
-        raise ValueError("COCO8 digest failure")
+    if sha256(args.coco / "coco8.zip") != COCO_SHA or sha256(args.bus) != BUS_SHA:
+        raise ValueError("Diagnostic archive or bus digest failure")
     dataset = args.coco / "coco8"
     yield "empty", np.zeros((240, 320, 3), np.uint8), None
     paths = [args.bus, *sorted((dataset / "images").rglob("*.jpg"))]
@@ -175,18 +177,29 @@ def timing(args, report, output):
         camera = ClassicCamera(model, [0, 1], width, height, args.expected_gl, report)
         consumers = [pipeline(width, height, float(fovy)) for fovy in frames["fovy"]]
     report["rows"] = []
+    mixed_images = list(diagnostic_images(args)) if args.mixed else []
+    if mixed_images:
+        report["mixed_input_manifest"] = [dict(id=identity, sha256=array_sha256(image.tobytes()).hexdigest())
+                                          for identity, image, _ in mixed_images]
     try:
         with ThreadPoolExecutor(max_workers=1) as executor:
             for index in range(120):
                 now = float(frames["time_s"][index])
                 inputs = [SensorFrame(frames["rgb"][index, slot], frames["depth"][index, slot], None, now,
                                       body_from_camera=frames["mounts"][slot]) for slot in range(2)]
+                detector_inputs = list(inputs)
+                substitution = None
+                if mixed_images:
+                    sample_index = index % len(mixed_images)
+                    _, image, _ = mixed_images[sample_index]
+                    detector_inputs[1] = SensorFrame(image, None, None, now)
+                    substitution = report["mixed_input_manifest"][sample_index]
                 if camera:
                     mujoco.mj_setState(model, data, states[index+1], STATE)
                     mujoco.mj_forward(model, data)
                 start = perf_counter()
                 jobs, rows, rendered = [], [], []
-                for slot, frame in enumerate(inputs):
+                for slot, frame in enumerate(detector_inputs):
                     if camera:
                         rendered.append(render_one(camera, data, slot))
                     ready = perf_counter()
@@ -205,7 +218,7 @@ def timing(args, report, output):
                     slam_end = capture_end
                 end = perf_counter()
                 item = dict(index=index, sim_time_s=now, warmup=index < 20, detections=rows,
-                            step_ms=(end-start)*1000)
+                            step_ms=(end-start)*1000, camera_1_detector_substitution=substitution)
                 if camera:
                     item.update(capture_ms=(capture_end-start)*1000, capture_to_slam_ms=(slam_end-start)*1000,
                                 rgb_exact=[bool(np.array_equal(color, frame.rgb)) for (color, _), frame in zip(rendered, inputs)],
@@ -273,9 +286,10 @@ def main():
     parser.add_argument("--mode", choices=("standalone", "concurrent"), required=True)
     parser.add_argument("--device", choices=("cpu", "cuda:0"), required=True)
     parser.add_argument("--expected-gl", default="NVIDIA")
+    parser.add_argument("--mixed", action="store_true", help="Use the frozen positive-content detector replay")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
-    report = dict(status="started", started_at=timestamp(), revision=revision(), mode=args.mode, device=args.device,
+    report = dict(status="started", started_at=timestamp(), revision=revision(), mode=args.mode, device=args.device, mixed=args.mixed,
                   versions={name: version(name) for name in ("ultralytics", "torch", "torchvision", "mujoco", "numpy", "scipy", "opencv-python", "open3d")})
     try:
         with record_vram(args.output, report):
