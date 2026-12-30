@@ -133,6 +133,23 @@ regression log preserves the failure. The fix at `f3a56ae` changes only
 that result unpacking, leaving the original measured empty subset
 disposition attributable to the capture revision above.
 
+The retry at `9dfb88ab9814f3f4a83ab435b48b02639eefd647`, with the
+published RGB-D GPU benchmark merged, finished
+**2026-12-30 at 15:22:15 UTC** in **19.11 s**. All 138 output artifact hashes
+reproduced the first capture run exactly with fresh owned capture IDs, and
+every part's disposition agreed. The additional archive is
+`outputs/exploration-planning/independent-evidence-14/camera-matched-collision-cover-02/`.
+Report SHA-256 is
+`f14709ed86fc3ee411eac2ea5d26e2e05a8f53537c30798849884a04de6cfb2c`.
+
+The merged-tree selection passed **251 tests and five subtests** in **73.33 s**,
+including the corrected synthetic cover, both repeated actual camera
+cases, nominal geometry, source/visibility, map, source policy, scene-prior
+and RGB-D GPU contract tests. The optional CUDA-specific test skipped
+because Warp was absent from the selected research Python environment.
+All 16 provenance unit tests passed. The combined inventory check verified
+87 components, 607 files and 61 primary sources.
+
 ## Remaining source and collision evidence
 
 The camera poses evaluated here cannot independently observe any of the
