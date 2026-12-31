@@ -769,3 +769,15 @@ Library or dataset maintainers (maintained). Official documentation. **Peer-revi
 **Read for:** Eight-image COCO-derived labeled sample and training/validation split.
 
 **Verification:** Primary maintainer documentation inspected for the benchmark settings and data identity. Checked 2026-12-30.
+
+<a id="warp-runtime-112"></a>
+
+## warp-runtime-112: Warp 1.12 runtime and device arrays
+
+NVIDIA Warp maintainers (1.12 documentation). Official versioned software documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://nvidia.github.io/warp/v1.12/user_guide/runtime.html).
+
+**Read for:** Typed kernel arguments, indexed array access, device allocations, GPU kernel launch and host copies; installed 1.12.0 used for verification.
+
+**Verification:** Primary 1.12-series runtime documentation inspected; actual 1.12.0 GPU tests check the specific kernel and buffer layout. Checked 2026-12-31.

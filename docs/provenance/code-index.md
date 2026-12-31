@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-608 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+610 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7759,17 +7759,18 @@ Owner: [mujoco-warp-offline-benchmark](catalogue.md#mujoco-warp-offline-benchmar
 - [`ClassicCamera.close`](../../scripts/benchmark_mujoco_warp.py#L236)
 - [`WarpCamera`](../../scripts/benchmark_mujoco_warp.py#L240)
 - [`WarpCamera.__init__`](../../scripts/benchmark_mujoco_warp.py#L241)
-- [`WarpCamera.capture`](../../scripts/benchmark_mujoco_warp.py#L269)
-- [`WarpCamera.close`](../../scripts/benchmark_mujoco_warp.py#L295)
-- [`make_consumers`](../../scripts/benchmark_mujoco_warp.py#L299)
-- [`summarize`](../../scripts/benchmark_mujoco_warp.py#L308)
-- [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L316)
-- [`frozen_render`](../../scripts/benchmark_mujoco_warp.py#L365)
-- [`bridge_run`](../../scripts/benchmark_mujoco_warp.py#L383)
-- [`contact_pairs`](../../scripts/benchmark_mujoco_warp.py#L439)
-- [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L443)
-- [`e33`](../../scripts/benchmark_mujoco_warp.py#L538)
-- [`main`](../../scripts/benchmark_mujoco_warp.py#L632)
+- [`WarpCamera.render_only`](../../scripts/benchmark_mujoco_warp.py#L269)
+- [`WarpCamera.capture`](../../scripts/benchmark_mujoco_warp.py#L285)
+- [`WarpCamera.close`](../../scripts/benchmark_mujoco_warp.py#L300)
+- [`make_consumers`](../../scripts/benchmark_mujoco_warp.py#L304)
+- [`summarize`](../../scripts/benchmark_mujoco_warp.py#L313)
+- [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L321)
+- [`frozen_render`](../../scripts/benchmark_mujoco_warp.py#L370)
+- [`bridge_run`](../../scripts/benchmark_mujoco_warp.py#L388)
+- [`contact_pairs`](../../scripts/benchmark_mujoco_warp.py#L444)
+- [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L448)
+- [`e33`](../../scripts/benchmark_mujoco_warp.py#L543)
+- [`main`](../../scripts/benchmark_mujoco_warp.py#L637)
 
 ### [tests/test_mujoco_warp_benchmark.py](../../tests/test_mujoco_warp_benchmark.py)
 
@@ -7846,3 +7847,35 @@ Owner: [yolo-gpu-offline-benchmark](catalogue.md#yolo-gpu-offline-benchmark).
 - [`test_matching_uses_cardinality_and_class_gate`](../../tests/perception/test_yolo_gpu_benchmark.py#L13)
 - [`test_empty_and_threshold_flip_denominator`](../../tests/perception/test_yolo_gpu_benchmark.py#L23)
 - [`test_label_score_ignores_unlabeled_images`](../../tests/perception/test_yolo_gpu_benchmark.py#L36)
+
+## Offline Warp RGB-D readback and cleanup comparison
+
+### [scripts/benchmark_warp_readback.py](../../scripts/benchmark_warp_readback.py)
+
+Owner: [warp-readback-offline-benchmark](catalogue.md#warp-readback-offline-benchmark).
+
+- [`prepare_pixels`](../../scripts/benchmark_warp_readback.py#L32)
+- [`check_layout`](../../scripts/benchmark_warp_readback.py#L55)
+- [`check_crop`](../../scripts/benchmark_warp_readback.py#L64)
+- [`host_prepare`](../../scripts/benchmark_warp_readback.py#L70)
+- [`DevicePrepare`](../../scripts/benchmark_warp_readback.py#L94)
+- [`DevicePrepare.__init__`](../../scripts/benchmark_warp_readback.py#L95)
+- [`DevicePrepare.run`](../../scripts/benchmark_warp_readback.py#L113)
+- [`DevicePrepare.read`](../../scripts/benchmark_warp_readback.py#L120)
+- [`verify_arrays`](../../scripts/benchmark_warp_readback.py#L129)
+- [`encode`](../../scripts/benchmark_warp_readback.py#L136)
+- [`free_mib`](../../scripts/benchmark_warp_readback.py#L145)
+- [`confirm_input`](../../scripts/benchmark_warp_readback.py#L151)
+- [`scene`](../../scripts/benchmark_warp_readback.py#L160)
+- [`collect_host`](../../scripts/benchmark_warp_readback.py#L198)
+- [`collect_device`](../../scripts/benchmark_warp_readback.py#L212)
+- [`compare_case`](../../scripts/benchmark_warp_readback.py#L225)
+- [`main`](../../scripts/benchmark_warp_readback.py#L300)
+
+### [tests/test_warp_readback_benchmark.py](../../tests/test_warp_readback_benchmark.py)
+
+Owner: [warp-readback-offline-benchmark](catalogue.md#warp-readback-offline-benchmark).
+
+- [`data`](../../tests/test_warp_readback_benchmark.py#L9)
+- [`test_host_layout_and_crop`](../../tests/test_warp_readback_benchmark.py#L21)
+- [`test_gpu_exact_boundary_and_order`](../../tests/test_warp_readback_benchmark.py#L37)
