@@ -781,3 +781,27 @@ NVIDIA Warp maintainers (1.12 documentation). Official versioned software docume
 **Read for:** Typed kernel arguments, indexed array access, device allocations, GPU kernel launch and host copies; installed 1.12.0 used for verification.
 
 **Verification:** Primary 1.12-series runtime documentation inspected; actual 1.12.0 GPU tests check the specific kernel and buffer layout. Checked 2026-12-31.
+
+<a id="ffmpeg-h264"></a>
+
+## ffmpeg-h264: FFmpeg H.264 encoder documentation
+
+FFmpeg developers (maintained documentation). Official implementation documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://ffmpeg.org/ffmpeg-codecs.html).
+
+**Read for:** H.264 encoder options, libx264 constant rate factor and explicit encoder selection; installed FFmpeg 7.1 capability output retained.
+
+**Verification:** Primary maintainer documentation inspected; actual pinned FFmpeg binary capability and a real NVENC encode probed. Checked 2026-12-31.
+
+<a id="nvidia-nvenc-ffmpeg"></a>
+
+## nvidia-nvenc-ffmpeg: Using FFmpeg with NVIDIA GPU Hardware Acceleration
+
+NVIDIA (maintained documentation). Official implementation documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://docs.nvidia.com/video-technologies/video-codec-sdk/13.1/ffmpeg-with-nvidia-gpu/index.html).
+
+**Read for:** NVENC explicit hardware selection, quality-target VBR, preset and tuning, and driver/SDK compatibility.
+
+**Verification:** Primary maintainer documentation inspected; actual pinned FFmpeg binary capability and a real NVENC encode probed. Checked 2026-12-31.

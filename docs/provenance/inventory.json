@@ -716,6 +716,11 @@
       "sha256": "2fae6ece66187f21453211c7708c70a22d379a1b06bd9a4fe97768e4ce9ff72e",
       "reviewed_revision": "b51b4d19d20dda9cd32866676d12ba577380cd48"
     },
+    "scripts/benchmark_nvenc_video.py": {
+      "component": "nvenc-video-offline-benchmark",
+      "sha256": "5f98e0dc0c02fb608d79e01a81e6da912bfcddefa5663c24d570cb6dc8ab63e8",
+      "reviewed_revision": "c7f76e56f626d20e0ff6da0bd927ce7ed783cf84"
+    },
     "scripts/benchmark_slam_gpu.py": {
       "component": "slam-gpu-offline-benchmark",
       "sha256": "18824acfe8d22b7c5c2c4c005770f3c8c35cd714d817a116c9d819b78c4be2e6",
@@ -796,6 +801,11 @@
       "sha256": "6ee9df89395d8e026f2cf0b7c2ad874f3fe263c5acfe05ae09ac2d088cf597f7",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "scripts/exploration_video_encoder.py": {
+      "component": "exploration-evaluation",
+      "sha256": "226f3746d514c49c47d4443dff6d682a179e5ebcea7a267f52ff61070118476f",
+      "reviewed_revision": "c7f76e56f626d20e0ff6da0bd927ce7ed783cf84"
+    },
     "scripts/independent_evidence_analysis.py": {
       "component": "offline-evidence",
       "sha256": "45f6e301c1ec9cc54d14198a4579bbc6c1f50719fe497bb7c1c8f5a72a8f2770",
@@ -838,8 +848,8 @@
     },
     "scripts/render_exploration_video.py": {
       "component": "exploration-evaluation",
-      "sha256": "de1198e1e734b7d0d7654f52c6896d7fe4ce4e9643f824e52e6589c7683ab843",
-      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
+      "sha256": "3b88ef6f6b5ce1ce73215d6d105148f005d9ed876fca7a53341b8175097a175f",
+      "reviewed_revision": "c7f76e56f626d20e0ff6da0bd927ce7ed783cf84"
     },
     "scripts/replay_pose_map.py": {
       "component": "pose-map-replay",
@@ -849,7 +859,7 @@
     "scripts/run_exploration_smoke.py": {
       "component": "exploration-evaluation",
       "sha256": "a9fe9194a02f04745ec2fb99edccf71a38255203354349ed14a2b648042ff4f1",
-      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
+      "reviewed_revision": "c7f76e56f626d20e0ff6da0bd927ce7ed783cf84"
     },
     "scripts/setup_boxer_subprocess.py": {
       "component": "boxer-detection",
@@ -869,7 +879,7 @@
     "scripts/validate_exploration.py": {
       "component": "exploration-evaluation",
       "sha256": "ebbf48818556692c7bd2c022fcbc4b49097759fb676b9a54dc2b49e4ec9c171b",
-      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
+      "reviewed_revision": "c7f76e56f626d20e0ff6da0bd927ce7ed783cf84"
     },
     "scripts/verify_scene_prior_pair.py": {
       "component": "simulator-scene-prior",
@@ -1119,7 +1129,7 @@
     "src/exploration/evaluation/episode.py": {
       "component": "exploration-evaluation",
       "sha256": "ec4d0e34be2a3d945fed474496eb8b2d020579b77b8d1ec3edd33e86c42e6a6f",
-      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
+      "reviewed_revision": "c7f76e56f626d20e0ff6da0bd927ce7ed783cf84"
     },
     "src/exploration/evaluation/geometry_audit.py": {
       "component": "geometry-envelope",
@@ -1129,7 +1139,7 @@
     "src/exploration/evaluation/scenarios.py": {
       "component": "exploration-evaluation",
       "sha256": "2f6efa7c83775396ffff83e296cff4a8a42891accaa95e1d51df327a5358512b",
-      "reviewed_revision": "a05a417a2894d3216a1b0c1079bb604cae085ac8"
+      "reviewed_revision": "c7f76e56f626d20e0ff6da0bd927ce7ed783cf84"
     },
     "src/exploration/evaluation/scene_prior.py": {
       "component": "simulator-scene-prior",
@@ -2130,6 +2140,11 @@
       "component": "verification",
       "sha256": "2341185d0e05c206802ae33332a6805b3ae9271980e9db373a4bc834fe1d336b",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/exploration/test_nvenc_video_benchmark.py": {
+      "component": "nvenc-video-offline-benchmark",
+      "sha256": "315caa3a28b645855f205ff3bd341189e55018dcb851f1ddd7ef112c6899bedb",
+      "reviewed_revision": "c7f76e56f626d20e0ff6da0bd927ce7ed783cf84"
     },
     "tests/exploration/test_path_planner.py": {
       "component": "verification",
