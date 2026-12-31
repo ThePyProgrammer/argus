@@ -361,7 +361,12 @@ extends the opt-in prior to two active robots, with disjoint work-area
 grids and a shared synchronized simulator body binding. Both robots
 reached their fixed goals while remaining in their reservations and
 recording zero external contact episodes. The camera-based source
-requirements for production motion remain separate.
+requirements for production motion remain separate. The paired deliberate
+shared-binding withdrawal reproduced the common prefix exactly, latched
+both roles idle at 3.00 s, and measured their settled coast through 5.00 s.
+Each body coasted 0.088228 m at most and remained within its inflated
+reservation. The controlled injection does not characterize arbitrary
+fault detection latency or establish camera/physical source validity.
 
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
