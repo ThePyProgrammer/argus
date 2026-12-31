@@ -733,3 +733,39 @@ NVIDIA Warp maintainers (1.12 tagged release). Official pinned software document
 **Read for:** Hash-grid query iteration and precision overloads, checked against the installed 1.12.0 HashGrid construction and query registration.
 
 **Verification:** The source specifies candidate enumeration. Argus still performs the strict distance test and independently compares captured replay results. Checked 2026-12-05.
+
+<a id="ultralytics-predict"></a>
+
+## ultralytics-predict: Ultralytics prediction settings
+
+Library or dataset maintainers (maintained). Official documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://docs.ultralytics.com/modes/predict/).
+
+**Read for:** Device, precision, inference image sizing, confidence and NMS options.
+
+**Verification:** Primary maintainer documentation inspected for the benchmark settings and data identity. Checked 2026-12-30.
+
+<a id="pytorch-cuda-releases"></a>
+
+## pytorch-cuda-releases: PyTorch previous versions and CUDA wheels
+
+Library or dataset maintainers (maintained). Official documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://pytorch.org/get-started/previous-versions/).
+
+**Read for:** Pinned torch 2.10.0 and torchvision 0.25.0 CUDA 12.8 wheel channel.
+
+**Verification:** Primary maintainer documentation inspected for the benchmark settings and data identity. Checked 2026-12-30.
+
+<a id="ultralytics-coco8"></a>
+
+## ultralytics-coco8: Ultralytics COCO8 dataset
+
+Library or dataset maintainers (maintained). Official documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://docs.ultralytics.com/datasets/detect/coco8/).
+
+**Read for:** Eight-image COCO-derived labeled sample and training/validation split.
+
+**Verification:** Primary maintainer documentation inspected for the benchmark settings and data identity. Checked 2026-12-30.

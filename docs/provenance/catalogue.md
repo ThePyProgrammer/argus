@@ -95,6 +95,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Opt-in known-scene waypoint pilot using simulator state](#simulator-scene-prior) | project | exploration |
 | [Offline classic MuJoCo and Warp comparison](#mujoco-warp-offline-benchmark) | upstream | offline |
 | [Offline RGB-D SLAM correspondence benchmark](#slam-gpu-offline-benchmark) | upstream | offline |
+| [Offline YOLO CPU and CUDA comparison](#yolo-gpu-offline-benchmark) | engineering | offline |
 
 <a id="simulation"></a>
 
@@ -2211,3 +2212,32 @@ Freeze classic RGB-D inputs, replay existing SLAM and compare host SciPy queries
 - Existing evidence: [docs/notes/slam-gpu-benchmark-protocol.md](../../docs/notes/slam-gpu-benchmark-protocol.md)
 - Conceptual inputs: [surface-icp](#surface-icp), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
 - Files: [`scripts/benchmark_slam_gpu.py`](../../scripts/benchmark_slam_gpu.py), [`scripts/slam_warp_correspondence.py`](../../scripts/slam_warp_correspondence.py), [`tests/slam/test_slam_gpu_benchmark.py`](../../tests/slam/test_slam_gpu_benchmark.py)
+
+<a id="yolo-gpu-offline-benchmark"></a>
+
+## Offline YOLO CPU and CUDA comparison
+
+Compare explicit CPU and CUDA FP32 backend inference on frozen camera archives with standalone and concurrent classic rendering and CPU SLAM.
+
+**Classification:** engineering; **wiring:** offline.
+
+**Historical lineage:** Benchmark-specific orchestration, matching and scoring; upstream inference, rendering and SLAM are retained.
+
+**Implementation differences:** Project-authored bounded FIFO replay isolates contention, includes external synchronization, and scores one-to-one same-class box matching and labeled subset precision and recall.
+
+**Assumptions:** Pinned local checkpoint and identical camera bytes, fixed thresholds, explicit devices and three paired fresh processes. Rendered frame differences are logged while archived frames feed consumers.
+
+**Remaining evidence:** Finite fixed replay and tiny labeled subset cannot establish general model accuracy, production overload behavior, or live exploration performance. Bounded replay prevents production latest-wins drops.
+
+- Code: [`timing`](../../scripts/benchmark_yolo_gpu.py#L144)
+- Code: [`match`](../../scripts/benchmark_yolo_gpu.py#L42)
+- Code: [`compare_rows`](../../scripts/benchmark_yolo_gpu.py#L248)
+- Code: [`label_score`](../../scripts/benchmark_yolo_gpu.py#L270)
+- Reading: [yolo11](sources.md#yolo11) (upstream): Existing checkpoint and backend.
+- Reading: [ultralytics-predict](sources.md#ultralytics-predict) (upstream): Predictor options and device.
+- Reading: [pytorch-cuda-releases](sources.md#pytorch-cuda-releases) (upstream): Pinned CUDA runtime build.
+- Reading: [ultralytics-coco8](sources.md#ultralytics-coco8) (upstream): Labeled smoke subset.
+- Existing evidence: [tests/perception/test_yolo_gpu_benchmark.py](../../tests/perception/test_yolo_gpu_benchmark.py)
+- Existing evidence: [docs/notes/yolo-gpu-benchmark-protocol.md](../../docs/notes/yolo-gpu-benchmark-protocol.md)
+- Conceptual inputs: [yolo-detection](#yolo-detection), [slam-gpu-offline-benchmark](#slam-gpu-offline-benchmark), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
+- Files: [`scripts/benchmark_yolo_gpu.py`](../../scripts/benchmark_yolo_gpu.py), [`tests/perception/test_yolo_gpu_benchmark.py`](../../tests/perception/test_yolo_gpu_benchmark.py)
