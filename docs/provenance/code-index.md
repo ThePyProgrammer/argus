@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-611 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+612 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7147,6 +7147,21 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 - [`adapter`](../../tests/slam/test_owned_rgb_reference_campaign.py#L94)
 - [`test_reference_fixture_preserves_benchmark_obstacles_and_authored_survey`](../../tests/slam/test_owned_rgb_reference_campaign.py#L100)
 - [`test_frozen_owned_go2_rgb_reference_campaign`](../../tests/slam/test_owned_rgb_reference_campaign.py#L118)
+
+## Paired walking Go2 RGB pose and landmark-depth experiment
+
+### [tests/slam/test_dual_camera_walking_pose.py](../../tests/slam/test_dual_camera_walking_pose.py)
+
+Owner: [dual-walking-camera-pose](catalogue.md#dual-walking-camera-pose).
+
+- [`fixture`](../../tests/slam/test_dual_camera_walking_pose.py#L46)
+- [`depth_samples`](../../tests/slam/test_dual_camera_walking_pose.py#L109)
+- [`test_walking_fixture_preserves_obstacles_and_actuator_order`](../../tests/slam/test_dual_camera_walking_pose.py#L134)
+- [`test_depth_samples_use_axial_not_euclidean_distance`](../../tests/slam/test_dual_camera_walking_pose.py#L153)
+- [`pose_from_data`](../../tests/slam/test_dual_camera_walking_pose.py#L163)
+- [`errors`](../../tests/slam/test_dual_camera_walking_pose.py#L169)
+- [`adapters`](../../tests/slam/test_dual_camera_walking_pose.py#L174)
+- [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L183)
 
 ## Restricted scene-consistent owned RGBD candidates
 

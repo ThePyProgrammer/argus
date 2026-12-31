@@ -3878,6 +3878,28 @@
       "lineage": "Locally authored interface composition and refusal policy around existing upstream pose primitives and project-owned capture transactions. Not a new pose solver, interval certificate or operational navigation source."
     },
     {
+      "id": "dual-walking-camera-pose",
+      "title": "Paired walking Go2 RGB pose and landmark-depth experiment",
+      "basis": "project",
+      "runtime": "offline",
+      "files": ["tests/slam/test_dual_camera_walking_pose.py"],
+      "entrypoints": [
+        {"file": "tests/slam/test_dual_camera_walking_pose.py", "symbol": "test_dual_walking_camera_pose_campaign"}
+      ],
+      "summary": "Acquire both moving Go2 cameras inside one cooperative owned source, independently fit their distinct authored landmark sets, derive empirical body candidates using the nominal rigid mount, and compare same-epoch RGB-D landmark interior depth samples. Diagnostic poses are replayed only after candidate capture.",
+      "differences": "Reuses the existing E25 RGB solver, camera recipe and analytical gait in a fixed-actuator two-robot fixture. The axial ray/plane comparison is a project-authored local consistency diagnostic. It supplies no point or pose certificate, first-return witness, camera-only motion permission or production synchronization contract.",
+      "assumptions": "Two fixed disjoint surveyed marker groups, nominal pinhole intrinsics and rigid root mount, added noncontact panels, unchanged cluttered-room obstacles, and serialized cooperative writers with no physics between paired captures. The diagnostic replay shares MuJoCo model assumptions and is not independent physical metrology.",
+      "gaps": "Pose/dropout, depth consistency and actual movement are scored on frozen finite samples; continuous inter-capture pose validity, real landmark/mount/depth calibration, source/clock/driver faults, arbitrary visibility, peer collision geometry and general scene free space remain unqualified.",
+      "references": [
+        {"source": "aruco", "relation": "upstream", "note": "Existing independent-of-tracker RGB landmark decoding and corner association."},
+        {"source": "sqpnp", "relation": "upstream", "note": "Existing nominal pose fit; no global pose error guarantee follows."},
+        {"source": "mujoco", "relation": "upstream", "note": "Existing source capture, metric depth and fixed model-frame conventions."}
+      ],
+      "evidence": ["docs/notes/exploration-dual-camera-walking-pose.md", "tests/slam/test_dual_camera_walking_pose.py"],
+      "depends_on": ["owned-rgb-reference", "capture-binding", "camera-geometry", "analytical-gait", "exploration-evaluation"],
+      "lineage": "Project-authored finite simulator qualification and explicit refusal controls around existing implementation. The test adds no operational estimation or motion provider."
+    },
+    {
       "id": "scene-rgbd-reference",
       "title": "Restricted scene-consistent owned RGBD candidates",
       "basis": "project",

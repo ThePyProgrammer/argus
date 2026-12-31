@@ -2661,6 +2661,11 @@
       "sha256": "7e380a2728c86694469ebb1dd68c7f13f8330981f2b4f60633c65a3ef55a313c",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "tests/slam/test_dual_camera_walking_pose.py": {
+      "component": "dual-walking-camera-pose",
+      "sha256": "3ba5f22026e254d276c3cfef6f41cde00719c7040110ce61f3bac413e66b0083",
+      "reviewed_revision": "dedcf5f38091eaf7db34a5d733fb8cc1240b06ea"
+    },
     "tests/slam/test_empirical_rgbd_handoff.py": {
       "component": "experimental-rgbd-provider",
       "sha256": "c20cd4cccd278f342a534c8268ce35b1c11dbe9e0b7fc508bec564462bda9234",

@@ -83,6 +83,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Source-side occupied/free evidence preflight](#source-map-contract) | project | offline |
 | [Offline simulated Go2 camera surface transfer](#go2-surface-transfer) | project | offline |
 | [Owned capture RGB landmark pose candidates](#owned-rgb-reference) | project | prototype |
+| [Paired walking Go2 RGB pose and landmark-depth experiment](#dual-walking-camera-pose) | project | offline |
 | [Restricted scene-consistent owned RGBD candidates](#scene-rgbd-reference) | project | prototype |
 | [Static owned RGBD experimental allowance provider](#experimental-rgbd-provider) | project | prototype |
 | [Owned stepped-camera actual SLAM and reference intake](#owned-slam-reference) | project | prototype |
@@ -1869,6 +1870,31 @@ Compute surveyed RGB pose candidates inside genuine cooperative owned decisions 
 - Existing evidence: [docs/notes/exploration-owned-rgb-reference.md](../../docs/notes/exploration-owned-rgb-reference.md)
 - Conceptual inputs: [capture-binding](#capture-binding), [rgb-landmarks](#rgb-landmarks), [source-map-contract](#source-map-contract)
 - Files: [`src/slam/owned_rgb_reference.py`](../../src/slam/owned_rgb_reference.py), [`tests/slam/test_owned_rgb_reference.py`](../../tests/slam/test_owned_rgb_reference.py), [`tests/slam/test_owned_rgb_reference_campaign.py`](../../tests/slam/test_owned_rgb_reference_campaign.py)
+
+<a id="dual-walking-camera-pose"></a>
+
+## Paired walking Go2 RGB pose and landmark-depth experiment
+
+Acquire both moving Go2 cameras inside one cooperative owned source, independently fit their distinct authored landmark sets, derive empirical body candidates using the nominal rigid mount, and compare same-epoch RGB-D landmark interior depth samples. Diagnostic poses are replayed only after candidate capture.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Project-authored finite simulator qualification and explicit refusal controls around existing implementation. The test adds no operational estimation or motion provider.
+
+**Implementation differences:** Reuses the existing E25 RGB solver, camera recipe and analytical gait in a fixed-actuator two-robot fixture. The axial ray/plane comparison is a project-authored local consistency diagnostic. It supplies no point or pose certificate, first-return witness, camera-only motion permission or production synchronization contract.
+
+**Assumptions:** Two fixed disjoint surveyed marker groups, nominal pinhole intrinsics and rigid root mount, added noncontact panels, unchanged cluttered-room obstacles, and serialized cooperative writers with no physics between paired captures. The diagnostic replay shares MuJoCo model assumptions and is not independent physical metrology.
+
+**Remaining evidence:** Pose/dropout, depth consistency and actual movement are scored on frozen finite samples; continuous inter-capture pose validity, real landmark/mount/depth calibration, source/clock/driver faults, arbitrary visibility, peer collision geometry and general scene free space remain unqualified.
+
+- Code: [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L183)
+- Reading: [aruco](sources.md#aruco) (upstream): Existing independent-of-tracker RGB landmark decoding and corner association.
+- Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing nominal pose fit; no global pose error guarantee follows.
+- Reading: [mujoco](sources.md#mujoco) (upstream): Existing source capture, metric depth and fixed model-frame conventions.
+- Existing evidence: [docs/notes/exploration-dual-camera-walking-pose.md](../../docs/notes/exploration-dual-camera-walking-pose.md)
+- Existing evidence: [tests/slam/test_dual_camera_walking_pose.py](../../tests/slam/test_dual_camera_walking_pose.py)
+- Conceptual inputs: [owned-rgb-reference](#owned-rgb-reference), [capture-binding](#capture-binding), [camera-geometry](#camera-geometry), [analytical-gait](#analytical-gait), [exploration-evaluation](#exploration-evaluation)
+- Files: [`tests/slam/test_dual_camera_walking_pose.py`](../../tests/slam/test_dual_camera_walking_pose.py)
 
 <a id="scene-rgbd-reference"></a>
 
