@@ -116,3 +116,31 @@ diagnostic replay explicitly starts from the identical keyframe. This is
 an independently declared new setup with the original acceptance criteria,
 not a rescoring or marker relocation. Preserve both attempts. Record
 actual settled height and measured travel in the follow-up.
+
+## Standing-keyframe result and longer walking freeze
+
+At `103329f6da8a592ba418dcdba49d154c56b735b1`, the second campaign
+finished 2026-12-31 18:48:57 UTC in 31.47 s (pytest 33.57 s). Both
+roots settled at z=0.266273 m. All 16 RGB pose candidates, all eight
+same-epoch pair accuracy checks, all 576 landmark-depth comparisons and
+all six refusal controls passed. The largest camera translation error
+was 0.186925 mm; the largest camera/body attitude error was 0.060911
+mrad, largest body translation error 0.191149 mm, largest peer-distance
+error 0.093838 mm, and largest landmark axial-depth disagreement
+0.145715 mm. A and B displaced 0.166425 m and 0.135005 m respectively
+at the 1.20 s commanded walking endpoint, so the overall frozen motion
+criterion **failed for B**. After the idle tail they had moved 0.238682 m
+and 0.202176 m; these later samples do not replace the required walking
+endpoint. All 41 artifacts are retained in local `dual-walking-pose-02/`.
+
+Freeze a separate longer walking case before running it. Retain the
+standing keyframe, exact source/camera/landmark geometry, gait commands,
+all limits and all refusal controls. Continue the same forward/arc
+commands through 1.60 s (capture additionally at 1.40 and 1.60 s), then
+idle through 1.90 s. Require both body displacements >=0.15 m at 1.60 s,
+all 20 camera candidates and ten same-epoch pair criteria, and 720
+interior landmark-depth samples. Require exact replay agreement with the
+second experiment's archived diagnostic body/camera states and RGB-D
+pixel digests for the common capture times through 1.20 s, including
+the common writer transcript. Record all subsequent loss of visibility,
+if any. The earlier motion failure remains part of the evidence.
