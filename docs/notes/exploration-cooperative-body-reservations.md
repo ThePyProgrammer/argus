@@ -122,3 +122,41 @@ This scope validates concurrent model-assisted navigation for two
 disjoint work areas in the authored fixture. Camera-only pose and
 environment-free-space evidence remain under #12/#14/#19, and the
 general history and motion composition requirement under #13.
+
+## Frozen cooperative withdrawal follow-up
+
+Use the successful cooperative attempt above as the matched control,
+with diagnosis SHA-256
+`90aa7de6d0777c76977172e9a24d3add653bf2380108fd197591143a74d8e87b`.
+Repeat the same scene, seed, goals, reservation areas, radii, guard,
+speed and fixture. In the new opt-in `cooperative-withdrawal` case,
+deliberately withdraw the shared body-state binding at **3.00 s**
+after reading valid synchronized state. Both robot command roles must
+latch idle and expose unavailable reservation grids. Keep simulating
+through **5.00 s** so actual coasting and settling can be measured.
+The peer remains in the simulation with its original dynamics. The
+fault withdraws the information binding, rather than changing the
+model geometry or root state.
+
+- Require the control and withdrawal to match the exact grid inputs,
+  model/source identity, command modes, command values, body positions,
+  coverage and timing through the common pre-fault prefix, and the
+  measured body state at 3.00 s. Both control robots must be moving
+  at the fault time.
+- Require both robots to have moved at least 0.10 m/s over the
+  preceding 0.10 s, and zero translation and yaw on every decision
+  from the fault onward. Require each robot's maximum measured coast
+  to be at most 0.35 m, with final quarter-second path at most 0.010 m
+  and mean speed at most 0.02 m/s.
+- Require both bodies to retain nonnegative inflated reserve slack,
+  zero falls and zero external contact episodes through 5.00 s.
+  At the common endpoint, the control must have advanced at least
+  0.30 m per robot from the fault position, and each endpoint must
+  differ by at least 0.25 m between control and withdrawal.
+- Exercise the controlled withdrawal and latched idle tail in unit
+  tests. Ordinary source violations continue to return an absorbing
+  algorithm error. Use `scripts/validate_exploration.py --scene-prior
+  --scene-prior-case cooperative-withdrawal --scenario cluttered_room
+  --seed 108 --horizon 5` in a fresh output directory and verify its
+  replay and recorded coverage video. Preserve the successful control
+  and all outcomes at the original thresholds.
