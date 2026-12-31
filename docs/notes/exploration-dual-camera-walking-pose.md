@@ -78,3 +78,41 @@ see peer collision geometry or clear the surrounding region. #14/#12 still
 own operational sources, #13 the body/peer and history/stop composition,
 and #19 camera-derived free-space evidence. No navigation permission is
 issued by this fixture.
+
+## First measured attempt and follow-up freeze
+
+The first campaign at `a5899e2ab269488a7e0575757094f398a3d3ae44`
+finished 2026-12-31 18:44:52 UTC. The measured acquisition/processing
+campaign completed in 34.16 s (pytest 37.37 s). All 16 camera decisions
+were unavailable with `required_landmarks_missing`: A detected IDs
+21–23 and B detected 25–27 on every scheduled pair. The raw images show
+that the nearest upper marker is clipped by the top of each viewport.
+All eight pairs retain synchronized binding but no body candidates or
+landmark depth measurements; none passes the pose criteria. Five of six
+refusal controls passed; the missing-B-marker control also refused A,
+so it failed its required positive A observation. The test output was
+two passed and one failed. All 41 hashed artifacts are retained in
+`outputs/exploration-planning/independent-evidence-14/dual-walking-pose-01/`.
+
+The diagnostic replay exposes a setup problem separate from estimation.
+After the 0.50 s model-default joint settle, A's root was at z=0.121658 m
+and remained near the ground. At 1.20 s, A and B had moved only 0.0112 m
+and 0.0111 m from that settled state, below 0.15 m. The normal exploration
+bridge explicitly initializes the standing joint pose before settling;
+setting actuator targets alone from model-default joints did not produce
+that state. No pose algorithm parameters or criteria were changed.
+
+Freeze a second attempt with the same scene, landmarks, command cadence,
+capture times, all camera/body/depth criteria and control expectations.
+The sole setup change is that both robots start from a named authored
+keyframe with the normal bridge's `STANDING_QPOS` and the same authored
+root positions/headings, zero velocities, time zero and standing actuator
+targets. Compile a static XML model to assign the explicitly authored
+joint coordinates by names; do not inspect a live source. The existing
+owned session gains an optional named initial keyframe, binds its name
+into the source configuration digest and restores it on reset. The
+default path retains its prior configuration digest and behavior. The
+diagnostic replay explicitly starts from the identical keyframe. This is
+an independently declared new setup with the original acceptance criteria,
+not a rescoring or marker relocation. Preserve both attempts. Record
+actual settled height and measured travel in the follow-up.
