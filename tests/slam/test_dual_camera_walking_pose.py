@@ -34,7 +34,8 @@ from tests.slam.test_landmark_oblique_performance import cv_workers
 from tests.slam.test_owned_rgb_reference_campaign import CAMERAS, CENTRES, K
 
 
-CRITERIA_REVISION = 'dedcf5f38091eaf7db34a5d733fb8cc1240b06ea'
+CRITERIA_REVISIONS = {None: 'dedcf5f38091eaf7db34a5d733fb8cc1240b06ea',
+                      'standing': '55c9277507aa35a762ef4e5d663b66602fa3e21b'}
 CAPTURE_TICKS = (0, 20, 40, 60, 80, 100, 120, 150)
 STANDING_STEPS = 250
 WALK_TICKS = 120
@@ -43,7 +44,7 @@ LIMITS = dict(camera_m=.002, attitude_rad=.0005, body_m=.00225,
               separation_m=.0045, depth_m=.010, motion_m=.15)
 
 
-def fixture(*, missing_marker=None):
+def fixture(*, missing_marker=None, initial_keyframe='standing'):
     scene = load_scenario('cluttered_room')
     starts = scene.sample(108).spawn_poses
     positions = {value.robot_id: (value.x, value.y, value.z) for value in starts}
@@ -103,6 +104,19 @@ def fixture(*, missing_marker=None):
                               material=name, group='2', contype='0', conaffinity='0', rgba='1 1 1 1',
                               pos=' '.join(map(str, centre @ rotation.T + origin)),
                               quat=' '.join(map(str, quaternion)))
+    if initial_keyframe is not None:
+        # Static authored qpos and named actuator order only. This model is
+        # never stepped or used as an estimator's world-pose source.
+        model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding='unicode'), assets)
+        qpos = model.qpos0.copy()
+        controls = np.zeros(model.nu)
+        for robot, _ in CAMERAS.values():
+            for name, angle in zip(Go2Platform().actuator_names(), STANDING_QPOS):
+                joint = model.joint(f'{robot}_{name}_joint')
+                qpos[joint.qposadr[0]] = angle
+                controls[model.actuator(f'{robot}_{name}').id] = angle
+        ET.SubElement(ET.SubElement(root, 'keyframe'), 'key', name=initial_keyframe,
+                      qpos=' '.join(map(str, qpos)), ctrl=' '.join(map(str, controls)))
     return ET.tostring(root, encoding='unicode'), assets, surveys
 
 
@@ -148,6 +162,12 @@ def test_walking_fixture_preserves_obstacles_and_actuator_order():
     names = [f'{robot}_{actuator}' for robot, _ in CAMERAS.values() for actuator in Go2Platform().actuator_names()]
     assert [model.actuator(i).name for i in range(model.nu)] == names
     assert model.opt.timestep == .002 and np.all(model.cam_fovy == 70.)
+    key = model.key('standing').id
+    assert model.key_time[key] == 0. and np.all(model.key_qvel[key] == 0.)
+    np.testing.assert_array_equal(model.key_ctrl[key], np.tile(STANDING_QPOS, 2))
+    for robot, _ in CAMERAS.values():
+        indices = [model.joint(f'{robot}_{name}_joint').qposadr[0] for name in Go2Platform().actuator_names()]
+        np.testing.assert_array_equal(model.key_qpos[key, indices], STANDING_QPOS)
 
 
 def test_depth_samples_use_axial_not_euclidean_distance():
@@ -186,8 +206,11 @@ def test_dual_walking_camera_pose_campaign():
     if folder:
         folder.mkdir(parents=True, exist_ok=False)
     started = time.perf_counter()
-    report = dict(version='dual_camera_walking_pose_v1', criteria_revision=CRITERIA_REVISION,
+    initial_keyframe = os.environ.get('ARGUS_DUAL_WALKING_POSE_INITIAL_KEYFRAME', 'standing') or None
+    assert initial_keyframe in CRITERIA_REVISIONS
+    report = dict(version='dual_camera_walking_pose_v1', criteria_revision=CRITERIA_REVISIONS[initial_keyframe],
                   observed_revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+                  initial_keyframe=initial_keyframe,
                   versions=dict(mujoco=mujoco.__version__, opencv=cv2.__version__, numpy=np.__version__),
                   limits=LIMITS, artifact_complete=False, empirical_criteria_passed=False,
                   operational_evidence_ready=False, frames=[], commands=[], controls=[])
@@ -210,9 +233,10 @@ def test_dual_walking_camera_pose_campaign():
     save()
     workers = cv2.getNumThreads()
     with cv_workers(16):
-        xml, assets, surveys = fixture()
+        xml, assets, surveys = fixture(initial_keyframe=initial_keyframe)
         report['assets_sha256'] = fixture_archive('walking', xml, assets, surveys)
-        with OwnedCaptureSession(xml, CAMERAS, assets=assets, width=K.width, height=K.height) as source:
+        with OwnedCaptureSession(xml, CAMERAS, assets=assets, width=K.width, height=K.height,
+                                 initial_keyframe=initial_keyframe) as source:
             reference = adapters(source, surveys)
             report['configuration_sha256'] = source.configuration_sha256
             expected_trace = root_digest(source.configuration_sha256)
@@ -289,6 +313,9 @@ def test_dual_walking_camera_pose_campaign():
         # model replays the exact actuator bytes after all candidates are fixed.
         model = mujoco.MjModel.from_xml_string(xml, assets)
         data = mujoco.MjData(model)
+        if initial_keyframe is not None:
+            mujoco.mj_resetDataKeyframe(model, data, model.key(initial_keyframe).id)
+        mujoco.mj_forward(model, data)
         cursor = 0
         initial = {}
         for frame in report['frames']:
@@ -308,6 +335,7 @@ def test_dual_walking_camera_pose_campaign():
                 truth = pose_from_data(data.cam_xpos[cam], data.cam_xmat[cam])
                 truth_bodies[key] = pose_from_data(data.xpos[body], data.xmat[body])
                 initial.setdefault(key, truth_bodies[key])
+                row['body_height_m'] = float(truth_bodies[key][2, 3])
                 row['body_motion_from_baseline_m'], row['body_rotation_from_baseline_rad'] = errors(truth_bodies[key], initial[key])
                 row.update(camera_translation_error_m=None, camera_attitude_error_rad=None,
                            body_translation_error_m=None, body_attitude_error_rad=None, criteria_passed=False)
@@ -334,9 +362,10 @@ def test_dual_walking_camera_pose_campaign():
                 and all(row['criteria_passed'] for row in frame['cameras'].values()))
             save()
 
-        missing_xml, missing_assets, missing_surveys = fixture(missing_marker=27)
+        missing_xml, missing_assets, missing_surveys = fixture(missing_marker=27, initial_keyframe=initial_keyframe)
         report['dropout_assets_sha256'] = fixture_archive('dropout', missing_xml, missing_assets, missing_surveys)
-        with OwnedCaptureSession(missing_xml, CAMERAS, assets=missing_assets, width=K.width, height=K.height) as source:
+        with OwnedCaptureSession(missing_xml, CAMERAS, assets=missing_assets, width=K.width, height=K.height,
+                                 initial_keyframe=initial_keyframe) as source:
             references = adapters(source, missing_surveys)
             source.set_controls(np.tile(STANDING_QPOS, 2))
             source.step(STANDING_STEPS)

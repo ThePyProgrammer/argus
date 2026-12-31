@@ -616,7 +616,7 @@ Intersect ray-slope intervals with closed outer occupancy boxes using exact rati
 
 ## Owned capture transactions and metadata audit
 
-Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock. E30 can reuse only a current source-minted receipt under the same epoch lock for map transactions after provider publication; capture redemption remains single-use.
+Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock. E30 can reuse only a current source-minted receipt under the same epoch lock for map transactions after provider publication; capture redemption remains single-use. An explicit named time-zero initial keyframe is optionally bound into the source configuration and restored on reset.
 
 **Classification:** engineering; **wiring:** prototype.
 
@@ -624,11 +624,11 @@ Bind an in-memory single-use observation capability to an owned simulation lifec
 
 **Implementation differences:** Locking/capability and metadata mechanisms are project engineering, not accuracy estimators. A matching hash proves byte identity, not truthful acquisition or small metric error. Receipt reuse authenticates the cooperative source context, not metric accuracy or map rollback. Writers/new captures/fault/close invalidate current receipts; dependent map mutation/commit failures belong to the map owner.
 
-**Assumptions:** Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs.
+**Assumptions:** Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs. Optional authored keyframe state is finite, selected by exact name and begins at time zero; its identity is part of the configuration, not a calibrated pose measurement. Default initialization retains the original configuration schema and behavior.
 
 **Remaining evidence:** Opt-in owned transactions are composed with an RGB reference candidate in E25, but not migrated to the exposed live-navigation bridge. Serialized declarations cannot replace capability ownership, independent calibration/global reference validity or GPU freshness. Writer history identifies the cooperative command protocol, not physical pose, GPU freshness, all concurrent native writers or empirical moving-domain accuracy.
 
-- Code: [`OwnedCaptureSession.use_bound_decision`](../../src/bridge/capture_session.py#L372)
+- Code: [`OwnedCaptureSession.use_bound_decision`](../../src/bridge/capture_session.py#L390)
 - Reading: [mujoco](sources.md#mujoco) (upstream): Simulator writer/capture boundary.
 - Existing evidence: [tests/bridge/test_capture_session.py](../../tests/bridge/test_capture_session.py)
 - Existing evidence: [tests/slam/test_reference_evidence.py](../../tests/slam/test_reference_evidence.py)
@@ -1883,11 +1883,11 @@ Acquire both moving Go2 cameras inside one cooperative owned source, independent
 
 **Implementation differences:** Reuses the existing E25 RGB solver, camera recipe and analytical gait in a fixed-actuator two-robot fixture. The axial ray/plane comparison is a project-authored local consistency diagnostic. It supplies no point or pose certificate, first-return witness, camera-only motion permission or production synchronization contract.
 
-**Assumptions:** Two fixed disjoint surveyed marker groups, nominal pinhole intrinsics and rigid root mount, added noncontact panels, unchanged cluttered-room obstacles, and serialized cooperative writers with no physics between paired captures. The diagnostic replay shares MuJoCo model assumptions and is not independent physical metrology.
+**Assumptions:** Two fixed disjoint surveyed marker groups, nominal pinhole intrinsics and rigid root mount, added noncontact panels, unchanged cluttered-room obstacles, and serialized cooperative writers with no physics between paired captures. Separate frozen attempts compare model-default joint and explicitly authored standing-keyframe initialization. The diagnostic replay shares MuJoCo model assumptions and is not independent physical metrology.
 
 **Remaining evidence:** Pose/dropout, depth consistency and actual movement are scored on frozen finite samples; continuous inter-capture pose validity, real landmark/mount/depth calibration, source/clock/driver faults, arbitrary visibility, peer collision geometry and general scene free space remain unqualified.
 
-- Code: [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L183)
+- Code: [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L203)
 - Reading: [aruco](sources.md#aruco) (upstream): Existing independent-of-tracker RGB landmark decoding and corner association.
 - Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing nominal pose fit; no global pose error guarantee follows.
 - Reading: [mujoco](sources.md#mujoco) (upstream): Existing source capture, metric depth and fixed model-frame conventions.
