@@ -266,7 +266,7 @@ class WarpCamera:
                                      textures=True, shadows=False, buffer_offsets=self.offsets)
         report["warp_render"]["buffer_offsets"] = [[int(a), int(b)] for a, b in self.offsets]
 
-    def capture(self, data, worlds):
+    def render_only(self, data, worlds):
         before = perf_counter()
         for field, target in self.targets:
             values = np.repeat(getattr(data, field)[None, ...].astype(np.float32), worlds, axis=0)
@@ -280,6 +280,11 @@ class WarpCamera:
         self.mjw.render(self.model, self.data, self.rc)
         self.w.synchronize_device(self.device)
         rendered = perf_counter()
+        return dict(upload_ms=(uploaded - before) * 1e3, render_ms=(rendered - uploaded) * 1e3)
+
+    def capture(self, data, worlds):
+        stages = self.render_only(data, worlds)
+        rendered = perf_counter()
         packed, depth = self.rc.rgb_data.numpy(), self.rc.depth_data.numpy()
         self.w.synchronize_device(self.device)
         read = perf_counter()
@@ -289,8 +294,8 @@ class WarpCamera:
         images = [[(rgb[world, a:a + size].reshape((*shape, 3)),
                     depth[world, b:b + size].reshape(shape)) for a, b in self.offsets]
                   for world in range(worlds)]
-        return images, dict(upload_ms=(uploaded - before) * 1e3, render_ms=(rendered - uploaded) * 1e3,
-                           readback_ms=(read - rendered) * 1e3, unpack_ms=(perf_counter() - read) * 1e3)
+        return images, dict(**stages, readback_ms=(read - rendered) * 1e3,
+                           unpack_ms=(perf_counter() - read) * 1e3)
 
     def close(self):
         self.w.synchronize_device(self.device)

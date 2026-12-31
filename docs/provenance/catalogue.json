@@ -707,6 +707,17 @@
       "read": "Eight-image COCO-derived labeled sample and training/validation split.",
       "verified_on": "2026-12-30",
       "verification": "Primary maintainer documentation inspected for the benchmark settings and data identity."
+    },
+    "warp-runtime-112": {
+      "title": "Warp 1.12 runtime and device arrays",
+      "authors": "NVIDIA Warp maintainers",
+      "year": "1.12 documentation",
+      "kind": "Official versioned software documentation",
+      "url": "https://nvidia.github.io/warp/v1.12/user_guide/runtime.html",
+      "peer_reviewed": false,
+      "read": "Typed kernel arguments, indexed array access, device allocations, GPU kernel launch and host copies; installed 1.12.0 used for verification.",
+      "verified_on": "2026-12-31",
+      "verification": "Primary 1.12-series runtime documentation inspected; actual 1.12.0 GPU tests check the specific kernel and buffer layout."
     }
   },
   "components": [
@@ -4550,6 +4561,65 @@
         "mujoco-warp-offline-benchmark"
       ],
       "lineage": "Benchmark-specific orchestration, matching and scoring; upstream inference, rendering and SLAM are retained."
+    },
+    {
+      "id": "warp-readback-offline-benchmark",
+      "title": "Offline Warp RGB-D readback and cleanup comparison",
+      "basis": "engineering",
+      "runtime": "offline",
+      "files": [
+        "scripts/benchmark_warp_readback.py",
+        "tests/test_warp_readback_benchmark.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "scripts/benchmark_warp_readback.py",
+          "symbol": "prepare_pixels"
+        },
+        {
+          "file": "scripts/benchmark_warp_readback.py",
+          "symbol": "host_prepare"
+        },
+        {
+          "file": "scripts/benchmark_warp_readback.py",
+          "symbol": "DevicePrepare"
+        },
+        {
+          "file": "scripts/benchmark_warp_readback.py",
+          "symbol": "compare_case"
+        }
+      ],
+      "summary": "Compare same-output host cleanup and a CUDA RGB unpack, axial-depth validity mask and crop kernel with paired consumption from one frozen render. Measure exact uncompressed RGB-D record bytes and sampled headroom.",
+      "differences": "Uses existing packed RGB readback, cutoff logic, rigid transform upload and refusal; candidate preallocates output buffers, uses integer offsets and float32 cutoffs, and transfers only requested output.",
+      "assumptions": "Pinned renderer and Warp versions, equal camera resolution and exact nonoverlapping offset layout, float32 raw depth, explicit crop bounds, identical frozen render input and output metadata.",
+      "gaps": "Measured offline readback and output equality do not establish classic renderer equivalence, independent physical depth correctness, camera qualification, free space, clearance or live exploration. Device memory samples are empirical.",
+      "references": [
+        {
+          "source": "mujoco-warp-360",
+          "relation": "upstream",
+          "note": "Pinned packed color, raw depth, rendering and buffer offsets."
+        },
+        {
+          "source": "warp-runtime-112",
+          "relation": "upstream",
+          "note": "Typed device array and kernel operations."
+        },
+        {
+          "source": "mujoco-renderer-360",
+          "relation": "background",
+          "note": "Existing Argus metric depth sanitation convention; no renderer-equivalence assertion."
+        }
+      ],
+      "evidence": [
+        "tests/test_warp_readback_benchmark.py",
+        "docs/notes/warp-readback-protocol.md"
+      ],
+      "depends_on": [
+        "mujoco-warp-offline-benchmark",
+        "simulation",
+        "experimental-rgbd-provider"
+      ],
+      "lineage": "Project-authored integer-indexed data preparation and exact paired artifact scoring using upstream rendering and runtime kernels."
     }
   ]
 }
