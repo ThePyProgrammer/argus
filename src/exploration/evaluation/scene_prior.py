@@ -44,7 +44,7 @@ def static_geometry(model):
     }
 
 
-def prior_grid(bounds, geometry, parked_xy, parked_radius):
+def prior_grid(bounds, geometry, parked_xy=None, parked_radius=None):
     origin = np.array([bounds.x_min, bounds.y_min]) - 2 * RESOLUTION_M
     width = round((bounds.x_max - bounds.x_min) / RESOLUTION_M) + 4
     height = round((bounds.y_max - bounds.y_min) / RESOLUTION_M) + 4
@@ -64,8 +64,9 @@ def prior_grid(bounds, geometry, parked_xy, parked_radius):
     for name, (_, centre, _, size, *_) in geometry.items():
         if name != "floor":
             occupy(*centre[:2], *size[:2])
-    extent = parked_radius + PARKED_LIMIT_M
-    occupy(*parked_xy, extent, extent)
+    if parked_xy is not None:
+        extent = parked_radius + PARKED_LIMIT_M
+        occupy(*parked_xy, extent, extent)
     return OccupancyGrid2D(np.frombuffer(grid.tobytes(), dtype=np.int8).reshape(grid.shape),
                            RESOLUTION_M, origin, width, height)
 
@@ -96,13 +97,14 @@ def fresh_body_poses(bridge, model, geometry, frame, last_time, parked_xy, parke
 class ScenePriorNavigation:
     """Evaluation-only navigation role used by the ordinary coordinator tick."""
 
-    def __init__(self, baseline, bridge, *, grid, geometry, parked_xy, parked_radius, active,
-                 withdraw_at=None, route=(GOAL,)):
+    def __init__(self, baseline, bridge, *, grid, geometry, parked_xy=None, parked_radius=None, active,
+                 withdraw_at=None, route=(GOAL,), cooperative_source=None, robot_id="robot_a"):
         self.config = baseline.config
         self.frontier_detector = baseline.frontier_detector
         self.slam_backend_type = baseline.slam_backend_type
         self._bridge, self._model, self._geometry = bridge, bridge.mj_model, geometry
         self._parked_xy, self._parked_radius = parked_xy, parked_radius
+        self._cooperative_source, self._robot_id = cooperative_source, robot_id
         self._grid, self._active = grid, active
         self._withdraw_at = withdraw_at
         self._binding_revoked = False
@@ -121,7 +123,7 @@ class ScenePriorNavigation:
                               heading_tolerance_rad=self.config.forward_heading_tolerance_rad)
 
     def planning_grid(self, occupied=None):
-        if self._binding_revoked:
+        if self._binding_revoked or self._cooperative_source is not None and self._cooperative_source.fault:
             return project_voxels_to_2d(np.empty((0, 3)), RESOLUTION_M)
         return self._grid
 
@@ -129,17 +131,21 @@ class ScenePriorNavigation:
     def measurement_state(self):
         last = self._guard.last
         role = "parked" if not self._active else "arrived" if self._runner.is_complete else "waypoint"
-        if self._binding_revoked:
+        cooperative_fault = None if self._cooperative_source is None else self._cooperative_source.fault
+        bound = not self._binding_revoked and cooperative_fault is None
+        reason = cooperative_fault or self._reason
+        if not bound:
             role = "holding"
         return dict(
             recovering=False, planning_attempts=(), selection_latency_ms=(), tracking_status="not_used",
             goal_id=VERSION if role == "waypoint" else None,
-            motion_clearance=dict(reason=self._reason, scale=last.scale,
-                                  stopping_clear=last.stopping_clear, clearance_m=last.clearance_m),
-            navigation={"state": role, "reason": self._reason,
+            motion_clearance=dict(reason=reason, scale=last.scale if bound else 0.,
+                                  stopping_clear=last.stopping_clear and bound,
+                                  clearance_m=last.clearance_m if bound else None),
+            navigation={"state": role, "reason": reason,
                         VERSION: dict(active=self._active, goal=self._route[-1].tolist() if self._active else None,
                                       next_route_leg=self._leg + 1 if role == "waypoint" else None,
-                                      prior_bound=not self._binding_revoked,
+                                      prior_bound=bound,
                                       direct_clear=self._direct_clear, route_clear=self._route_clear,
                                       scene_geometry="authored_static_boxes",
                                       pose="synchronized_simulator_body_state")},
@@ -148,8 +154,11 @@ class ScenePriorNavigation:
     def step_once(self, frame, step, score_fn=None):
         if not self._active:
             return np.zeros(2), 0., StepMetrics(0, 0., False, 0, False)
-        pose, error = fresh_body_poses(self._bridge, self._model, self._geometry, frame,
-                                       self._last_time, self._parked_xy, self._parked_radius)
+        if self._cooperative_source is None:
+            pose, error = fresh_body_poses(self._bridge, self._model, self._geometry, frame,
+                                           self._last_time, self._parked_xy, self._parked_radius)
+        else:
+            pose, error = self._cooperative_source.read_for(self._robot_id, frame, self._last_time)
         if error is not None:
             self._reason = error
             return np.zeros(2), 0., StepMetrics(0, 0., True, 0, False, error)
@@ -254,8 +263,11 @@ def withdrawal_result(history, parked_xy):
 
 def run_scene_prior(scenario_id, seed, horizon, output: Path, *, case="pilot"):
     """Run the frozen pilot and preserve history in the validator's format."""
+    from src.exploration.evaluation import cooperative_scene_prior as cooperative
+
     cases = {"pilot": (SEED, HORIZON_S), "withdrawal": (SEED, WITHDRAWAL_HORIZON_S),
-             "held-out": (HELD_OUT_SEED, HELD_OUT_HORIZON_S)}
+             "held-out": (HELD_OUT_SEED, HELD_OUT_HORIZON_S),
+             "cooperative": (cooperative.SEED, cooperative.HORIZON_S)}
     if case not in cases:
         raise ValueError(f"Unsupported scene-prior case: {case}")
     expected_seed, expected_horizon = cases[case]
@@ -285,20 +297,46 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path, *, case="pilot"):
                               placement_padding_m=PLACEMENT_PADDING_M, parked_reserve_m=PARKED_LIMIT_M,
                               configuration_sha256=SCENE_SHA256, goal=list(route[-1]), route=route)
     report = {}
+    body_source = None
     try:
         with episode:
-            parked_radius = episode.bridge.get_frame("robot_b").collision_radius_m
-            if parked_radius is None or not math.isfinite(parked_radius) or parked_radius <= 0:
-                raise ValueError("Parked Go2 model radius unavailable")
-            grid = prior_grid(scene.bounds, geometry, parked_xy, parked_radius)
-            np.savez_compressed(output / "scene-prior-grid.npz", grid=grid.grid,
-                                origin=grid.origin, resolution=grid.resolution)
-            for rid, robot in episode.coordinator.robots.items():
-                robot.exploration = ScenePriorNavigation(
-                    robot.exploration, episode.bridge, grid=grid, geometry=geometry,
-                    parked_xy=parked_xy, parked_radius=parked_radius, active=rid == "robot_a",
-                    withdraw_at=WITHDRAWAL_TIME_S if case == "withdrawal" else None, route=route,
+            if case == "cooperative":
+                from dataclasses import asdict
+
+                body_source = cooperative.CooperativeBodySource(episode.bridge, geometry)
+                grid = prior_grid(scene.bounds, geometry)
+                episode.provenance.pop("parked_reserve_m")
+                episode.provenance.update(
+                    navigation_target_rule="fixed_disjoint_work_area_waypoints",
+                    navigation_pose="synchronized_simulator_body_state_both_robots",
+                    peer_occupancy="disjoint_virtual_work_area_reservations",
+                    robot_reservations={rid: asdict(area) for rid, area in body_source.areas.items()},
+                    robot_collision_radii_m=body_source.radii.copy(),
+                    reservation_geometry_sha256=body_source.geometry_sha256,
+                    goals={rid: list(goal) for rid, goal in cooperative.GOALS.items()},
+                    goal=list(cooperative.GOALS["robot_a"]), route=(cooperative.GOALS["robot_a"],),
                 )
+                for rid, robot in episode.coordinator.robots.items():
+                    reserved = cooperative.reservation_grid(grid, body_source.areas[rid])
+                    np.savez_compressed(output / f"scene-prior-grid-{rid}.npz", grid=reserved.grid,
+                                        origin=reserved.origin, resolution=reserved.resolution)
+                    robot.exploration = ScenePriorNavigation(
+                        robot.exploration, episode.bridge, grid=reserved, geometry=geometry, active=True,
+                        route=(cooperative.GOALS[rid],), cooperative_source=body_source, robot_id=rid,
+                    )
+            else:
+                parked_radius = episode.bridge.get_frame("robot_b").collision_radius_m
+                if parked_radius is None or not math.isfinite(parked_radius) or parked_radius <= 0:
+                    raise ValueError("Parked Go2 model radius unavailable")
+                grid = prior_grid(scene.bounds, geometry, parked_xy, parked_radius)
+                np.savez_compressed(output / "scene-prior-grid.npz", grid=grid.grid,
+                                    origin=grid.origin, resolution=grid.resolution)
+                for rid, robot in episode.coordinator.robots.items():
+                    robot.exploration = ScenePriorNavigation(
+                        robot.exploration, episode.bridge, grid=grid, geometry=geometry,
+                        parked_xy=parked_xy, parked_radius=parked_radius, active=rid == "robot_a",
+                        withdraw_at=WITHDRAWAL_TIME_S if case == "withdrawal" else None, route=route,
+                    )
             while episode.inspect()["state"] == "running":
                 state = episode.advance()
                 if round(state["elapsed_s"] / episode.bridge.frame_dt) % 100 == 0 or state["state"] != "running":
@@ -306,8 +344,11 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path, *, case="pilot"):
     finally:
         report["episode"] = episode.inspect(include_history=True)
         (output / "diagnosis.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
-    report["scene_prior_pilot"] = (withdrawal_result(report["episode"], parked_xy) if case == "withdrawal"
-                                  else pilot_result(report["episode"], parked_xy, horizon=horizon, route=route))
+    if case == "cooperative":
+        report["scene_prior_pilot"] = cooperative.cooperative_result(report["episode"], body_source.radii)
+    else:
+        report["scene_prior_pilot"] = (withdrawal_result(report["episode"], parked_xy) if case == "withdrawal"
+                                      else pilot_result(report["episode"], parked_xy, horizon=horizon, route=route))
     (output / "scene-prior-result.json").write_text(
         json.dumps(report["scene_prior_pilot"], indent=2, allow_nan=False), encoding="utf-8")
     return report

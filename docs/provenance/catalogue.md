@@ -1510,7 +1510,7 @@ Build versioned static two-robot fixtures, record actual episode outcomes/comman
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes a separately labelled opt-in scene-prior waypoint pilot. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.
+**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint and cooperative-reservation cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.
 
 **Assumptions:** Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.
 
@@ -2135,7 +2135,7 @@ Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo 
 
 ## Opt-in known-scene waypoint pilot using simulator state
 
-Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior, reserve a parked Go2 envelope, and evaluate guarded waypoints in order using the standard recorded episode and camera coverage. Test loss of the map binding with a latched idle tail and a hash-verified matched archival comparison.
+Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior and evaluate guarded waypoints. The original cases reserve a parked peer; the cooperative case restricts both moving robots to disjoint work areas using validated shared body-state timing, calibrated articulated envelopes and virtual occupied cells. Test loss of the map binding with a latched idle tail and matched archival comparison.
 
 **Classification:** project; **wiring:** exploration.
 
@@ -2143,17 +2143,19 @@ Version and bind a single authored flat box scene and its synchronous simulator 
 
 **Implementation differences:** Evaluation-only policy uses static model geometry and same-step simulator body poses explicitly. No camera or localization outputs are upgraded to geometry or pose evidence. Camera observations measure coverage independently from the static navigation grid.
 
-**Assumptions:** One unmodified box-only world, benchmark-owned physics writer, synchronized frames, parked-centre displacement within its declared model reserve, existing Go2 articulation calibration and modeled stopping/drift allowances. The placement padding and pilot thresholds are project choices.
+**Assumptions:** One unmodified box-only world, benchmark-owned physics writer, synchronized frames, existing Go2 all-joint articulation calibration and modeled stopping/drift allowances. Original cases require the parked centre within its declared model reserve; the cooperative case requires both bodies within disjoint declared work areas inset by the audited radii plus the existing placement padding. The compiled geometry fingerprint and shared fault latch keep source and reservations bound to this experimental episode.
 
-**Remaining evidence:** No external pose observation, model-to-real registration, moving obstacle prediction, arbitrary scene support, camera-only free-space or useful-map acceptance. Measured test performance cannot certify clearance.
+**Remaining evidence:** No external pose observation, model-to-real registration, arbitrary interacting peer motion or arbitrary scene support, camera-only free-space or useful-map acceptance. The disjoint reservation policy is a project-specific conservative modeled constraint; measured performance cannot certify clearance.
 
-- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L255)
+- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L264)
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Versioned box shape, pose, and contact-input conventions for static world binding.
 - Existing evidence: [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 - Existing evidence: [docs/notes/exploration-simulator-scene-prior-pilot.md](../../docs/notes/exploration-simulator-scene-prior-pilot.md)
 - Existing evidence: [docs/notes/exploration-scene-prior-withdrawal-and-transfer.md](../../docs/notes/exploration-scene-prior-withdrawal-and-transfer.md)
-- Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [planning-grid](#planning-grid), [astar-planner](#astar-planner), [motion-guard](#motion-guard), [waypoint-control](#waypoint-control)
-- Files: [`src/exploration/evaluation/scene_prior.py`](../../src/exploration/evaluation/scene_prior.py), [`scripts/verify_scene_prior_pair.py`](../../scripts/verify_scene_prior_pair.py), [`tests/exploration/test_scene_prior.py`](../../tests/exploration/test_scene_prior.py)
+- Existing evidence: [tests/exploration/test_cooperative_scene_prior.py](../../tests/exploration/test_cooperative_scene_prior.py)
+- Existing evidence: [docs/notes/exploration-cooperative-body-reservations.md](../../docs/notes/exploration-cooperative-body-reservations.md)
+- Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [planning-grid](#planning-grid), [astar-planner](#astar-planner), [motion-guard](#motion-guard), [waypoint-control](#waypoint-control), [geometry-envelope](#geometry-envelope)
+- Files: [`src/exploration/evaluation/scene_prior.py`](../../src/exploration/evaluation/scene_prior.py), [`src/exploration/evaluation/cooperative_scene_prior.py`](../../src/exploration/evaluation/cooperative_scene_prior.py), [`scripts/verify_scene_prior_pair.py`](../../scripts/verify_scene_prior_pair.py), [`tests/exploration/test_scene_prior.py`](../../tests/exploration/test_scene_prior.py), [`tests/exploration/test_cooperative_scene_prior.py`](../../tests/exploration/test_cooperative_scene_prior.py)
 
 <a id="mujoco-warp-offline-benchmark"></a>
 

@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-607 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+609 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7717,16 +7717,31 @@ Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
 - [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L36)
 - [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L47)
-- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L73)
-- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L96)
-- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L99)
-- [`ScenePriorNavigation._runner_for_leg`](../../src/exploration/evaluation/scene_prior.py#L117)
-- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L123)
-- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L129)
-- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L148)
-- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L188)
-- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L224)
-- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L255)
+- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L74)
+- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L97)
+- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L100)
+- [`ScenePriorNavigation._runner_for_leg`](../../src/exploration/evaluation/scene_prior.py#L119)
+- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L125)
+- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L131)
+- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L154)
+- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L197)
+- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L233)
+- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L264)
+
+### [src/exploration/evaluation/cooperative_scene_prior.py](../../src/exploration/evaluation/cooperative_scene_prior.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`reservation_grid`](../../src/exploration/evaluation/cooperative_scene_prior.py#L26)
+- [`reserve_slack`](../../src/exploration/evaluation/cooperative_scene_prior.py#L38)
+- [`geometry_digest`](../../src/exploration/evaluation/cooperative_scene_prior.py#L56)
+- [`proper_pose`](../../src/exploration/evaluation/cooperative_scene_prior.py#L66)
+- [`CooperativeBodySource`](../../src/exploration/evaluation/cooperative_scene_prior.py#L73)
+- [`CooperativeBodySource.__init__`](../../src/exploration/evaluation/cooperative_scene_prior.py#L76)
+- [`CooperativeBodySource._unsupported_model`](../../src/exploration/evaluation/cooperative_scene_prior.py#L107)
+- [`CooperativeBodySource._refuse`](../../src/exploration/evaluation/cooperative_scene_prior.py#L110)
+- [`CooperativeBodySource.read_for`](../../src/exploration/evaluation/cooperative_scene_prior.py#L114)
+- [`cooperative_result`](../../src/exploration/evaluation/cooperative_scene_prior.py#L152)
 
 ### [scripts/verify_scene_prior_pair.py](../../scripts/verify_scene_prior_pair.py)
 
@@ -7748,6 +7763,16 @@ Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 - [`test_withdrawal_latches_idle_while_valid_pose_frames_continue`](../../tests/exploration/test_scene_prior.py#L97)
 - [`test_held_out_fixture_requires_a_detour`](../../tests/exploration/test_scene_prior.py#L115)
 - [`test_held_out_follower_reaches_the_bend_before_aiming_for_goal`](../../tests/exploration/test_scene_prior.py#L135)
+
+### [tests/exploration/test_cooperative_scene_prior.py](../../tests/exploration/test_cooperative_scene_prior.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`inputs`](../../tests/exploration/test_cooperative_scene_prior.py#L26)
+- [`test_both_routes_fit_and_crossing_work_area_refuses`](../../tests/exploration/test_cooperative_scene_prior.py#L47)
+- [`test_existing_motion_guard_blocks_the_virtual_boundary`](../../tests/exploration/test_cooperative_scene_prior.py#L66)
+- [`test_shared_body_binding_latches_refusal_for_both_robots`](../../tests/exploration/test_cooperative_scene_prior.py#L100)
+- [`test_both_body_poses_admitted_from_the_same_fresh_state`](../../tests/exploration/test_cooperative_scene_prior.py#L141)
 
 ## Offline classic MuJoCo and Warp comparison
 
