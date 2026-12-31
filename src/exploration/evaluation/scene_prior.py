@@ -29,6 +29,7 @@ GOAL = (-4.75, .75, 0.)
 RESOLUTION_M, PARKED_LIMIT_M, PLACEMENT_PADDING_M = .10, .10, .010
 WITHDRAWAL_TIME_S, WITHDRAWAL_HORIZON_S = 3., 5.
 REVOKED = "scene_prior_binding_revoked"
+COOPERATIVE_REVOKED = "cooperative_body_binding_revoked"
 HELD_OUT_SEED, HELD_OUT_HORIZON_S = 108, 18.
 HELD_OUT_ROUTE = ((-4.65, -.20, 0.), (-3.15, -.20, 0.))
 
@@ -161,6 +162,9 @@ class ScenePriorNavigation:
             pose, error = self._cooperative_source.read_for(self._robot_id, frame, self._last_time)
         if error is not None:
             self._reason = error
+            if error == COOPERATIVE_REVOKED:
+                # Explicit validation fault: record the real idle coast.
+                return np.zeros(2), 0., StepMetrics(0, 0., False, 0, False)
             return np.zeros(2), 0., StepMetrics(0, 0., True, 0, False, error)
         self._last_time = frame.sim_time
         radius = self.config.planning_radius(float(np.linalg.norm(frame.body_from_camera[:3, 3])),
@@ -267,7 +271,8 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path, *, case="pilot"):
 
     cases = {"pilot": (SEED, HORIZON_S), "withdrawal": (SEED, WITHDRAWAL_HORIZON_S),
              "held-out": (HELD_OUT_SEED, HELD_OUT_HORIZON_S),
-             "cooperative": (cooperative.SEED, cooperative.HORIZON_S)}
+             "cooperative": (cooperative.SEED, cooperative.HORIZON_S),
+             "cooperative-withdrawal": (cooperative.SEED, cooperative.WITHDRAWAL_HORIZON_S)}
     if case not in cases:
         raise ValueError(f"Unsupported scene-prior case: {case}")
     expected_seed, expected_horizon = cases[case]
@@ -298,12 +303,16 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path, *, case="pilot"):
                               configuration_sha256=SCENE_SHA256, goal=list(route[-1]), route=route)
     report = {}
     body_source = None
+    cooperative_case = case in ("cooperative", "cooperative-withdrawal")
     try:
         with episode:
-            if case == "cooperative":
+            if cooperative_case:
                 from dataclasses import asdict
 
-                body_source = cooperative.CooperativeBodySource(episode.bridge, geometry)
+                body_source = cooperative.CooperativeBodySource(
+                    episode.bridge, geometry,
+                    withdraw_at=cooperative.WITHDRAWAL_TIME_S if case == "cooperative-withdrawal" else None,
+                )
                 grid = prior_grid(scene.bounds, geometry)
                 episode.provenance.pop("parked_reserve_m")
                 episode.provenance.update(
@@ -344,7 +353,9 @@ def run_scene_prior(scenario_id, seed, horizon, output: Path, *, case="pilot"):
     finally:
         report["episode"] = episode.inspect(include_history=True)
         (output / "diagnosis.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
-    if case == "cooperative":
+    if case == "cooperative-withdrawal":
+        report["scene_prior_pilot"] = cooperative.cooperative_withdrawal_result(report["episode"], body_source.radii)
+    elif case == "cooperative":
         report["scene_prior_pilot"] = cooperative.cooperative_result(report["episode"], body_source.radii)
     else:
         report["scene_prior_pilot"] = (withdrawal_result(report["episode"], parked_xy) if case == "withdrawal"

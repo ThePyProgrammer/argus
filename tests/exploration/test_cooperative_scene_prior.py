@@ -16,7 +16,7 @@ from src.exploration.evaluation.cooperative_scene_prior import (
 from src.exploration.evaluation.episode import _benchmark_model
 from src.exploration.evaluation.scenarios import load_scenario
 from src.exploration.evaluation.scene_prior import (
-    PLACEMENT_PADDING_M, RESOLUTION_M, SCENARIO, ScenePriorNavigation, prior_grid, static_geometry,
+    COOPERATIVE_REVOKED, PLACEMENT_PADDING_M, RESOLUTION_M, SCENARIO, ScenePriorNavigation, prior_grid, static_geometry,
 )
 from src.exploration.occupancy_grid import CELL_FREE, CELL_OCCUPIED, CELL_UNKNOWN
 from src.exploration.path_planner import PathPlanner
@@ -144,3 +144,27 @@ def test_both_body_poses_admitted_from_the_same_fresh_state(inputs):
     for rid in WORK_AREAS:
         pose, error = source.read_for(rid, frames[rid], -np.inf)
         assert error is None and np.array_equal(pose, poses[rid])
+
+
+def test_deliberate_shared_withdrawal_keeps_both_roles_idle_during_tail(inputs):
+    _, geometry, bridge, frames, _, _ = inputs
+    source = CooperativeBodySource(bridge, geometry, withdraw_at=3.)
+    baseline = SimpleNamespace(config=ExplorationConfig(), frontier_detector=None, slam_backend_type=object)
+    roles = {rid: ScenePriorNavigation(baseline, bridge, grid=None, geometry=geometry, active=True,
+                                      cooperative_source=source, robot_id=rid, route=(GOALS[rid],))
+             for rid in WORK_AREAS}
+    for frame in frames.values():
+        frame.sim_time = 2.99
+    bridge.mj_data.time = 3.99
+    assert all(source.read_for(rid, frames[rid], -np.inf)[1] is None for rid in roles)
+    for time in (3., 3.01):
+        for frame in frames.values():
+            frame.sim_time = time
+        bridge.mj_data.time = 1. + time
+        for rid, nav in roles.items():
+            linear, yaw, metrics = nav.step_once(frames[rid], round(100*time)+1)
+            assert np.array_equal(linear, [0., 0.]) and yaw == 0
+            assert not metrics.terminated and metrics.error is None
+            assert nav.measurement_state["motion_clearance"]["reason"] == COOPERATIVE_REVOKED
+            assert np.all(nav.planning_grid().grid == CELL_UNKNOWN)
+        source.withdraw_at = None

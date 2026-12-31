@@ -1511,7 +1511,7 @@ Build versioned static two-robot fixtures, record actual episode outcomes/comman
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint and cooperative-reservation cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.
+**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint, cooperative-reservation and controlled shared-binding withdrawal cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.
 
 **Assumptions:** Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.
 
@@ -2136,7 +2136,7 @@ Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo 
 
 ## Opt-in known-scene waypoint pilot using simulator state
 
-Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior and evaluate guarded waypoints. The original cases reserve a parked peer; the cooperative case restricts both moving robots to disjoint work areas using validated shared body-state timing, calibrated articulated envelopes and virtual occupied cells. Test loss of the map binding with a latched idle tail and matched archival comparison.
+Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior and evaluate guarded waypoints. The original cases reserve a parked peer; the cooperative case restricts both moving robots to disjoint work areas using validated shared body-state timing, calibrated articulated envelopes and virtual occupied cells. Test loss of the map or shared body-state binding with a latched idle tail and matched archival comparison.
 
 **Classification:** project; **wiring:** exploration.
 
@@ -2146,9 +2146,9 @@ Version and bind a single authored flat box scene and its synchronous simulator 
 
 **Assumptions:** One unmodified box-only world, benchmark-owned physics writer, synchronized frames, existing Go2 all-joint articulation calibration and modeled stopping/drift allowances. Original cases require the parked centre within its declared model reserve; the cooperative case requires both bodies within disjoint declared work areas inset by the audited radii plus the existing placement padding. The compiled geometry fingerprint and shared fault latch keep source and reservations bound to this experimental episode.
 
-**Remaining evidence:** No external pose observation, model-to-real registration, arbitrary interacting peer motion or arbitrary scene support, camera-only free-space or useful-map acceptance. The disjoint reservation policy is a project-specific conservative modeled constraint; measured performance cannot certify clearance.
+**Remaining evidence:** No external pose observation, model-to-real registration, arbitrary interacting peer motion or arbitrary scene support, camera-only free-space or useful-map acceptance. The disjoint reservation policy is a project-specific conservative modeled constraint; measured performance cannot certify clearance. Controlled synchronous withdrawal tests the commanded idle response in this configuration; it does not establish timely detection of arbitrary real-world faults.
 
-- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L264)
+- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L268)
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Versioned box shape, pose, and contact-input conventions for static world binding.
 - Existing evidence: [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 - Existing evidence: [docs/notes/exploration-simulator-scene-prior-pilot.md](../../docs/notes/exploration-simulator-scene-prior-pilot.md)

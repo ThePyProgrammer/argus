@@ -7715,41 +7715,43 @@ Owner: [admitted-region-audit](catalogue.md#admitted-region-audit).
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L36)
-- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L47)
-- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L74)
-- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L97)
-- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L100)
-- [`ScenePriorNavigation._runner_for_leg`](../../src/exploration/evaluation/scene_prior.py#L119)
-- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L125)
-- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L131)
-- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L154)
-- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L197)
-- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L233)
-- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L264)
+- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L37)
+- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L48)
+- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L75)
+- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L98)
+- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L101)
+- [`ScenePriorNavigation._runner_for_leg`](../../src/exploration/evaluation/scene_prior.py#L120)
+- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L126)
+- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L132)
+- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L155)
+- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L201)
+- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L237)
+- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L268)
 
 ### [src/exploration/evaluation/cooperative_scene_prior.py](../../src/exploration/evaluation/cooperative_scene_prior.py)
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`reservation_grid`](../../src/exploration/evaluation/cooperative_scene_prior.py#L26)
-- [`reserve_slack`](../../src/exploration/evaluation/cooperative_scene_prior.py#L38)
-- [`geometry_digest`](../../src/exploration/evaluation/cooperative_scene_prior.py#L56)
-- [`proper_pose`](../../src/exploration/evaluation/cooperative_scene_prior.py#L66)
-- [`CooperativeBodySource`](../../src/exploration/evaluation/cooperative_scene_prior.py#L73)
-- [`CooperativeBodySource.__init__`](../../src/exploration/evaluation/cooperative_scene_prior.py#L76)
-- [`CooperativeBodySource._unsupported_model`](../../src/exploration/evaluation/cooperative_scene_prior.py#L107)
-- [`CooperativeBodySource._refuse`](../../src/exploration/evaluation/cooperative_scene_prior.py#L110)
-- [`CooperativeBodySource.read_for`](../../src/exploration/evaluation/cooperative_scene_prior.py#L114)
-- [`cooperative_result`](../../src/exploration/evaluation/cooperative_scene_prior.py#L152)
+- [`reservation_grid`](../../src/exploration/evaluation/cooperative_scene_prior.py#L27)
+- [`reserve_slack`](../../src/exploration/evaluation/cooperative_scene_prior.py#L39)
+- [`geometry_digest`](../../src/exploration/evaluation/cooperative_scene_prior.py#L57)
+- [`proper_pose`](../../src/exploration/evaluation/cooperative_scene_prior.py#L67)
+- [`CooperativeBodySource`](../../src/exploration/evaluation/cooperative_scene_prior.py#L74)
+- [`CooperativeBodySource.__init__`](../../src/exploration/evaluation/cooperative_scene_prior.py#L77)
+- [`CooperativeBodySource._unsupported_model`](../../src/exploration/evaluation/cooperative_scene_prior.py#L109)
+- [`CooperativeBodySource._refuse`](../../src/exploration/evaluation/cooperative_scene_prior.py#L112)
+- [`CooperativeBodySource.read_for`](../../src/exploration/evaluation/cooperative_scene_prior.py#L116)
+- [`cooperative_result`](../../src/exploration/evaluation/cooperative_scene_prior.py#L156)
+- [`cooperative_withdrawal_result`](../../src/exploration/evaluation/cooperative_scene_prior.py#L189)
 
 ### [scripts/verify_scene_prior_pair.py](../../scripts/verify_scene_prior_pair.py)
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`max_gap`](../../scripts/verify_scene_prior_pair.py#L18)
-- [`verify_pair`](../../scripts/verify_scene_prior_pair.py#L24)
-- [`main`](../../scripts/verify_scene_prior_pair.py#L91)
+- [`max_gap`](../../scripts/verify_scene_prior_pair.py#L19)
+- [`verify_pair`](../../scripts/verify_scene_prior_pair.py#L25)
+- [`verify_cooperative_pair`](../../scripts/verify_scene_prior_pair.py#L92)
+- [`main`](../../scripts/verify_scene_prior_pair.py#L152)
 
 ### [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 
@@ -7773,6 +7775,7 @@ Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 - [`test_existing_motion_guard_blocks_the_virtual_boundary`](../../tests/exploration/test_cooperative_scene_prior.py#L66)
 - [`test_shared_body_binding_latches_refusal_for_both_robots`](../../tests/exploration/test_cooperative_scene_prior.py#L100)
 - [`test_both_body_poses_admitted_from_the_same_fresh_state`](../../tests/exploration/test_cooperative_scene_prior.py#L141)
+- [`test_deliberate_shared_withdrawal_keeps_both_roles_idle_during_tail`](../../tests/exploration/test_cooperative_scene_prior.py#L149)
 
 ## Offline classic MuJoCo and Warp comparison
 

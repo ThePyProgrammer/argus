@@ -11,11 +11,12 @@ import numpy as np
 from src.bridge.platforms.go2_geometry import audit_go2_envelope
 from src.bridge.sensor_types import fixed_camera_mount
 from src.exploration.evaluation.scenarios import Rectangle
-from src.exploration.evaluation.scene_prior import PLACEMENT_PADDING_M, VERSION, static_geometry
+from src.exploration.evaluation.scene_prior import COOPERATIVE_REVOKED, PLACEMENT_PADDING_M, VERSION, static_geometry
 from src.exploration.occupancy_grid import CELL_OCCUPIED, CELL_UNKNOWN, OccupancyGrid2D
 
 
 SEED, HORIZON_S = 108, 10.
+WITHDRAWAL_TIME_S, WITHDRAWAL_HORIZON_S = 3., 5.
 GOALS = {"robot_a": (-4.8, -.8, 0.), "robot_b": (4.8, .8, 0.)}
 WORK_AREAS = {
     "robot_a": Rectangle(-6., -4., -.25, 4.),
@@ -73,12 +74,13 @@ def proper_pose(pose):
 class CooperativeBodySource:
     """Fresh shared simulator placement with a latched reservation refusal."""
 
-    def __init__(self, bridge, geometry):
+    def __init__(self, bridge, geometry, *, withdraw_at=None):
         self.bridge = bridge
         self.model = bridge.mj_model
         self.geometry = geometry
         self.areas = WORK_AREAS.copy()
         self.fault = None
+        self.withdraw_at = withdraw_at
         if self._unsupported_model() or static_geometry(self.model) != geometry:
             raise ValueError("Cooperative scene model is outside the frozen fixture")
         self.radii, self.mounts = {}, {}
@@ -146,6 +148,8 @@ class CooperativeBodySource:
             if reserve_slack(self.areas[rid], pose[:2, 3], self.radii[rid]) < 0:
                 return self._refuse("cooperative_reserve_exceeded")
             poses[rid] = pose
+        if self.withdraw_at is not None and stamp >= self.withdraw_at:
+            return self._refuse(COOPERATIVE_REVOKED)
         return poses[robot], None
 
 
@@ -180,3 +184,38 @@ def cooperative_result(history, radii):
                 concurrent_guarded_translation_ticks=concurrent, falls=falls, contacts=contacts,
                 coverage_start=steps[0]["coverage"], coverage_end=steps[-1]["coverage"],
                 coverage_gain=steps[-1]["coverage"]-steps[0]["coverage"])
+
+
+def cooperative_withdrawal_result(history, radii):
+    result = cooperative_result(history, radii)
+    checks = {key: result["checks"][key] for key in ("zero_falls", "zero_external_contacts", "robot_a_reserve", "robot_b_reserve")}
+    checks["horizon"] = (history["result"]["termination_reason"] == "horizon"
+                         and math.isclose(history["result"]["elapsed_s"], WITHDRAWAL_HORIZON_S,
+                                          rel_tol=0, abs_tol=1e-8))
+    commands = history["commands"]
+    times = np.asarray([row["elapsed_s"] for row in history["trajectory"]])
+    fault = next((i for i, row in enumerate(commands)
+                  if all(row["motion_clearance"][rid]["reason"] == COOPERATIVE_REVOKED for rid in GOALS)), None)
+    checks["shared_binding_revoked_on_schedule"] = (fault is not None and math.isclose(
+        commands[fault]["elapsed_s"], WITHDRAWAL_TIME_S, rel_tol=0, abs_tol=1e-8))
+    if checks["shared_binding_revoked_on_schedule"]:
+        before = int(np.searchsorted(times, WITHDRAWAL_TIME_S - .10 - 1e-9))
+        checks["all_roles_idle_after_fault"] = all(
+            row["commands"][rid]["linear"] == [0., 0.] and row["commands"][rid]["yaw_rate"] == 0.
+            and row["navigation"][rid][VERSION]["prior_bound"] is False
+            for row in commands[fault:] for rid in GOALS
+        )
+        result["fault_time_s"] = float(times[fault])
+        for rid in GOALS:
+            xy = np.asarray([row["positions"][rid][:2] for row in history["trajectory"]])
+            speed = float(np.linalg.norm(xy[fault] - xy[before]) / (times[fault] - times[before]))
+            excursion = float(np.linalg.norm(xy[fault:] - xy[fault], axis=1).max())
+            settled = xy[times >= times[-1] - .25 - 1e-9]
+            tail = float(np.linalg.norm(np.diff(settled, axis=0), axis=1).sum())
+            checks.update({f"{rid}_moving_before_fault": speed >= .10,
+                           f"{rid}_coast_within_limit": excursion <= .35,
+                           f"{rid}_final_tail_settled": tail <= .010 and tail / .25 <= .02})
+            result["robots"][rid].update(pre_fault_speed_mps=speed, max_post_fault_excursion_m=excursion,
+                                         final_tail_length_m=tail, final_tail_speed_mps=tail / .25)
+    result.update(checks=checks, passed=all(checks.values()))
+    return result
