@@ -70,3 +70,55 @@ clearance check before useful translation commands.
    the top-view video for every live attempt, and record actual duration,
    coverage, failures and timing. No backend or GPU change is needed for
    comparing this existing simulator and guard path.
+
+## Measured cooperative run
+
+Frozen criteria `693b31ccc5e4618afef535a2693b032ffd22e35b`, implementation
+`86eb9ce9fc9e7d3e0bc9b68c02f9492abe77a901`. The live run used merged
+revision `8c3eb8c9dff1ea22f155961c6391c090ffdb5925` with classic MuJoCo
+3.6.0 and two OpenMP threads. It reached **10.00 s** and 5,000 measured
+physics steps, in 409.53 s episode wall time (406.59 s measurement time).
+Diagnostics were saved 2026-12-31 at 06:51:57 UTC. Video verification
+finished at 06:53:20 UTC.
+
+| Measured quantity | Robot A | Robot B |
+| --- | ---: | ---: |
+| Net displacement | 1.848 m | 1.848 m |
+| Final goal error | 0.164 m | 0.164 m |
+| Minimum inflated-reserve slack | 0.511 m | 0.511 m |
+| Guarded translation ticks | 762 | 762 |
+| Direct route admitted | Yes | Yes |
+
+Both robots translated concurrently at 762 decision ticks. Minimum
+recorded inter-robot centre separation was 9.773 m. The two 4,008-cell
+free masks had zero common free cells. There were no falls, obstacle
+contacts, inter-robot contacts, body-floor contacts or leg-floor
+contacts. There were eight foot-floor contact episodes.
+
+Measured camera coverage grew from **50.3922% to 51.4052%**, a gain of
+1.0131 percentage points. Normalized coverage AUC was 0.51263, with
+zero overlap. This fixed route trial did not reach the general 90%
+coverage target. All **15 frozen scoped checks passed**. Peak process
+RSS was 1,310,040,064 bytes over the process lifetime.
+
+The initial unit selection confirmed boundary refusal but expected the
+wrong exact reason. The corrected regression checks
+`stopping_obstacle_clearance`. The preserved log records the original
+assertion failure. The final selection passed **149 tests** in
+118.12 s, and all **16** provenance checker tests passed. The merged
+catalogue verified 88 components, 611 files and 64 primary sources.
+
+The successful live archive is local under
+`outputs/exploration-planning/cooperative-body-reservations-01/attempt-01/`.
+The independent read recomputed both net displacements, goal errors,
+reserve slack, concurrent commands, coverage and contact checks from
+the recorded trajectory. The standard video replay reproduced all
+1,001 body states exactly. An independent decoder read all 601 frames
+at 1600×900 and 25 fps. Playback duration is 24.04 s including holds.
+Report SHA-256 `90aa7de6d0777c76977172e9a24d3add653bf2380108fd197591143a74d8e87b`;
+video SHA-256 `609fe5e8d9d6cbd7d4dbff4e7ebd23910f44a434c5f09ff6ad9eec9d76396bdf`.
+
+This scope validates concurrent model-assisted navigation for two
+disjoint work areas in the authored fixture. Camera-only pose and
+environment-free-space evidence remain under #12/#14/#19, and the
+general history and motion composition requirement under #13.

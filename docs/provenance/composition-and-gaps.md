@@ -356,6 +356,13 @@ from a second start. A failed first attempt exposed a lookahead shortcut. The
 corrected evaluation follows ordered leg endpoints with the same motion guard.
 The results depend on simulator pose and static geometry in the declared room.
 
+The [cooperative body reservation trial](../notes/exploration-cooperative-body-reservations.md)
+extends the opt-in prior to two active robots, with disjoint work-area
+grids and a shared synchronized simulator body binding. Both robots
+reached their fixed goals while remaining in their reservations and
+recording zero external contact episodes. The camera-based source
+requirements for production motion remain separate.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance
