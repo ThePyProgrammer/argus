@@ -713,13 +713,18 @@
     },
     "scripts/benchmark_mujoco_warp.py": {
       "component": "mujoco-warp-offline-benchmark",
-      "sha256": "abb24b091ebe2988075e289f8a8cb541ab5d405c41f74fb69eec858934f70c41",
-      "reviewed_revision": "e3d4915e075bde8660c187ab5e3fd92c7e11460c"
+      "sha256": "2fae6ece66187f21453211c7708c70a22d379a1b06bd9a4fe97768e4ce9ff72e",
+      "reviewed_revision": "b51b4d19d20dda9cd32866676d12ba577380cd48"
     },
     "scripts/benchmark_slam_gpu.py": {
       "component": "slam-gpu-offline-benchmark",
       "sha256": "18824acfe8d22b7c5c2c4c005770f3c8c35cd714d817a116c9d819b78c4be2e6",
       "reviewed_revision": "5ce03c6632b2c0e9a0b2d8927b7160391c110ce1"
+    },
+    "scripts/benchmark_warp_readback.py": {
+      "component": "warp-readback-offline-benchmark",
+      "sha256": "040e827a3d77f069dc1dd5959e9ee3603cf3f011c8bb9cd4bc45d9528eb761d7",
+      "reviewed_revision": "b51b4d19d20dda9cd32866676d12ba577380cd48"
     },
     "scripts/benchmark_yolo_gpu.py": {
       "component": "yolo-gpu-offline-benchmark",
@@ -2954,12 +2959,17 @@
     "tests/test_mujoco_warp_benchmark.py": {
       "component": "mujoco-warp-offline-benchmark",
       "sha256": "f6e994752ff7372de5ce98098be639dc2129dff13191f05bf6d7bf05997c81b8",
-      "reviewed_revision": "e3d4915e075bde8660c187ab5e3fd92c7e11460c"
+      "reviewed_revision": "b51b4d19d20dda9cd32866676d12ba577380cd48"
     },
     "tests/test_provenance.py": {
       "component": "verification",
       "sha256": "a842a541b88cceb9b9a16714ad46a0550d08593ad02feacec81dd5e56cbcd2cc",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/test_warp_readback_benchmark.py": {
+      "component": "warp-readback-offline-benchmark",
+      "sha256": "3de358858b06ff3ae444952c8eb9f928d7ae58a1621670da91b978c039471a22",
+      "reviewed_revision": "b51b4d19d20dda9cd32866676d12ba577380cd48"
     },
     "tests/tracking/__init__.py": {
       "component": "verification",

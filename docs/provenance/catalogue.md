@@ -96,6 +96,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Offline classic MuJoCo and Warp comparison](#mujoco-warp-offline-benchmark) | upstream | offline |
 | [Offline RGB-D SLAM correspondence benchmark](#slam-gpu-offline-benchmark) | upstream | offline |
 | [Offline YOLO CPU and CUDA comparison](#yolo-gpu-offline-benchmark) | engineering | offline |
+| [Offline Warp RGB-D readback and cleanup comparison](#warp-readback-offline-benchmark) | engineering | offline |
 
 <a id="simulation"></a>
 
@@ -2169,10 +2170,10 @@ Separately compare synchronized CUDA ray-cast readback on frozen CPU-forwarded r
 
 **Remaining evidence:** Desktop device allocation peaks are sampled, not certified. Camera probes, contact counts, geometry-pair differences and observed latency do not certify general renderer or physics equivalence.
 
-- Code: [`main`](../../scripts/benchmark_mujoco_warp.py#L632)
-- Code: [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L316)
-- Code: [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L443)
-- Code: [`e33`](../../scripts/benchmark_mujoco_warp.py#L538)
+- Code: [`main`](../../scripts/benchmark_mujoco_warp.py#L637)
+- Code: [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L321)
+- Code: [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L448)
+- Code: [`e33`](../../scripts/benchmark_mujoco_warp.py#L543)
 - Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned put_model, put_data, step, render and buffer layout.
 - Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (upstream): Classic GLFW camera readback returns metric axis depth; the public renderer bundles draw and transfer.
 - Existing evidence: [tests/test_mujoco_warp_benchmark.py](../../tests/test_mujoco_warp_benchmark.py)
@@ -2236,3 +2237,31 @@ Compare explicit CPU and CUDA FP32 backend inference on frozen camera archives w
 - Existing evidence: [docs/notes/yolo-gpu-benchmark-protocol.md](../../docs/notes/yolo-gpu-benchmark-protocol.md)
 - Conceptual inputs: [yolo-detection](#yolo-detection), [slam-gpu-offline-benchmark](#slam-gpu-offline-benchmark), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
 - Files: [`scripts/benchmark_yolo_gpu.py`](../../scripts/benchmark_yolo_gpu.py), [`tests/perception/test_yolo_gpu_benchmark.py`](../../tests/perception/test_yolo_gpu_benchmark.py)
+
+<a id="warp-readback-offline-benchmark"></a>
+
+## Offline Warp RGB-D readback and cleanup comparison
+
+Compare same-output host cleanup and a CUDA RGB unpack, axial-depth validity mask and crop kernel with paired consumption from one frozen render. Measure exact uncompressed RGB-D record bytes and sampled headroom.
+
+**Classification:** engineering; **wiring:** offline.
+
+**Historical lineage:** Project-authored integer-indexed data preparation and exact paired artifact scoring using upstream rendering and runtime kernels.
+
+**Implementation differences:** Uses existing packed RGB readback, cutoff logic, rigid transform upload and refusal; candidate preallocates output buffers, uses integer offsets and float32 cutoffs, and transfers only requested output.
+
+**Assumptions:** Pinned renderer and Warp versions, equal camera resolution and exact nonoverlapping offset layout, float32 raw depth, explicit crop bounds, identical frozen render input and output metadata.
+
+**Remaining evidence:** Measured offline readback and output equality do not establish classic renderer equivalence, independent physical depth correctness, camera qualification, free space, clearance or live exploration. Device memory samples are empirical.
+
+- Code: [`prepare_pixels`](../../scripts/benchmark_warp_readback.py#L32)
+- Code: [`host_prepare`](../../scripts/benchmark_warp_readback.py#L70)
+- Code: [`DevicePrepare`](../../scripts/benchmark_warp_readback.py#L94)
+- Code: [`compare_case`](../../scripts/benchmark_warp_readback.py#L225)
+- Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned packed color, raw depth, rendering and buffer offsets.
+- Reading: [warp-runtime-112](sources.md#warp-runtime-112) (upstream): Typed device array and kernel operations.
+- Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (background): Existing Argus metric depth sanitation convention; no renderer-equivalence assertion.
+- Existing evidence: [tests/test_warp_readback_benchmark.py](../../tests/test_warp_readback_benchmark.py)
+- Existing evidence: [docs/notes/warp-readback-protocol.md](../../docs/notes/warp-readback-protocol.md)
+- Conceptual inputs: [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark), [simulation](#simulation), [experimental-rgbd-provider](#experimental-rgbd-provider)
+- Files: [`scripts/benchmark_warp_readback.py`](../../scripts/benchmark_warp_readback.py), [`tests/test_warp_readback_benchmark.py`](../../tests/test_warp_readback_benchmark.py)
