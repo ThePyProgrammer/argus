@@ -1887,7 +1887,7 @@ Acquire both moving Go2 cameras inside one cooperative owned source, independent
 
 **Remaining evidence:** Pose/dropout, depth consistency and actual movement are scored on frozen finite samples; continuous inter-capture pose validity, real landmark/mount/depth calibration, source/clock/driver faults, arbitrary visibility, peer collision geometry and general scene free space remain unqualified.
 
-- Code: [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L203)
+- Code: [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L228)
 - Reading: [aruco](sources.md#aruco) (upstream): Existing independent-of-tracker RGB landmark decoding and corner association.
 - Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing nominal pose fit; no global pose error guarantee follows.
 - Reading: [mujoco](sources.md#mujoco) (upstream): Existing source capture, metric depth and fixed model-frame conventions.

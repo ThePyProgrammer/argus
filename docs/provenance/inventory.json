@@ -2663,8 +2663,8 @@
     },
     "tests/slam/test_dual_camera_walking_pose.py": {
       "component": "dual-walking-camera-pose",
-      "sha256": "d638d3a40f1482dce0fa8794a4e7c898becc571c107e46a2b9ccbd908784ee1f",
-      "reviewed_revision": "55c9277507aa35a762ef4e5d663b66602fa3e21b"
+      "sha256": "226ee440c97db494509e540210e7b2bd8d749c80785e4b17a23471b15ef5597b",
+      "reviewed_revision": "ee63a15c4c0dfa202f06039ae4f08872afae2bc0"
     },
     "tests/slam/test_empirical_rgbd_handoff.py": {
       "component": "experimental-rgbd-provider",

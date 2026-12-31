@@ -34,11 +34,11 @@ from tests.slam.test_landmark_oblique_performance import cv_workers
 from tests.slam.test_owned_rgb_reference_campaign import CAMERAS, CENTRES, K
 
 
-CRITERIA_REVISIONS = {None: 'dedcf5f38091eaf7db34a5d733fb8cc1240b06ea',
-                      'standing': '55c9277507aa35a762ef4e5d663b66602fa3e21b'}
-CAPTURE_TICKS = (0, 20, 40, 60, 80, 100, 120, 150)
+CRITERIA_REVISIONS = {(None, 120): 'dedcf5f38091eaf7db34a5d733fb8cc1240b06ea',
+                      ('standing', 120): '55c9277507aa35a762ef4e5d663b66602fa3e21b',
+                      ('standing', 160): 'ee63a15c4c0dfa202f06039ae4f08872afae2bc0'}
+CONTROL_SHA256 = '04235427d25cf512a7e90ddd747264e2fd171f392a945f72f985eb2dfd960b6d'
 STANDING_STEPS = 250
-WALK_TICKS = 120
 VELOCITIES = {'A': (.45, 0., 0.), 'B': (.35, 0., .12)}
 LIMITS = dict(camera_m=.002, attitude_rad=.0005, body_m=.00225,
               separation_m=.0045, depth_m=.010, motion_m=.15)
@@ -199,6 +199,31 @@ def adapters(source, surveys):
             for camera, (robot, _) in CAMERAS.items()}
 
 
+def verify_common_prefix(control_folder, observed_folder, report):
+    payload = (control_folder/'report.json').read_bytes()
+    if hashlib.sha256(payload).hexdigest() != CONTROL_SHA256:
+        raise ValueError('Standing control report differs from the frozen archive')
+    control = json.loads(payload)
+    common = [frame for frame in control['frames'] if frame['tick'] <= 120]
+    inputs = control['configuration_sha256'] == report['configuration_sha256']
+    commands = control['commands'][:common[-1]['writer_events']] == report['commands'][:common[-1]['writer_events']]
+    rows = []
+    for before, after in zip(common, report['frames']):
+        for key in CAMERAS:
+            a, b = before['cameras'][key]['capture'], after['cameras'][key]['capture']
+            fields = ('camera_id', 'configuration_sha256', 'simulation_time_s', 'epoch',
+                      'writer_trace_sha256', 'rgb_digest', 'depth_digest')
+            name = f"{before['tick']:03d}-{key}-diagnostic.npz"
+            if hashlib.sha256((control_folder/name).read_bytes()).hexdigest() != control['artifact_sha256'][name]:
+                raise ValueError(f'Frozen diagnostic archive differs: {name}')
+            with np.load(control_folder/name) as old, np.load(observed_folder/name) as new:
+                same_state = all(np.array_equal(old[field], new[field]) for field in old.files)
+            rows.append(dict(tick=before['tick'], camera=key, metadata_match=all(a[field] == b[field] for field in fields),
+                             state_match=same_state))
+    return dict(reference_sha256=CONTROL_SHA256, same_inputs=inputs, same_commands=commands, comparisons=rows,
+                passed=inputs and commands and len(rows) == 14 and all(row['metadata_match'] and row['state_match'] for row in rows))
+
+
 @pytest.mark.timeout(600)
 def test_dual_walking_camera_pose_campaign():
     output = os.environ.get('ARGUS_DUAL_WALKING_POSE_ARTIFACTS')
@@ -207,10 +232,15 @@ def test_dual_walking_camera_pose_campaign():
         folder.mkdir(parents=True, exist_ok=False)
     started = time.perf_counter()
     initial_keyframe = os.environ.get('ARGUS_DUAL_WALKING_POSE_INITIAL_KEYFRAME', 'standing') or None
-    assert initial_keyframe in CRITERIA_REVISIONS
-    report = dict(version='dual_camera_walking_pose_v1', criteria_revision=CRITERIA_REVISIONS[initial_keyframe],
+    walk_ticks = int(os.environ.get('ARGUS_DUAL_WALKING_POSE_WALK_TICKS', '120'))
+    assert (initial_keyframe, walk_ticks) in CRITERIA_REVISIONS
+    capture_ticks = (*range(0, walk_ticks+1, 20), walk_ticks+30)
+    control_folder = os.environ.get('ARGUS_DUAL_WALKING_POSE_CONTROL')
+    if walk_ticks == 160 and (not control_folder or folder is None):
+        raise ValueError('The extended frozen case requires output and standing control archive directories')
+    report = dict(version='dual_camera_walking_pose_v1', criteria_revision=CRITERIA_REVISIONS[initial_keyframe, walk_ticks],
                   observed_revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
-                  initial_keyframe=initial_keyframe,
+                  initial_keyframe=initial_keyframe, walk_ticks=walk_ticks,
                   versions=dict(mujoco=mujoco.__version__, opencv=cv2.__version__, numpy=np.__version__),
                   limits=LIMITS, artifact_complete=False, empirical_criteria_passed=False,
                   operational_evidence_ready=False, frames=[], commands=[], controls=[])
@@ -253,11 +283,11 @@ def test_dual_walking_camera_pose_campaign():
 
             advance(np.tile(STANDING_QPOS, 2), STANDING_STEPS)
             gait = {key: TrotGaitController() for key in CAMERAS}
-            for tick in range(CAPTURE_TICKS[-1]+1):
+            for tick in range(capture_ticks[-1]+1):
                 if tick:
-                    commands = VELOCITIES if tick <= WALK_TICKS else dict.fromkeys(CAMERAS, (0.,0.,0.))
+                    commands = VELOCITIES if tick <= walk_ticks else dict.fromkeys(CAMERAS, (0.,0.,0.))
                     advance(np.concatenate([gait[key].compute(*commands[key], .01) for key in CAMERAS]), 5)
-                if tick not in CAPTURE_TICKS:
+                if tick not in capture_ticks:
                     continue
                 frame = dict(tick=tick, elapsed_s=tick*.01, writer_events=len(report['commands']),
                              simulation_time_s=source.simulation_time(), cameras={})
@@ -378,11 +408,14 @@ def test_dual_walking_camera_pose_campaign():
                 paired_candidate_available=all(row['candidate_world_from_camera'] is not None for row in dropout.values()),
                 passed=dropout['A']['status'] == 'candidate' and dropout['B']['status'] == 'unavailable'
                 and dropout['B']['candidate_world_from_camera'] is None))
-    walk_end = next(frame for frame in report['frames'] if frame['tick'] == WALK_TICKS)
+    walk_end = next(frame for frame in report['frames'] if frame['tick'] == walk_ticks)
     report['motion_passed'] = all(row['body_motion_from_baseline_m'] >= LIMITS['motion_m'] for row in walk_end['cameras'].values())
-    report['artifact_complete'] = len(report['frames']) == len(CAPTURE_TICKS)
+    report['artifact_complete'] = len(report['frames']) == len(capture_ticks)
     report['empirical_criteria_passed'] = report['artifact_complete'] and report['motion_passed'] and all(
         frame['pair_passed'] for frame in report['frames'])
+    if walk_ticks == 160:
+        report['common_prefix'] = verify_common_prefix(Path(control_folder), folder, report)
+        report['empirical_criteria_passed'] &= report['common_prefix']['passed']
     report['refusal_controls_passed'] = len(report['controls']) == 6 and all(row['passed'] for row in report['controls'])
     report['opencv_workers_restored'] = cv2.getNumThreads() == workers
     report['elapsed_wall_s'] = time.perf_counter()-started

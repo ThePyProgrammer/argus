@@ -7163,7 +7163,8 @@ Owner: [dual-walking-camera-pose](catalogue.md#dual-walking-camera-pose).
 - [`pose_from_data`](../../tests/slam/test_dual_camera_walking_pose.py#L183)
 - [`errors`](../../tests/slam/test_dual_camera_walking_pose.py#L189)
 - [`adapters`](../../tests/slam/test_dual_camera_walking_pose.py#L194)
-- [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L203)
+- [`verify_common_prefix`](../../tests/slam/test_dual_camera_walking_pose.py#L202)
+- [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L228)
 
 ## Restricted scene-consistent owned RGBD candidates
 
