@@ -83,6 +83,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Source-side occupied/free evidence preflight](#source-map-contract) | project | offline |
 | [Offline simulated Go2 camera surface transfer](#go2-surface-transfer) | project | offline |
 | [Owned capture RGB landmark pose candidates](#owned-rgb-reference) | project | prototype |
+| [Paired walking Go2 RGB pose and landmark-depth experiment](#dual-walking-camera-pose) | project | offline |
 | [Restricted scene-consistent owned RGBD candidates](#scene-rgbd-reference) | project | prototype |
 | [Static owned RGBD experimental allowance provider](#experimental-rgbd-provider) | project | prototype |
 | [Owned stepped-camera actual SLAM and reference intake](#owned-slam-reference) | project | prototype |
@@ -618,7 +619,7 @@ Intersect ray-slope intervals with closed outer occupancy boxes using exact rati
 
 ## Owned capture transactions and metadata audit
 
-Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock. E30 can reuse only a current source-minted receipt under the same epoch lock for map transactions after provider publication; capture redemption remains single-use.
+Bind an in-memory single-use observation capability to an owned simulation lifecycle/decision transaction. E28 captures also carry a configuration-rooted canonical writer hash chain for admitted controls, step counts and reset; redemption checks that exact chain under the source lock. E30 can reuse only a current source-minted receipt under the same epoch lock for map transactions after provider publication; capture redemption remains single-use. An explicit named time-zero initial keyframe is optionally bound into the source configuration and restored on reset.
 
 **Classification:** engineering; **wiring:** prototype.
 
@@ -626,11 +627,11 @@ Bind an in-memory single-use observation capability to an owned simulation lifec
 
 **Implementation differences:** Locking/capability and metadata mechanisms are project engineering, not accuracy estimators. A matching hash proves byte identity, not truthful acquisition or small metric error. Receipt reuse authenticates the cooperative source context, not metric accuracy or map rollback. Writers/new captures/fault/close invalidate current receipts; dependent map mutation/commit failures belong to the map owner.
 
-**Assumptions:** Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs.
+**Assumptions:** Owned writer API, no out-of-scope native/private/plugin mutation or malicious driver, declared clocks and immutable observation inputs. Optional authored keyframe state is finite, selected by exact name and begins at time zero; its identity is part of the configuration, not a calibrated pose measurement. Default initialization retains the original configuration schema and behavior.
 
 **Remaining evidence:** Opt-in owned transactions are composed with an RGB reference candidate in E25, but not migrated to the exposed live-navigation bridge. Serialized declarations cannot replace capability ownership, independent calibration/global reference validity or GPU freshness. Writer history identifies the cooperative command protocol, not physical pose, GPU freshness, all concurrent native writers or empirical moving-domain accuracy.
 
-- Code: [`OwnedCaptureSession.use_bound_decision`](../../src/bridge/capture_session.py#L372)
+- Code: [`OwnedCaptureSession.use_bound_decision`](../../src/bridge/capture_session.py#L390)
 - Reading: [mujoco](sources.md#mujoco) (upstream): Simulator writer/capture boundary.
 - Existing evidence: [tests/bridge/test_capture_session.py](../../tests/bridge/test_capture_session.py)
 - Existing evidence: [tests/slam/test_reference_evidence.py](../../tests/slam/test_reference_evidence.py)
@@ -1514,7 +1515,7 @@ Build versioned static two-robot fixtures, record actual episode outcomes/comman
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes a separately labelled opt-in scene-prior waypoint pilot. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.
+**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint, cooperative-reservation and controlled shared-binding withdrawal cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.
 
 **Assumptions:** Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.
 
@@ -1852,19 +1853,19 @@ Score all admitted points from normal simulated-Go2 bridge capture against compi
 
 ## Owned capture RGB landmark pose candidates
 
-Compute surveyed RGB pose candidates inside genuine cooperative owned decisions with immutable nominal context, exact landmark-set and capability refusals. Six frozen Go2-camera cases meet empirical accuracy screens; a6 m survey-bias counterexample remains undetected, with null operational bounds.
+Compute surveyed RGB pose candidates inside genuine cooperative owned decisions with immutable nominal context, exact landmark-set and capability refusals. Optional explicitly permitted complete sets of four or more surveyed IDs support a separate redundant-landmark experiment; the existing default requires all authored IDs. Six frozen Go2-camera cases meet empirical accuracy screens; a6 m survey-bias counterexample remains undetected, with null operational bounds.
 
 **Classification:** project; **wiring:** prototype.
 
 **Historical lineage:** Locally authored interface composition and refusal policy around existing upstream pose primitives and project-owned capture transactions. Not a new pose solver, interval certificate or operational navigation source.
 
-**Implementation differences:** Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds. Internal pure capture computation is factored for reuse inside E26 same-capture pose/cloud transactions; the public nominal interface and its limitations remain.
+**Implementation differences:** Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. An opted-in observed set must exactly equal a declared complete set, with every observed marker fitted and the same numerical refusal checks; the immutable context records the permitted IDs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds. Internal pure capture computation is factored for reuse inside E26 same-capture pose/cloud transactions; default context and its limitations remain.
 
 **Assumptions:** Caller-authorised authored simulation survey/intrinsics and matching configuration identity; supported static Go2 camera and reference-panel domain. Source private/native/plugin/driver faults remain excluded as in owned capture. Changed1920x1440 reference configuration does not inherit320x240 depth validation.
 
 **Remaining evidence:** E26 adds a restricted scene-derived survey and shared1920x1440 RGB-D candidate path; this legacy nominal adapter still accepts caller survey assumptions and has no operational accuracy/calibration/global-association/GPU proof. Explicit #12 provider policy and production/#13/#19 integration remain open.
 
-- Code: [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L137)
+- Code: [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L157)
 - Reading: [aruco](sources.md#aruco) (upstream): Existing OpenCV marker decoding, followed by existing edge refinement.
 - Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing surveyed-corner nominal pose solver; no global uniqueness/error guarantee inherited.
 - Reading: [mujoco](sources.md#mujoco) (upstream): Cooperative owned session acquisition and single-use decision boundary.
@@ -1873,6 +1874,31 @@ Compute surveyed RGB pose candidates inside genuine cooperative owned decisions 
 - Existing evidence: [docs/notes/exploration-owned-rgb-reference.md](../../docs/notes/exploration-owned-rgb-reference.md)
 - Conceptual inputs: [capture-binding](#capture-binding), [rgb-landmarks](#rgb-landmarks), [source-map-contract](#source-map-contract)
 - Files: [`src/slam/owned_rgb_reference.py`](../../src/slam/owned_rgb_reference.py), [`tests/slam/test_owned_rgb_reference.py`](../../tests/slam/test_owned_rgb_reference.py), [`tests/slam/test_owned_rgb_reference_campaign.py`](../../tests/slam/test_owned_rgb_reference_campaign.py)
+
+<a id="dual-walking-camera-pose"></a>
+
+## Paired walking Go2 RGB pose and landmark-depth experiment
+
+Acquire both moving Go2 cameras inside one cooperative owned source, independently fit their distinct authored landmark sets, derive empirical body candidates using the nominal rigid mount, and compare same-epoch RGB-D landmark interior depth samples. Diagnostic poses are replayed only after candidate capture.
+
+**Classification:** project; **wiring:** offline.
+
+**Historical lineage:** Project-authored finite simulator qualification and explicit refusal controls around existing implementation. The test adds no operational estimation or motion provider.
+
+**Implementation differences:** Reuses the existing E25 RGB solver, camera recipe and analytical gait in a fixed-actuator two-robot fixture. The axial ray/plane comparison is a project-authored local consistency diagnostic. It supplies no point or pose certificate, first-return witness, camera-only motion permission or production synchronization contract.
+
+**Assumptions:** Two fixed disjoint surveyed marker groups, nominal pinhole intrinsics and rigid root mount, added noncontact panels, unchanged cluttered-room obstacles, and serialized cooperative writers with no physics between paired captures. Separate frozen attempts compare default/standing initialization, walk duration and an added redundant marker with explicitly permitted complete observed sets. The diagnostic replay shares MuJoCo model assumptions and is not independent physical metrology.
+
+**Remaining evidence:** Pose/dropout, depth consistency and actual movement are scored on frozen finite samples; continuous inter-capture pose validity, real landmark/mount/depth calibration, source/clock/driver faults, arbitrary visibility, peer collision geometry and general scene free space remain unqualified.
+
+- Code: [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L252)
+- Reading: [aruco](sources.md#aruco) (upstream): Existing independent-of-tracker RGB landmark decoding and corner association.
+- Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing nominal pose fit; no global pose error guarantee follows.
+- Reading: [mujoco](sources.md#mujoco) (upstream): Existing source capture, metric depth and fixed model-frame conventions.
+- Existing evidence: [docs/notes/exploration-dual-camera-walking-pose.md](../../docs/notes/exploration-dual-camera-walking-pose.md)
+- Existing evidence: [tests/slam/test_dual_camera_walking_pose.py](../../tests/slam/test_dual_camera_walking_pose.py)
+- Conceptual inputs: [owned-rgb-reference](#owned-rgb-reference), [capture-binding](#capture-binding), [camera-geometry](#camera-geometry), [analytical-gait](#analytical-gait), [exploration-evaluation](#exploration-evaluation)
+- Files: [`tests/slam/test_dual_camera_walking_pose.py`](../../tests/slam/test_dual_camera_walking_pose.py)
 
 <a id="scene-rgbd-reference"></a>
 
@@ -2086,7 +2112,7 @@ Account for excluded contact candidates with a fixed same-body rendered-mesh ass
 
 ## Complete conditional nominal collision-volume to mesh-surface covers
 
-Cover entire nominal collision primitive bounding boxes with complete closed cells of at most10mm side, capped at250000 cells/primitive. Triangle-referenced visual vertices are checked witnesses. Exact rational affine centres/vertices and outward norms plus a complete cell radius give a conditional nominal whole-volume upper component.
+Cover entire nominal collision primitive bounding boxes with complete closed cells of at most10mm side, capped at250000 cells/primitive. Triangle-referenced visual vertices are checked witnesses. Exact rational affine centres/vertices and outward norms plus a complete cell radius give a conditional nominal whole-volume upper component. An offline diagnostic restricts witnesses to vertices with configured-camera label and metric depth proximity matches, and accounts for unavailable parts.
 
 **Classification:** project; **wiring:** offline.
 
@@ -2094,7 +2120,7 @@ Cover entire nominal collision primitive bounding boxes with complete closed cel
 
 **Implementation differences:** Includes collision interiors, not only boundary or26-direction samples. KD floating distances and nearest accuracy are unused for correctness; arbitrary valid referenced witnesses may loosen bounds. Uses supplied ideal affine/primitive/mesh definitions, not observed surfaces, renderer/GPU/model metrology or a complete contact-pair envelope. Runtime source representation bound remains null and all free/collision/motion permissions false.
 
-**Assumptions:** Binary inputs interpreted as exact rational affine coefficients. A complete enclosing-box partition and exact-comparison outward arithmetic support the triangle-inequality derivation. Every chosen vertex is referenced by a declared triangle. Common proper rigid motion preserves the relation for all joint angles without treating targets/qpos0/soft limits as measurements. Work/shape/witness failures refuse instead of dropping cells.
+**Assumptions:** Binary inputs interpreted as exact rational affine coefficients. A complete enclosing-box partition and exact-comparison outward arithmetic support the triangle-inequality derivation. Every chosen vertex is referenced by a declared triangle. Common proper rigid motion preserves the full nominal geometry relation for all joint angles. The restricted diagnostic uses only initial nominal body/camera state offline, nearest pixel centres, matching separate geom labels, and a project-selected 5mm metric discrepancy threshold. Empty witness subsets and invalid indices cannot yield a finite cover.
 
 **Remaining evidence:** No actual capture-bound joint sensor, pixel/region visibility, calibrated sensing/collision geometry, current body/map/temporal or future-motion evidence. Nominal model coverage is not a world-occupancy prior or certified physical clearance. Missing counterpart/partial/work-limited results keep the aggregate unavailable; no new operational error budget is adopted.
 
@@ -2103,11 +2129,14 @@ Cover entire nominal collision primitive bounding boxes with complete closed cel
 - Reading: [scipy-kdtree-query](sources.md#scipy-kdtree-query) (upstream): Select in-range referenced surface vertex indices. Recompute distances independently; no reliance on returned nearest distances.
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Nominal compiled primitive/mesh/geom definitions and local affine inputs; compiler transforms not applied twice.
 - Reading: [intervals](sources.md#intervals) (background): Exact represented-input arithmetic and outward conversions reuse reviewed project helpers; this locally authored conditional geometric cover is not a paper reproduction.
+- Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (background): The separate segmented render output and nominal pinhole camera frame are used for empirical vertex association only. A matched vertex is not certified observed geometry.
 - Existing evidence: [tests/slam/test_collision_volume_cover.py](../../tests/slam/test_collision_volume_cover.py)
 - Existing evidence: [tests/slam/test_collision_volume_model_audit.py](../../tests/slam/test_collision_volume_model_audit.py)
 - Existing evidence: [docs/notes/exploration-collision-volume-cover.md](../../docs/notes/exploration-collision-volume-cover.md)
-- Conceptual inputs: [collision-visual-correspondence](#collision-visual-correspondence), [sensor-budget](#sensor-budget)
-- Files: [`src/slam/collision_volume_cover.py`](../../src/slam/collision_volume_cover.py), [`tests/slam/test_collision_volume_cover.py`](../../tests/slam/test_collision_volume_cover.py), [`tests/slam/test_collision_volume_model_audit.py`](../../tests/slam/test_collision_volume_model_audit.py)
+- Existing evidence: [tests/slam/test_camera_matched_collision_cover.py](../../tests/slam/test_camera_matched_collision_cover.py)
+- Existing evidence: [docs/notes/exploration-camera-matched-collision-cover.md](../../docs/notes/exploration-camera-matched-collision-cover.md)
+- Conceptual inputs: [collision-visual-correspondence](#collision-visual-correspondence), [sensor-budget](#sensor-budget), [free-space-source-audit](#free-space-source-audit)
+- Files: [`src/slam/collision_volume_cover.py`](../../src/slam/collision_volume_cover.py), [`tests/slam/test_collision_volume_cover.py`](../../tests/slam/test_collision_volume_cover.py), [`tests/slam/test_collision_volume_model_audit.py`](../../tests/slam/test_collision_volume_model_audit.py), [`tests/slam/test_camera_matched_collision_cover.py`](../../tests/slam/test_camera_matched_collision_cover.py)
 
 <a id="admitted-region-audit"></a>
 
@@ -2137,7 +2166,7 @@ Compare a fixed, hash-verified E36 archived depth footprint with nominal MuJoCo 
 
 ## Opt-in known-scene waypoint pilot using simulator state
 
-Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior, reserve a parked Go2 envelope, and evaluate guarded waypoints in order using the standard recorded episode and camera coverage. Test loss of the map binding with a latched idle tail and a hash-verified matched archival comparison.
+Version and bind a single authored flat box scene and its synchronous simulator body state. Construct a separate whole-cell static prior and evaluate guarded waypoints. The original cases reserve a parked peer; the cooperative case restricts both moving robots to disjoint work areas using validated shared body-state timing, calibrated articulated envelopes and virtual occupied cells. Test loss of the map or shared body-state binding with a latched idle tail and matched archival comparison.
 
 **Classification:** project; **wiring:** exploration.
 
@@ -2145,17 +2174,19 @@ Version and bind a single authored flat box scene and its synchronous simulator 
 
 **Implementation differences:** Evaluation-only policy uses static model geometry and same-step simulator body poses explicitly. No camera or localization outputs are upgraded to geometry or pose evidence. Camera observations measure coverage independently from the static navigation grid.
 
-**Assumptions:** One unmodified box-only world, benchmark-owned physics writer, synchronized frames, parked-centre displacement within its declared model reserve, existing Go2 articulation calibration and modeled stopping/drift allowances. The placement padding and pilot thresholds are project choices.
+**Assumptions:** One unmodified box-only world, benchmark-owned physics writer, synchronized frames, existing Go2 all-joint articulation calibration and modeled stopping/drift allowances. Original cases require the parked centre within its declared model reserve; the cooperative case requires both bodies within disjoint declared work areas inset by the audited radii plus the existing placement padding. The compiled geometry fingerprint and shared fault latch keep source and reservations bound to this experimental episode.
 
-**Remaining evidence:** No external pose observation, model-to-real registration, moving obstacle prediction, arbitrary scene support, camera-only free-space or useful-map acceptance. Measured test performance cannot certify clearance.
+**Remaining evidence:** No external pose observation, model-to-real registration, arbitrary interacting peer motion or arbitrary scene support, camera-only free-space or useful-map acceptance. The disjoint reservation policy is a project-specific conservative modeled constraint; measured performance cannot certify clearance. Controlled synchronous withdrawal tests the commanded idle response in this configuration; it does not establish timely detection of arbitrary real-world faults.
 
-- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L255)
+- Code: [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L268)
 - Reading: [mujoco-geometry](sources.md#mujoco-geometry) (background): Versioned box shape, pose, and contact-input conventions for static world binding.
 - Existing evidence: [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 - Existing evidence: [docs/notes/exploration-simulator-scene-prior-pilot.md](../../docs/notes/exploration-simulator-scene-prior-pilot.md)
 - Existing evidence: [docs/notes/exploration-scene-prior-withdrawal-and-transfer.md](../../docs/notes/exploration-scene-prior-withdrawal-and-transfer.md)
-- Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [planning-grid](#planning-grid), [astar-planner](#astar-planner), [motion-guard](#motion-guard), [waypoint-control](#waypoint-control)
-- Files: [`src/exploration/evaluation/scene_prior.py`](../../src/exploration/evaluation/scene_prior.py), [`scripts/verify_scene_prior_pair.py`](../../scripts/verify_scene_prior_pair.py), [`tests/exploration/test_scene_prior.py`](../../tests/exploration/test_scene_prior.py)
+- Existing evidence: [tests/exploration/test_cooperative_scene_prior.py](../../tests/exploration/test_cooperative_scene_prior.py)
+- Existing evidence: [docs/notes/exploration-cooperative-body-reservations.md](../../docs/notes/exploration-cooperative-body-reservations.md)
+- Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [planning-grid](#planning-grid), [astar-planner](#astar-planner), [motion-guard](#motion-guard), [waypoint-control](#waypoint-control), [geometry-envelope](#geometry-envelope)
+- Files: [`src/exploration/evaluation/scene_prior.py`](../../src/exploration/evaluation/scene_prior.py), [`src/exploration/evaluation/cooperative_scene_prior.py`](../../src/exploration/evaluation/cooperative_scene_prior.py), [`scripts/verify_scene_prior_pair.py`](../../scripts/verify_scene_prior_pair.py), [`tests/exploration/test_scene_prior.py`](../../tests/exploration/test_scene_prior.py), [`tests/exploration/test_cooperative_scene_prior.py`](../../tests/exploration/test_cooperative_scene_prior.py)
 
 <a id="mujoco-warp-offline-benchmark"></a>
 

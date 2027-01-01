@@ -327,6 +327,14 @@ reported pixels in a view. The measured offscreen sample allocation is
 distinct from multisample rasterization in the segmentation draw branch.
 Neither diagnostic supplies a ray-prefix witness or proxy-coverage claim.
 
+The [camera-matched collision cover audit](../notes/exploration-camera-matched-collision-cover.md)
+reuses E35's same-body triangle-referenced witnesses and the actual
+configured A/B camera acquisitions. All 46 candidate primitives per
+recipe have no matched vertex in the tested initial poses because every
+associated mesh vertex lies behind the views. The full nominal cover is
+separate from this source-level observation; the restricted aggregate
+remains unavailable.
+
 The [retained categorical map contract](../notes/exploration-categorical-map-contract.md)
 gives callers versioned per-cell support and unknown queries. The offline preview
 checks each submitted mask against the owner before using it as a planning
@@ -347,6 +355,30 @@ compare with a matched archived control, then exercise an authored obstacle turn
 from a second start. A failed first attempt exposed a lookahead shortcut. The
 corrected evaluation follows ordered leg endpoints with the same motion guard.
 The results depend on simulator pose and static geometry in the declared room.
+
+The [cooperative body reservation trial](../notes/exploration-cooperative-body-reservations.md)
+extends the opt-in prior to two active robots, with disjoint work-area
+grids and a shared synchronized simulator body binding. Both robots
+reached their fixed goals while remaining in their reservations and
+recording zero external contact episodes. The camera-based source
+requirements for production motion remain separate. The paired deliberate
+shared-binding withdrawal reproduced the common prefix exactly, latched
+both roles idle at 3.00 s, and measured their settled coast through 5.00 s.
+Each body coasted 0.088228 m at most and remained within its inflated
+reservation. The controlled injection does not characterize arbitrary
+fault detection latency or establish camera/physical source validity.
+
+The [dual walking camera pose experiment](../notes/exploration-dual-camera-walking-pose.md)
+replaces the simulator pose input for a distinct empirical estimator
+test with two surveyed RGB landmark references and a nominal inverse
+camera mount. Three initial protocols exposed failed standing setup,
+insufficient travel and landmark dropout. A separately declared redundant
+marker configuration produced all 20 camera/body candidates, ten paired
+pose checks and 891 local marker-depth consistency checks within the
+frozen limits. Single marker loss is supported for the explicitly permitted
+sets in the tested geometry; two missing markers still refuse. The
+instrumented simulation and paused paired acquisition supply no physical
+metrology, continuous pose validity or source-backed environment free space.
 
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each

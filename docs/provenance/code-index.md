@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-616 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+620 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -554,25 +554,26 @@ Owner: [capture-binding](catalogue.md#capture-binding).
 - [`BoundDecision`](../../src/bridge/capture_session.py#L102)
 - [`OwnedCaptureSession`](../../src/bridge/capture_session.py#L107)
 - [`OwnedCaptureSession.__init__`](../../src/bridge/capture_session.py#L115)
-- [`OwnedCaptureSession.__enter__`](../../src/bridge/capture_session.py#L166)
-- [`OwnedCaptureSession.__exit__`](../../src/bridge/capture_session.py#L169)
-- [`OwnedCaptureSession.configuration_sha256`](../../src/bridge/capture_session.py#L173)
-- [`OwnedCaptureSession.lifecycle_id`](../../src/bridge/capture_session.py#L177)
-- [`OwnedCaptureSession.clock_id`](../../src/bridge/capture_session.py#L183)
-- [`OwnedCaptureSession.simulation_time`](../../src/bridge/capture_session.py#L186)
-- [`OwnedCaptureSession.writer_trace_sha256`](../../src/bridge/capture_session.py#L192)
-- [`OwnedCaptureSession._record_writer`](../../src/bridge/capture_session.py#L197)
-- [`OwnedCaptureSession._ready`](../../src/bridge/capture_session.py#L202)
-- [`OwnedCaptureSession._callbacks_clear`](../../src/bridge/capture_session.py#L209)
-- [`OwnedCaptureSession._time`](../../src/bridge/capture_session.py#L222)
-- [`OwnedCaptureSession._writer`](../../src/bridge/capture_session.py#L228)
-- [`OwnedCaptureSession.step`](../../src/bridge/capture_session.py#L235)
-- [`OwnedCaptureSession.set_controls`](../../src/bridge/capture_session.py#L252)
-- [`OwnedCaptureSession.reset`](../../src/bridge/capture_session.py#L267)
-- [`OwnedCaptureSession.capture`](../../src/bridge/capture_session.py#L294)
-- [`OwnedCaptureSession.decide`](../../src/bridge/capture_session.py#L342)
-- [`OwnedCaptureSession.use_bound_decision`](../../src/bridge/capture_session.py#L372)
-- [`OwnedCaptureSession.close`](../../src/bridge/capture_session.py#L408)
+- [`OwnedCaptureSession._new_data`](../../src/bridge/capture_session.py#L178)
+- [`OwnedCaptureSession.__enter__`](../../src/bridge/capture_session.py#L185)
+- [`OwnedCaptureSession.__exit__`](../../src/bridge/capture_session.py#L188)
+- [`OwnedCaptureSession.configuration_sha256`](../../src/bridge/capture_session.py#L192)
+- [`OwnedCaptureSession.lifecycle_id`](../../src/bridge/capture_session.py#L196)
+- [`OwnedCaptureSession.clock_id`](../../src/bridge/capture_session.py#L202)
+- [`OwnedCaptureSession.simulation_time`](../../src/bridge/capture_session.py#L205)
+- [`OwnedCaptureSession.writer_trace_sha256`](../../src/bridge/capture_session.py#L211)
+- [`OwnedCaptureSession._record_writer`](../../src/bridge/capture_session.py#L216)
+- [`OwnedCaptureSession._ready`](../../src/bridge/capture_session.py#L221)
+- [`OwnedCaptureSession._callbacks_clear`](../../src/bridge/capture_session.py#L228)
+- [`OwnedCaptureSession._time`](../../src/bridge/capture_session.py#L241)
+- [`OwnedCaptureSession._writer`](../../src/bridge/capture_session.py#L247)
+- [`OwnedCaptureSession.step`](../../src/bridge/capture_session.py#L254)
+- [`OwnedCaptureSession.set_controls`](../../src/bridge/capture_session.py#L271)
+- [`OwnedCaptureSession.reset`](../../src/bridge/capture_session.py#L286)
+- [`OwnedCaptureSession.capture`](../../src/bridge/capture_session.py#L312)
+- [`OwnedCaptureSession.decide`](../../src/bridge/capture_session.py#L360)
+- [`OwnedCaptureSession.use_bound_decision`](../../src/bridge/capture_session.py#L390)
+- [`OwnedCaptureSession.close`](../../src/bridge/capture_session.py#L426)
 
 ### [src/slam/reference_evidence.py](../../src/slam/reference_evidence.py)
 
@@ -3412,27 +3413,28 @@ Owner: [verification](catalogue.md#verification).
 - [`assert_binding_only`](../../tests/bridge/test_capture_session.py#L67)
 - [`test_source_calls_both_render_passes_and_freezes_bytes_and_headers`](../../tests/bridge/test_capture_session.py#L84)
 - [`test_identical_stationary_images_are_new_captures_after_a_real_step`](../../tests/bridge/test_capture_session.py#L103)
-- [`test_stale_renderer_bytes_are_an_explicit_unverified_fault_not_a_hash_certificate`](../../tests/bridge/test_capture_session.py#L115)
-- [`test_camera_supersession_and_two_camera_independence`](../../tests/bridge/test_capture_session.py#L131)
-- [`test_supported_writers_invalidate_every_camera_even_without_time_change`](../../tests/bridge/test_capture_session.py#L141)
-- [`test_nonempty_model_control_vector_is_an_epoch_writer`](../../tests/bridge/test_capture_session.py#L150)
-- [`test_input_registry_and_assets_are_copied_and_configuration_is_bound`](../../tests/bridge/test_capture_session.py#L164)
-- [`test_copied_relabelled_changed_or_forged_capabilities_are_not_redeemable`](../../tests/bridge/test_capture_session.py#L182)
-- [`test_wrong_expected_robot_camera_and_foreign_session_are_rejected`](../../tests/bridge/test_capture_session.py#L190)
-- [`test_reset_lifecycle_prevents_revival_at_identical_simulation_time`](../../tests/bridge/test_capture_session.py#L201)
-- [`test_consumer_exception_consumes_once_without_minting_a_binding`](../../tests/bridge/test_capture_session.py#L215)
-- [`test_reentrant_writers_captures_and_consumers_cannot_advance_state`](../../tests/bridge/test_capture_session.py#L227)
-- [`test_other_thread_physics_is_ordered_after_the_complete_consumer`](../../tests/bridge/test_capture_session.py#L242)
-- [`test_failed_render_faults_source_and_cannot_revive_pending_pixels`](../../tests/bridge/test_capture_session.py#L275)
-- [`test_partial_physics_failure_invalidates_before_mutation_and_requires_reset`](../../tests/bridge/test_capture_session.py#L290)
-- [`test_preexisting_global_callback_prevents_source_construction`](../../tests/bridge/test_capture_session.py#L305)
-- [`test_later_global_callback_invalidates_source_until_removed_and_reset`](../../tests/bridge/test_capture_session.py#L311)
-- [`test_callback_registration_inside_consumer_cannot_mint_a_receipt`](../../tests/bridge/test_capture_session.py#L327)
-- [`test_close_is_terminal_even_if_renderer_cleanup_fails`](../../tests/bridge/test_capture_session.py#L337)
-- [`test_invalid_step_inputs_do_not_mint_or_consume_captures`](../../tests/bridge/test_capture_session.py#L350)
-- [`test_invalid_controls_leave_existing_capture_unconsumed`](../../tests/bridge/test_capture_session.py#L359)
-- [`test_unbound_configuration_is_rejected`](../../tests/bridge/test_capture_session.py#L374)
-- [`test_real_owned_acquisition_repeated_pixels_reset_and_diagnostic_consumer`](../../tests/bridge/test_capture_session.py#L379)
+- [`test_named_initial_keyframe_is_bound_and_restored`](../../tests/bridge/test_capture_session.py#L115)
+- [`test_stale_renderer_bytes_are_an_explicit_unverified_fault_not_a_hash_certificate`](../../tests/bridge/test_capture_session.py#L153)
+- [`test_camera_supersession_and_two_camera_independence`](../../tests/bridge/test_capture_session.py#L169)
+- [`test_supported_writers_invalidate_every_camera_even_without_time_change`](../../tests/bridge/test_capture_session.py#L179)
+- [`test_nonempty_model_control_vector_is_an_epoch_writer`](../../tests/bridge/test_capture_session.py#L188)
+- [`test_input_registry_and_assets_are_copied_and_configuration_is_bound`](../../tests/bridge/test_capture_session.py#L202)
+- [`test_copied_relabelled_changed_or_forged_capabilities_are_not_redeemable`](../../tests/bridge/test_capture_session.py#L220)
+- [`test_wrong_expected_robot_camera_and_foreign_session_are_rejected`](../../tests/bridge/test_capture_session.py#L228)
+- [`test_reset_lifecycle_prevents_revival_at_identical_simulation_time`](../../tests/bridge/test_capture_session.py#L239)
+- [`test_consumer_exception_consumes_once_without_minting_a_binding`](../../tests/bridge/test_capture_session.py#L253)
+- [`test_reentrant_writers_captures_and_consumers_cannot_advance_state`](../../tests/bridge/test_capture_session.py#L265)
+- [`test_other_thread_physics_is_ordered_after_the_complete_consumer`](../../tests/bridge/test_capture_session.py#L280)
+- [`test_failed_render_faults_source_and_cannot_revive_pending_pixels`](../../tests/bridge/test_capture_session.py#L313)
+- [`test_partial_physics_failure_invalidates_before_mutation_and_requires_reset`](../../tests/bridge/test_capture_session.py#L328)
+- [`test_preexisting_global_callback_prevents_source_construction`](../../tests/bridge/test_capture_session.py#L343)
+- [`test_later_global_callback_invalidates_source_until_removed_and_reset`](../../tests/bridge/test_capture_session.py#L349)
+- [`test_callback_registration_inside_consumer_cannot_mint_a_receipt`](../../tests/bridge/test_capture_session.py#L365)
+- [`test_close_is_terminal_even_if_renderer_cleanup_fails`](../../tests/bridge/test_capture_session.py#L375)
+- [`test_invalid_step_inputs_do_not_mint_or_consume_captures`](../../tests/bridge/test_capture_session.py#L388)
+- [`test_invalid_controls_leave_existing_capture_unconsumed`](../../tests/bridge/test_capture_session.py#L397)
+- [`test_unbound_configuration_is_rejected`](../../tests/bridge/test_capture_session.py#L412)
+- [`test_real_owned_acquisition_repeated_pixels_reset_and_diagnostic_consumer`](../../tests/bridge/test_capture_session.py#L417)
 
 ### [tests/bridge/test_collision_state.py](../../tests/bridge/test_collision_state.py)
 
@@ -7124,9 +7126,9 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 - [`OwnedReferenceResult.snapshot`](../../src/slam/owned_rgb_reference.py#L48)
 - [`OwnedRGBReference`](../../src/slam/owned_rgb_reference.py#L62)
 - [`OwnedRGBReference.__init__`](../../src/slam/owned_rgb_reference.py#L69)
-- [`OwnedRGBReference.context_snapshot`](../../src/slam/owned_rgb_reference.py#L104)
-- [`OwnedRGBReference._estimate_capture`](../../src/slam/owned_rgb_reference.py#L107)
-- [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L137)
+- [`OwnedRGBReference.context_snapshot`](../../src/slam/owned_rgb_reference.py#L121)
+- [`OwnedRGBReference._estimate_capture`](../../src/slam/owned_rgb_reference.py#L124)
+- [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L157)
 
 ### [tests/slam/test_owned_rgb_reference.py](../../tests/slam/test_owned_rgb_reference.py)
 
@@ -7142,10 +7144,11 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 - [`test_wrong_caller_does_not_consume_other_camera_and_reset_allows_new_capture`](../../tests/slam/test_owned_rgb_reference.py#L97)
 - [`test_algorithm_refusal_has_binding_spends_token_and_never_falls_back`](../../tests/slam/test_owned_rgb_reference.py#L112)
 - [`test_three_marker_fit_is_unavailable_when_reference_requires_four`](../../tests/slam/test_owned_rgb_reference.py#L123)
-- [`test_malformed_or_throwing_estimator_is_invalid_and_still_spends_token`](../../tests/slam/test_owned_rgb_reference.py#L133)
-- [`test_caller_mutation_cannot_change_context_or_returned_snapshots`](../../tests/slam/test_owned_rgb_reference.py#L153)
-- [`test_missing_or_incompatible_reference_context_is_refused`](../../tests/slam/test_owned_rgb_reference.py#L171)
-- [`test_capture_resolution_mismatch_is_invalid_before_estimator`](../../tests/slam/test_owned_rgb_reference.py#L176)
+- [`test_explicit_permitted_complete_sets_have_distinct_context_and_refuse_others`](../../tests/slam/test_owned_rgb_reference.py#L132)
+- [`test_malformed_or_throwing_estimator_is_invalid_and_still_spends_token`](../../tests/slam/test_owned_rgb_reference.py#L175)
+- [`test_caller_mutation_cannot_change_context_or_returned_snapshots`](../../tests/slam/test_owned_rgb_reference.py#L195)
+- [`test_missing_or_incompatible_reference_context_is_refused`](../../tests/slam/test_owned_rgb_reference.py#L213)
+- [`test_capture_resolution_mismatch_is_invalid_before_estimator`](../../tests/slam/test_owned_rgb_reference.py#L218)
 
 ### [tests/slam/test_owned_rgb_reference_campaign.py](../../tests/slam/test_owned_rgb_reference_campaign.py)
 
@@ -7155,6 +7158,23 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 - [`adapter`](../../tests/slam/test_owned_rgb_reference_campaign.py#L94)
 - [`test_reference_fixture_preserves_benchmark_obstacles_and_authored_survey`](../../tests/slam/test_owned_rgb_reference_campaign.py#L100)
 - [`test_frozen_owned_go2_rgb_reference_campaign`](../../tests/slam/test_owned_rgb_reference_campaign.py#L118)
+
+## Paired walking Go2 RGB pose and landmark-depth experiment
+
+### [tests/slam/test_dual_camera_walking_pose.py](../../tests/slam/test_dual_camera_walking_pose.py)
+
+Owner: [dual-walking-camera-pose](catalogue.md#dual-walking-camera-pose).
+
+- [`fixture`](../../tests/slam/test_dual_camera_walking_pose.py#L49)
+- [`depth_samples`](../../tests/slam/test_dual_camera_walking_pose.py#L128)
+- [`test_walking_fixture_preserves_obstacles_and_actuator_order`](../../tests/slam/test_dual_camera_walking_pose.py#L155)
+- [`test_depth_samples_use_axial_not_euclidean_distance`](../../tests/slam/test_dual_camera_walking_pose.py#L180)
+- [`test_redundant_landmarks_preserve_original_geometry_and_survey`](../../tests/slam/test_dual_camera_walking_pose.py#L190)
+- [`pose_from_data`](../../tests/slam/test_dual_camera_walking_pose.py#L204)
+- [`errors`](../../tests/slam/test_dual_camera_walking_pose.py#L210)
+- [`adapters`](../../tests/slam/test_dual_camera_walking_pose.py#L215)
+- [`verify_common_prefix`](../../tests/slam/test_dual_camera_walking_pose.py#L226)
+- [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L252)
 
 ## Restricted scene-consistent owned RGBD candidates
 
@@ -7692,6 +7712,19 @@ Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
 - [`independent_certificate_checks`](../../tests/slam/test_collision_volume_model_audit.py#L35)
 - [`test_both_qualified_models_have_complete_checkable_nominal_volume_components`](../../tests/slam/test_collision_volume_model_audit.py#L104)
 
+### [tests/slam/test_camera_matched_collision_cover.py](../../tests/slam/test_camera_matched_collision_cover.py)
+
+Owner: [collision-volume-cover](catalogue.md#collision-volume-cover).
+
+- [`match_vertices`](../../tests/slam/test_camera_matched_collision_cover.py#L35)
+- [`test_camera_matching_requires_label_depth_and_metric_agreement`](../../tests/slam/test_camera_matched_collision_cover.py#L66)
+- [`capture_views`](../../tests/slam/test_camera_matched_collision_cover.py#L82)
+- [`evaluate_surface`](../../tests/slam/test_camera_matched_collision_cover.py#L115)
+- [`restrict_cover`](../../tests/slam/test_camera_matched_collision_cover.py#L146)
+- [`test_restricted_cover_uses_only_selected_referenced_vertices`](../../tests/slam/test_camera_matched_collision_cover.py#L168)
+- [`evaluate_model`](../../tests/slam/test_camera_matched_collision_cover.py#L189)
+- [`test_camera_matched_collision_cover_on_both_archived_models`](../../tests/slam/test_camera_matched_collision_cover.py#L256)
+
 ## Archived Go2 depth versus nominal ray and geometry diagnostics
 
 ### [scripts/audit_admitted_go2_region.py](../../scripts/audit_admitted_go2_region.py)
@@ -7710,26 +7743,43 @@ Owner: [admitted-region-audit](catalogue.md#admitted-region-audit).
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L36)
-- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L47)
-- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L73)
-- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L96)
-- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L99)
-- [`ScenePriorNavigation._runner_for_leg`](../../src/exploration/evaluation/scene_prior.py#L117)
-- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L123)
-- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L129)
-- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L148)
-- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L188)
-- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L224)
-- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L255)
+- [`static_geometry`](../../src/exploration/evaluation/scene_prior.py#L37)
+- [`prior_grid`](../../src/exploration/evaluation/scene_prior.py#L48)
+- [`fresh_body_poses`](../../src/exploration/evaluation/scene_prior.py#L75)
+- [`ScenePriorNavigation`](../../src/exploration/evaluation/scene_prior.py#L98)
+- [`ScenePriorNavigation.__init__`](../../src/exploration/evaluation/scene_prior.py#L101)
+- [`ScenePriorNavigation._runner_for_leg`](../../src/exploration/evaluation/scene_prior.py#L120)
+- [`ScenePriorNavigation.planning_grid`](../../src/exploration/evaluation/scene_prior.py#L126)
+- [`ScenePriorNavigation.measurement_state`](../../src/exploration/evaluation/scene_prior.py#L132)
+- [`ScenePriorNavigation.step_once`](../../src/exploration/evaluation/scene_prior.py#L155)
+- [`pilot_result`](../../src/exploration/evaluation/scene_prior.py#L201)
+- [`withdrawal_result`](../../src/exploration/evaluation/scene_prior.py#L237)
+- [`run_scene_prior`](../../src/exploration/evaluation/scene_prior.py#L268)
+
+### [src/exploration/evaluation/cooperative_scene_prior.py](../../src/exploration/evaluation/cooperative_scene_prior.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`reservation_grid`](../../src/exploration/evaluation/cooperative_scene_prior.py#L27)
+- [`reserve_slack`](../../src/exploration/evaluation/cooperative_scene_prior.py#L39)
+- [`geometry_digest`](../../src/exploration/evaluation/cooperative_scene_prior.py#L57)
+- [`proper_pose`](../../src/exploration/evaluation/cooperative_scene_prior.py#L67)
+- [`CooperativeBodySource`](../../src/exploration/evaluation/cooperative_scene_prior.py#L74)
+- [`CooperativeBodySource.__init__`](../../src/exploration/evaluation/cooperative_scene_prior.py#L77)
+- [`CooperativeBodySource._unsupported_model`](../../src/exploration/evaluation/cooperative_scene_prior.py#L109)
+- [`CooperativeBodySource._refuse`](../../src/exploration/evaluation/cooperative_scene_prior.py#L112)
+- [`CooperativeBodySource.read_for`](../../src/exploration/evaluation/cooperative_scene_prior.py#L116)
+- [`cooperative_result`](../../src/exploration/evaluation/cooperative_scene_prior.py#L156)
+- [`cooperative_withdrawal_result`](../../src/exploration/evaluation/cooperative_scene_prior.py#L189)
 
 ### [scripts/verify_scene_prior_pair.py](../../scripts/verify_scene_prior_pair.py)
 
 Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 
-- [`max_gap`](../../scripts/verify_scene_prior_pair.py#L18)
-- [`verify_pair`](../../scripts/verify_scene_prior_pair.py#L24)
-- [`main`](../../scripts/verify_scene_prior_pair.py#L91)
+- [`max_gap`](../../scripts/verify_scene_prior_pair.py#L19)
+- [`verify_pair`](../../scripts/verify_scene_prior_pair.py#L25)
+- [`verify_cooperative_pair`](../../scripts/verify_scene_prior_pair.py#L92)
+- [`main`](../../scripts/verify_scene_prior_pair.py#L152)
 
 ### [tests/exploration/test_scene_prior.py](../../tests/exploration/test_scene_prior.py)
 
@@ -7743,6 +7793,17 @@ Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
 - [`test_withdrawal_latches_idle_while_valid_pose_frames_continue`](../../tests/exploration/test_scene_prior.py#L97)
 - [`test_held_out_fixture_requires_a_detour`](../../tests/exploration/test_scene_prior.py#L115)
 - [`test_held_out_follower_reaches_the_bend_before_aiming_for_goal`](../../tests/exploration/test_scene_prior.py#L135)
+
+### [tests/exploration/test_cooperative_scene_prior.py](../../tests/exploration/test_cooperative_scene_prior.py)
+
+Owner: [simulator-scene-prior](catalogue.md#simulator-scene-prior).
+
+- [`inputs`](../../tests/exploration/test_cooperative_scene_prior.py#L26)
+- [`test_both_routes_fit_and_crossing_work_area_refuses`](../../tests/exploration/test_cooperative_scene_prior.py#L47)
+- [`test_existing_motion_guard_blocks_the_virtual_boundary`](../../tests/exploration/test_cooperative_scene_prior.py#L66)
+- [`test_shared_body_binding_latches_refusal_for_both_robots`](../../tests/exploration/test_cooperative_scene_prior.py#L100)
+- [`test_both_body_poses_admitted_from_the_same_fresh_state`](../../tests/exploration/test_cooperative_scene_prior.py#L141)
+- [`test_deliberate_shared_withdrawal_keeps_both_roles_idle_during_tail`](../../tests/exploration/test_cooperative_scene_prior.py#L149)
 
 ## Offline classic MuJoCo and Warp comparison
 

@@ -13,6 +13,7 @@ from src.exploration.evaluation.scene_prior import (
 
 
 REFERENCE_SHA256 = "bc010cd2c09c6fc99fdb2f44cdbacb9378be84b6cba0dc9eb446d706e509a577"
+COOPERATIVE_REFERENCE_SHA256 = "90aa7de6d0777c76977172e9a24d3add653bf2380108fd197591143a74d8e87b"
 
 
 def max_gap(samples, reference):
@@ -88,12 +89,74 @@ def verify_pair(control_dir, withdrawal_dir):
     return result
 
 
+def verify_cooperative_pair(control_dir, withdrawal_dir):
+    from src.exploration.evaluation import cooperative_scene_prior as cooperative
+    from src.exploration.evaluation.scene_prior import COOPERATIVE_REVOKED
+
+    control_bytes = (control_dir / "diagnosis.json").read_bytes()
+    if hashlib.sha256(control_bytes).hexdigest() != COOPERATIVE_REFERENCE_SHA256:
+        raise ValueError("Archived cooperative control identity differs from the frozen attempt")
+    reference = json.loads(control_bytes)["episode"]
+    observed = json.loads((withdrawal_dir / "diagnosis.json").read_text(encoding="utf-8"))["episode"]
+    a, b = reference["result"]["provenance"], observed["result"]["provenance"]
+    if b["scene_prior_case"] != "cooperative-withdrawal":
+        raise ValueError("Expected the cooperative withdrawal attempt")
+    dt = reference["result"]["frame_dt"]
+    fault, end = round(cooperative.WITHDRAWAL_TIME_S / dt), round(cooperative.WITHDRAWAL_HORIZON_S / dt)
+    robots = tuple(cooperative.GOALS)
+    grids_match = True
+    for rid in robots:
+        name = f"scene-prior-grid-{rid}.npz"
+        with np.load(control_dir / name) as prior, np.load(withdrawal_dir / name) as fresh:
+            grids_match &= all(np.array_equal(prior[key], fresh[key]) for key in ("grid", "origin", "resolution"))
+    inputs = ("sample", "goals", "configuration_sha256", "navigation_pose", "method",
+              "robot_reservations", "robot_collision_radii_m", "reservation_geometry_sha256")
+
+    def trajectory(history):
+        return np.asarray([[row["positions"][rid] for rid in robots] for row in history["trajectory"]])
+
+    def commands(history):
+        return [[row["commands"][rid] for rid in robots] for row in history["commands"][:fault]]
+
+    original, received = trajectory(reference), trajectory(observed)
+    checks = dict(
+        same_inputs=grids_match and all(a[key] == b[key] for key in inputs),
+        matching_prefix=commands(reference) == commands(observed)
+        and np.array_equal(original[:fault+1], received[:fault+1])
+        and all([row[key] for row in reference[field][:fault+1]] ==
+                [row[key] for row in observed[field][:fault+1]]
+                for field, key in (("trajectory", "elapsed_s"), ("steps", "coverage"))),
+        reference_both_moving_at_fault=all(np.linalg.norm(
+            reference["commands"][fault]["commands"][rid]["linear"]) > .01 for rid in robots),
+        observed_at_common_end=len(received) > end
+        and observed["trajectory"][end]["elapsed_s"] == cooperative.WITHDRAWAL_HORIZON_S,
+        both_bindings_revoked_on_schedule=len(observed["commands"]) > fault
+        and observed["commands"][fault]["elapsed_s"] == cooperative.WITHDRAWAL_TIME_S
+        and all(observed["commands"][fault]["motion_clearance"][rid]["reason"] == COOPERATIVE_REVOKED
+                and observed["commands"][fault]["navigation"][rid][VERSION]["prior_bound"] is False for rid in robots),
+    )
+    result = dict(reference_diagnosis_sha256=COOPERATIVE_REFERENCE_SHA256, checks=checks,
+                  max_prefix_body_delta_m=max_gap(received[:fault+1], original[:fault+1]), robots={})
+    if checks["observed_at_common_end"]:
+        for index, rid in enumerate(robots):
+            advanced = float(np.linalg.norm(original[end, index, :2] - original[fault, index, :2]))
+            gap = float(np.linalg.norm(original[end, index, :2] - received[end, index, :2]))
+            checks.update({f"{rid}_reference_advanced": advanced >= .30, f"{rid}_endpoints_separated": gap >= .25})
+            result["robots"][rid] = dict(reference_fault_to_end_m=advanced, endpoint_difference_m=gap)
+        result.update(reference_end_coverage=reference["steps"][end]["coverage"],
+                      withdrawal_end_coverage=observed["steps"][end]["coverage"])
+    result["passed"] = all(checks.values())
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--control", type=Path, required=True)
     parser.add_argument("--withdrawal", type=Path, required=True)
+    parser.add_argument("--cooperative", action="store_true", help="Use the paired two-robot withdrawal control")
     args = parser.parse_args()
-    result = verify_pair(args.control, args.withdrawal)
+    result = (verify_cooperative_pair(args.control, args.withdrawal) if args.cooperative
+              else verify_pair(args.control, args.withdrawal))
     payload = json.dumps(result, indent=2, allow_nan=False) + "\n"
     with (args.withdrawal / "paired-verification.json").open("x", encoding="utf-8") as out:
         out.write(payload)

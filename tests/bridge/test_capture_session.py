@@ -112,6 +112,44 @@ def test_identical_stationary_images_are_new_captures_after_a_real_step(fake_ren
         assert_binding_only(consume(source, second))
 
 
+def test_named_initial_keyframe_is_bound_and_restored(fake_renderer, monkeypatch):
+    xml = '''<mujoco><option gravity="0 0 0"/><worldbody>
+      <body><joint type="slide" axis="1 0 0"/><geom type="sphere" size=".1"/>
+      <camera name="a"/><camera name="b"/></body></worldbody>
+      <keyframe><key name="standing" qpos=".5" qvel=".25"/>
+      <key name="other" qpos=".8"/><key name="late" time="1"/></keyframe></mujoco>'''
+    seen = []
+    original = fake_renderer.update_scene
+
+    def update(renderer, data, *, camera):
+        seen.append(float(data.qpos[0]))
+        return original(renderer, data, camera=camera)
+
+    monkeypatch.setattr(fake_renderer, 'update_scene', update)
+    with OwnedCaptureSession(xml, CAMERAS, width=32, height=24) as default:
+        default.capture('A')
+        assert seen[-1] == 0.
+        default_digest = default.configuration_sha256
+    with OwnedCaptureSession(xml, CAMERAS, width=32, height=24, initial_keyframe='other') as other:
+        other_digest = other.configuration_sha256
+    with OwnedCaptureSession(xml, CAMERAS, width=32, height=24, initial_keyframe='standing') as source:
+        first = source.capture('A')
+        assert seen[-1] == .5 and first.simulation_time_s == 0.
+        assert len({default_digest, other_digest, source.configuration_sha256}) == 3
+        source.step(5)
+        previous = source.capture('A')
+        assert seen[-1] > .5
+        source.reset()
+        fresh = source.capture('A')
+        assert seen[-1] == .5 and fresh.simulation_time_s == 0.
+        assert first.configuration_sha256 == fresh.configuration_sha256
+        with pytest.raises(CaptureBindingError, match='replay_mismatch'):
+            consume(source, previous)
+    for invalid in ('absent', 'late', '', 3):
+        with pytest.raises(ValueError, match='Initial keyframe'):
+            OwnedCaptureSession(xml, CAMERAS, width=32, height=24, initial_keyframe=invalid)
+
+
 def test_stale_renderer_bytes_are_an_explicit_unverified_fault_not_a_hash_certificate(fake_renderer):
     with session() as source:
         first = source.capture('A')

@@ -112,7 +112,7 @@ class OwnedCaptureSession:
     callbacks, malicious renderer returns and driver faults are outside scope.
     Consumers receive pixels/metadata only and cannot reenter a session writer.
     """
-    def __init__(self, xml, cameras, *, assets=None, width=320, height=240):
+    def __init__(self, xml, cameras, *, assets=None, width=320, height=240, initial_keyframe=None):
         import mujoco
 
         if (not isinstance(xml, str) or not xml.strip() or not isinstance(cameras, dict) or not cameras
@@ -145,7 +145,18 @@ class OwnedCaptureSession:
         self._model = mujoco.MjModel.from_xml_string(xml, assets)
         if self._model.nplugin:
             raise ValueError('Model plugins outside the owned writer domain are unsupported')
-        self._data = mujoco.MjData(self._model)
+        self._initial_keyframe_id = None
+        if initial_keyframe is not None:
+            if not isinstance(initial_keyframe, str) or not initial_keyframe.strip():
+                raise ValueError('Initial keyframe must name an authored model keyframe')
+            keyframe_id = mujoco.mj_name2id(self._model, mujoco.mjtObj.mjOBJ_KEY, initial_keyframe)
+            if keyframe_id < 0 or self._model.key_time[keyframe_id] != 0.:
+                raise ValueError('Initial keyframe must exist at simulation time zero')
+            for field in ('key_qpos', 'key_qvel', 'key_act', 'key_mpos', 'key_mquat', 'key_ctrl'):
+                if not np.isfinite(getattr(self._model, field)[keyframe_id]).all():
+                    raise ValueError('Initial keyframe state must be finite')
+            self._initial_keyframe_id = keyframe_id
+        self._data = self._new_data()
         self._cameras = {}
         for key, (robot, name) in registry.items():
             camera = self._model.camera(name).id
@@ -157,11 +168,19 @@ class OwnedCaptureSession:
         config = dict(version='owned_capture_configuration_v1', xml_sha256=_digest_bytes(xml.encode()),
             assets={k: _digest_bytes(v) for k, v in sorted(assets.items())}, cameras=registry,
             width=width, height=height, mujoco=mujoco.__version__, numpy=np.__version__)
+        if initial_keyframe is not None:
+            config['initial_keyframe'] = initial_keyframe
         self._configuration_sha256 = _digest_bytes(json.dumps(config, sort_keys=True, separators=(',', ':')).encode())
         self._writer_trace_sha256 = _digest_bytes(json.dumps(dict(
             version='owned_writer_trace_v1', configuration_sha256=self._configuration_sha256),
             sort_keys=True, separators=(',', ':')).encode())
-        mujoco.mj_forward(self._model, self._data)
+
+    def _new_data(self):
+        data = self._engine.MjData(self._model)
+        if self._initial_keyframe_id is not None:
+            self._engine.mj_resetDataKeyframe(self._model, data, self._initial_keyframe_id)
+        self._engine.mj_forward(self._model, data)
+        return data
 
     def __enter__(self):
         return self
@@ -283,8 +302,7 @@ class OwnedCaptureSession:
                         errors.append(error)
                 if errors:
                     raise CaptureBindingError('renderer_reset_close_failed') from errors[0]
-                self._data = self._engine.MjData(self._model)
-                self._engine.mj_forward(self._model, self._data)
+                self._data = self._new_data()
                 self._time()
             except Exception as error:
                 self._fault = 'reset_failed'

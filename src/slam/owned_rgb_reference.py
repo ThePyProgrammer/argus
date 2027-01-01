@@ -67,7 +67,7 @@ class OwnedRGBReference:
     The source owns consumption, locking, writer invalidation and clock checks.
     """
     def __init__(self,source,survey,intrinsics,*,robot_id,camera_id,world_frame_id,
-                 reference_artifact_id,expected_configuration_sha256):
+                 reference_artifact_id,expected_configuration_sha256,permitted_marker_sets=None):
         if (not isinstance(source,OwnedCaptureSession)
                 or not all(_text(v) for v in (robot_id,camera_id,world_frame_id,reference_artifact_id))
                 or expected_configuration_sha256!=source.configuration_sha256):
@@ -84,6 +84,20 @@ class OwnedRGBReference:
             if p.shape!=(4,3) or not np.isfinite(p).all():
                 raise ValueError('Four finite authored corners per reference ID required')
             points[key]=tuple(tuple(float(v) for v in row) for row in p)
+        self._permitted_sets = None
+        if permitted_marker_sets is not None:
+            if not isinstance(permitted_marker_sets, (list, tuple)) or not permitted_marker_sets:
+                raise ValueError('Explicit permitted landmark sets must be nonempty')
+            groups = []
+            for group in permitted_marker_sets:
+                if (not isinstance(group, (list, tuple)) or len(group) < 4
+                        or any(type(key) is not int or key not in points for key in group)
+                        or len(set(group)) != len(group)):
+                    raise ValueError('Each permitted landmark set must contain four or more distinct surveyed IDs')
+                groups.append(tuple(sorted(group)))
+            if len(set(groups)) != len(groups):
+                raise ValueError('Duplicate permitted landmark sets')
+            self._permitted_sets = tuple(sorted(groups))
         self._source=source
         self._robot_id,self._camera_id=robot_id,camera_id
         self._survey=tuple(points.items())
@@ -98,6 +112,9 @@ class OwnedRGBReference:
             intrinsics=dict(self._intrinsics),corner_method='edge_lines_half_tls',
             required_marker_ids=[k for k,_ in self._survey],
             globally_exhaustive=False,reference_metrology_verified=False)
+        if self._permitted_sets is not None:
+            context['required_marker_ids'] = None
+            context['permitted_marker_sets'] = self._permitted_sets
         payload=_json_bytes(context)
         self._context_json=_json_bytes(dict(**context,context_sha256=hashlib.sha256(payload).hexdigest()))
 
@@ -118,8 +135,11 @@ class OwnedRGBReference:
         if candidate.pose is None:
             return 'unavailable',candidate.reason,None,diagnostics
         observed=candidate.diagnostics.get('observed_corners')
-        if not isinstance(observed,dict) or set(observed)!={str(k) for k,_ in self._survey}:
-            return 'unavailable','required_landmarks_missing',None,diagnostics
+        permitted = ({str(k) for k, _ in self._survey},) if self._permitted_sets is None else tuple(
+            {str(k) for k in group} for group in self._permitted_sets)
+        if not isinstance(observed,dict) or not any(set(observed) == group for group in permitted):
+            reason = 'required_landmarks_missing' if self._permitted_sets is None else 'landmark_set_not_permitted'
+            return 'unavailable',reason,None,diagnostics
         for corners in observed.values():
             p=np.asarray(corners,dtype=np.float64)
             if (p.shape!=(4,2) or not np.isfinite(p).all() or (p<0).any()

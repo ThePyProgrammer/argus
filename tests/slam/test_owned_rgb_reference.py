@@ -129,6 +129,48 @@ def test_three_marker_fit_is_unavailable_when_reference_requires_four(fake_rende
         assert result.binding is not None and result.candidate_pose is None
 
 
+def test_explicit_permitted_complete_sets_have_distinct_context_and_refuse_others(fake_renderer, monkeypatch):
+    survey = surveyed()
+    survey[24] = survey[20] + np.array([.65, -.45, -.60])
+    allowed = [[20, 21, 22, 23, 24], [20, 22, 23, 24]]
+    selected = [20, 22, 23, 24]
+    calls = []
+
+    def estimate(rgb, known, intrinsics, *, corner_method):
+        calls.append(tuple(known))
+        return LandmarkCandidate(np.eye(4), 'candidate', dict(observed_corners={str(identity):
+            [[1.,1.],[2.,1.],[2.,2.],[1.,2.]] for identity in selected}))
+
+    monkeypatch.setattr('src.slam.owned_rgb_reference.estimate_rgb', estimate)
+    with session() as source:
+        context = dict(robot_id='robot-A', camera_id='A', world_frame_id='authored-world',
+                       reference_artifact_id='panels', expected_configuration_sha256=source.configuration_sha256)
+        intrinsics = CameraIntrinsics.from_fov(32, 24)
+        default = OwnedRGBReference(source, survey, intrinsics, **context)
+        adapter = OwnedRGBReference(source, survey, intrinsics, permitted_marker_sets=allowed, **context)
+        snapshot = adapter.context_snapshot()
+        assert snapshot['required_marker_ids'] is None
+        assert snapshot['permitted_marker_sets'] == [[20,21,22,23,24], [20,22,23,24]]
+        assert snapshot['context_sha256'] != default.context_snapshot()['context_sha256']
+        allowed[1].clear()
+        assert default.evaluate(source.capture('A')).status == 'unavailable'
+        good = adapter.evaluate(source.capture('A'))
+        assert good.status == 'candidate'
+        assert_no_authority(good)
+        selected[:] = [20,21,22,23,24]
+        assert adapter.evaluate(source.capture('A')).status == 'candidate'
+        for ids in ([20,21,22,24], [20,22,23], [20,22,23,49]):
+            selected[:] = ids
+            result = adapter.evaluate(source.capture('A'))
+            assert result.status == 'unavailable' and result.reason == 'landmark_set_not_permitted'
+            assert result.candidate_pose is None and result.binding is not None
+        assert len(calls) == 6 and all(call == (20,21,22,23,24) for call in calls)
+        for invalid in ([], [[20,21,22]], [[20,21,22,49]], [[20,20,22,23]],
+                        [[20,21,22,23], [23,22,21,20]]):
+            with pytest.raises(ValueError):
+                OwnedRGBReference(source, survey, intrinsics, permitted_marker_sets=invalid, **context)
+
+
 @pytest.mark.parametrize('fault',('exception','nan_pose','mirror_pose','nan_diagnostic','wrong_output','bad_corners','off_image'))
 def test_malformed_or_throwing_estimator_is_invalid_and_still_spends_token(fake_renderer,monkeypatch,fault):
     def estimate(*args,**kwargs):
