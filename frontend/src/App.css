@@ -67,6 +67,15 @@ input[type=number],input[type=text],select { border:1px solid var(--line-strong)
 .spawn-picker header p { font-size:11px; line-height:1.5; }
 .spawn-picker footer { padding:12px 18px !important; border-top:1px solid var(--line); }
 .spawn-picker footer button { padding:7px 11px; border:1px solid var(--line-strong); border-radius:4px; background:var(--surface-inset); color:var(--ink); font-size:11px; }
+.simulation-settings { padding:0 18px 12px; border-bottom:1px solid var(--line); font-size:11px; color:var(--muted); }
+.simulation-settings-row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:8px; }
+.simulation-settings-row label { display:flex; flex-direction:column; gap:4px; }
+.simulation-settings-row input,.simulation-settings-row select,.simulation-settings-row button { min-height:29px; padding:5px 8px; background:var(--surface-inset); border:1px solid var(--line-strong); border-radius:4px; color:var(--ink); font:inherit; }
+.simulation-settings-row input[type=number] { width:112px; }
+.simulation-settings-row input[type=text] { width:min(290px,72vw); }
+.simulation-settings-row p { flex-basis:100%; line-height:1.5; }
+.simulation-settings-row button:disabled { opacity:.5; }
+.simulation-settings details summary { cursor:pointer; padding:3px 0 7px; }
 .spawn-map-status { color:var(--ink); }
 .react-flow { --xy-node-color:var(--ink); --xy-node-background-color:var(--surface-raised); --xy-edge-stroke:#869c83; --xy-controls-button-background-color:var(--surface-raised); --xy-controls-button-color:var(--ink); }
 ::-webkit-scrollbar { width:4px; height:4px; }

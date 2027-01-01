@@ -10,19 +10,32 @@ import { useRobotStore } from '../stores/robotStore';
 import type { PipelineConfig } from '../utils/pipelineTypes';
 
 type Point = [number, number];
+interface SimulationSetup {
+  robot_count: number;
+  platform: 'go2' | 'agibot_x2';
+  x2_model_dir: string;
+  x2_controller: string | null;
+  boot_phase_steps: number;
+  max_steps: number;
+  voxel_resolution: number;
+  rescan_distance: number;
+}
 interface SpawnSetup {
   awaiting_selection: boolean;
   requires_pipeline?: boolean;
   freeze_motion?: boolean;
+  simulation?: SimulationSetup | null;
+  footprint_radius?: number;
   scenes?: { id: string; name: string; description: string; source: string }[];
   scene: string;
   robot_ids: string[];
   defaults: Record<string, Point>;
 }
 
-export function SpawnMap({ sceneName, positions, robotIds, onPick }: {
+export function SpawnMap({ sceneName, positions, robotIds, onPick, footprintRadius = .35 }: {
   sceneName: string; positions: Record<string, Point>; robotIds: string[];
   onPick: (point: Point) => void;
+  footprintRadius?: number;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const onPickRef = useRef(onPick);
@@ -178,7 +191,7 @@ export function SpawnMap({ sceneName, positions, robotIds, onPick }: {
     robotIds.forEach((id, index) => {
       const point = positions[id];
       if (!point) return;
-      const marker = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), new THREE.MeshBasicMaterial({
+      const marker = new THREE.Mesh(new THREE.CircleGeometry(footprintRadius, 32), new THREE.MeshBasicMaterial({
         color: OKABE_ITO[index % 8], depthTest: false,
       }));
       marker.rotation.x = -Math.PI / 2;
@@ -187,7 +200,7 @@ export function SpawnMap({ sceneName, positions, robotIds, onPick }: {
       group.add(marker);
     });
     redraw.current();
-  }, [positions, robotIds]);
+  }, [positions, robotIds, footprintRadius]);
 
   return <div style={{ position: 'relative', minHeight: 300, height: 'min(52vh, 560px)' }}>
     <div ref={container} style={{ position: 'absolute', inset: 0, cursor: 'crosshair' }} />
@@ -209,9 +222,11 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [freezeMotion, setFreezeMotion] = useState(false);
+  const [simulation, setSimulation] = useState<SimulationSetup | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     setSetup(null);
+    setSimulation(null);
     setPositions({});
     setError('');
     fetch(restarting ? '/api/spawn/restart' : '/api/spawn', { signal: controller.signal }).then(async (response) => {
@@ -226,6 +241,7 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
         if (pipeline) {
           setFreezeMotion(data.freeze_motion ?? false);
           setPositions(data.defaults);
+          setSimulation(data.simulation ?? null);
         }
       }
     }).catch((err) => {
@@ -237,8 +253,19 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
   if (!setup) return restarting || pipeline ? <div className="spawn-picker" role="dialog" aria-modal="true" aria-label="Scene placement" style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'grid', placeItems: 'center' }}>
     <section style={{ padding: 20 }}><p role="status">{error || 'Loading spawn selection...'}</p><button onClick={cancel}>Cancel</button></section>
   </div> : null;
+  const layoutChanged = simulation !== null && (simulation.robot_count !== setup.simulation?.robot_count || simulation.platform !== setup.simulation?.platform);
+  const invalidSettings = simulation !== null && (
+    !Number.isInteger(simulation.robot_count) || simulation.robot_count < 1 || simulation.robot_count > 26 ||
+    !Number.isInteger(simulation.boot_phase_steps) || simulation.boot_phase_steps < 0 ||
+    !Number.isInteger(simulation.max_steps) || simulation.max_steps < 0 ||
+    !Number.isFinite(simulation.voxel_resolution) || simulation.voxel_resolution <= 0 ||
+    !Number.isFinite(simulation.rescan_distance) || simulation.rescan_distance <= 0
+  );
+  const updateSimulation = <K extends keyof SimulationSetup>(key: K, value: SimulationSetup[K]) => {
+    setSimulation(current => current ? { ...current, [key]: value } : current);
+  };
   const pick = (point: Point) => {
-    if (pending || changingScene) return;
+    if (pending || changingScene || layoutChanged) return;
     const next = { ...positions, [active]: point };
     setPositions(next);
     const remaining = setup.robot_ids.find((id) => !next[id]);
@@ -248,9 +275,11 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
     setChangingScene(true);
     setError('');
     try {
-      const response = await fetch(`${restarting ? '/api/spawn/restart' : '/api/spawn'}?scene=${encodeURIComponent(scene)}`);
+      const response = simulation && pipeline
+        ? await fetch('/api/spawn/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scene, simulation }) })
+        : await fetch(`${restarting ? '/api/spawn/restart' : '/api/spawn'}?scene=${encodeURIComponent(scene)}`);
       const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || 'Could not select scene');
+      if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check the simulation settings and try again');
       setSetup(data);
       setPositions(pipeline ? data.defaults : {});
       setActive(data.robot_ids[0]);
@@ -263,7 +292,7 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
     try {
       const response = await fetch(restarting ? '/api/spawn/restart' : '/api/spawn', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ positions: chosen, scene: setup.scene, ...(pipeline ? { pipeline, freeze_motion: freezeMotion } : {}) }),
+        body: JSON.stringify({ positions: chosen, scene: setup.scene, ...(pipeline ? { pipeline, freeze_motion: freezeMotion, ...(simulation ? { simulation } : {}) } : {}) }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not confirm spawn positions');
@@ -283,11 +312,33 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
     }
   };
   return <div className="spawn-picker" role="dialog" aria-modal="true" aria-labelledby="spawn-title" style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#050914e8', display: 'grid', placeItems: 'center', padding: 20, color: 'var(--ink)' }}>
-    <section style={{ width: 'min(1050px, 96vw)', background: 'var(--surface-raised)', border: '1px solid var(--line)', borderRadius: 12, overflow: 'hidden' }}>
+    <section style={{ width: 'min(1050px, 96vw)', maxHeight: 'calc(100dvh - 40px)', background: 'var(--surface-raised)', border: '1px solid var(--line)', borderRadius: 12, overflowY: 'auto' }}>
       <header style={{ padding: '18px 22px' }}>
         <h2 id="spawn-title" style={{ margin: '0 0 8px' }}>{restarting ? 'Choose restart positions' : 'Choose starting positions'}</h2>
         <p style={{ margin: 0, color: 'var(--muted)' }}>Choose a scene and a robot, then click open floor on the overhead map. Scroll to zoom; right-drag to pan. MuJoCo starts after you confirm.</p>
       </header>
+      {simulation && <div className="simulation-settings">
+        <div className="simulation-settings-row">
+          <label>Robot count <input type="number" min={1} max={26} step={1} value={simulation.robot_count} disabled={pending || changingScene} onChange={event => updateSimulation('robot_count', Number(event.target.value))} /></label>
+          <label>Robot platform <select value={simulation.platform} disabled={pending || changingScene} onChange={event => updateSimulation('platform', event.target.value as SimulationSetup['platform'])}>
+            <option value="go2">Unitree Go2</option><option value="agibot_x2">AGIBOT X2 Ultra</option>
+          </select></label>
+          <button disabled={pending || changingScene || !layoutChanged || invalidSettings} onClick={() => changeScene(setup.scene)}>Update placement</button>
+          {layoutChanged && <span role="status">Update placement for the selected fleet.</span>}
+          {invalidSettings && <span role="alert">Enter a valid robot count and simulation settings.</span>}
+        </div>
+        {simulation.platform === 'agibot_x2' && <div className="simulation-settings-row">
+          <label>X2 model directory <input type="text" value={simulation.x2_model_dir} disabled={pending} onChange={event => updateSimulation('x2_model_dir', event.target.value)} /></label>
+          <label>X2 controller (.npz, optional) <input type="text" value={simulation.x2_controller ?? ''} disabled={pending} onChange={event => updateSimulation('x2_controller', event.target.value || null)} /></label>
+          <p>Requires licensed local model assets. Without a controller, X2 holds its standing pose. The original Argus office supports Go2 only.</p>
+        </div>}
+        <details><summary>Advanced simulation settings</summary><div className="simulation-settings-row">
+          <label>Boot steps <input type="number" min={0} step={1} value={simulation.boot_phase_steps} onChange={event => updateSimulation('boot_phase_steps', Number(event.target.value))} disabled={pending} /></label>
+          <label>Step limit (0 = unlimited) <input type="number" min={0} step={1} value={simulation.max_steps} onChange={event => updateSimulation('max_steps', Number(event.target.value))} disabled={pending} /></label>
+          <label>Map voxel size (m) <input type="number" min={0.001} step={0.01} value={simulation.voxel_resolution} onChange={event => updateSimulation('voxel_resolution', Number(event.target.value))} disabled={pending} /></label>
+          <label>Rescan distance (m) <input type="number" min={0.001} step={0.1} value={simulation.rescan_distance} onChange={event => updateSimulation('rescan_distance', Number(event.target.value))} disabled={pending} /></label>
+        </div></details>
+      </div>}
       <div style={{ display: 'flex', gap: 8, padding: '0 22px 14px', flexWrap: 'wrap' }}>
         {setup.robot_ids.map((id, index) => <button key={id} disabled={pending || changingScene} onClick={() => setActive(id)} aria-pressed={active === id} style={{ padding: '8px 12px', background: active === id ? 'var(--accent-wash)' : 'var(--surface-inset)', color: OKABE_ITO[index % 8], border: '1px solid var(--line-strong)', borderRadius: 6 }}>
           {id}: {positions[id] ? `(${positions[id][0].toFixed(2)}, ${positions[id][1].toFixed(2)})` : 'click to place'}
@@ -300,14 +351,14 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
             <strong>{scene.name}</strong><span>{scene.description}</span>
           </button>)}
         </nav>}
-        <div style={{ minWidth: 0 }}><SpawnMap key={setup.scene} sceneName={setup.scene} positions={positions} robotIds={setup.robot_ids} onPick={pick} /></div>
+        <div style={{ minWidth: 0 }}><SpawnMap key={setup.scene} sceneName={setup.scene} positions={positions} robotIds={setup.robot_ids} onPick={pick} footprintRadius={setup.footprint_radius} /></div>
       </div>
       <footer style={{ padding: '14px 22px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <span role="alert" style={{ color: '#ffa89b', flex: 1 }}>{error}</span>
         {pipeline && <label><input type="checkbox" checked={freezeMotion} disabled={pending} onChange={(event) => setFreezeMotion(event.target.checked)} /> Keep robots stationary</label>}
         {(restarting || pipeline) && <button disabled={pending || changingScene} onClick={cancel}>{pipeline ? 'Back to pipeline' : 'Cancel'}</button>}
-        <button disabled={pending || changingScene} onClick={() => pipeline ? setPositions(setup.defaults) : confirm(setup.defaults)}>Use default positions</button>
-        <button disabled={pending || changingScene || setup.robot_ids.some((id) => !positions[id])} onClick={() => confirm(positions)} style={{ background: 'var(--button-primary)', color: 'white', border: 0, padding: '10px 18px', borderRadius: 6 }}>{pending ? 'Starting...' : restarting ? 'Restart simulation' : 'Start simulation'}</button>
+        <button disabled={pending || changingScene || layoutChanged} onClick={() => pipeline ? setPositions(setup.defaults) : confirm(setup.defaults)}>Use default positions</button>
+        <button disabled={pending || changingScene || layoutChanged || invalidSettings || setup.robot_ids.some((id) => !positions[id])} onClick={() => confirm(positions)} style={{ background: 'var(--button-primary)', color: 'white', border: 0, padding: '10px 18px', borderRadius: 6 }}>{pending ? 'Starting...' : restarting ? 'Restart simulation' : 'Start simulation'}</button>
       </footer>
     </section>
   </div>;

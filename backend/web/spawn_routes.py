@@ -3,10 +3,14 @@
 from dataclasses import dataclass, field
 import math
 import threading
+from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, FiniteFloat
+from pydantic import BaseModel, Field, FiniteFloat
+from src.bridge.platforms import create_platform
 from src.bridge.scene_library import catalog, require_scene, scene_geometry, default_positions, open_floor
+from src.coordination.spawn import generate_robot_ids
 from src.coordination.pipeline_builder import PipelineBuilder, PipelineConfig
 from backend.web.pipeline_routes import PipelineApplyRequest, _digest_topology
 
@@ -24,11 +28,32 @@ def set_simulation_status(app, phase: str, message: str, positions=None):
         'headings': {rid: 2 * math.pi * i / len(positions)
                      for i, rid in enumerate(positions)},
     }
+    if hasattr(app.state, 'platform_metadata'):
+        app.state.simulation_status['platforms'] = app.state.platform_metadata
 
 
 @router.get('/status')
 async def get_simulation_status(request: Request):
     return getattr(request.app.state, 'simulation_status', {'phase': 'idle', 'message': ''})
+
+
+class SimulationSetup(BaseModel):
+    robot_count: int = Field(ge=1, le=26, strict=True)
+    platform: Literal['go2', 'agibot_x2']
+    x2_model_dir: str = 'models/agibot_x2'
+    x2_controller: str | None = None
+    boot_phase_steps: int = Field(default=200, ge=0, strict=True)
+    max_steps: int = Field(default=0, ge=0, strict=True)
+    voxel_resolution: FiniteFloat = Field(default=.1, gt=0)
+    rescan_distance: FiniteFloat = Field(default=2., gt=0)
+
+    def platform_config(self) -> dict:
+        if self.platform == 'go2':
+            return {}
+        config = {'model_dir': self.x2_model_dir}
+        if self.x2_controller:
+            config['controller_path'] = self.x2_controller
+        return config
 
 
 @dataclass
@@ -43,6 +68,7 @@ class StartupSpawnSelection:
     pipeline_topology: tuple | None = None
     freeze_motion: bool = False
     requires_perception: bool = False
+    simulation: SimulationSetup | None = None
 
     def choose(self, positions: dict[str, tuple[float, float]]) -> None:
         if self.ready.is_set():
@@ -67,6 +93,12 @@ class SpawnRequest(BaseModel):
     scene: str | None = None
     pipeline: PipelineApplyRequest | None = None
     freeze_motion: bool | None = None
+    simulation: SimulationSetup | None = None
+
+
+class SpawnPreviewRequest(BaseModel):
+    scene: str
+    simulation: SimulationSetup
 
 
 @router.get('/restart')
@@ -74,6 +106,8 @@ def get_restart_selection(request: Request, scene: str | None = None):
     selection = getattr(request.app.state, 'restart_spawn', None)
     if selection is None:
         raise HTTPException(status_code=409, detail='Restart placement is unavailable for this session')
+    if scene == 'office' and selection.simulation is not None and selection.simulation.platform != 'go2':
+        raise HTTPException(status_code=422, detail='The original Argus office supports Go2 only')
     return selection_details(selection, scene)
 
 
@@ -104,7 +138,34 @@ def get_spawn_selection(request: Request, scene: str | None = None):
     if selection is None:
         return {"awaiting_selection": False}
     return {**selection_details(selection, scene), 'awaiting_selection': not selection.ready.is_set(),
-            'requires_pipeline': selection.requires_pipeline, 'freeze_motion': selection.freeze_motion}
+            'requires_pipeline': selection.requires_pipeline, 'freeze_motion': selection.freeze_motion,
+            'simulation': selection.simulation.model_dump() if selection.simulation else None}
+
+
+def preview_selection(scene: str, simulation: SimulationSetup):
+    """Build an uncommitted fleet placement using the platform's nominal geometry."""
+    scene = require_scene(scene)
+    if scene == 'office' and simulation.platform != 'go2':
+        raise ValueError('The original Argus office supports Go2 only. Choose a bundled scene or open floor.')
+    platform = create_platform(simulation.platform, **simulation.platform_config())
+    metadata = platform.metadata
+    ids = generate_robot_ids(simulation.robot_count)
+    defaults = default_positions(scene, ids, metadata.spawn_height, metadata.footprint_radius)
+    return StartupSpawnSelection(scene, defaults, metadata.footprint_radius, simulation=simulation), metadata
+
+
+@router.post('/preview')
+def preview_spawn(body: SpawnPreviewRequest, request: Request):
+    selection = getattr(request.app.state, 'startup_spawn', None)
+    if selection is None or not selection.requires_pipeline or selection.ready.is_set():
+        raise HTTPException(status_code=409, detail='Fleet setup is only available before starting the simulation')
+    try:
+        preview, metadata = preview_selection(body.scene, body.simulation)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {**selection_details(preview), 'awaiting_selection': True, 'requires_pipeline': True,
+            'freeze_motion': selection.freeze_motion, 'simulation': body.simulation.model_dump(),
+            'platform': metadata.to_wire()}
 
 
 
@@ -115,7 +176,20 @@ async def confirm_spawn(body: SpawnRequest, request: Request):
         raise HTTPException(status_code=409, detail="This session is not waiting for spawn selection")
     try:
         # Validate separately so the preview is available before waking MuJoCo.
-        validated = validate_selection(selection, body)
+        simulation = body.simulation or selection.simulation
+        fleet_metadata = None
+        template = selection
+        if selection.requires_pipeline and simulation is not None:
+            template, metadata = preview_selection(body.scene or selection.scene, simulation)
+            if simulation.platform == 'agibot_x2':
+                if not (Path(metadata.model_dir) / metadata.model_xml).is_file():
+                    raise ValueError(f'AGIBOT X2 model XML is missing in {metadata.model_dir}. Supply the licensed model directory.')
+                if simulation.x2_controller:
+                    controller = Path(simulation.x2_controller)
+                    if not controller.is_file():
+                        raise ValueError('The X2 controller must be an existing NumPy policy file')
+            fleet_metadata = {rid: metadata.to_wire() for rid in template.defaults}
+        validated = validate_selection(template, body)
         validated.choose(body.positions)
         if selection.requires_pipeline:
             if body.pipeline is None:
@@ -140,6 +214,14 @@ async def confirm_spawn(body: SpawnRequest, request: Request):
         request.app.state.active_scene = validated.scene
         selection.scene = validated.scene
         selection.defaults = validated.defaults
+        selection.footprint_radius = validated.footprint_radius
+        selection.simulation = simulation
+        if fleet_metadata is not None:
+            request.app.state.robot_ids = list(validated.positions)
+            request.app.state.platform_metadata = fleet_metadata
+            viz = getattr(request.app.state, 'streaming_viz', None)
+            if viz is not None:
+                viz.set_fleet(list(validated.positions), fleet_metadata)
         set_simulation_status(request.app, 'loading', 'Preparing simulation', validated.positions)
         selection.choose(body.positions)
     except (ValueError, KeyError, TypeError) as exc:
@@ -155,12 +237,15 @@ def selection_details(selection, scene=None):
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {'scene': selected, 'robot_ids': list(selection.defaults),
-            'defaults': {rid: list(pos[:2]) for rid, pos in defaults.items()}, 'scenes': catalog()}
+            'defaults': {rid: list(pos[:2]) for rid, pos in defaults.items()}, 'scenes': catalog(),
+            'footprint_radius': selection.footprint_radius}
 
 
 def validate_selection(template, body):
     scene = require_scene(body.scene or template.scene)
-    selection = StartupSpawnSelection(scene, template.defaults, template.footprint_radius)
+    if scene == 'office' and template.simulation is not None and template.simulation.platform != 'go2':
+        raise ValueError('The original Argus office supports Go2 only. Choose a bundled scene or open floor.')
+    selection = StartupSpawnSelection(scene, template.defaults, template.footprint_radius, simulation=template.simulation)
     for x, y in body.positions.values():
         if not open_floor(scene, x, y, template.footprint_radius):
             raise ValueError('Choose clear floor inside the map, with space away from furniture and walls')

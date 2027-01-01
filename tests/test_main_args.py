@@ -82,6 +82,31 @@ def test_parser_supports_immediate_web_start(monkeypatch):
     assert main_module.parse_args().auto_start is True
 
 
+def test_editor_startup_defers_bridge_and_robot_construction(monkeypatch):
+    import src.main as main_module
+
+    bridge_factory = MagicMock()
+    robot_factory = MagicMock()
+    coordinator_factory = MagicMock()
+    app = SimpleNamespace(state=SimpleNamespace())
+    monkeypatch.setattr(main_module, 'MultiRobotBridge', bridge_factory)
+    monkeypatch.setattr(main_module.RobotInstance, 'create', robot_factory)
+    monkeypatch.setattr(main_module, 'Coordinator', coordinator_factory)
+    monkeypatch.setattr(main_module, 'create_app', lambda *args, **kwargs: (app, MagicMock()))
+    monkeypatch.setattr(main_module.subprocess, 'run', lambda *args, **kwargs: None)
+    monkeypatch.setitem(sys.modules, 'uvicorn', SimpleNamespace(run=MagicMock()))
+    monkeypatch.setitem(sys.modules, 'src.mcp.server', SimpleNamespace(configure=MagicMock(), mcp_endpoint=None))
+    monkeypatch.setattr(sys, 'argv', ['argus', '--num-robots', '3'])
+
+    main_module.run_web_mode(main_module.parse_args())
+
+    assert app.state.simulation_status['phase'] == 'configuring'
+    assert app.state.startup_spawn.simulation.robot_count == 3
+    bridge_factory.assert_not_called()
+    robot_factory.assert_not_called()
+    coordinator_factory.assert_not_called()
+
+
 def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
     """Production startup should wire selected platform metadata into WS app setup."""
     import src.main as main_module

@@ -73,6 +73,67 @@ def test_pipeline_startup_requires_graph_and_releases_only_after_valid_selection
     assert selection.freeze_motion is True
 
 
+def test_fleet_preview_is_atomic_and_confirmation_publishes_new_robot_metadata():
+    from unittest.mock import Mock
+    from backend.web.spawn_routes import SimulationSetup
+    from src.bridge.scene_library import open_floor
+
+    client, selection = client_for()
+    selection.requires_pipeline = True
+    selection.simulation = SimulationSetup(robot_count=1, platform='go2')
+    original_defaults = selection.defaults.copy()
+    viz = client.app.state.streaming_viz = Mock()
+    simulation = {'robot_count': 5, 'platform': 'go2', 'boot_phase_steps': 12,
+                  'max_steps': 50, 'voxel_resolution': .2, 'rescan_distance': 1.5}
+    preview = client.post('/api/spawn/preview', json={'scene': 'flat', 'simulation': simulation})
+    assert preview.status_code == 200
+    details = preview.json()
+    assert details['robot_ids'] == ['robot_a', 'robot_b', 'robot_c', 'robot_d', 'robot_e']
+    assert all(open_floor('flat', *position) for position in details['defaults'].values())
+    assert selection.defaults == original_defaults and not selection.ready.is_set()
+    viz.set_fleet.assert_not_called()
+    graph = {'nodes': [{'id': 'viz', 'type': 'viz_output'}], 'edges': []}
+    start = {'scene': 'flat', 'simulation': simulation, 'pipeline': graph}
+    assert client.post('/api/spawn', json={**start, 'positions': {'robot_a': [0, 0]}}).status_code == 422
+    assert not selection.ready.is_set()
+    confirmed = client.post('/api/spawn', json={**start, 'positions': details['defaults']})
+    assert confirmed.status_code == 200
+    assert selection.ready.is_set() and selection.simulation.robot_count == 5
+    assert selection.simulation.max_steps == 50 and selection.simulation.voxel_resolution == .2
+    assert set(selection.positions) == set(details['robot_ids'])
+    assert set(confirmed.json()['status']['platforms']) == set(details['robot_ids'])
+    assert all(metadata['name'] == 'go2' for metadata in client.app.state.platform_metadata.values())
+    viz.set_fleet.assert_called_once_with(details['robot_ids'], client.app.state.platform_metadata)
+    assert client.post('/api/spawn/preview', json={'scene': 'flat', 'simulation': simulation}).status_code == 409
+
+
+def test_x2_preview_uses_platform_geometry_and_missing_assets_cannot_start(tmp_path):
+    from backend.web.spawn_routes import SimulationSetup
+
+    client, selection = client_for()
+    selection.requires_pipeline = True
+    selection.simulation = SimulationSetup(robot_count=1, platform='go2')
+    simulation = {'robot_count': 2, 'platform': 'agibot_x2', 'x2_model_dir': str(tmp_path)}
+    preview = client.post('/api/spawn/preview', json={'scene': 'flat', 'simulation': simulation})
+    assert preview.status_code == 200
+    assert preview.json()['platform']['spawn_height'] == .85
+    assert preview.json()['footprint_radius'] == .33
+    assert client.post('/api/spawn/preview', json={'scene': 'office', 'simulation': simulation}).status_code == 422
+    graph = {'nodes': [{'id': 'viz', 'type': 'viz_output'}], 'edges': []}
+    response = client.post('/api/spawn', json={'scene': 'flat', 'simulation': simulation,
+                            'positions': preview.json()['defaults'], 'pipeline': graph})
+    assert response.status_code == 422 and 'model XML is missing' in response.json()['detail']
+    assert not selection.ready.is_set() and selection.simulation.platform == 'go2'
+
+
+@pytest.mark.parametrize('count', [0, 27, 1.5])
+def test_invalid_robot_counts_cannot_preview_or_start(count):
+    client, selection = client_for()
+    selection.requires_pipeline = True
+    assert client.post('/api/spawn/preview', json={'scene': 'flat', 'simulation': {'robot_count': count, 'platform': 'go2'}}).status_code == 422
+    assert not selection.ready.is_set()
+
+
 def test_restart_selection_works_without_startup_picker_and_preserves_height():
     from unittest.mock import Mock
     client, selection = client_for({'robot_a': (0, 0, .73), 'robot_b': (5, 0, .73)})

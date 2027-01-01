@@ -117,6 +117,13 @@ class WebStreamingViz:
         # degrades gracefully (emits empty fused_detections / semantic_map).
         self._detector_pool: Any = None
 
+    def set_fleet(self, robot_ids: list[str], platforms: dict[str, dict]) -> None:
+        """Publish a confirmed startup fleet before any sensor frames are queued."""
+        self._robot_ids = robot_ids
+        self._message_queue.append({
+            "type": "robot_list", "payload": {"robots": robot_ids, "platforms": platforms},
+        })
+
     def reset_cloud_tracking(self) -> None:
         """Clear cached voxel state to force a full cloud resend.
 
