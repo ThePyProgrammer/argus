@@ -194,3 +194,94 @@ and require the complete remaining four and a candidate; remove B IDs
 available. Never include omitted IDs in depth scoring; reject unpermitted
 sets before body candidate publication. Report any visibility or accuracy
 failure with no subsequent marker repositioning in this experiment.
+
+## Redundant landmark outcome
+
+The fourth campaign at `e722a25af361d07a1edf65a378cb0588cc6950d1`
+finished 2027-01-01 03:54:16 UTC in 37.08 s (pytest 39.80 s).
+The actual camera estimator used RGB, fixed authored survey coordinates
+and nominal intrinsics only. Diagnostic poses were read in an isolated
+replay after all camera outputs were recorded. The source and exact
+reference-set context identify the nominal simulator setup.
+
+All **20 camera candidates, ten synchronized pair checks and seven
+refusal controls passed**. At the 1.90 s final capture, A detected all
+five of its markers and B detected 24, 26, 27 and 29. B's original ID25
+was again absent from the decoded set. This time the additional ID29
+completed an authorized four-marker set; B's camera translation error
+was 0.080078 mm and body translation error was 0.094963 mm. When the
+separate B control omitted only ID25, both references remained
+available; with IDs25 and 27 omitted, B returned unavailable without a
+pose while A remained available.
+
+| Frozen measured criterion | Worst or endpoint value | Limit |
+| --- | ---: | ---: |
+| Camera translation error | 0.147297 mm | 2.0 mm |
+| Camera attitude error | 0.064396 mrad | 0.5 mrad |
+| Body translation error | 0.172083 mm | 2.25 mm |
+| Body attitude error | 0.064396 mrad | 0.5 mrad |
+| Absolute peer-centre distance error | 0.100156 mm | 4.5 mm |
+| Landmark axial depth disagreement | 0.135362 mm | 10 mm |
+| A body displacement at 1.60 s | 0.264544 m | At least 0.15 m |
+| B body displacement at 1.60 s | 0.216893 m | At least 0.15 m |
+
+The 19 five-marker candidates and one four-marker candidate yielded
+891 interior-depth checks, all within the fixed limit. Both body
+displacement and rotation through the longer walk were the same as
+the four-marker extended attempt when rounded to the reported precision.
+The derived body candidates use the nominal body-camera mount; no
+measured physical mount error or live motion permission is inferred.
+
+The source performed 250 settle and 950 subsequent physics steps,
+2.40 s total. It was paused for every image acquisition/decision;
+per-camera acquisition took 0.231–1.942 wall seconds (including lazy
+renderer initialization), pose processing 19.676–39.690 wall ms.
+These timings do not establish a real-time paired camera source or
+inter-capture tracking. The campaign uses classic MuJoCo 3.6.0,
+OpenCV 4.13.0 and NumPy 2.4.3 with the existing CPU pose solver. A new
+GPU dependency or backend would add a distinct evidence domain to a
+small marker-fit workload whose measured cost is below acquisition.
+
+The 53 hashed files are local under
+`outputs/exploration-planning/independent-evidence-14/dual-walking-pose-04/`.
+The report SHA-256 is
+`47faec48c3bc5155bd87fe2c4ee08f42f5b7863954e261e4e5be92d2f5cdb062`.
+`robot-b-landmark-comparison.png` shows the actual final B camera images
+from attempts 03 and 04. These four attempts are fixed-actuator unit
+render/physics fixtures, without an exploration policy or scored room
+coverage; no live exploration video is required. The previous live
+cooperative videos remain separate simulator-pose evidence.
+
+### Regression compatibility and independent verification
+
+The first expanded regression selection under the active environment
+had 375 passes and 47 failures in 120.53 s. The older E27/E29 empirical
+policies explicitly require OpenCV 5.0.0; the installed OpenCV 4.13.0
+correctly yielded `unqualified_software_versions`. The qualification
+check predates this change and was preserved. An isolated copy of the
+previously archived OpenCV 5.0.0 installation reproduced the required
+MuJoCo 3.6.0 / NumPy 2.4.3 environment, without changing the active
+project environment. The repeated, expanded selection including the
+existing empirical handoffs, source/pose/camera/gait and navigation
+regressions passed **425 tests in 147.73 s**. The new explicit
+marker-set and fixture selection also passed 36 tests in the active
+OpenCV 4.13.0 environment. This is separate from the camera campaign's
+actual 4.13.0 measurements; no old empirical version gate was widened.
+
+Independent verification checked all **184 archived hashes** across
+the four attempts, all scheduled RGB/depth digests and same-epoch
+binding metadata, the common prefix, body mount conversions, pose and
+peer-distance errors, the 2,151 actually retained landmark depth
+samples, and the fourth experiment's allowed-set membership and
+refusal controls. The local fourth `independent-verification.json`
+records each attempt and the recomputed measurements. All 16
+provenance unit tests and the catalogue check (89 components, 612
+files, 64 primary sources) passed.
+
+The next composition target is an owned, current paired-body candidate
+interface for the navigation consumer, with coherent epoch checks and
+an absorbing refusal when either source is unavailable. It still needs
+separately justified source applicability, mount/pose error evidence,
+latency/age and body/peer geometry support before operational motion
+authority. The local depth checks only concern the landmarks; #19
+retains unknown in occluded or unsupported environment space.

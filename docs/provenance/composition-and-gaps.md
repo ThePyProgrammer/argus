@@ -368,6 +368,18 @@ Each body coasted 0.088228 m at most and remained within its inflated
 reservation. The controlled injection does not characterize arbitrary
 fault detection latency or establish camera/physical source validity.
 
+The [dual walking camera pose experiment](../notes/exploration-dual-camera-walking-pose.md)
+replaces the simulator pose input for a distinct empirical estimator
+test with two surveyed RGB landmark references and a nominal inverse
+camera mount. Three initial protocols exposed failed standing setup,
+insufficient travel and landmark dropout. A separately declared redundant
+marker configuration produced all 20 camera/body candidates, ten paired
+pose checks and 891 local marker-depth consistency checks within the
+frozen limits. Single marker loss is supported for the explicitly permitted
+sets in the tested geometry; two missing markers still refuse. The
+instrumented simulation and paused paired acquisition supply no physical
+metrology, continuous pose validity or source-backed environment free space.
+
 The development notes already contain many actual tests, counterexamples and
 failed live attempts. Their existence is stronger than a citation list, but each
 supports only its stated claim, revision and operating domain. The maintenance
