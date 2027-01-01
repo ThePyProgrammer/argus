@@ -805,3 +805,15 @@ NVIDIA (maintained documentation). Official implementation documentation. **Peer
 **Read for:** NVENC explicit hardware selection, quality-target VBR, preset and tuning, and driver/SDK compatibility.
 
 **Verification:** Primary maintainer documentation inspected; actual pinned FFmpeg binary capability and a real NVENC encode probed. Checked 2026-12-31.
+
+<a id="mujoco-warp-performance-360"></a>
+
+## mujoco-warp-performance-360: MuJoCo Warp 3.6.0 performance, graph capture and allocation guidance
+
+Google DeepMind and NVIDIA MuJoCo Warp maintainers (3.6.0 versioned documentation). Official implementation documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://mujoco.readthedocs.io/en/3.6.0/mjwarp/).
+
+**Read for:** CUDA graph capture, host transfer overhead, data allocation and contact/constraint capacities. The resident replay compares actual output at the pinned version.
+
+**Verification:** Primary versioned documentation and installed 3.6.0 benchmark, forward, collision, solver and allocation implementations inspected. Checked 2027-01-01.

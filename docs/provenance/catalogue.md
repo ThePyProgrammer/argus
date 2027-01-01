@@ -98,6 +98,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Offline YOLO CPU and CUDA comparison](#yolo-gpu-offline-benchmark) | engineering | offline |
 | [Offline Warp RGB-D readback and cleanup comparison](#warp-readback-offline-benchmark) | engineering | offline |
 | [Offline H.264 CPU and NVENC export comparison](#nvenc-video-offline-benchmark) | engineering | offline |
+| [Offline GPU-resident Go2 open-loop control sweep](#warp-graph-offline-rollout) | engineering | offline |
 
 <a id="simulation"></a>
 
@@ -2294,3 +2295,33 @@ Compare CPU and hardware H.264 encoding from a hashed composed-frame stream and 
 - Existing evidence: [docs/notes/nvenc-video-benchmark-protocol.md](../../docs/notes/nvenc-video-benchmark-protocol.md)
 - Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
 - Files: [`scripts/benchmark_nvenc_video.py`](../../scripts/benchmark_nvenc_video.py), [`tests/exploration/test_nvenc_video_benchmark.py`](../../tests/exploration/test_nvenc_video_benchmark.py)
+
+<a id="warp-graph-offline-rollout"></a>
+
+## Offline GPU-resident Go2 open-loop control sweep
+
+Compare serial and parallel classic, eager Warp and pointer-stable outer CUDA graph execution on a fixed actuator sweep. Sample body state, per-step contact categories, falls, order and capacity; compare coarse displacement and contact-sensitive screening gates.
+
+**Classification:** engineering; **wiring:** offline.
+
+**Historical lineage:** Project-authored offline sensitivity scorer and paired benchmark around upstream classic and Warp physics.
+
+**Implementation differences:** Project-authored deterministic control perturbation, resident index kernel, instrumented same-scorer replay and explicit full Data-array reset snapshot; classic remains the benchmark reference.
+
+**Assumptions:** Rigid frozen two-Go2 model with exact named feet and floor, supported pinned Warp runtime, float32 GPU state/control, fixed sample cadence, finite clocks and conservative capacity checks.
+
+**Remaining evidence:** Detected contacts are simulation outputs, not certified physical contact events. Finite flat-ground replay does not establish general physics parity, safety, live exploration or policy-training behavior.
+
+- Code: [`control_sweep`](../../scripts/benchmark_warp_graph_rollout.py#L35)
+- Code: [`contact_table`](../../scripts/benchmark_warp_graph_rollout.py#L44)
+- Code: [`GpuRollout`](../../scripts/benchmark_warp_graph_rollout.py#L252)
+- Code: [`ClassicRollout`](../../scripts/benchmark_warp_graph_rollout.py#L217)
+- Code: [`compare`](../../scripts/benchmark_warp_graph_rollout.py#L366)
+- Code: [`score`](../../scripts/benchmark_warp_graph_rollout.py#L340)
+- Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned model/data and physics step implementation.
+- Reading: [mujoco-warp-performance-360](sources.md#mujoco-warp-performance-360) (upstream): Graph and allocation behavior.
+- Reading: [warp-runtime-112](sources.md#warp-runtime-112) (upstream): Typed device arrays, kernel indexing and CUDA graph operations.
+- Existing evidence: [tests/test_warp_graph_rollout.py](../../tests/test_warp_graph_rollout.py)
+- Existing evidence: [docs/notes/warp-graph-rollout-protocol.md](../../docs/notes/warp-graph-rollout-protocol.md)
+- Conceptual inputs: [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark), [platform-adapters](#platform-adapters), [simulation](#simulation)
+- Files: [`scripts/benchmark_warp_graph_rollout.py`](../../scripts/benchmark_warp_graph_rollout.py), [`tests/test_warp_graph_rollout.py`](../../tests/test_warp_graph_rollout.py)

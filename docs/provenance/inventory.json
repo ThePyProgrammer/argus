@@ -726,6 +726,11 @@
       "sha256": "18824acfe8d22b7c5c2c4c005770f3c8c35cd714d817a116c9d819b78c4be2e6",
       "reviewed_revision": "5ce03c6632b2c0e9a0b2d8927b7160391c110ce1"
     },
+    "scripts/benchmark_warp_graph_rollout.py": {
+      "component": "warp-graph-offline-rollout",
+      "sha256": "6701270822d472af04dc1782b4e37dc43389d2a5b0463acbe58fae001ebf7172",
+      "reviewed_revision": "9dde187cfab4115aa5f7458c80fc31cb66411f03"
+    },
     "scripts/benchmark_warp_readback.py": {
       "component": "warp-readback-offline-benchmark",
       "sha256": "040e827a3d77f069dc1dd5959e9ee3603cf3f011c8bb9cd4bc45d9528eb761d7",
@@ -2980,6 +2985,11 @@
       "component": "verification",
       "sha256": "a842a541b88cceb9b9a16714ad46a0550d08593ad02feacec81dd5e56cbcd2cc",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "tests/test_warp_graph_rollout.py": {
+      "component": "warp-graph-offline-rollout",
+      "sha256": "8f09a0f1aba4f41618f9b5c17080a94baf445ea986adb69c059d66c6eab44f00",
+      "reviewed_revision": "9dde187cfab4115aa5f7458c80fc31cb66411f03"
     },
     "tests/test_warp_readback_benchmark.py": {
       "component": "warp-readback-offline-benchmark",

@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-613 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+615 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7913,3 +7913,52 @@ Owner: [nvenc-video-offline-benchmark](catalogue.md#nvenc-video-offline-benchmar
 - [`test_unavailable_nvenc_keeps_logs_and_partial_without_fallback`](../../tests/exploration/test_nvenc_video_benchmark.py#L23)
 - [`test_broken_pipe_waits_and_preserves_log`](../../tests/exploration/test_nvenc_video_benchmark.py#L47)
 - [`test_ffmpeg_metadata_requires_actual_h264_rate_and_dimensions`](../../tests/exploration/test_nvenc_video_benchmark.py#L63)
+
+## Offline GPU-resident Go2 open-loop control sweep
+
+### [scripts/benchmark_warp_graph_rollout.py](../../scripts/benchmark_warp_graph_rollout.py)
+
+Owner: [warp-graph-offline-rollout](catalogue.md#warp-graph-offline-rollout).
+
+- [`control_sweep`](../../scripts/benchmark_warp_graph_rollout.py#L35)
+- [`contact_table`](../../scripts/benchmark_warp_graph_rollout.py#L44)
+- [`apply_control`](../../scripts/benchmark_warp_graph_rollout.py#L74)
+- [`sample_world`](../../scripts/benchmark_warp_graph_rollout.py#L88)
+- [`sample_contacts`](../../scripts/benchmark_warp_graph_rollout.py#L113)
+- [`finish_step`](../../scripts/benchmark_warp_graph_rollout.py#L132)
+- [`data_arrays`](../../scripts/benchmark_warp_graph_rollout.py#L141)
+- [`load_fixture`](../../scripts/benchmark_warp_graph_rollout.py#L151)
+- [`initialize`](../../scripts/benchmark_warp_graph_rollout.py#L176)
+- [`pair_bits`](../../scripts/benchmark_warp_graph_rollout.py#L182)
+- [`classic_world`](../../scripts/benchmark_warp_graph_rollout.py#L190)
+- [`ClassicRollout`](../../scripts/benchmark_warp_graph_rollout.py#L217)
+- [`ClassicRollout.__init__`](../../scripts/benchmark_warp_graph_rollout.py#L218)
+- [`ClassicRollout.reset`](../../scripts/benchmark_warp_graph_rollout.py#L231)
+- [`ClassicRollout.one`](../../scripts/benchmark_warp_graph_rollout.py#L235)
+- [`ClassicRollout.run`](../../scripts/benchmark_warp_graph_rollout.py#L238)
+- [`ClassicRollout.close`](../../scripts/benchmark_warp_graph_rollout.py#L247)
+- [`GpuRollout`](../../scripts/benchmark_warp_graph_rollout.py#L252)
+- [`GpuRollout.__init__`](../../scripts/benchmark_warp_graph_rollout.py#L253)
+- [`GpuRollout.reset`](../../scripts/benchmark_warp_graph_rollout.py#L297)
+- [`GpuRollout.substep`](../../scripts/benchmark_warp_graph_rollout.py#L305)
+- [`GpuRollout.run`](../../scripts/benchmark_warp_graph_rollout.py#L315)
+- [`GpuRollout.transfer`](../../scripts/benchmark_warp_graph_rollout.py#L323)
+- [`GpuRollout.close`](../../scripts/benchmark_warp_graph_rollout.py#L330)
+- [`capacity_exceedances`](../../scripts/benchmark_warp_graph_rollout.py#L334)
+- [`score`](../../scripts/benchmark_warp_graph_rollout.py#L340)
+- [`compare`](../../scripts/benchmark_warp_graph_rollout.py#L366)
+- [`repeat_gate`](../../scripts/benchmark_warp_graph_rollout.py#L387)
+- [`motion_gate`](../../scripts/benchmark_warp_graph_rollout.py#L393)
+- [`contact_gate`](../../scripts/benchmark_warp_graph_rollout.py#L398)
+- [`free_mib`](../../scripts/benchmark_warp_graph_rollout.py#L402)
+- [`run`](../../scripts/benchmark_warp_graph_rollout.py#L406)
+- [`main`](../../scripts/benchmark_warp_graph_rollout.py#L460)
+
+### [tests/test_warp_graph_rollout.py](../../tests/test_warp_graph_rollout.py)
+
+Owner: [warp-graph-offline-rollout](catalogue.md#warp-graph-offline-rollout).
+
+- [`test_control_sweep_keeps_exact_world_zero_and_order`](../../tests/test_warp_graph_rollout.py#L11)
+- [`test_exact_unordered_pair_bitset_and_capacity_refusal`](../../tests/test_warp_graph_rollout.py#L20)
+- [`test_contact_and_motion_gates_remain_separate`](../../tests/test_warp_graph_rollout.py#L28)
+- [`test_actual_gpu_control_index_and_reset`](../../tests/test_warp_graph_rollout.py#L38)
