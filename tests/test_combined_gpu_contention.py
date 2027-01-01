@@ -16,3 +16,14 @@ def test_overlap_requires_actual_complete_cycle_and_window_coverage():
 
 def test_summarize_preserves_median_and_p95():
     assert summarize([{"wall":1},{"wall":3},{"wall":5}],("wall",))["wall"] == {"median":3.,"p95":4.8}
+
+
+def test_dashboard_recommendation_requires_all_frozen_gates():
+    from scripts.compare_combined_gpu_campaign import admissible_dashboard
+
+    boundary = dict(step_ms=-10, capture_to_pose_ms=5, frame_to_detection_ms=5)
+    assert admissible_dashboard(boundary, True, True)
+    assert not admissible_dashboard(boundary, False, True)
+    assert not admissible_dashboard(boundary, True, False)
+    for key in boundary:
+        assert not admissible_dashboard(dict(boundary, **{key: boundary[key] + .01}), True, True)
