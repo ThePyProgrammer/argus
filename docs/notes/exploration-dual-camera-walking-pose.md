@@ -144,3 +144,53 @@ second experiment's archived diagnostic body/camera states and RGB-D
 pixel digests for the common capture times through 1.20 s, including
 the common writer transcript. Record all subsequent loss of visibility,
 if any. The earlier motion failure remains part of the evidence.
+
+## Extended walking result and redundant-landmark freeze
+
+The longer four-landmark attempt at
+`799ff5846a9834c4224aafffaa953a08a46c4a4b` finished 2026-12-31
+18:51:38 UTC in 36.82 s (pytest 39.02 s). Both bodies reached the
+walking-end screen: A 0.264544 m and B 0.216893 m at 1.60 s, with B
+rotating 0.211839 rad relative to its settled baseline. The 14 common
+camera records reproduced the second attempt's writer prefix, pixel
+digests, root/camera transforms and state arrays exactly. Nine of ten
+paired poses passed; at 1.90 s, B detected IDs 24, 26 and 27 and
+returned `required_landmarks_missing`, with no body candidate. All 19
+available camera/body checks and 684 landmark-depth samples passed
+the original limits; all six refusal controls passed. Maximum observed
+camera/body errors remain 0.186925/0.191149 mm and 0.060911 mrad;
+maximum depth disagreement remains 0.145715 mm. The overall complete
+pair criterion failed. The local `dual-walking-pose-03/` archive has
+49 hashed artifacts. An independent read checked all 131 artifact
+hashes across the three attempts, every scheduled RGB/depth digest,
+all retained pose/error/depth computations and the exact common prefix.
+
+Freeze one separate robustness experiment. Preserve the standing
+initialization, 1.60 s walking and 0.30 s idle protocol, camera recipe,
+original four fixed landmarks per robot, and all pose/motion/metric
+limits. Add one independently surveyed noncontact landmark per group,
+at `(0,.20,-2.20)` m in the same authored initial camera frame, using
+the identical marker/panel texture and dimensions (A ID28, B ID29).
+Do not move existing panels. Admit exactly the complete five-marker
+set or one of its five explicitly declared four-marker subsets. The
+existing PnP estimator must fit **every observed marker**, retain the
+existing shape, positive-depth, noncoplanarity and reprojection checks,
+and refuse unknown/duplicate/unpermitted sets. No three-marker fit,
+fallback after solver rejection, or threshold relaxation is authorized.
+Default `OwnedRGBReference` retains its exact authored set semantics.
+Bind the opt-in allowed sets into the immutable reference context,
+including their exact sorted IDs. The new survey/source configuration
+is a new measurement domain and cannot inherit older policy admission.
+
+Require every one of the 20 camera candidates and all ten synchronized
+pairs to pass the unchanged pose/body/separation/motion screens. Probe
+nine interior pixels per **actually observed** allowed landmark (36 or
+45 per camera), requiring every sample to pass the original 10 mm depth
+screen. Preserve the exact decoded ID set and per-frame sample count.
+Apply the same replay, stale, superseded, wrong-camera and receipt
+invalidation controls. In separate static controls, remove only B ID25
+and require the complete remaining four and a candidate; remove B IDs
+25 and 27 and require B unavailable with no body candidate while A is
+available. Never include omitted IDs in depth scoring; reject unpermitted
+sets before body candidate publication. Report any visibility or accuracy
+failure with no subsequent marker repositioning in this experiment.
