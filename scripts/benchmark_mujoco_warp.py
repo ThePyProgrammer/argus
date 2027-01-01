@@ -442,7 +442,8 @@ def bridge_run(args, report, output):
 
 
 def contact_pairs(data):
-    return sorted({tuple(sorted((int(c.geom1), int(c.geom2)))) for c in data.contact[:data.ncon]})
+    # MuJoCo 3.6 stores canonical IDs in geom. Warp get_data_into does not populate the deprecated geom1/geom2 fields.
+    return sorted({tuple(sorted(map(int, pair))) for pair in data.contact.geom[:data.ncon]})
 
 
 def step_replay(args, report):
