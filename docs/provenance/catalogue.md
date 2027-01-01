@@ -2167,23 +2167,26 @@ Separately compare synchronized CUDA ray-cast readback on frozen CPU-forwarded r
 
 **Historical lineage:** Pinned upstream implementations with project-defined fixture replay, timing and compatibility scoring.
 
-**Implementation differences:** Warp uses float32, ray-cast visibility and packed readback. The benchmark times prescribed transfers and clean-up; its offline observations are not source-owned evidence and cannot pass the empirical free-space preflight. The GL adapter identity query is independent of the optional full compatibility-profile readback audit. Host byte unpack preserves the tagged renderer's 0xAARRGGBB channel order.
+**Implementation differences:** Warp uses float32, ray-cast visibility and packed readback. The benchmark times prescribed transfers and clean-up; its offline observations are not source-owned evidence and cannot pass the empirical free-space preflight. The GL adapter identity query is independent of the optional full compatibility-profile readback audit. Host byte unpack preserves the tagged renderer's 0xAARRGGBB channel order. The corrected contact helper uses canonical geom IDs; a discrete audit compares direct device and deprecated host fields on the archived continuity case.
 
 **Assumptions:** MuJoCo and MuJoCo Warp 3.6.0, Warp 1.12.0, rigid scenes with fixed cameras, matching CPU-forwarded state for the render comparison, deterministic frozen inputs, observed classic GL context and explicit CUDA selection.
 
 **Remaining evidence:** Desktop device allocation peaks are sampled, not certified. Camera probes, contact counts, geometry-pair differences and observed latency do not certify general renderer or physics equivalence.
 
-- Code: [`main`](../../scripts/benchmark_mujoco_warp.py#L637)
+- Code: [`main`](../../scripts/benchmark_mujoco_warp.py#L638)
 - Code: [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L321)
-- Code: [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L448)
-- Code: [`e33`](../../scripts/benchmark_mujoco_warp.py#L543)
+- Code: [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L449)
+- Code: [`e33`](../../scripts/benchmark_mujoco_warp.py#L544)
+- Code: [`audit`](../../scripts/audit_warp_contact_fields.py#L31)
 - Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned put_model, put_data, step, render and buffer layout.
 - Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (upstream): Classic GLFW camera readback returns metric axis depth; the public renderer bundles draw and transfer.
+- Reading: [mujoco-contact-fields-360](sources.md#mujoco-contact-fields-360) (upstream): Canonical geom IDs and separate deprecated fields; used to correct the benchmark contact diagnostic.
 - Existing evidence: [tests/test_mujoco_warp_benchmark.py](../../tests/test_mujoco_warp_benchmark.py)
 - Existing evidence: [tests/slam/test_free_space_camera_campaign.py](../../tests/slam/test_free_space_camera_campaign.py)
 - Existing evidence: [docs/notes/mujoco-warp-benchmark-protocol.md](../../docs/notes/mujoco-warp-benchmark-protocol.md)
+- Existing evidence: [docs/notes/mujoco-warp-benchmark-results.md](../../docs/notes/mujoco-warp-benchmark-results.md)
 - Conceptual inputs: [gl-audit](#gl-audit)
-- Files: [`scripts/benchmark_mujoco_warp.py`](../../scripts/benchmark_mujoco_warp.py), [`tests/test_mujoco_warp_benchmark.py`](../../tests/test_mujoco_warp_benchmark.py)
+- Files: [`scripts/benchmark_mujoco_warp.py`](../../scripts/benchmark_mujoco_warp.py), [`scripts/audit_warp_contact_fields.py`](../../scripts/audit_warp_contact_fields.py), [`tests/test_mujoco_warp_benchmark.py`](../../tests/test_mujoco_warp_benchmark.py)
 
 <a id="slam-gpu-offline-benchmark"></a>
 

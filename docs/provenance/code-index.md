@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-615 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+616 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -7776,19 +7776,29 @@ Owner: [mujoco-warp-offline-benchmark](catalogue.md#mujoco-warp-offline-benchmar
 - [`frozen_render`](../../scripts/benchmark_mujoco_warp.py#L370)
 - [`bridge_run`](../../scripts/benchmark_mujoco_warp.py#L388)
 - [`contact_pairs`](../../scripts/benchmark_mujoco_warp.py#L444)
-- [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L448)
-- [`e33`](../../scripts/benchmark_mujoco_warp.py#L543)
-- [`main`](../../scripts/benchmark_mujoco_warp.py#L637)
+- [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L449)
+- [`e33`](../../scripts/benchmark_mujoco_warp.py#L544)
+- [`main`](../../scripts/benchmark_mujoco_warp.py#L638)
+
+### [scripts/audit_warp_contact_fields.py](../../scripts/audit_warp_contact_fields.py)
+
+Owner: [mujoco-warp-offline-benchmark](catalogue.md#mujoco-warp-offline-benchmark).
+
+- [`canonical`](../../scripts/audit_warp_contact_fields.py#L22)
+- [`legacy`](../../scripts/audit_warp_contact_fields.py#L26)
+- [`audit`](../../scripts/audit_warp_contact_fields.py#L31)
+- [`main`](../../scripts/audit_warp_contact_fields.py#L78)
 
 ### [tests/test_mujoco_warp_benchmark.py](../../tests/test_mujoco_warp_benchmark.py)
 
 Owner: [mujoco-warp-offline-benchmark](catalogue.md#mujoco-warp-offline-benchmark).
 
-- [`BenchmarkContracts`](../../tests/test_mujoco_warp_benchmark.py#L14)
-- [`BenchmarkContracts.test_packed_rgb_order_and_axial_metres`](../../tests/test_mujoco_warp_benchmark.py#L15)
-- [`BenchmarkContracts.test_no_return_far_cutoff_and_free_space_refusal`](../../tests/test_mujoco_warp_benchmark.py#L28)
-- [`BenchmarkContracts.test_requested_gl_adapter_fails_closed`](../../tests/test_mujoco_warp_benchmark.py#L36)
-- [`BenchmarkContracts.test_renderer_identity_independent_of_compatibility_audit`](../../tests/test_mujoco_warp_benchmark.py#L51)
+- [`BenchmarkContracts`](../../tests/test_mujoco_warp_benchmark.py#L15)
+- [`BenchmarkContracts.test_packed_rgb_order_and_axial_metres`](../../tests/test_mujoco_warp_benchmark.py#L16)
+- [`BenchmarkContracts.test_contact_pairs_use_canonical_geom_fields`](../../tests/test_mujoco_warp_benchmark.py#L29)
+- [`BenchmarkContracts.test_no_return_far_cutoff_and_free_space_refusal`](../../tests/test_mujoco_warp_benchmark.py#L42)
+- [`BenchmarkContracts.test_requested_gl_adapter_fails_closed`](../../tests/test_mujoco_warp_benchmark.py#L50)
+- [`BenchmarkContracts.test_renderer_identity_independent_of_compatibility_audit`](../../tests/test_mujoco_warp_benchmark.py#L65)
 
 ## Offline RGB-D SLAM correspondence benchmark
 

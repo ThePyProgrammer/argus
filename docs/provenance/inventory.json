@@ -711,10 +711,15 @@
       "sha256": "85cf6ff9cf3ebe325c7377b6c3dd50df40c6a0825c30346d7b08adb253afffd2",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
     },
+    "scripts/audit_warp_contact_fields.py": {
+      "component": "mujoco-warp-offline-benchmark",
+      "sha256": "7089c4ed88f3bf1864fbe3d0627373d997414641c99bbdb1f691b6631663af47",
+      "reviewed_revision": "bee04bfe4d00d04203b7b27d5659e97299b4a2b4"
+    },
     "scripts/benchmark_mujoco_warp.py": {
       "component": "mujoco-warp-offline-benchmark",
-      "sha256": "2fae6ece66187f21453211c7708c70a22d379a1b06bd9a4fe97768e4ce9ff72e",
-      "reviewed_revision": "b51b4d19d20dda9cd32866676d12ba577380cd48"
+      "sha256": "d4587a99b49ecf5deefab2b87f0c454a569ae9ba38da4b3de2f48fcbbfc35fab",
+      "reviewed_revision": "bee04bfe4d00d04203b7b27d5659e97299b4a2b4"
     },
     "scripts/benchmark_nvenc_video.py": {
       "component": "nvenc-video-offline-benchmark",
@@ -2978,8 +2983,8 @@
     },
     "tests/test_mujoco_warp_benchmark.py": {
       "component": "mujoco-warp-offline-benchmark",
-      "sha256": "f6e994752ff7372de5ce98098be639dc2129dff13191f05bf6d7bf05997c81b8",
-      "reviewed_revision": "b51b4d19d20dda9cd32866676d12ba577380cd48"
+      "sha256": "a0390f087a067de0864d13b97436baf00836812877cfcf601bf9120c3c777dec",
+      "reviewed_revision": "bee04bfe4d00d04203b7b27d5659e97299b4a2b4"
     },
     "tests/test_provenance.py": {
       "component": "verification",

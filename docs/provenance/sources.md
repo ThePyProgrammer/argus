@@ -817,3 +817,15 @@ Google DeepMind and NVIDIA MuJoCo Warp maintainers (3.6.0 versioned documentatio
 **Read for:** CUDA graph capture, host transfer overhead, data allocation and contact/constraint capacities. The resident replay compares actual output at the pinned version.
 
 **Verification:** Primary versioned documentation and installed 3.6.0 benchmark, forward, collision, solver and allocation implementations inspected. Checked 2027-01-01.
+
+<a id="mujoco-contact-fields-360"></a>
+
+## mujoco-contact-fields-360: MuJoCo 3.6.0 mjContact data layout
+
+Google DeepMind MuJoCo maintainers (3.6.0 API). Official versioned API documentation. **Peer-reviewed paper:** not established / not applicable.
+
+[Primary source](https://mujoco.readthedocs.io/en/3.6.0/APIreference/APItypes.html#mjcontact).
+
+**Read for:** Current geom array and separately stored deprecated geom1 and geom2 fields in the contact struct.
+
+**Verification:** Versioned API and installed mjdata.h inspected along with MuJoCo Warp 3.6.0 get_data_into; direct device and canonical versus deprecated host fields compared across the same frozen 600-step replay. Checked 2027-01-01.
