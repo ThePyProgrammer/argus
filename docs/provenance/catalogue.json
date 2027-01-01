@@ -707,6 +707,39 @@
       "read": "Eight-image COCO-derived labeled sample and training/validation split.",
       "verified_on": "2026-12-30",
       "verification": "Primary maintainer documentation inspected for the benchmark settings and data identity."
+    },
+    "warp-runtime-112": {
+      "title": "Warp 1.12 runtime and device arrays",
+      "authors": "NVIDIA Warp maintainers",
+      "year": "1.12 documentation",
+      "kind": "Official versioned software documentation",
+      "url": "https://nvidia.github.io/warp/v1.12/user_guide/runtime.html",
+      "peer_reviewed": false,
+      "read": "Typed kernel arguments, indexed array access, device allocations, GPU kernel launch and host copies; installed 1.12.0 used for verification.",
+      "verified_on": "2026-12-31",
+      "verification": "Primary 1.12-series runtime documentation inspected; actual 1.12.0 GPU tests check the specific kernel and buffer layout."
+    },
+    "ffmpeg-h264": {
+      "title": "FFmpeg H.264 encoder documentation",
+      "authors": "FFmpeg developers",
+      "year": "maintained documentation",
+      "kind": "Official implementation documentation",
+      "peer_reviewed": false,
+      "url": "https://ffmpeg.org/ffmpeg-codecs.html",
+      "read": "H.264 encoder options, libx264 constant rate factor and explicit encoder selection; installed FFmpeg 7.1 capability output retained.",
+      "verified_on": "2026-12-31",
+      "verification": "Primary maintainer documentation inspected; actual pinned FFmpeg binary capability and a real NVENC encode probed."
+    },
+    "nvidia-nvenc-ffmpeg": {
+      "title": "Using FFmpeg with NVIDIA GPU Hardware Acceleration",
+      "authors": "NVIDIA",
+      "year": "maintained documentation",
+      "kind": "Official implementation documentation",
+      "peer_reviewed": false,
+      "url": "https://docs.nvidia.com/video-technologies/video-codec-sdk/13.1/ffmpeg-with-nvidia-gpu/index.html",
+      "read": "NVENC explicit hardware selection, quality-target VBR, preset and tuning, and driver/SDK compatibility.",
+      "verified_on": "2026-12-31",
+      "verification": "Primary maintainer documentation inspected; actual pinned FFmpeg binary capability and a real NVENC encode probed."
     }
   },
   "components": [
@@ -2950,14 +2983,26 @@
         "src/exploration/evaluation/episode.py",
         "scripts/validate_exploration.py",
         "scripts/run_exploration_smoke.py",
-        "scripts/render_exploration_video.py"
+        "scripts/render_exploration_video.py",
+        "scripts/exploration_video_encoder.py"
       ],
       "entrypoints": [],
       "summary": "Build versioned static two-robot fixtures, record actual episode outcomes/commands/coverage/contact diagnostics, replay commands and verify trajectory correspondence before declaring video export complete.",
       "differences": "The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint, cooperative-reservation and controlled shared-binding withdrawal cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.",
       "assumptions": "Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.",
       "gaps": "No fresh live attempt for this provenance task. Do not reinterpret old revision successes as current permission-gate success; record actual durations, missing video and remaining failures.",
-      "references": [],
+      "references": [
+        {
+          "source": "ffmpeg-h264",
+          "relation": "upstream",
+          "note": "Explicit H.264 encoder and failure-preserving subprocess command."
+        },
+        {
+          "source": "nvidia-nvenc-ffmpeg",
+          "relation": "upstream",
+          "note": "Experimental hardware encode parameters; no production qualification implied."
+        }
+      ],
       "evidence": [
         "tests/exploration/test_evaluation_episode.py",
         "tests/exploration/test_validation_video_workflow.py",
@@ -4585,6 +4630,118 @@
         "mujoco-warp-offline-benchmark"
       ],
       "lineage": "Benchmark-specific orchestration, matching and scoring; upstream inference, rendering and SLAM are retained."
+    },
+    {
+      "id": "warp-readback-offline-benchmark",
+      "title": "Offline Warp RGB-D readback and cleanup comparison",
+      "basis": "engineering",
+      "runtime": "offline",
+      "files": [
+        "scripts/benchmark_warp_readback.py",
+        "tests/test_warp_readback_benchmark.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "scripts/benchmark_warp_readback.py",
+          "symbol": "prepare_pixels"
+        },
+        {
+          "file": "scripts/benchmark_warp_readback.py",
+          "symbol": "host_prepare"
+        },
+        {
+          "file": "scripts/benchmark_warp_readback.py",
+          "symbol": "DevicePrepare"
+        },
+        {
+          "file": "scripts/benchmark_warp_readback.py",
+          "symbol": "compare_case"
+        }
+      ],
+      "summary": "Compare same-output host cleanup and a CUDA RGB unpack, axial-depth validity mask and crop kernel with paired consumption from one frozen render. Measure exact uncompressed RGB-D record bytes and sampled headroom.",
+      "differences": "Uses existing packed RGB readback, cutoff logic, rigid transform upload and refusal; candidate preallocates output buffers, uses integer offsets and float32 cutoffs, and transfers only requested output.",
+      "assumptions": "Pinned renderer and Warp versions, equal camera resolution and exact nonoverlapping offset layout, float32 raw depth, explicit crop bounds, identical frozen render input and output metadata.",
+      "gaps": "Measured offline readback and output equality do not establish classic renderer equivalence, independent physical depth correctness, camera qualification, free space, clearance or live exploration. Device memory samples are empirical.",
+      "references": [
+        {
+          "source": "mujoco-warp-360",
+          "relation": "upstream",
+          "note": "Pinned packed color, raw depth, rendering and buffer offsets."
+        },
+        {
+          "source": "warp-runtime-112",
+          "relation": "upstream",
+          "note": "Typed device array and kernel operations."
+        },
+        {
+          "source": "mujoco-renderer-360",
+          "relation": "background",
+          "note": "Existing Argus metric depth sanitation convention; no renderer-equivalence assertion."
+        }
+      ],
+      "evidence": [
+        "tests/test_warp_readback_benchmark.py",
+        "docs/notes/warp-readback-protocol.md"
+      ],
+      "depends_on": [
+        "mujoco-warp-offline-benchmark",
+        "simulation",
+        "experimental-rgbd-provider"
+      ],
+      "lineage": "Project-authored integer-indexed data preparation and exact paired artifact scoring using upstream rendering and runtime kernels."
+    },
+    {
+      "id": "nvenc-video-offline-benchmark",
+      "title": "Offline H.264 CPU and NVENC export comparison",
+      "basis": "engineering",
+      "runtime": "offline",
+      "files": [
+        "scripts/benchmark_nvenc_video.py",
+        "tests/exploration/test_nvenc_video_benchmark.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "scripts/benchmark_nvenc_video.py",
+          "symbol": "encode_only"
+        },
+        {
+          "file": "scripts/benchmark_nvenc_video.py",
+          "symbol": "verify_video"
+        },
+        {
+          "file": "scripts/benchmark_nvenc_video.py",
+          "symbol": "check_replay"
+        },
+        {
+          "file": "scripts/benchmark_nvenc_video.py",
+          "symbol": "main"
+        }
+      ],
+      "summary": "Compare CPU and hardware H.264 encoding from a hashed composed-frame stream and actual archived body/coverage replay; decode every output and score held and sampled overlay regions.",
+      "differences": "Project-authored time-stage measurement, explicit device encoder commands, frozen archived inputs, duration/frame checks and luma PSNR smoke thresholds. No perception or planning rerun.",
+      "assumptions": "Pinned FFmpeg build, replay convergence, fixed BGR24 frames and playback timing, explicit encoder selection and recorded coverage; CRF and CQ are different rate control settings.",
+      "gaps": "Specific replay quality/latency evidence does not establish general H.264 equivalence, guaranteed real-time throughput, or a new exploration result. Encoders are lossy.",
+      "references": [
+        {
+          "source": "ffmpeg-h264",
+          "relation": "upstream",
+          "note": "Codec and explicit CPU reference parameters."
+        },
+        {
+          "source": "nvidia-nvenc-ffmpeg",
+          "relation": "upstream",
+          "note": "Hardware codec and VBR constant-quality settings."
+        }
+      ],
+      "evidence": [
+        "tests/exploration/test_nvenc_video_benchmark.py",
+        "docs/notes/nvenc-video-benchmark-protocol.md"
+      ],
+      "depends_on": [
+        "exploration-evaluation",
+        "mujoco-warp-offline-benchmark"
+      ],
+      "lineage": "Project-authored measurement and output contract checks around upstream FFmpeg encoding and existing Argus replay."
     }
   ]
 }

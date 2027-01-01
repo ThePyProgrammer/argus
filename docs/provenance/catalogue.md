@@ -97,6 +97,8 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Offline classic MuJoCo and Warp comparison](#mujoco-warp-offline-benchmark) | upstream | offline |
 | [Offline RGB-D SLAM correspondence benchmark](#slam-gpu-offline-benchmark) | upstream | offline |
 | [Offline YOLO CPU and CUDA comparison](#yolo-gpu-offline-benchmark) | engineering | offline |
+| [Offline Warp RGB-D readback and cleanup comparison](#warp-readback-offline-benchmark) | engineering | offline |
+| [Offline H.264 CPU and NVENC export comparison](#nvenc-video-offline-benchmark) | engineering | offline |
 
 <a id="simulation"></a>
 
@@ -1518,12 +1520,13 @@ Build versioned static two-robot fixtures, record actual episode outcomes/comman
 
 **Remaining evidence:** No fresh live attempt for this provenance task. Do not reinterpret old revision successes as current permission-gate success; record actual durations, missing video and remaining failures.
 
-- Reading: no specific research derivation identified; project design/engineering record.
+- Reading: [ffmpeg-h264](sources.md#ffmpeg-h264) (upstream): Explicit H.264 encoder and failure-preserving subprocess command.
+- Reading: [nvidia-nvenc-ffmpeg](sources.md#nvidia-nvenc-ffmpeg) (upstream): Experimental hardware encode parameters; no production qualification implied.
 - Existing evidence: [tests/exploration/test_evaluation_episode.py](../../tests/exploration/test_evaluation_episode.py)
 - Existing evidence: [tests/exploration/test_validation_video_workflow.py](../../tests/exploration/test_validation_video_workflow.py)
 - Existing evidence: [docs/plans/exploration-evaluation.md](../../docs/plans/exploration-evaluation.md)
 - Conceptual inputs: [region-coordination](#region-coordination), [union-merge](#union-merge), [coverage-reference](#coverage-reference), [reliability-metrics](#reliability-metrics)
-- Files: [`src/exploration/evaluation/scenarios.py`](../../src/exploration/evaluation/scenarios.py), [`src/exploration/evaluation/episode.py`](../../src/exploration/evaluation/episode.py), [`scripts/validate_exploration.py`](../../scripts/validate_exploration.py), [`scripts/run_exploration_smoke.py`](../../scripts/run_exploration_smoke.py), [`scripts/render_exploration_video.py`](../../scripts/render_exploration_video.py)
+- Files: [`src/exploration/evaluation/scenarios.py`](../../src/exploration/evaluation/scenarios.py), [`src/exploration/evaluation/episode.py`](../../src/exploration/evaluation/episode.py), [`scripts/validate_exploration.py`](../../scripts/validate_exploration.py), [`scripts/run_exploration_smoke.py`](../../scripts/run_exploration_smoke.py), [`scripts/render_exploration_video.py`](../../scripts/render_exploration_video.py), [`scripts/exploration_video_encoder.py`](../../scripts/exploration_video_encoder.py)
 
 <a id="offline-evidence"></a>
 
@@ -2200,10 +2203,10 @@ Separately compare synchronized CUDA ray-cast readback on frozen CPU-forwarded r
 
 **Remaining evidence:** Desktop device allocation peaks are sampled, not certified. Camera probes, contact counts, geometry-pair differences and observed latency do not certify general renderer or physics equivalence.
 
-- Code: [`main`](../../scripts/benchmark_mujoco_warp.py#L632)
-- Code: [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L316)
-- Code: [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L443)
-- Code: [`e33`](../../scripts/benchmark_mujoco_warp.py#L538)
+- Code: [`main`](../../scripts/benchmark_mujoco_warp.py#L637)
+- Code: [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L321)
+- Code: [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L448)
+- Code: [`e33`](../../scripts/benchmark_mujoco_warp.py#L543)
 - Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned put_model, put_data, step, render and buffer layout.
 - Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (upstream): Classic GLFW camera readback returns metric axis depth; the public renderer bundles draw and transfer.
 - Existing evidence: [tests/test_mujoco_warp_benchmark.py](../../tests/test_mujoco_warp_benchmark.py)
@@ -2267,3 +2270,58 @@ Compare explicit CPU and CUDA FP32 backend inference on frozen camera archives w
 - Existing evidence: [docs/notes/yolo-gpu-benchmark-protocol.md](../../docs/notes/yolo-gpu-benchmark-protocol.md)
 - Conceptual inputs: [yolo-detection](#yolo-detection), [slam-gpu-offline-benchmark](#slam-gpu-offline-benchmark), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
 - Files: [`scripts/benchmark_yolo_gpu.py`](../../scripts/benchmark_yolo_gpu.py), [`tests/perception/test_yolo_gpu_benchmark.py`](../../tests/perception/test_yolo_gpu_benchmark.py)
+
+<a id="warp-readback-offline-benchmark"></a>
+
+## Offline Warp RGB-D readback and cleanup comparison
+
+Compare same-output host cleanup and a CUDA RGB unpack, axial-depth validity mask and crop kernel with paired consumption from one frozen render. Measure exact uncompressed RGB-D record bytes and sampled headroom.
+
+**Classification:** engineering; **wiring:** offline.
+
+**Historical lineage:** Project-authored integer-indexed data preparation and exact paired artifact scoring using upstream rendering and runtime kernels.
+
+**Implementation differences:** Uses existing packed RGB readback, cutoff logic, rigid transform upload and refusal; candidate preallocates output buffers, uses integer offsets and float32 cutoffs, and transfers only requested output.
+
+**Assumptions:** Pinned renderer and Warp versions, equal camera resolution and exact nonoverlapping offset layout, float32 raw depth, explicit crop bounds, identical frozen render input and output metadata.
+
+**Remaining evidence:** Measured offline readback and output equality do not establish classic renderer equivalence, independent physical depth correctness, camera qualification, free space, clearance or live exploration. Device memory samples are empirical.
+
+- Code: [`prepare_pixels`](../../scripts/benchmark_warp_readback.py#L32)
+- Code: [`host_prepare`](../../scripts/benchmark_warp_readback.py#L70)
+- Code: [`DevicePrepare`](../../scripts/benchmark_warp_readback.py#L94)
+- Code: [`compare_case`](../../scripts/benchmark_warp_readback.py#L225)
+- Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned packed color, raw depth, rendering and buffer offsets.
+- Reading: [warp-runtime-112](sources.md#warp-runtime-112) (upstream): Typed device array and kernel operations.
+- Reading: [mujoco-renderer-360](sources.md#mujoco-renderer-360) (background): Existing Argus metric depth sanitation convention; no renderer-equivalence assertion.
+- Existing evidence: [tests/test_warp_readback_benchmark.py](../../tests/test_warp_readback_benchmark.py)
+- Existing evidence: [docs/notes/warp-readback-protocol.md](../../docs/notes/warp-readback-protocol.md)
+- Conceptual inputs: [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark), [simulation](#simulation), [experimental-rgbd-provider](#experimental-rgbd-provider)
+- Files: [`scripts/benchmark_warp_readback.py`](../../scripts/benchmark_warp_readback.py), [`tests/test_warp_readback_benchmark.py`](../../tests/test_warp_readback_benchmark.py)
+
+<a id="nvenc-video-offline-benchmark"></a>
+
+## Offline H.264 CPU and NVENC export comparison
+
+Compare CPU and hardware H.264 encoding from a hashed composed-frame stream and actual archived body/coverage replay; decode every output and score held and sampled overlay regions.
+
+**Classification:** engineering; **wiring:** offline.
+
+**Historical lineage:** Project-authored measurement and output contract checks around upstream FFmpeg encoding and existing Argus replay.
+
+**Implementation differences:** Project-authored time-stage measurement, explicit device encoder commands, frozen archived inputs, duration/frame checks and luma PSNR smoke thresholds. No perception or planning rerun.
+
+**Assumptions:** Pinned FFmpeg build, replay convergence, fixed BGR24 frames and playback timing, explicit encoder selection and recorded coverage; CRF and CQ are different rate control settings.
+
+**Remaining evidence:** Specific replay quality/latency evidence does not establish general H.264 equivalence, guaranteed real-time throughput, or a new exploration result. Encoders are lossy.
+
+- Code: [`encode_only`](../../scripts/benchmark_nvenc_video.py#L73)
+- Code: [`verify_video`](../../scripts/benchmark_nvenc_video.py#L129)
+- Code: [`check_replay`](../../scripts/benchmark_nvenc_video.py#L52)
+- Code: [`main`](../../scripts/benchmark_nvenc_video.py#L187)
+- Reading: [ffmpeg-h264](sources.md#ffmpeg-h264) (upstream): Codec and explicit CPU reference parameters.
+- Reading: [nvidia-nvenc-ffmpeg](sources.md#nvidia-nvenc-ffmpeg) (upstream): Hardware codec and VBR constant-quality settings.
+- Existing evidence: [tests/exploration/test_nvenc_video_benchmark.py](../../tests/exploration/test_nvenc_video_benchmark.py)
+- Existing evidence: [docs/notes/nvenc-video-benchmark-protocol.md](../../docs/notes/nvenc-video-benchmark-protocol.md)
+- Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
+- Files: [`scripts/benchmark_nvenc_video.py`](../../scripts/benchmark_nvenc_video.py), [`tests/exploration/test_nvenc_video_benchmark.py`](../../tests/exploration/test_nvenc_video_benchmark.py)

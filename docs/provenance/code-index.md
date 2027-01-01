@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-612 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+617 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -1937,17 +1937,25 @@ Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
 
 Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
 
-- [`ReplayBridge`](../../scripts/render_exploration_video.py#L37)
-- [`ReplayBridge._capture_frame`](../../scripts/render_exploration_video.py#L38)
-- [`validate_history`](../../scripts/render_exploration_video.py#L43)
-- [`frame_indices`](../../scripts/render_exploration_video.py#L72)
-- [`replay`](../../scripts/render_exploration_video.py#L81)
-- [`label`](../../scripts/render_exploration_video.py#L100)
-- [`top_camera`](../../scripts/render_exploration_video.py#L105)
-- [`top_view`](../../scripts/render_exploration_video.py#L119)
-- [`compose`](../../scripts/render_exploration_video.py#L152)
-- [`render`](../../scripts/render_exploration_video.py#L207)
-- [`main`](../../scripts/render_exploration_video.py#L288)
+- [`ReplayBridge`](../../scripts/render_exploration_video.py#L39)
+- [`ReplayBridge._capture_frame`](../../scripts/render_exploration_video.py#L40)
+- [`validate_history`](../../scripts/render_exploration_video.py#L45)
+- [`frame_indices`](../../scripts/render_exploration_video.py#L74)
+- [`replay`](../../scripts/render_exploration_video.py#L83)
+- [`label`](../../scripts/render_exploration_video.py#L102)
+- [`top_camera`](../../scripts/render_exploration_video.py#L107)
+- [`top_view`](../../scripts/render_exploration_video.py#L121)
+- [`compose`](../../scripts/render_exploration_video.py#L154)
+- [`_render`](../../scripts/render_exploration_video.py#L209)
+- [`render`](../../scripts/render_exploration_video.py#L345)
+- [`main`](../../scripts/render_exploration_video.py#L349)
+
+### [scripts/exploration_video_encoder.py](../../scripts/exploration_video_encoder.py)
+
+Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
+
+- [`encoder_command`](../../scripts/exploration_video_encoder.py#L16)
+- [`encoder_pipe`](../../scripts/exploration_video_encoder.py#L27)
 
 ## Offline pose/sensor feasibility, counterexamples and weight proposals
 
@@ -7820,17 +7828,18 @@ Owner: [mujoco-warp-offline-benchmark](catalogue.md#mujoco-warp-offline-benchmar
 - [`ClassicCamera.close`](../../scripts/benchmark_mujoco_warp.py#L236)
 - [`WarpCamera`](../../scripts/benchmark_mujoco_warp.py#L240)
 - [`WarpCamera.__init__`](../../scripts/benchmark_mujoco_warp.py#L241)
-- [`WarpCamera.capture`](../../scripts/benchmark_mujoco_warp.py#L269)
-- [`WarpCamera.close`](../../scripts/benchmark_mujoco_warp.py#L295)
-- [`make_consumers`](../../scripts/benchmark_mujoco_warp.py#L299)
-- [`summarize`](../../scripts/benchmark_mujoco_warp.py#L308)
-- [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L316)
-- [`frozen_render`](../../scripts/benchmark_mujoco_warp.py#L365)
-- [`bridge_run`](../../scripts/benchmark_mujoco_warp.py#L383)
-- [`contact_pairs`](../../scripts/benchmark_mujoco_warp.py#L439)
-- [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L443)
-- [`e33`](../../scripts/benchmark_mujoco_warp.py#L538)
-- [`main`](../../scripts/benchmark_mujoco_warp.py#L632)
+- [`WarpCamera.render_only`](../../scripts/benchmark_mujoco_warp.py#L269)
+- [`WarpCamera.capture`](../../scripts/benchmark_mujoco_warp.py#L285)
+- [`WarpCamera.close`](../../scripts/benchmark_mujoco_warp.py#L300)
+- [`make_consumers`](../../scripts/benchmark_mujoco_warp.py#L304)
+- [`summarize`](../../scripts/benchmark_mujoco_warp.py#L313)
+- [`timed_frames`](../../scripts/benchmark_mujoco_warp.py#L321)
+- [`frozen_render`](../../scripts/benchmark_mujoco_warp.py#L370)
+- [`bridge_run`](../../scripts/benchmark_mujoco_warp.py#L388)
+- [`contact_pairs`](../../scripts/benchmark_mujoco_warp.py#L444)
+- [`step_replay`](../../scripts/benchmark_mujoco_warp.py#L448)
+- [`e33`](../../scripts/benchmark_mujoco_warp.py#L543)
+- [`main`](../../scripts/benchmark_mujoco_warp.py#L637)
 
 ### [tests/test_mujoco_warp_benchmark.py](../../tests/test_mujoco_warp_benchmark.py)
 
@@ -7907,3 +7916,61 @@ Owner: [yolo-gpu-offline-benchmark](catalogue.md#yolo-gpu-offline-benchmark).
 - [`test_matching_uses_cardinality_and_class_gate`](../../tests/perception/test_yolo_gpu_benchmark.py#L13)
 - [`test_empty_and_threshold_flip_denominator`](../../tests/perception/test_yolo_gpu_benchmark.py#L23)
 - [`test_label_score_ignores_unlabeled_images`](../../tests/perception/test_yolo_gpu_benchmark.py#L36)
+
+## Offline Warp RGB-D readback and cleanup comparison
+
+### [scripts/benchmark_warp_readback.py](../../scripts/benchmark_warp_readback.py)
+
+Owner: [warp-readback-offline-benchmark](catalogue.md#warp-readback-offline-benchmark).
+
+- [`prepare_pixels`](../../scripts/benchmark_warp_readback.py#L32)
+- [`check_layout`](../../scripts/benchmark_warp_readback.py#L55)
+- [`check_crop`](../../scripts/benchmark_warp_readback.py#L64)
+- [`host_prepare`](../../scripts/benchmark_warp_readback.py#L70)
+- [`DevicePrepare`](../../scripts/benchmark_warp_readback.py#L94)
+- [`DevicePrepare.__init__`](../../scripts/benchmark_warp_readback.py#L95)
+- [`DevicePrepare.run`](../../scripts/benchmark_warp_readback.py#L113)
+- [`DevicePrepare.read`](../../scripts/benchmark_warp_readback.py#L120)
+- [`verify_arrays`](../../scripts/benchmark_warp_readback.py#L129)
+- [`encode`](../../scripts/benchmark_warp_readback.py#L136)
+- [`free_mib`](../../scripts/benchmark_warp_readback.py#L145)
+- [`confirm_input`](../../scripts/benchmark_warp_readback.py#L151)
+- [`scene`](../../scripts/benchmark_warp_readback.py#L160)
+- [`collect_host`](../../scripts/benchmark_warp_readback.py#L198)
+- [`collect_device`](../../scripts/benchmark_warp_readback.py#L212)
+- [`compare_case`](../../scripts/benchmark_warp_readback.py#L225)
+- [`main`](../../scripts/benchmark_warp_readback.py#L300)
+
+### [tests/test_warp_readback_benchmark.py](../../tests/test_warp_readback_benchmark.py)
+
+Owner: [warp-readback-offline-benchmark](catalogue.md#warp-readback-offline-benchmark).
+
+- [`data`](../../tests/test_warp_readback_benchmark.py#L9)
+- [`test_host_layout_and_crop`](../../tests/test_warp_readback_benchmark.py#L21)
+- [`test_gpu_exact_boundary_and_order`](../../tests/test_warp_readback_benchmark.py#L37)
+
+## Offline H.264 CPU and NVENC export comparison
+
+### [scripts/benchmark_nvenc_video.py](../../scripts/benchmark_nvenc_video.py)
+
+Owner: [nvenc-video-offline-benchmark](catalogue.md#nvenc-video-offline-benchmark).
+
+- [`timestamp`](../../scripts/benchmark_nvenc_video.py#L39)
+- [`sha256`](../../scripts/benchmark_nvenc_video.py#L43)
+- [`write_json`](../../scripts/benchmark_nvenc_video.py#L48)
+- [`check_replay`](../../scripts/benchmark_nvenc_video.py#L52)
+- [`read_archive`](../../scripts/benchmark_nvenc_video.py#L63)
+- [`encode_only`](../../scripts/benchmark_nvenc_video.py#L73)
+- [`psnr_luma`](../../scripts/benchmark_nvenc_video.py#L111)
+- [`metadata`](../../scripts/benchmark_nvenc_video.py#L118)
+- [`verify_video`](../../scripts/benchmark_nvenc_video.py#L129)
+- [`main`](../../scripts/benchmark_nvenc_video.py#L187)
+
+### [tests/exploration/test_nvenc_video_benchmark.py](../../tests/exploration/test_nvenc_video_benchmark.py)
+
+Owner: [nvenc-video-offline-benchmark](catalogue.md#nvenc-video-offline-benchmark).
+
+- [`test_encoder_command_preserves_explicit_cpu_and_gpu_selection`](../../tests/exploration/test_nvenc_video_benchmark.py#L10)
+- [`test_unavailable_nvenc_keeps_logs_and_partial_without_fallback`](../../tests/exploration/test_nvenc_video_benchmark.py#L23)
+- [`test_broken_pipe_waits_and_preserves_log`](../../tests/exploration/test_nvenc_video_benchmark.py#L47)
+- [`test_ffmpeg_metadata_requires_actual_h264_rate_and_dimensions`](../../tests/exploration/test_nvenc_video_benchmark.py#L63)
