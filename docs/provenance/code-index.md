@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-610 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+613 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -1936,17 +1936,25 @@ Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
 
 Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
 
-- [`ReplayBridge`](../../scripts/render_exploration_video.py#L37)
-- [`ReplayBridge._capture_frame`](../../scripts/render_exploration_video.py#L38)
-- [`validate_history`](../../scripts/render_exploration_video.py#L43)
-- [`frame_indices`](../../scripts/render_exploration_video.py#L72)
-- [`replay`](../../scripts/render_exploration_video.py#L81)
-- [`label`](../../scripts/render_exploration_video.py#L100)
-- [`top_camera`](../../scripts/render_exploration_video.py#L105)
-- [`top_view`](../../scripts/render_exploration_video.py#L119)
-- [`compose`](../../scripts/render_exploration_video.py#L152)
-- [`render`](../../scripts/render_exploration_video.py#L207)
-- [`main`](../../scripts/render_exploration_video.py#L288)
+- [`ReplayBridge`](../../scripts/render_exploration_video.py#L39)
+- [`ReplayBridge._capture_frame`](../../scripts/render_exploration_video.py#L40)
+- [`validate_history`](../../scripts/render_exploration_video.py#L45)
+- [`frame_indices`](../../scripts/render_exploration_video.py#L74)
+- [`replay`](../../scripts/render_exploration_video.py#L83)
+- [`label`](../../scripts/render_exploration_video.py#L102)
+- [`top_camera`](../../scripts/render_exploration_video.py#L107)
+- [`top_view`](../../scripts/render_exploration_video.py#L121)
+- [`compose`](../../scripts/render_exploration_video.py#L154)
+- [`_render`](../../scripts/render_exploration_video.py#L209)
+- [`render`](../../scripts/render_exploration_video.py#L345)
+- [`main`](../../scripts/render_exploration_video.py#L349)
+
+### [scripts/exploration_video_encoder.py](../../scripts/exploration_video_encoder.py)
+
+Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
+
+- [`encoder_command`](../../scripts/exploration_video_encoder.py#L16)
+- [`encoder_pipe`](../../scripts/exploration_video_encoder.py#L27)
 
 ## Offline pose/sensor feasibility, counterexamples and weight proposals
 
@@ -7879,3 +7887,29 @@ Owner: [warp-readback-offline-benchmark](catalogue.md#warp-readback-offline-benc
 - [`data`](../../tests/test_warp_readback_benchmark.py#L9)
 - [`test_host_layout_and_crop`](../../tests/test_warp_readback_benchmark.py#L21)
 - [`test_gpu_exact_boundary_and_order`](../../tests/test_warp_readback_benchmark.py#L37)
+
+## Offline H.264 CPU and NVENC export comparison
+
+### [scripts/benchmark_nvenc_video.py](../../scripts/benchmark_nvenc_video.py)
+
+Owner: [nvenc-video-offline-benchmark](catalogue.md#nvenc-video-offline-benchmark).
+
+- [`timestamp`](../../scripts/benchmark_nvenc_video.py#L39)
+- [`sha256`](../../scripts/benchmark_nvenc_video.py#L43)
+- [`write_json`](../../scripts/benchmark_nvenc_video.py#L48)
+- [`check_replay`](../../scripts/benchmark_nvenc_video.py#L52)
+- [`read_archive`](../../scripts/benchmark_nvenc_video.py#L63)
+- [`encode_only`](../../scripts/benchmark_nvenc_video.py#L73)
+- [`psnr_luma`](../../scripts/benchmark_nvenc_video.py#L111)
+- [`metadata`](../../scripts/benchmark_nvenc_video.py#L118)
+- [`verify_video`](../../scripts/benchmark_nvenc_video.py#L129)
+- [`main`](../../scripts/benchmark_nvenc_video.py#L187)
+
+### [tests/exploration/test_nvenc_video_benchmark.py](../../tests/exploration/test_nvenc_video_benchmark.py)
+
+Owner: [nvenc-video-offline-benchmark](catalogue.md#nvenc-video-offline-benchmark).
+
+- [`test_encoder_command_preserves_explicit_cpu_and_gpu_selection`](../../tests/exploration/test_nvenc_video_benchmark.py#L10)
+- [`test_unavailable_nvenc_keeps_logs_and_partial_without_fallback`](../../tests/exploration/test_nvenc_video_benchmark.py#L23)
+- [`test_broken_pipe_waits_and_preserves_log`](../../tests/exploration/test_nvenc_video_benchmark.py#L47)
+- [`test_ffmpeg_metadata_requires_actual_h264_rate_and_dimensions`](../../tests/exploration/test_nvenc_video_benchmark.py#L63)

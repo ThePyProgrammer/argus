@@ -97,6 +97,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Offline RGB-D SLAM correspondence benchmark](#slam-gpu-offline-benchmark) | upstream | offline |
 | [Offline YOLO CPU and CUDA comparison](#yolo-gpu-offline-benchmark) | engineering | offline |
 | [Offline Warp RGB-D readback and cleanup comparison](#warp-readback-offline-benchmark) | engineering | offline |
+| [Offline H.264 CPU and NVENC export comparison](#nvenc-video-offline-benchmark) | engineering | offline |
 
 <a id="simulation"></a>
 
@@ -1518,12 +1519,13 @@ Build versioned static two-robot fixtures, record actual episode outcomes/comman
 
 **Remaining evidence:** No fresh live attempt for this provenance task. Do not reinterpret old revision successes as current permission-gate success; record actual durations, missing video and remaining failures.
 
-- Reading: no specific research derivation identified; project design/engineering record.
+- Reading: [ffmpeg-h264](sources.md#ffmpeg-h264) (upstream): Explicit H.264 encoder and failure-preserving subprocess command.
+- Reading: [nvidia-nvenc-ffmpeg](sources.md#nvidia-nvenc-ffmpeg) (upstream): Experimental hardware encode parameters; no production qualification implied.
 - Existing evidence: [tests/exploration/test_evaluation_episode.py](../../tests/exploration/test_evaluation_episode.py)
 - Existing evidence: [tests/exploration/test_validation_video_workflow.py](../../tests/exploration/test_validation_video_workflow.py)
 - Existing evidence: [docs/plans/exploration-evaluation.md](../../docs/plans/exploration-evaluation.md)
 - Conceptual inputs: [region-coordination](#region-coordination), [union-merge](#union-merge), [coverage-reference](#coverage-reference), [reliability-metrics](#reliability-metrics)
-- Files: [`src/exploration/evaluation/scenarios.py`](../../src/exploration/evaluation/scenarios.py), [`src/exploration/evaluation/episode.py`](../../src/exploration/evaluation/episode.py), [`scripts/validate_exploration.py`](../../scripts/validate_exploration.py), [`scripts/run_exploration_smoke.py`](../../scripts/run_exploration_smoke.py), [`scripts/render_exploration_video.py`](../../scripts/render_exploration_video.py)
+- Files: [`src/exploration/evaluation/scenarios.py`](../../src/exploration/evaluation/scenarios.py), [`src/exploration/evaluation/episode.py`](../../src/exploration/evaluation/episode.py), [`scripts/validate_exploration.py`](../../scripts/validate_exploration.py), [`scripts/run_exploration_smoke.py`](../../scripts/run_exploration_smoke.py), [`scripts/render_exploration_video.py`](../../scripts/render_exploration_video.py), [`scripts/exploration_video_encoder.py`](../../scripts/exploration_video_encoder.py)
 
 <a id="offline-evidence"></a>
 
@@ -2265,3 +2267,30 @@ Compare same-output host cleanup and a CUDA RGB unpack, axial-depth validity mas
 - Existing evidence: [docs/notes/warp-readback-protocol.md](../../docs/notes/warp-readback-protocol.md)
 - Conceptual inputs: [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark), [simulation](#simulation), [experimental-rgbd-provider](#experimental-rgbd-provider)
 - Files: [`scripts/benchmark_warp_readback.py`](../../scripts/benchmark_warp_readback.py), [`tests/test_warp_readback_benchmark.py`](../../tests/test_warp_readback_benchmark.py)
+
+<a id="nvenc-video-offline-benchmark"></a>
+
+## Offline H.264 CPU and NVENC export comparison
+
+Compare CPU and hardware H.264 encoding from a hashed composed-frame stream and actual archived body/coverage replay; decode every output and score held and sampled overlay regions.
+
+**Classification:** engineering; **wiring:** offline.
+
+**Historical lineage:** Project-authored measurement and output contract checks around upstream FFmpeg encoding and existing Argus replay.
+
+**Implementation differences:** Project-authored time-stage measurement, explicit device encoder commands, frozen archived inputs, duration/frame checks and luma PSNR smoke thresholds. No perception or planning rerun.
+
+**Assumptions:** Pinned FFmpeg build, replay convergence, fixed BGR24 frames and playback timing, explicit encoder selection and recorded coverage; CRF and CQ are different rate control settings.
+
+**Remaining evidence:** Specific replay quality/latency evidence does not establish general H.264 equivalence, guaranteed real-time throughput, or a new exploration result. Encoders are lossy.
+
+- Code: [`encode_only`](../../scripts/benchmark_nvenc_video.py#L73)
+- Code: [`verify_video`](../../scripts/benchmark_nvenc_video.py#L129)
+- Code: [`check_replay`](../../scripts/benchmark_nvenc_video.py#L52)
+- Code: [`main`](../../scripts/benchmark_nvenc_video.py#L187)
+- Reading: [ffmpeg-h264](sources.md#ffmpeg-h264) (upstream): Codec and explicit CPU reference parameters.
+- Reading: [nvidia-nvenc-ffmpeg](sources.md#nvidia-nvenc-ffmpeg) (upstream): Hardware codec and VBR constant-quality settings.
+- Existing evidence: [tests/exploration/test_nvenc_video_benchmark.py](../../tests/exploration/test_nvenc_video_benchmark.py)
+- Existing evidence: [docs/notes/nvenc-video-benchmark-protocol.md](../../docs/notes/nvenc-video-benchmark-protocol.md)
+- Conceptual inputs: [exploration-evaluation](#exploration-evaluation), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
+- Files: [`scripts/benchmark_nvenc_video.py`](../../scripts/benchmark_nvenc_video.py), [`tests/exploration/test_nvenc_video_benchmark.py`](../../tests/exploration/test_nvenc_video_benchmark.py)
