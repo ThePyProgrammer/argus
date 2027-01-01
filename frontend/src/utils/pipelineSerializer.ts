@@ -38,7 +38,9 @@ export function serializeGraph(nodes: PipelineNode[], edges: PipelineEdge[]): Pi
   return {
     nodes: nodes.map((node) => ({
       id: node.id,
-      type: node.data.nodeType,
+      type: node.data.registryName && node.data.nodeType.endsWith('_generic')
+        ? node.data.nodeType.replace(/_generic$/, `_${node.data.registryName}`)
+        : node.data.nodeType,
       params: resolvedParams.get(node.id) ?? {},
       position: { x: node.position.x, y: node.position.y },
     })),

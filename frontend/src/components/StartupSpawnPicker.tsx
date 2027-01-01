@@ -7,10 +7,13 @@ import { OKABE_ITO } from '../utils/palette';
 import { useControlStore } from '../stores/controlStore';
 import { useSimulationStore } from '../stores/simulationStore';
 import { useRobotStore } from '../stores/robotStore';
+import type { PipelineConfig } from '../utils/pipelineTypes';
 
 type Point = [number, number];
 interface SpawnSetup {
   awaiting_selection: boolean;
+  requires_pipeline?: boolean;
+  freeze_motion?: boolean;
   scenes?: { id: string; name: string; description: string; source: string }[];
   scene: string;
   robot_ids: string[];
@@ -192,7 +195,11 @@ export function SpawnMap({ sceneName, positions, robotIds, onPick }: {
   </div>;
 }
 
-export default function StartupSpawnPicker() {
+export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarted }: {
+  pipeline?: PipelineConfig | null;
+  onCancel?: () => void;
+  onStarted?: () => void;
+} = {}) {
   const restarting = useControlStore((s) => s.restartPickerOpen);
   const setRestartPickerOpen = useControlStore((s) => s.setRestartPickerOpen);
   const [setup, setSetup] = useState<SpawnSetup | null>(null);
@@ -201,6 +208,7 @@ export default function StartupSpawnPicker() {
   const [changingScene, setChangingScene] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [freezeMotion, setFreezeMotion] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     setSetup(null);
@@ -212,17 +220,22 @@ export default function StartupSpawnPicker() {
       return data;
     }).then((data) => {
       if (controller.signal.aborted) return;
-      if (data?.awaiting_selection || restarting) {
+      if ((data?.awaiting_selection && (!data.requires_pipeline || pipeline)) || restarting) {
         setSetup(data);
         setActive(data.robot_ids[0]);
+        if (pipeline) {
+          setFreezeMotion(data.freeze_motion ?? false);
+          setPositions(data.defaults);
+        }
       }
     }).catch((err) => {
-      if (!controller.signal.aborted && restarting) setError(err instanceof Error ? err.message : 'Could not load spawn selection');
+      if (!controller.signal.aborted && (restarting || pipeline)) setError(err instanceof Error ? err.message : 'Could not load spawn selection');
     });
     return () => controller.abort();
-  }, [restarting]);
-  if (!setup) return restarting ? <div className="spawn-picker" role="dialog" aria-modal="true" aria-label="Restart placement" style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'grid', placeItems: 'center' }}>
-    <section style={{ padding: 20 }}><p role="status">{error || 'Loading spawn selection...'}</p><button onClick={() => setRestartPickerOpen(false)}>Cancel</button></section>
+  }, [restarting, pipeline]);
+  const cancel = () => { setSetup(null); setRestartPickerOpen(false); onCancel?.(); };
+  if (!setup) return restarting || pipeline ? <div className="spawn-picker" role="dialog" aria-modal="true" aria-label="Scene placement" style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'grid', placeItems: 'center' }}>
+    <section style={{ padding: 20 }}><p role="status">{error || 'Loading spawn selection...'}</p><button onClick={cancel}>Cancel</button></section>
   </div> : null;
   const pick = (point: Point) => {
     if (pending || changingScene) return;
@@ -239,7 +252,7 @@ export default function StartupSpawnPicker() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || 'Could not select scene');
       setSetup(data);
-      setPositions({});
+      setPositions(pipeline ? data.defaults : {});
       setActive(data.robot_ids[0]);
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not select scene'); }
     finally { setChangingScene(false); }
@@ -250,7 +263,7 @@ export default function StartupSpawnPicker() {
     try {
       const response = await fetch(restarting ? '/api/spawn/restart' : '/api/spawn', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ positions: chosen, scene: setup.scene }),
+        body: JSON.stringify({ positions: chosen, scene: setup.scene, ...(pipeline ? { pipeline, freeze_motion: freezeMotion } : {}) }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not confirm spawn positions');
@@ -262,6 +275,7 @@ export default function StartupSpawnPicker() {
         setRestartPickerOpen(false);
       }
       setSetup(null);
+      if (!restarting && pipeline) onStarted?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start simulation');
     } finally {
@@ -290,8 +304,9 @@ export default function StartupSpawnPicker() {
       </div>
       <footer style={{ padding: '14px 22px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <span role="alert" style={{ color: '#ffa89b', flex: 1 }}>{error}</span>
-        {restarting && <button disabled={pending || changingScene} onClick={() => { setSetup(null); setRestartPickerOpen(false); }}>Cancel</button>}
-        <button disabled={pending || changingScene} onClick={() => confirm(setup.defaults)}>Use default positions</button>
+        {pipeline && <label><input type="checkbox" checked={freezeMotion} disabled={pending} onChange={(event) => setFreezeMotion(event.target.checked)} /> Keep robots stationary</label>}
+        {(restarting || pipeline) && <button disabled={pending || changingScene} onClick={cancel}>{pipeline ? 'Back to pipeline' : 'Cancel'}</button>}
+        <button disabled={pending || changingScene} onClick={() => pipeline ? setPositions(setup.defaults) : confirm(setup.defaults)}>Use default positions</button>
         <button disabled={pending || changingScene || setup.robot_ids.some((id) => !positions[id])} onClick={() => confirm(positions)} style={{ background: 'var(--button-primary)', color: 'white', border: 0, padding: '10px 18px', borderRadius: 6 }}>{pending ? 'Starting...' : restarting ? 'Restart simulation' : 'Start simulation'}</button>
       </footer>
     </section>

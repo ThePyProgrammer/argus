@@ -75,6 +75,13 @@ describe('pipelineStore.updateNodeParam("backend", ...) hot-swap branch (Plan 07
       properties: { conf_thresh: { type: 'number', default: 0.4 } },
     });
     expect(updated.data.paramValues).toEqual({ conf_thresh: 0.4 });
+    expect(usePipelineStore.getState().serializeForApply().nodes[0].type).toBe('detector_rtdetrv2');
+  });
+
+  it('creates a palette registry entry as a usable concrete backend', () => {
+    usePipelineStore.getState().setAvailableRegistryNodes(REGISTRY_FIXTURE);
+    usePipelineStore.getState().addNode('detector_yolov11', { x: 0, y: 0 }, 'yolov11', REGISTRY_FIXTURE[0].parameterSchema!);
+    expect(usePipelineStore.getState().serializeForApply().nodes[0].type).toBe('detector_yolov11');
   });
 
   it('falls back to legacy paramValues write when no matching registry entry is found', () => {

@@ -48,6 +48,31 @@ def test_non_finite_positions_cannot_release_simulation():
     assert not selection.ready.is_set()
 
 
+def test_pipeline_startup_requires_graph_and_releases_only_after_valid_selection():
+    from src.slam.backends import register_builtin_backends
+    register_builtin_backends()
+    client, selection = client_for()
+    selection.requires_pipeline = True
+    assert client.get('/api/spawn').json()['requires_pipeline'] is True
+    placement = {'positions': {'robot_a': [2.5, -1.25]}, 'freeze_motion': True}
+    assert client.post('/api/spawn', json=placement).status_code == 422
+    assert not selection.ready.is_set()
+    graph = {'nodes': [{'id': 'slam', 'type': 'slam_icp', 'params': {'voxel_size': .07}}], 'edges': []}
+    assert client.post('/api/spawn', json={**placement, 'pipeline': graph}).status_code == 422
+    assert not selection.ready.is_set()
+    graph['nodes'] += [{'id': 'sensor', 'type': 'sensor_rgbd'}, {'id': 'viz', 'type': 'viz_output'}]
+    graph['edges'] = [
+        {'source': 'sensor', 'sourceHandle': 'image_out', 'target': 'slam', 'targetHandle': 'image_in'},
+        {'source': 'slam', 'sourceHandle': 'cloud_out', 'target': 'viz', 'targetHandle': 'cloud_in'},
+    ]
+    response = client.post('/api/spawn', json={**placement, 'pipeline': graph})
+    assert response.status_code == 200
+    assert selection.ready.is_set()
+    assert selection.pipeline_config.backend_name == 'icp'
+    assert selection.pipeline_config.backend_params == {'voxel_size': .07}
+    assert selection.freeze_motion is True
+
+
 def test_restart_selection_works_without_startup_picker_and_preserves_height():
     from unittest.mock import Mock
     client, selection = client_for({'robot_a': (0, 0, .73), 'robot_b': (5, 0, .73)})

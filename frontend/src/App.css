@@ -25,6 +25,9 @@ input[type=number],input[type=text],select { border:1px solid var(--line-strong)
 .status-dot { width:5px; height:5px; border-radius:50%; background:#68766d; }
 .status-dot.connected { background:var(--success); }
 .viewer-area { grid-column:1; grid-row:2; min-width:0; min-height:0; position:relative; overflow:hidden; background:var(--canvas); border:1px solid var(--line); border-radius:5px; }
+.app-container.configuring { grid-template-columns:minmax(0,1fr); grid-template-rows:32px minmax(240px,1fr); }
+.configuring .sidebar-area, .configuring .metrics-area, .configuring .camera-strip-area { display:none; }
+.view-toggle button:disabled { opacity:.4; cursor:default; }
 .viewer-toolbar { height:34px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 10px; background:var(--surface); border-bottom:1px solid var(--line); position:relative; z-index:25; }
 .viewer-heading h1 { font-size:11px; font-weight:500; color:var(--muted); }
 .eyebrow { font-size:9px; letter-spacing:.8px; font-weight:600; color:var(--muted); text-transform:uppercase; }

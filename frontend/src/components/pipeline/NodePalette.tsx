@@ -44,14 +44,14 @@ export function NodePalette({ collapsed, onToggleCollapse, registryNodes }: Node
 
   // Combine static definitions with registry nodes
   const allItems: PaletteItem[] = [
-    ...Object.entries(NODE_DEFINITIONS).map(([key, def]) => ({
+    ...Object.entries(NODE_DEFINITIONS).filter(([key]) => !key.endsWith('_generic')).map(([key, def]) => ({
       type: key,
       label: def.label,
       category: def.category,
       parameterSchema: def.parameterSchema,
       registryName: undefined,
     })),
-    ...(registryNodes ?? []).map((rn) => ({
+    ...(registryNodes ?? []).filter((rn) => rn.available !== false).map((rn) => ({
       type: rn.type,
       label: rn.label,
       category: rn.category,

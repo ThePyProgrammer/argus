@@ -4,17 +4,20 @@ import { usePipelineStore } from '../../stores/pipelineStore';
 import { ConfirmModal } from '../ConfirmModal';
 import { RestartOverlay } from '../RestartOverlay';
 import { PresetSelector } from './PresetSelector';
+import type { PipelineConfig } from '../../utils/pipelineTypes';
 
 interface HotApplyToastState {
   visible: boolean;
   changed: string[];
 }
 
-export function ApplyBar() {
+export function ApplyBar({ onConfigureStart }: { onConfigureStart?: (pipeline: PipelineConfig) => void } = {}) {
   const isDirty = usePipelineStore((s) => s.isDirty);
   const isValid = usePipelineStore((s) => s.isValid);
   const validationErrors = usePipelineStore((s) => s.validationErrors);
   const isApplying = usePipelineStore((s) => s.isApplying);
+  const hasNodes = usePipelineStore((s) => s.nodes.length > 0);
+  const disabled = isApplying || (onConfigureStart ? !hasNodes : !isDirty);
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -37,7 +40,8 @@ export function ApplyBar() {
       setShowErrors(true);
       return;
     }
-    setShowConfirm(true);
+    if (onConfigureStart) onConfigureStart(store.serializeForApply());
+    else setShowConfirm(true);
   }
 
   function handleConfirmApply() {
@@ -93,8 +97,8 @@ export function ApplyBar() {
     padding: '6px 20px',
     borderRadius: 4,
     border: 'none',
-    cursor: isApplying || !isDirty ? 'not-allowed' : 'pointer',
-    opacity: isApplying || !isDirty ? 0.5 : 1,
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    opacity: disabled ? 0.5 : 1,
   };
 
   const errorListStyle: React.CSSProperties = {
@@ -174,9 +178,9 @@ export function ApplyBar() {
         <button
           style={applyButtonStyle}
           onClick={handleApplyClick}
-          disabled={isApplying || !isDirty}
+          disabled={disabled}
         >
-          Apply Pipeline
+          {onConfigureStart ? 'Choose scene & start' : 'Apply Pipeline'}
         </button>
       </div>
 

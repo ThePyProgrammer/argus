@@ -79,6 +79,9 @@ async def apply_pipeline(req: PipelineApplyRequest, request: Request):
       400 — pool.swap_backend / swap_lifter failure (unknown backend, warmup crash)
       503 — detector_pool not yet initialized
     """
+    startup = getattr(request.app.state, "startup_spawn", None)
+    if startup is not None and startup.requires_pipeline and not startup.ready.is_set():
+        raise HTTPException(status_code=409, detail="Start the configured pipeline from the scene picker first")
     builder = PipelineBuilder()
     try:
         config = builder.build({"nodes": req.nodes, "edges": req.edges})

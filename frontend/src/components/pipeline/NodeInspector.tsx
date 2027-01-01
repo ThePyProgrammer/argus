@@ -3,6 +3,7 @@ import { usePipelineStore } from '../../stores/pipelineStore';
 import { useControlStore } from '../../stores/controlStore';
 import { useDetectorStore } from '../../stores/detectorStore';
 import { useRobotStore } from '../../stores/robotStore';
+import { useSimulationStore } from '../../stores/simulationStore';
 import { robotColor } from '../../utils/palette';
 import { CATEGORY_COLORS } from '../../utils/nodeDefinitions';
 import { debounce } from '../../utils/debounce';
@@ -26,6 +27,7 @@ export function NodeInspector() {
   const availableRegistryNodes = usePipelineStore((s) => s.availableRegistryNodes);
   // Phase 8 DET-STRETCH-04 — per-robot backend override
   const robots = useRobotStore((s) => s.robots);
+  const configuring = useSimulationStore((s) => s.status.phase === 'configuring');
   const perRobotBackend = useDetectorStore((s) => s.perRobotBackend);
   const [perRobotError, setPerRobotError] = useState<Record<string, string>>({});
 
@@ -67,7 +69,7 @@ export function NodeInspector() {
   function handleParamChange(key: string, value: unknown, liveTunable?: boolean) {
     if (!selectedNodeId) return;
     usePipelineStore.getState().updateNodeParam(selectedNodeId, key, value);
-    if (liveTunable) {
+    if (liveTunable && !configuring) {
       debouncedSendPipelineParam(selectedNodeId, key, value);
     }
   }
@@ -100,9 +102,9 @@ export function NodeInspector() {
 
       {/* Phase 7 D-02 — backend hot-swap dropdown for perception nodes */}
       {selectedNode.data.nodeType &&
-        ['detector_generic', 'detection3d_generic', 'tracker_generic'].includes(
+        ['slam_generic', 'merger_generic', 'detector_generic', 'detection3d_generic', 'tracker_generic'].includes(
           selectedNode.data.nodeType,
-        ) && (
+        ) && availableRegistryNodes.some((rn) => rn.type.startsWith(selectedNode.data.nodeType.replace(/_generic$/, '_'))) && (
           <select
             aria-label="Backend"
             value={registryName ?? ''}
@@ -131,10 +133,10 @@ export function NodeInspector() {
               return availableRegistryNodes
                 .filter(
                   (rn) =>
-                    rn.category === 'perception' && rn.type.startsWith(`${baseKind}_`),
+                    rn.type.startsWith(`${baseKind}_`),
                 )
                 .map((rn) => (
-                  <option key={rn.type} value={rn.registryName}>
+                  <option key={rn.type} value={rn.registryName} disabled={rn.available === false}>
                     {rn.label}
                   </option>
                 ));
@@ -143,7 +145,7 @@ export function NodeInspector() {
         )}
 
       {/* Phase 8 DET-STRETCH-04 — per-robot backend override section */}
-      {selectedNode.data.nodeType === 'detector_generic' && robots.size > 1 && (
+      {!configuring && selectedNode.data.nodeType === 'detector_generic' && robots.size > 1 && (
         <div>
           <div style={{ borderTop: '1px solid var(--line)', margin: '12px 0 8px 0' }} />
           <div style={{
@@ -222,7 +224,7 @@ export function NodeInspector() {
                         rn.category === 'perception' && rn.type.startsWith(`${baseKind}_`),
                     )
                     .map((rn) => (
-                      <option key={rn.type} value={rn.registryName}>
+                      <option key={rn.type} value={rn.registryName} disabled={rn.available === false}>
                         {rn.label}
                       </option>
                     ));

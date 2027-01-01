@@ -11,7 +11,7 @@ import numpy as np
 from src.bridge.sensor_types import CameraIntrinsics, SensorFrame
 from src.slam.protocol import SLAMResult, TrackingStatus
 from src.slam.registry import slam_backend
-from src.slam.slam_pipeline import SLAMPipeline
+from src.slam.slam_pipeline import MAX_CLOUD_POINTS, SLAMPipeline
 from src.slam.pose_support import SUPPORT_VERSION
 
 
@@ -54,8 +54,10 @@ class ICPBackend:
         },
     }
 
-    def __init__(self, intrinsics: CameraIntrinsics, voxel_size: float = 0.03, *, cloud_config_key: str | None = None):
-        self._pipeline = SLAMPipeline(intrinsics, voxel_size=voxel_size, cloud_config_key=cloud_config_key)
+    def __init__(self, intrinsics: CameraIntrinsics, voxel_size: float = 0.03, *, cloud_config_key: str | None = None,
+                 max_cloud_points: int = MAX_CLOUD_POINTS):
+        self._pipeline = SLAMPipeline(intrinsics, voxel_size=voxel_size, cloud_config_key=cloud_config_key,
+                                      max_cloud_points=max_cloud_points)
 
     def process_frame(self, frame: SensorFrame) -> SLAMResult:
         """Process one RGB-D frame via ICP, return SLAMResult."""

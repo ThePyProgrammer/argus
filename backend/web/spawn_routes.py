@@ -7,6 +7,8 @@ import threading
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, FiniteFloat
 from src.bridge.scene_library import catalog, require_scene, scene_geometry, default_positions, open_floor
+from src.coordination.pipeline_builder import PipelineBuilder, PipelineConfig
+from backend.web.pipeline_routes import PipelineApplyRequest, _digest_topology
 
 router = APIRouter(prefix="/api/spawn", tags=["spawn"])
 
@@ -36,6 +38,11 @@ class StartupSpawnSelection:
     footprint_radius: float = 0.35
     ready: threading.Event = field(default_factory=threading.Event)
     positions: dict[str, tuple[float, float, float]] = field(default_factory=dict)
+    requires_pipeline: bool = False
+    pipeline_config: PipelineConfig | None = None
+    pipeline_topology: tuple | None = None
+    freeze_motion: bool = False
+    requires_perception: bool = False
 
     def choose(self, positions: dict[str, tuple[float, float]]) -> None:
         if self.ready.is_set():
@@ -58,6 +65,8 @@ class StartupSpawnSelection:
 class SpawnRequest(BaseModel):
     positions: dict[str, tuple[FiniteFloat, FiniteFloat]]
     scene: str | None = None
+    pipeline: PipelineApplyRequest | None = None
+    freeze_motion: bool | None = None
 
 
 @router.get('/restart')
@@ -94,7 +103,8 @@ def get_spawn_selection(request: Request, scene: str | None = None):
     selection = getattr(request.app.state, "startup_spawn", None)
     if selection is None:
         return {"awaiting_selection": False}
-    return {**selection_details(selection, scene), 'awaiting_selection': not selection.ready.is_set()}
+    return {**selection_details(selection, scene), 'awaiting_selection': not selection.ready.is_set(),
+            'requires_pipeline': selection.requires_pipeline, 'freeze_motion': selection.freeze_motion}
 
 
 
@@ -107,12 +117,32 @@ async def confirm_spawn(body: SpawnRequest, request: Request):
         # Validate separately so the preview is available before waking MuJoCo.
         validated = validate_selection(selection, body)
         validated.choose(body.positions)
+        if selection.requires_pipeline:
+            if body.pipeline is None:
+                raise ValueError('Configure a pipeline before starting the simulation')
+            if not body.pipeline.nodes:
+                raise ValueError('The pipeline must contain nodes')
+            pipeline = PipelineBuilder().build(body.pipeline.model_dump())
+            if pipeline.filter_chain:
+                raise ValueError('Filter nodes are not connected to the live simulation runtime yet')
+            node_types = [node['type'] for node in body.pipeline.nodes]
+            if 'viz_output' not in node_types:
+                raise ValueError('The pipeline needs a visualization output')
+            for prefix in ('slam_', 'merger_', 'detector_', 'detection3d_', 'tracker_'):
+                if sum(node_type.startswith(prefix) for node_type in node_types) > 1:
+                    raise ValueError(f'The live simulation supports one {prefix[:-1]} node per pipeline')
+            topology = _digest_topology(body.pipeline.nodes, body.pipeline.edges)
+            selection.pipeline_config = pipeline
+            selection.pipeline_topology = topology
+            selection.requires_perception = any(node_type.startswith(('detector_', 'detection3d_', 'tracker_')) for node_type in node_types)
+        if body.freeze_motion is not None:
+            selection.freeze_motion = body.freeze_motion
         request.app.state.active_scene = validated.scene
         selection.scene = validated.scene
         selection.defaults = validated.defaults
         set_simulation_status(request.app, 'loading', 'Preparing simulation', validated.positions)
         selection.choose(body.positions)
-    except ValueError as exc:
+    except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"positions": selection.positions, "status": request.app.state.simulation_status}
 

@@ -72,6 +72,14 @@ def test_parser_accepts_boxer_at_startup(monkeypatch):
     args = main_module.parse_args()
     assert args.detector == "boxer"
     assert args.num_robots == 1
+    assert args.auto_start is False
+
+
+def test_parser_supports_immediate_web_start(monkeypatch):
+    import src.main as main_module
+
+    monkeypatch.setattr(sys, "argv", ["argus", "--auto-start"])
+    assert main_module.parse_args().auto_start is True
 
 
 def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):

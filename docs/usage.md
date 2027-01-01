@@ -9,6 +9,8 @@ uv run argus --scene office --static
 uv run argus --pick-spawn
 ```
 
+By default, Argus opens its visual pipeline editor and waits for an explicit start. Select the SLAM, merger and perception components and their parameters, then choose **Choose scene & start**. The placement dialog lets you select a scene, position the robots, and keep them stationary if desired. Confirm **Start simulation** to initialize the selected pipeline and MuJoCo. Filter nodes and arbitrary graph execution are not yet supported by the live runtime; the editor configures the existing single-instance pipeline stages. Robot count and platform remain launch options. Use `--auto-start` for the immediate-start workflow or `--pick-spawn` for placement-only setup.
+
 The spawn picker offers the original office, an open floor, and nine bundled environments: chemistry lab, chess room, coffee shop, gym, living room, modern office, playground, restaurant, and workbench. Select a scene, place each robot on clear floor, and start the simulation. **Use default positions** skips manual placement. **Restart** opens the same picker to change scenes or placements.
 
 The browser environment mesh shows the authored initial layout. Loose props can move in physics; RGB feeds show their live positions. The bundled scenes require MuJoCo 3.6+, included in the Python dependencies. See [scene sources and compatibility notes](../data/scene_library/prompt/SOURCE.md).
@@ -44,6 +46,7 @@ Use `uv run argus --help` for the complete reference.
 | `--control` | `web` | `web`, `multi`, `explore`, `teleop`, `waypoint`, or `random`. |
 | `--scene` | `flat` | Select a scene from the bundled library. |
 | `--pick-spawn` | off | Choose scene and spawn positions in the browser. |
+| `--auto-start` | off | Start the web simulation immediately without visual setup. |
 | `--port` | `8000` | Dashboard port. |
 | `--num-robots` | `2` | Robot count in multi-robot modes. |
 | `--static` | off | Keep robots stationary while sensing continues. |

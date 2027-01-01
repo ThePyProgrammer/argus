@@ -220,9 +220,14 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Keep robots stationary (SLAM still runs, robots don't walk)",
     )
-    parser.add_argument(
+    web_startup = parser.add_mutually_exclusive_group()
+    web_startup.add_argument(
         "--pick-spawn", action="store_true",
         help="Choose a scene from the library and robot positions before starting web simulation",
+    )
+    web_startup.add_argument(
+        "--auto-start", action="store_true",
+        help="Start the web simulation immediately, bypassing pipeline setup",
     )
     parser.add_argument(
         "--detector",
@@ -538,6 +543,8 @@ def run_web_mode(args: argparse.Namespace) -> None:
     the React frontend via FastAPI.
     """
     from src.slam.backends import register_builtin_backends
+    from src.coordination.merge_registry import MergeRegistry
+    import src.coordination.merge_strategies  # noqa: F401
 
     register_builtin_backends()
 
@@ -632,10 +639,15 @@ def run_web_mode(args: argparse.Namespace) -> None:
     app.state.active_scene = scene
     set_simulation_status(app, 'loading', 'Preparing simulation', dict(config.spawn_positions))
     coordinator.on_simulation_ready = lambda: set_simulation_status(app, 'ready', 'Simulation ready')
-    if getattr(args, "pick_spawn", False):
-        set_simulation_status(app, 'selecting', 'Choose starting positions')
+    pick_spawn = getattr(args, "pick_spawn", False)
+    configure_pipeline = not pick_spawn and not getattr(args, "auto_start", True)
+    if pick_spawn or configure_pipeline:
+        phase = 'configuring' if configure_pipeline else 'selecting'
+        message = 'Configure your pipeline before starting MuJoCo' if configure_pipeline else 'Choose starting positions'
+        set_simulation_status(app, phase, message)
         startup_spawn = StartupSpawnSelection(
             scene, dict(config.spawn_positions), platform_probe.metadata.footprint_radius,
+            requires_pipeline=configure_pipeline, freeze_motion=args.static,
         )
         app.state.startup_spawn = startup_spawn
     if getattr(args, "detector", None):
@@ -670,9 +682,12 @@ def run_web_mode(args: argparse.Namespace) -> None:
     def _initialize_detector_pool(
         pending_detector=None, pending_det_params=None,
         active_lifter_name=None, pending_lifter_params=None,
+        tracker_name="none", tracker_params=None,
+        required=False,
     ):
         pending_det_params = pending_det_params or {}
         pending_lifter_params = pending_lifter_params or {}
+        detector_pool = None
         try:
             # Side-effect imports force registry population before create()
             from src.perception.registry import (  # noqa: F401
@@ -698,6 +713,8 @@ def run_web_mode(args: argparse.Namespace) -> None:
                 backend_params=pending_det_params,
                 lifter_name=lifter_name,
                 intrinsics_per_robot=intrinsics_per_robot,
+                tracker_name=tracker_name,
+                tracker_params=tracker_params,
                 lifter_params=pending_lifter_params,
             )
 
@@ -759,14 +776,25 @@ def run_web_mode(args: argparse.Namespace) -> None:
             # with coordinator — /lifter-hotswap returns 503 while the
             # pool is absent.
             app.state.detector_pool = None
+            if detector_pool is not None:
+                detector_pool.shutdown()
+            if required:
+                raise RuntimeError(f"Could not initialize the selected perception pipeline: {exc}") from exc
 
     max_steps = args.multi_max_steps
     _restart_lock = threading.Lock()
+
+    def _create_merger(name, params, instances):
+        kwargs = dict(params)
+        if name != "icp_union":
+            kwargs["spawn_transforms"] = {rid: robot.spawn_transform for rid, robot in instances.items()}
+        return MergeRegistry.create(name=name, **kwargs)
 
     # Start simulation in background thread with restart support
     def _run_simulation_loop():
         nonlocal bridge, robots, coordinator, streaming_viz
 
+        pipeline_config = None
         if startup_spawn is not None:
             logger.info("Waiting for spawn selection in the browser")
             while not startup_spawn.ready.wait(timeout=0.2):
@@ -778,16 +806,45 @@ def run_web_mode(args: argparse.Namespace) -> None:
             app.state.restart_spawn.scene = startup_spawn.scene
             app.state.restart_spawn.defaults = dict(startup_spawn.positions)
             config.spawn_positions.update(startup_spawn.positions)
-            for rid, position in startup_spawn.positions.items():
-                robots[rid].spawn_transform[:3, 3] = position
-            coordinator.reset_merger()
+            coordinator.set_freeze_motion(startup_spawn.freeze_motion)
+            pipeline_config = startup_spawn.pipeline_config
+            if pipeline_config is None:
+                for rid, position in startup_spawn.positions.items():
+                    robots[rid].spawn_transform[:3, 3] = position
+                coordinator.reset_merger()
+            else:
+                # Build the selected components before the first call to bridge.start().
+                bridge = MultiRobotBridge(config)
+                robots = {
+                    rid: RobotInstance.create(
+                        robot_id=rid, bridge=bridge, intrinsics=intrinsics,
+                        config=explore_config, spawn_position=config.spawn_positions[rid],
+                        backend_name=pipeline_config.backend_name,
+                        backend_kwargs=pipeline_config.backend_params,
+                    ) for rid in config.robot_ids
+                }
+                merger = _create_merger(pipeline_config.merger_name, pipeline_config.merger_params, robots)
+                coordinator.reset_for_restart(bridge, robots)
+                coordinator._merger = merger
+                app.state.active_slam_backend = pipeline_config.backend_name
+                app.state.active_merge_strategy = pipeline_config.merger_name
             logger.info("Selected spawn positions: %s", config.spawn_positions)
 
         set_simulation_status(app, 'loading', 'Loading perception models', dict(config.spawn_positions))
-        _initialize_detector_pool(
-            pending_detector=getattr(args, "detector", None),
-            active_lifter_name=getattr(app.state, "active_lifter", None),
-        )
+        if pipeline_config is None:
+            _initialize_detector_pool(
+                pending_detector=getattr(args, "detector", None),
+                active_lifter_name=getattr(app.state, "active_lifter", None),
+            )
+        else:
+            _initialize_detector_pool(
+                pipeline_config.detector_name, pipeline_config.detector_params,
+                pipeline_config.lifter_name, pipeline_config.lifter_params,
+                pipeline_config.tracker_name, pipeline_config.tracker_params,
+                required=startup_spawn.requires_perception,
+            )
+            app.state.last_applied_pipeline_config = pipeline_config
+            app.state.last_applied_topology_digest = startup_spawn.pipeline_topology
         while True:
             try:
                 set_simulation_status(app, 'loading', 'Starting MuJoCo and preparing cameras')
@@ -857,19 +914,17 @@ def run_web_mode(args: argparse.Namespace) -> None:
                         config=explore_config,
                         spawn_position=config.spawn_positions[rid],
                         backend_name=pending_backend,
+                        backend_kwargs=pipeline_config.backend_params if pipeline_config is not None else None,
                     )
 
                 # Create merge strategy from pending selection
                 merger = None
                 if pending_merger:
                     try:
-                        from src.coordination.merge_registry import MergeRegistry
-                        import src.coordination.merge_strategies  # noqa: F401
-                        merger = MergeRegistry.create(
-                            name=pending_merger,
-                            spawn_transforms={
-                                rid: robots[rid].spawn_transform for rid in robots
-                            },
+                        merger = _create_merger(
+                            pending_merger,
+                            pipeline_config.merger_params if pipeline_config is not None else {},
+                            robots,
                         )
                     except (ImportError, ValueError) as exc:
                         logger.warning("Failed to create merge strategy '%s': %s", pending_merger, exc)
@@ -917,6 +972,8 @@ def run_web_mode(args: argparse.Namespace) -> None:
                 _initialize_detector_pool(
                     pending_detector, pending_det_params,
                     active_lifter_name, pending_lifter_params,
+                    pipeline_config.tracker_name if pipeline_config is not None else "none",
+                    pipeline_config.tracker_params if pipeline_config is not None else None,
                 )
 
                 # Reset streaming viz cloud tracking
@@ -957,11 +1014,17 @@ def run_web_mode(args: argparse.Namespace) -> None:
             logger.info("Simulation restarted.")
 
     def _run_simulation_safely():
-        try:
-            _run_simulation_loop()
-        except Exception as exc:
-            set_simulation_status(app, 'error', f'Simulation initialization failed: {exc}')
-            logger.exception('Simulation initialization failed')
+        while not startup_cancelled.is_set():
+            try:
+                _run_simulation_loop()
+                return
+            except Exception as exc:
+                logger.exception('Simulation initialization failed')
+                if startup_spawn is None or not startup_spawn.requires_pipeline:
+                    set_simulation_status(app, 'error', f'Simulation initialization failed: {exc}')
+                    return
+                startup_spawn.ready.clear()
+                set_simulation_status(app, 'configuring', f'Configuration failed: {exc}. Edit the pipeline and try again.')
 
     sim_thread = threading.Thread(target=_run_simulation_safely, daemon=True)
     sim_thread.start()

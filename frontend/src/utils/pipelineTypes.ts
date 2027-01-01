@@ -99,4 +99,5 @@ export interface RegistryNode {
   category: NodeCategory;
   parameterSchema: Record<string, unknown> | null;
   registryName: string;    // backend registry key, e.g. 'yolov11'
+  available?: boolean;
 }

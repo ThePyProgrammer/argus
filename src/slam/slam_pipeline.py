@@ -37,6 +37,7 @@ class SLAMPipeline:
     """
 
     def __init__(self, intrinsics: CameraIntrinsics, voxel_size: float = 0.03, *, cloud_config_key: str | None = None,
+                 max_cloud_points: int = MAX_CLOUD_POINTS,
                  initial_pose: np.ndarray | None = None, initial_pose_provenance: str | None = None):
         """An explicit nominal seed avoids reading diagnostic truth at bootstrap.
 
@@ -57,7 +58,10 @@ class SLAMPipeline:
                 raise ValueError('Proper explicit nominal camera pose and uncertified authored provenance required')
             self._initial_pose = np.array(pose, dtype=np.float64, copy=True)
             self._initial_seed_provenance = AUTHORED_SEED
+        if isinstance(max_cloud_points, bool) or not isinstance(max_cloud_points, int) or max_cloud_points < 1:
+            raise ValueError('max_cloud_points must be a positive integer')
         self._intrinsics = intrinsics
+        self._max_cloud_points = max_cloud_points
         self._voxel_size = voxel_size
         self._cloud_config_key = cloud_config_key
         self._global_cloud = o3d.geometry.PointCloud()
@@ -194,9 +198,9 @@ class SLAMPipeline:
                 self._voxel_size
             )
             # Hard cap: progressively downsample with 2x voxel size until
-            # the cloud fits under MAX_CLOUD_POINTS to prevent OOM.
+            # the cloud fits under the configured cap to limit memory use.
             cap_voxel = self._voxel_size * 2
-            while len(self._global_cloud.points) > MAX_CLOUD_POINTS:
+            while len(self._global_cloud.points) > self._max_cloud_points:
                 self._global_cloud = self._global_cloud.voxel_down_sample(
                     cap_voxel
                 )

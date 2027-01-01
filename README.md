@@ -31,7 +31,7 @@ cd ..
 uv run argus --scene flat --static
 ```
 
-Open [localhost:8000](http://localhost:8000). The frontend builds at startup. Remove `--static` to enable motion, or use `--pick-spawn` to choose a scene and starting positions in the browser. On PowerShell, use `npm.cmd ci` if script policy blocks `npm`.
+Open [localhost:8000](http://localhost:8000). The frontend builds at startup. Configure the pipeline in the visual editor, choose **Choose scene & start**, place your robots, and select **Start simulation**. Motion can be enabled or disabled in the placement dialog. Use `--auto-start` to skip setup, or `--pick-spawn` to open scene placement directly. On PowerShell, use `npm.cmd ci` if script policy blocks `npm`.
 
 See the [usage guide](docs/usage.md) for office assets, optional detectors, CLI options, and development commands.
 

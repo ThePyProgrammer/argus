@@ -5,7 +5,7 @@ import { useSimulationStore } from '../stores/simulationStore';
 export default function WorkspaceHeader() {
   const count = useRobotStore((s) => s.robots.size);
   const connected = useControlStore((s) => s.connected);
-  const loading = useSimulationStore((s) => s.status.phase === 'loading');
+  const loading = useSimulationStore((s) => ['loading', 'configuring', 'selecting'].includes(s.status.phase));
   const openRestart = useControlStore((s) => s.setRestartPickerOpen);
   return <header className="workspace-header">
     <span className="brand-word">ARGUS</span>

@@ -46,3 +46,22 @@ it('changes the selected scene before submitting startup positions', async () =>
   fireEvent.click(screen.getByRole('button', { name: 'Use default positions' }));
   await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/spawn', expect.objectContaining({ method: 'POST', body: JSON.stringify({ positions: setup.defaults, scene: 'gym' }) })));
 });
+
+it('waits for a pipeline and starts only after explicit placement confirmation', async () => {
+  const pipeline = { nodes: [{ id: 'viz', type: 'viz_output', params: {}, position: { x: 0, y: 0 } }], edges: [] };
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => ({
+    ok: true, json: async () => init?.method === 'POST' ? {} : { ...setup, awaiting_selection: true, requires_pipeline: true },
+  })));
+  const { rerender } = render(<StartupSpawnPicker />);
+  await waitFor(() => expect(fetch).toHaveBeenCalled());
+  expect(screen.queryByRole('dialog')).toBeNull();
+  rerender(<StartupSpawnPicker pipeline={pipeline} />);
+  await screen.findByText('Choose starting positions');
+  fireEvent.click(screen.getByRole('button', { name: 'Use default positions' }));
+  expect(vi.mocked(fetch).mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false);
+  fireEvent.click(screen.getByLabelText('Keep robots stationary'));
+  fireEvent.click(screen.getByRole('button', { name: 'Start simulation' }));
+  await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/spawn', expect.objectContaining({
+    method: 'POST', body: JSON.stringify({ positions: setup.defaults, scene: setup.scene, pipeline, freeze_motion: true }),
+  })));
+});
