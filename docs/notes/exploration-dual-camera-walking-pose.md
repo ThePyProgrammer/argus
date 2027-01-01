@@ -285,3 +285,16 @@ separately justified source applicability, mount/pose error evidence,
 latency/age and body/peer geometry support before operational motion
 authority. The local depth checks only concern the landmarks; #19
 retains unknown in occluded or unsupported environment space.
+
+### Verified issue handoff
+
+Field notes were saved and read back on
+[#14](https://github.com/ThePyProgrammer/argus/issues/14#issuecomment-8272589650),
+[#12](https://github.com/ThePyProgrammer/argus/issues/12#issuecomment-8272590624),
+[#13](https://github.com/ThePyProgrammer/argus/issues/13#issuecomment-8272591384),
+[#19](https://github.com/ThePyProgrammer/argus/issues/19#issuecomment-8272592707)
+and [#9](https://github.com/ThePyProgrammer/argus/issues/9#issuecomment-8272593734).
+All five original issue bodies/checklists and open states were verified
+unchanged. Local `github-field-notes-verification.json` records the
+readback links. The scoped redundancy experiment is complete; the
+operational parent and child deliverables remain open.
