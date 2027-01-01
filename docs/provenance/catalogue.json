@@ -740,6 +740,17 @@
       "read": "NVENC explicit hardware selection, quality-target VBR, preset and tuning, and driver/SDK compatibility.",
       "verified_on": "2026-12-31",
       "verification": "Primary maintainer documentation inspected; actual pinned FFmpeg binary capability and a real NVENC encode probed."
+    },
+    "mujoco-warp-performance-360": {
+      "title": "MuJoCo Warp 3.6.0 performance, graph capture and allocation guidance",
+      "authors": "Google DeepMind and NVIDIA MuJoCo Warp maintainers",
+      "year": "3.6.0 versioned documentation",
+      "kind": "Official implementation documentation",
+      "url": "https://mujoco.readthedocs.io/en/3.6.0/mjwarp/",
+      "peer_reviewed": false,
+      "read": "CUDA graph capture, host transfer overhead, data allocation and contact/constraint capacities. The resident replay compares actual output at the pinned version.",
+      "verified_on": "2027-01-01",
+      "verification": "Primary versioned documentation and installed 3.6.0 benchmark, forward, collision, solver and allocation implementations inspected."
     }
   },
   "components": [
@@ -4707,6 +4718,73 @@
         "mujoco-warp-offline-benchmark"
       ],
       "lineage": "Project-authored measurement and output contract checks around upstream FFmpeg encoding and existing Argus replay."
+    },
+    {
+      "id": "warp-graph-offline-rollout",
+      "title": "Offline GPU-resident Go2 open-loop control sweep",
+      "basis": "engineering",
+      "runtime": "offline",
+      "files": [
+        "scripts/benchmark_warp_graph_rollout.py",
+        "tests/test_warp_graph_rollout.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "scripts/benchmark_warp_graph_rollout.py",
+          "symbol": "control_sweep"
+        },
+        {
+          "file": "scripts/benchmark_warp_graph_rollout.py",
+          "symbol": "contact_table"
+        },
+        {
+          "file": "scripts/benchmark_warp_graph_rollout.py",
+          "symbol": "GpuRollout"
+        },
+        {
+          "file": "scripts/benchmark_warp_graph_rollout.py",
+          "symbol": "ClassicRollout"
+        },
+        {
+          "file": "scripts/benchmark_warp_graph_rollout.py",
+          "symbol": "compare"
+        },
+        {
+          "file": "scripts/benchmark_warp_graph_rollout.py",
+          "symbol": "score"
+        }
+      ],
+      "summary": "Compare serial and parallel classic, eager Warp and pointer-stable outer CUDA graph execution on a fixed actuator sweep. Sample body state, per-step contact categories, falls, order and capacity; compare coarse displacement and contact-sensitive screening gates.",
+      "differences": "Project-authored deterministic control perturbation, resident index kernel, instrumented same-scorer replay and explicit full Data-array reset snapshot; classic remains the benchmark reference.",
+      "assumptions": "Rigid frozen two-Go2 model with exact named feet and floor, supported pinned Warp runtime, float32 GPU state/control, fixed sample cadence, finite clocks and conservative capacity checks.",
+      "gaps": "Detected contacts are simulation outputs, not certified physical contact events. Finite flat-ground replay does not establish general physics parity, safety, live exploration or policy-training behavior.",
+      "references": [
+        {
+          "source": "mujoco-warp-360",
+          "relation": "upstream",
+          "note": "Pinned model/data and physics step implementation."
+        },
+        {
+          "source": "mujoco-warp-performance-360",
+          "relation": "upstream",
+          "note": "Graph and allocation behavior."
+        },
+        {
+          "source": "warp-runtime-112",
+          "relation": "upstream",
+          "note": "Typed device arrays, kernel indexing and CUDA graph operations."
+        }
+      ],
+      "evidence": [
+        "tests/test_warp_graph_rollout.py",
+        "docs/notes/warp-graph-rollout-protocol.md"
+      ],
+      "depends_on": [
+        "mujoco-warp-offline-benchmark",
+        "platform-adapters",
+        "simulation"
+      ],
+      "lineage": "Project-authored offline sensitivity scorer and paired benchmark around upstream classic and Warp physics."
     }
   ]
 }
