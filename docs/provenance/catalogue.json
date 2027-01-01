@@ -4842,6 +4842,68 @@
         "simulation"
       ],
       "lineage": "Project-authored offline sensitivity scorer and paired benchmark around upstream classic and Warp physics."
+    },
+    {
+      "id": "combined-gpu-offline-contention",
+      "title": "Offline dashboard accelerator and companion contention",
+      "basis": "engineering",
+      "runtime": "offline",
+      "files": [
+        "scripts/benchmark_combined_gpu.py",
+        "scripts/run_combined_gpu_campaign.py",
+        "tests/test_combined_gpu_contention.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "scripts/benchmark_combined_gpu.py",
+          "symbol": "dashboard"
+        },
+        {
+          "file": "scripts/benchmark_combined_gpu.py",
+          "symbol": "companion"
+        },
+        {
+          "file": "scripts/benchmark_combined_gpu.py",
+          "symbol": "overlap"
+        },
+        {
+          "file": "scripts/run_combined_gpu_campaign.py",
+          "symbol": "campaign"
+        }
+      ],
+      "summary": "Compare four CPU/CUDA SLAM and detector choices with actual classic drawing and fixed replay, idle or while an independent GPU graph and Warp readback job alternates validated offline work.",
+      "differences": "Reuse previously reviewed optional correspondence, YOLO, graph rollout and same-output pixel preparation paths; project-authored process scheduling, timing and overlap gate. The independent companion jobs do not create a new physics-to-render sensor domain.",
+      "assumptions": "Pinned identical archive/checkpoint/control hashes, verified classic GL adapter, explicit devices, fixed CPU threads, bounded FIFO pair barrier and completed-cycle overlap.",
+      "gaps": "Offline representative latency and contact/pose/box evidence do not establish production integration, sustained live behavior, safety, or transfer of camera evidence between classic and Warp.",
+      "references": [
+        {
+          "source": "warp-runtime-112",
+          "relation": "upstream",
+          "note": "Resident geometry and graph execution."
+        },
+        {
+          "source": "mujoco-warp-360",
+          "relation": "upstream",
+          "note": "Pinned GPU physics and rendering."
+        },
+        {
+          "source": "ultralytics-predict",
+          "relation": "upstream",
+          "note": "Explicit YOLO device and precision."
+        }
+      ],
+      "evidence": [
+        "tests/test_combined_gpu_contention.py",
+        "docs/notes/combined-gpu-contention-protocol.md"
+      ],
+      "depends_on": [
+        "slam-gpu-offline-benchmark",
+        "yolo-gpu-offline-benchmark",
+        "warp-readback-offline-benchmark",
+        "warp-graph-offline-rollout",
+        "mujoco-warp-offline-benchmark"
+      ],
+      "lineage": "Project-authored offline contention harness using the existing independently reviewed candidate implementations."
     }
   ]
 }
