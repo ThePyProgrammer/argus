@@ -716,6 +716,11 @@
       "sha256": "7089c4ed88f3bf1864fbe3d0627373d997414641c99bbdb1f691b6631663af47",
       "reviewed_revision": "bee04bfe4d00d04203b7b27d5659e97299b4a2b4"
     },
+    "scripts/benchmark_combined_gpu.py": {
+      "component": "combined-gpu-offline-contention",
+      "sha256": "47edc465874968e3da245f505c683b249b9798022ab71b654816acd1c90ce633",
+      "reviewed_revision": "6e430d568a08450a3cce47c62998e0da67b3a5b6"
+    },
     "scripts/benchmark_mujoco_warp.py": {
       "component": "mujoco-warp-offline-benchmark",
       "sha256": "d4587a99b49ecf5deefab2b87f0c454a569ae9ba38da4b3de2f48fcbbfc35fab",
@@ -865,6 +870,11 @@
       "component": "pose-map-replay",
       "sha256": "f6be8753b564dd2bc755f0167d8453f608806218107e54a9873a5d6312a458c7",
       "reviewed_revision": "1f4dafa403dae96833b220d7619d563b44ef6c92"
+    },
+    "scripts/run_combined_gpu_campaign.py": {
+      "component": "combined-gpu-offline-contention",
+      "sha256": "13247606ae1868c52cd86346328fd1cac46a7736c0ca6500a5e2954e0782da0f",
+      "reviewed_revision": "6e430d568a08450a3cce47c62998e0da67b3a5b6"
     },
     "scripts/run_exploration_smoke.py": {
       "component": "exploration-evaluation",
@@ -2980,6 +2990,11 @@
       "component": "verification",
       "sha256": "8c55c9b4f32e10acd5988b440604dacdfdd051420ec3ae9b46cce5ad0270a30c",
       "reviewed_revision": "55c9277507aa35a762ef4e5d663b66602fa3e21b"
+    },
+    "tests/test_combined_gpu_contention.py": {
+      "component": "combined-gpu-offline-contention",
+      "sha256": "0c488d17da489405ba11f4ab4fd38079a1c4483b4baf14218c5b94dc158eb874",
+      "reviewed_revision": "6e430d568a08450a3cce47c62998e0da67b3a5b6"
     },
     "tests/test_licenses_md.py": {
       "component": "verification",
