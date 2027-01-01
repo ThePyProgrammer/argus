@@ -126,9 +126,11 @@ export function findPortTypeMismatches(
  */
 export function validateGraph(nodes: PipelineNode[], edges: PipelineEdge[]): ValidationError[] {
   const errors: ValidationError[] = [];
+  const nodeIds = new Set(nodes.map((node) => node.id));
+  const connectedEdges = edges.filter((edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target));
 
   // Check for cycles
-  const cycleLabels = detectCycles(nodes, edges);
+  const cycleLabels = detectCycles(nodes, connectedEdges);
   if (cycleLabels) {
     errors.push({
       message: `Pipeline contains a cycle through nodes: ${cycleLabels.join(', ')}`,
@@ -136,10 +138,13 @@ export function validateGraph(nodes: PipelineNode[], edges: PipelineEdge[]): Val
   }
 
   // Phase 7 D-09: type mismatches before structural errors.
-  errors.push(...findPortTypeMismatches(nodes, edges));
+  errors.push(...findPortTypeMismatches(nodes, connectedEdges));
 
   // Check for unconnected required ports
-  errors.push(...findUnconnectedPorts(nodes, edges));
+  errors.push(...findUnconnectedPorts(nodes, connectedEdges));
+  if (connectedEdges.length !== edges.length) {
+    errors.push({ message: 'Pipeline contains a connection to a missing node' });
+  }
 
   // Check for missing output
   const missingOutput = findMissingOutput(nodes);
