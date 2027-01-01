@@ -2371,7 +2371,7 @@ Compare four CPU/CUDA SLAM and detector choices with actual classic drawing and 
 
 **Historical lineage:** Project-authored offline contention harness using the existing independently reviewed candidate implementations.
 
-**Implementation differences:** Reuse previously reviewed optional correspondence, YOLO, graph rollout and same-output pixel preparation paths; project-authored process scheduling, timing and overlap gate. The independent companion jobs do not create a new physics-to-render sensor domain.
+**Implementation differences:** Reuse previously reviewed optional correspondence, YOLO, graph rollout and same-output pixel preparation paths; project-authored process scheduling, timing, overlap and median-of-repetition decision gates. The independent companion jobs do not create a new physics-to-render sensor domain.
 
 **Assumptions:** Pinned identical archive/checkpoint/control hashes, verified classic GL adapter, explicit devices, fixed CPU threads, bounded FIFO pair barrier and completed-cycle overlap.
 
@@ -2381,10 +2381,12 @@ Compare four CPU/CUDA SLAM and detector choices with actual classic drawing and 
 - Code: [`companion`](../../scripts/benchmark_combined_gpu.py#L150)
 - Code: [`overlap`](../../scripts/benchmark_combined_gpu.py#L237)
 - Code: [`campaign`](../../scripts/run_combined_gpu_campaign.py#L39)
+- Code: [`aggregate`](../../scripts/compare_combined_gpu_campaign.py#L100)
 - Reading: [warp-runtime-112](sources.md#warp-runtime-112) (upstream): Resident geometry and graph execution.
 - Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned GPU physics and rendering.
 - Reading: [ultralytics-predict](sources.md#ultralytics-predict) (upstream): Explicit YOLO device and precision.
 - Existing evidence: [tests/test_combined_gpu_contention.py](../../tests/test_combined_gpu_contention.py)
 - Existing evidence: [docs/notes/combined-gpu-contention-protocol.md](../../docs/notes/combined-gpu-contention-protocol.md)
+- Existing evidence: [docs/notes/combined-gpu-contention-results.md](../../docs/notes/combined-gpu-contention-results.md)
 - Conceptual inputs: [slam-gpu-offline-benchmark](#slam-gpu-offline-benchmark), [yolo-gpu-offline-benchmark](#yolo-gpu-offline-benchmark), [warp-readback-offline-benchmark](#warp-readback-offline-benchmark), [warp-graph-offline-rollout](#warp-graph-offline-rollout), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
-- Files: [`scripts/benchmark_combined_gpu.py`](../../scripts/benchmark_combined_gpu.py), [`scripts/run_combined_gpu_campaign.py`](../../scripts/run_combined_gpu_campaign.py), [`tests/test_combined_gpu_contention.py`](../../tests/test_combined_gpu_contention.py)
+- Files: [`scripts/benchmark_combined_gpu.py`](../../scripts/benchmark_combined_gpu.py), [`scripts/run_combined_gpu_campaign.py`](../../scripts/run_combined_gpu_campaign.py), [`scripts/compare_combined_gpu_campaign.py`](../../scripts/compare_combined_gpu_campaign.py), [`tests/test_combined_gpu_contention.py`](../../tests/test_combined_gpu_contention.py)
