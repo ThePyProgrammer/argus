@@ -1613,8 +1613,8 @@
     },
     "src/slam/owned_rgb_reference.py": {
       "component": "owned-rgb-reference",
-      "sha256": "5c1faa6d60b5c988c1e1f45bb6961b445297ac6a86bb89ecc3dd2837d97bd760",
-      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
+      "sha256": "86b56e6d6ce7f9771dbcd7463e5863668d0840332c618bc09feec414040120c3",
+      "reviewed_revision": "c2f5babe4e6a6f417dc6d97bf24f0c8ec8b8c16e"
     },
     "src/slam/owned_slam_reference.py": {
       "component": "owned-slam-reference",
@@ -2663,8 +2663,8 @@
     },
     "tests/slam/test_dual_camera_walking_pose.py": {
       "component": "dual-walking-camera-pose",
-      "sha256": "226ee440c97db494509e540210e7b2bd8d749c80785e4b17a23471b15ef5597b",
-      "reviewed_revision": "ee63a15c4c0dfa202f06039ae4f08872afae2bc0"
+      "sha256": "f87f0035d0b106ee15b797a99b7de65e28a16ec87eb5ed564fa58339d5c6ec75",
+      "reviewed_revision": "c2f5babe4e6a6f417dc6d97bf24f0c8ec8b8c16e"
     },
     "tests/slam/test_empirical_rgbd_handoff.py": {
       "component": "experimental-rgbd-provider",
@@ -2788,13 +2788,13 @@
     },
     "tests/slam/test_owned_rgb_reference.py": {
       "component": "owned-rgb-reference",
-      "sha256": "90f28d401db5f61d8b78c0c605def680dae69d1643b34acca569914d887a18f5",
-      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
+      "sha256": "53af80fb24dbbcc07e3f6fe0003e0ae3df95b911adf02f349b429b807e9bb34f",
+      "reviewed_revision": "c2f5babe4e6a6f417dc6d97bf24f0c8ec8b8c16e"
     },
     "tests/slam/test_owned_rgb_reference_campaign.py": {
       "component": "owned-rgb-reference",
       "sha256": "311754c819540936f6eef6b130c9011503d668203578de148175dffdca611961",
-      "reviewed_revision": "a28bdcc7acb6bd3bb7bad7229f45a5b6a3e5c3ba"
+      "reviewed_revision": "c2f5babe4e6a6f417dc6d97bf24f0c8ec8b8c16e"
     },
     "tests/slam/test_owned_slam_reference.py": {
       "component": "owned-slam-reference",

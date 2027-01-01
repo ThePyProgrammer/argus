@@ -1849,19 +1849,19 @@ Score all admitted points from normal simulated-Go2 bridge capture against compi
 
 ## Owned capture RGB landmark pose candidates
 
-Compute surveyed RGB pose candidates inside genuine cooperative owned decisions with immutable nominal context, exact landmark-set and capability refusals. Six frozen Go2-camera cases meet empirical accuracy screens; a6 m survey-bias counterexample remains undetected, with null operational bounds.
+Compute surveyed RGB pose candidates inside genuine cooperative owned decisions with immutable nominal context, exact landmark-set and capability refusals. Optional explicitly permitted complete sets of four or more surveyed IDs support a separate redundant-landmark experiment; the existing default requires all authored IDs. Six frozen Go2-camera cases meet empirical accuracy screens; a6 m survey-bias counterexample remains undetected, with null operational bounds.
 
 **Classification:** project; **wiring:** prototype.
 
 **Historical lineage:** Locally authored interface composition and refusal policy around existing upstream pose primitives and project-owned capture transactions. Not a new pose solver, interval certificate or operational navigation source.
 
-**Implementation differences:** Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds. Internal pure capture computation is factored for reuse inside E26 same-capture pose/cloud transactions; the public nominal interface and its limitations remain.
+**Implementation differences:** Connects existing marker extraction/PnP to existing owned capture consumption, independent of ICP/seed inputs. An opted-in observed set must exactly equal a declared complete set, with every observed marker fitted and the same numerical refusal checks; the immutable context records the permitted IDs. Binding verifies cooperative epoch/capture ownership, not pixel freshness, accuracy, global reference identity, sensor calibration or map/motion authority. Output is an empirical candidate with null operational bounds. Internal pure capture computation is factored for reuse inside E26 same-capture pose/cloud transactions; default context and its limitations remain.
 
 **Assumptions:** Caller-authorised authored simulation survey/intrinsics and matching configuration identity; supported static Go2 camera and reference-panel domain. Source private/native/plugin/driver faults remain excluded as in owned capture. Changed1920x1440 reference configuration does not inherit320x240 depth validation.
 
 **Remaining evidence:** E26 adds a restricted scene-derived survey and shared1920x1440 RGB-D candidate path; this legacy nominal adapter still accepts caller survey assumptions and has no operational accuracy/calibration/global-association/GPU proof. Explicit #12 provider policy and production/#13/#19 integration remain open.
 
-- Code: [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L137)
+- Code: [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L157)
 - Reading: [aruco](sources.md#aruco) (upstream): Existing OpenCV marker decoding, followed by existing edge refinement.
 - Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing surveyed-corner nominal pose solver; no global uniqueness/error guarantee inherited.
 - Reading: [mujoco](sources.md#mujoco) (upstream): Cooperative owned session acquisition and single-use decision boundary.
@@ -1883,11 +1883,11 @@ Acquire both moving Go2 cameras inside one cooperative owned source, independent
 
 **Implementation differences:** Reuses the existing E25 RGB solver, camera recipe and analytical gait in a fixed-actuator two-robot fixture. The axial ray/plane comparison is a project-authored local consistency diagnostic. It supplies no point or pose certificate, first-return witness, camera-only motion permission or production synchronization contract.
 
-**Assumptions:** Two fixed disjoint surveyed marker groups, nominal pinhole intrinsics and rigid root mount, added noncontact panels, unchanged cluttered-room obstacles, and serialized cooperative writers with no physics between paired captures. Separate frozen attempts compare model-default joint and explicitly authored standing-keyframe initialization. The diagnostic replay shares MuJoCo model assumptions and is not independent physical metrology.
+**Assumptions:** Two fixed disjoint surveyed marker groups, nominal pinhole intrinsics and rigid root mount, added noncontact panels, unchanged cluttered-room obstacles, and serialized cooperative writers with no physics between paired captures. Separate frozen attempts compare default/standing initialization, walk duration and an added redundant marker with explicitly permitted complete observed sets. The diagnostic replay shares MuJoCo model assumptions and is not independent physical metrology.
 
 **Remaining evidence:** Pose/dropout, depth consistency and actual movement are scored on frozen finite samples; continuous inter-capture pose validity, real landmark/mount/depth calibration, source/clock/driver faults, arbitrary visibility, peer collision geometry and general scene free space remain unqualified.
 
-- Code: [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L228)
+- Code: [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L252)
 - Reading: [aruco](sources.md#aruco) (upstream): Existing independent-of-tracker RGB landmark decoding and corner association.
 - Reading: [sqpnp](sources.md#sqpnp) (upstream): Existing nominal pose fit; no global pose error guarantee follows.
 - Reading: [mujoco](sources.md#mujoco) (upstream): Existing source capture, metric depth and fixed model-frame conventions.

@@ -7118,9 +7118,9 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 - [`OwnedReferenceResult.snapshot`](../../src/slam/owned_rgb_reference.py#L48)
 - [`OwnedRGBReference`](../../src/slam/owned_rgb_reference.py#L62)
 - [`OwnedRGBReference.__init__`](../../src/slam/owned_rgb_reference.py#L69)
-- [`OwnedRGBReference.context_snapshot`](../../src/slam/owned_rgb_reference.py#L104)
-- [`OwnedRGBReference._estimate_capture`](../../src/slam/owned_rgb_reference.py#L107)
-- [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L137)
+- [`OwnedRGBReference.context_snapshot`](../../src/slam/owned_rgb_reference.py#L121)
+- [`OwnedRGBReference._estimate_capture`](../../src/slam/owned_rgb_reference.py#L124)
+- [`OwnedRGBReference.evaluate`](../../src/slam/owned_rgb_reference.py#L157)
 
 ### [tests/slam/test_owned_rgb_reference.py](../../tests/slam/test_owned_rgb_reference.py)
 
@@ -7136,10 +7136,11 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 - [`test_wrong_caller_does_not_consume_other_camera_and_reset_allows_new_capture`](../../tests/slam/test_owned_rgb_reference.py#L97)
 - [`test_algorithm_refusal_has_binding_spends_token_and_never_falls_back`](../../tests/slam/test_owned_rgb_reference.py#L112)
 - [`test_three_marker_fit_is_unavailable_when_reference_requires_four`](../../tests/slam/test_owned_rgb_reference.py#L123)
-- [`test_malformed_or_throwing_estimator_is_invalid_and_still_spends_token`](../../tests/slam/test_owned_rgb_reference.py#L133)
-- [`test_caller_mutation_cannot_change_context_or_returned_snapshots`](../../tests/slam/test_owned_rgb_reference.py#L153)
-- [`test_missing_or_incompatible_reference_context_is_refused`](../../tests/slam/test_owned_rgb_reference.py#L171)
-- [`test_capture_resolution_mismatch_is_invalid_before_estimator`](../../tests/slam/test_owned_rgb_reference.py#L176)
+- [`test_explicit_permitted_complete_sets_have_distinct_context_and_refuse_others`](../../tests/slam/test_owned_rgb_reference.py#L132)
+- [`test_malformed_or_throwing_estimator_is_invalid_and_still_spends_token`](../../tests/slam/test_owned_rgb_reference.py#L175)
+- [`test_caller_mutation_cannot_change_context_or_returned_snapshots`](../../tests/slam/test_owned_rgb_reference.py#L195)
+- [`test_missing_or_incompatible_reference_context_is_refused`](../../tests/slam/test_owned_rgb_reference.py#L213)
+- [`test_capture_resolution_mismatch_is_invalid_before_estimator`](../../tests/slam/test_owned_rgb_reference.py#L218)
 
 ### [tests/slam/test_owned_rgb_reference_campaign.py](../../tests/slam/test_owned_rgb_reference_campaign.py)
 
@@ -7156,15 +7157,16 @@ Owner: [owned-rgb-reference](catalogue.md#owned-rgb-reference).
 
 Owner: [dual-walking-camera-pose](catalogue.md#dual-walking-camera-pose).
 
-- [`fixture`](../../tests/slam/test_dual_camera_walking_pose.py#L47)
-- [`depth_samples`](../../tests/slam/test_dual_camera_walking_pose.py#L123)
-- [`test_walking_fixture_preserves_obstacles_and_actuator_order`](../../tests/slam/test_dual_camera_walking_pose.py#L148)
-- [`test_depth_samples_use_axial_not_euclidean_distance`](../../tests/slam/test_dual_camera_walking_pose.py#L173)
-- [`pose_from_data`](../../tests/slam/test_dual_camera_walking_pose.py#L183)
-- [`errors`](../../tests/slam/test_dual_camera_walking_pose.py#L189)
-- [`adapters`](../../tests/slam/test_dual_camera_walking_pose.py#L194)
-- [`verify_common_prefix`](../../tests/slam/test_dual_camera_walking_pose.py#L202)
-- [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L228)
+- [`fixture`](../../tests/slam/test_dual_camera_walking_pose.py#L49)
+- [`depth_samples`](../../tests/slam/test_dual_camera_walking_pose.py#L128)
+- [`test_walking_fixture_preserves_obstacles_and_actuator_order`](../../tests/slam/test_dual_camera_walking_pose.py#L155)
+- [`test_depth_samples_use_axial_not_euclidean_distance`](../../tests/slam/test_dual_camera_walking_pose.py#L180)
+- [`test_redundant_landmarks_preserve_original_geometry_and_survey`](../../tests/slam/test_dual_camera_walking_pose.py#L190)
+- [`pose_from_data`](../../tests/slam/test_dual_camera_walking_pose.py#L204)
+- [`errors`](../../tests/slam/test_dual_camera_walking_pose.py#L210)
+- [`adapters`](../../tests/slam/test_dual_camera_walking_pose.py#L215)
+- [`verify_common_prefix`](../../tests/slam/test_dual_camera_walking_pose.py#L226)
+- [`test_dual_walking_camera_pose_campaign`](../../tests/slam/test_dual_camera_walking_pose.py#L252)
 
 ## Restricted scene-consistent owned RGBD candidates
 

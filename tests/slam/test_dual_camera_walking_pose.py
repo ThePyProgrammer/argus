@@ -7,6 +7,7 @@ Diagnostic world poses are read only in a separate replay after camera results.
 import copy
 from datetime import datetime, timezone
 import hashlib
+from itertools import combinations
 import json
 import math
 import os
@@ -38,13 +39,14 @@ CRITERIA_REVISIONS = {(None, 120): 'dedcf5f38091eaf7db34a5d733fb8cc1240b06ea',
                       ('standing', 120): '55c9277507aa35a762ef4e5d663b66602fa3e21b',
                       ('standing', 160): 'ee63a15c4c0dfa202f06039ae4f08872afae2bc0'}
 CONTROL_SHA256 = '04235427d25cf512a7e90ddd747264e2fd171f392a945f72f985eb2dfd960b6d'
+REDUNDANT_CRITERIA_REVISION = 'c2f5babe4e6a6f417dc6d97bf24f0c8ec8b8c16e'
 STANDING_STEPS = 250
 VELOCITIES = {'A': (.45, 0., 0.), 'B': (.35, 0., .12)}
 LIMITS = dict(camera_m=.002, attitude_rad=.0005, body_m=.00225,
               separation_m=.0045, depth_m=.010, motion_m=.15)
 
 
-def fixture(*, missing_marker=None, initial_keyframe='standing'):
+def fixture(*, missing_markers=(), initial_keyframe='standing', redundant=False):
     scene = load_scenario('cluttered_room')
     starts = scene.sample(108).spawn_poses
     positions = {value.robot_id: (value.x, value.y, value.z) for value in starts}
@@ -88,7 +90,10 @@ def fixture(*, missing_marker=None, initial_keyframe='standing'):
         rotation, origin = anchor[:3, :3], anchor[:3, 3]
         quaternion = Rotation.from_matrix(rotation).as_quat()[[3, 0, 1, 2]]
         surveys[camera] = {}
-        for identity, centre in zip(range(first_id, first_id+4), CENTRES):
+        panels = list(zip(range(first_id, first_id+4), CENTRES))
+        if redundant:
+            panels.append((28 if camera == 'A' else 29, (0., .20, -2.20)))
+        for identity, centre in panels:
             marker = cv2.aruco.generateImageMarker(dictionary, identity, 512)
             ok, png = cv2.imencode('.png', np.pad(marker, 128, constant_values=255))
             assert ok
@@ -99,7 +104,7 @@ def fixture(*, missing_marker=None, initial_keyframe='standing'):
                           emission='1', reflectance='0', specular='0', shininess='0')
             centre = np.asarray(centre)
             surveys[camera][identity] = (offsets+centre) @ rotation.T + origin
-            if identity != missing_marker:
+            if identity not in missing_markers:
                 ET.SubElement(world, 'geom', name=name, type='mesh', mesh='reference_panel',
                               material=name, group='2', contype='0', conaffinity='0', rgba='1 1 1 1',
                               pos=' '.join(map(str, centre @ rotation.T + origin)),
@@ -125,6 +130,8 @@ def depth_samples(depth, pose, survey, observed):
     records = []
     origin, rotation = pose[:3, 3], pose[:3, :3]
     for identity, world_corners in survey.items():
+        if str(identity) not in observed:
+            continue
         tl, tr, br, bl = np.asarray(observed[str(identity)])
         normal = np.cross(world_corners[1]-world_corners[0], world_corners[3]-world_corners[0])
         for t in (.25, .5, .75):
@@ -180,6 +187,20 @@ def test_depth_samples_use_axial_not_euclidean_distance():
     assert not any(row['passed'] for row in depth_samples(depth, np.eye(4), {20: world}, {'20': observed}))
 
 
+def test_redundant_landmarks_preserve_original_geometry_and_survey():
+    xml, _, baseline = fixture()
+    augmented, _, surveys = fixture(redundant=True)
+    old, new = ET.fromstring(xml), ET.fromstring(augmented)
+    for geom in old.findall('worldbody/geom'):
+        assert new.find(f"worldbody/geom[@name='{geom.get('name')}']").attrib == geom.attrib
+    for key, identity in (('A', 28), ('B', 29)):
+        assert set(surveys[key]) == set(baseline[key]) | {identity}
+        for original, points in baseline[key].items():
+            np.testing.assert_array_equal(surveys[key][original], points)
+        panel = new.find(f"worldbody/geom[@name='reference{identity}']")
+        assert panel.get('contype') == panel.get('conaffinity') == '0'
+
+
 def pose_from_data(position, rotation):
     pose = np.eye(4)
     pose[:3, 3], pose[:3, :3] = position, rotation.reshape(3, 3)
@@ -191,12 +212,15 @@ def errors(candidate, truth):
             float(Rotation.from_matrix(candidate[:3, :3].T@truth[:3, :3]).magnitude()))
 
 
-def adapters(source, surveys):
-    return {camera: OwnedRGBReference(source, surveys[camera], K, robot_id=robot, camera_id=camera,
-                                     world_frame_id='cluttered-room-authored-108-v1',
-                                     reference_artifact_id=f'dual-walking-{camera}',
-                                     expected_configuration_sha256=source.configuration_sha256)
-            for camera, (robot, _) in CAMERAS.items()}
+def adapters(source, surveys, *, redundant=False):
+    references = {}
+    for camera, (robot, _) in CAMERAS.items():
+        ids = tuple(sorted(surveys[camera]))
+        allowed = [ids, *combinations(ids, 4)] if redundant else None
+        references[camera] = OwnedRGBReference(source, surveys[camera], K, robot_id=robot, camera_id=camera,
+            world_frame_id='cluttered-room-authored-108-v1', reference_artifact_id=f'dual-walking-{camera}',
+            expected_configuration_sha256=source.configuration_sha256, permitted_marker_sets=allowed)
+    return references
 
 
 def verify_common_prefix(control_folder, observed_folder, report):
@@ -233,14 +257,17 @@ def test_dual_walking_camera_pose_campaign():
     started = time.perf_counter()
     initial_keyframe = os.environ.get('ARGUS_DUAL_WALKING_POSE_INITIAL_KEYFRAME', 'standing') or None
     walk_ticks = int(os.environ.get('ARGUS_DUAL_WALKING_POSE_WALK_TICKS', '120'))
+    redundant = os.environ.get('ARGUS_DUAL_WALKING_POSE_REDUNDANT', '') == '1'
     assert (initial_keyframe, walk_ticks) in CRITERIA_REVISIONS
+    assert not redundant or (initial_keyframe, walk_ticks) == ('standing', 160)
     capture_ticks = (*range(0, walk_ticks+1, 20), walk_ticks+30)
     control_folder = os.environ.get('ARGUS_DUAL_WALKING_POSE_CONTROL')
-    if walk_ticks == 160 and (not control_folder or folder is None):
+    if walk_ticks == 160 and not redundant and (not control_folder or folder is None):
         raise ValueError('The extended frozen case requires output and standing control archive directories')
-    report = dict(version='dual_camera_walking_pose_v1', criteria_revision=CRITERIA_REVISIONS[initial_keyframe, walk_ticks],
+    criteria = REDUNDANT_CRITERIA_REVISION if redundant else CRITERIA_REVISIONS[initial_keyframe, walk_ticks]
+    report = dict(version='dual_camera_walking_pose_v1', criteria_revision=criteria,
                   observed_revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
-                  initial_keyframe=initial_keyframe, walk_ticks=walk_ticks,
+                  initial_keyframe=initial_keyframe, walk_ticks=walk_ticks, redundant_landmarks=redundant,
                   versions=dict(mujoco=mujoco.__version__, opencv=cv2.__version__, numpy=np.__version__),
                   limits=LIMITS, artifact_complete=False, empirical_criteria_passed=False,
                   operational_evidence_ready=False, frames=[], commands=[], controls=[])
@@ -263,11 +290,11 @@ def test_dual_walking_camera_pose_campaign():
     save()
     workers = cv2.getNumThreads()
     with cv_workers(16):
-        xml, assets, surveys = fixture(initial_keyframe=initial_keyframe)
+        xml, assets, surveys = fixture(initial_keyframe=initial_keyframe, redundant=redundant)
         report['assets_sha256'] = fixture_archive('walking', xml, assets, surveys)
         with OwnedCaptureSession(xml, CAMERAS, assets=assets, width=K.width, height=K.height,
                                  initial_keyframe=initial_keyframe) as source:
-            reference = adapters(source, surveys)
+            reference = adapters(source, surveys, redundant=redundant)
             report['configuration_sha256'] = source.configuration_sha256
             expected_trace = root_digest(source.configuration_sha256)
 
@@ -373,11 +400,13 @@ def test_dual_walking_camera_pose_campaign():
                     estimated_bodies[key] = np.asarray(row['body_candidate'])
                     camera_m, camera_rad = errors(np.asarray(row['result']['candidate_world_from_camera']), truth)
                     body_m, body_rad = errors(estimated_bodies[key], truth_bodies[key])
+                    expected_samples = 9*len(row['result']['diagnostics']['observed_corners'])
                     row.update(camera_translation_error_m=camera_m, camera_attitude_error_rad=camera_rad,
                                body_translation_error_m=body_m, body_attitude_error_rad=body_rad,
                                criteria_passed=camera_m <= LIMITS['camera_m'] and camera_rad <= LIMITS['attitude_rad']
                                and body_m <= LIMITS['body_m'] and body_rad <= LIMITS['attitude_rad']
-                               and len(row['depth_samples']) == 36 and all(p['passed'] for p in row['depth_samples']))
+                               and expected_samples in ((36, 45) if redundant else (36,))
+                               and len(row['depth_samples']) == expected_samples and all(p['passed'] for p in row['depth_samples']))
                 if folder:
                     np.savez_compressed(folder/(f"{frame['tick']:03d}-{key}-diagnostic.npz"),
                                         world_from_camera=truth, world_from_body=truth_bodies[key], qpos=data.qpos,
@@ -392,31 +421,38 @@ def test_dual_walking_camera_pose_campaign():
                 and all(row['criteria_passed'] for row in frame['cameras'].values()))
             save()
 
-        missing_xml, missing_assets, missing_surveys = fixture(missing_marker=27, initial_keyframe=initial_keyframe)
-        report['dropout_assets_sha256'] = fixture_archive('dropout', missing_xml, missing_assets, missing_surveys)
-        with OwnedCaptureSession(missing_xml, CAMERAS, assets=missing_assets, width=K.width, height=K.height,
-                                 initial_keyframe=initial_keyframe) as source:
-            references = adapters(source, missing_surveys)
-            source.set_controls(np.tile(STANDING_QPOS, 2))
-            source.step(STANDING_STEPS)
-            dropout = {}
-            for key in CAMERAS:
-                exposure = source.capture(key)
-                dropout[key] = references[key].evaluate(exposure).snapshot()
-                archive_capture(f'dropout-{key}', exposure)
-            report['controls'].append(dict(name='missing_peer_marker', results=dropout,
-                paired_candidate_available=all(row['candidate_world_from_camera'] is not None for row in dropout.values()),
-                passed=dropout['A']['status'] == 'candidate' and dropout['B']['status'] == 'unavailable'
-                and dropout['B']['candidate_world_from_camera'] is None))
+        dropout_cases = (('dropout-one', (25,), True), ('dropout-two', (25, 27), False)) if redundant else (
+            ('dropout', (27,), False),)
+        for label, missing, expect_pair in dropout_cases:
+            missing_xml, missing_assets, missing_surveys = fixture(missing_markers=missing,
+                initial_keyframe=initial_keyframe, redundant=redundant)
+            report[label+'_assets_sha256'] = fixture_archive(label, missing_xml, missing_assets, missing_surveys)
+            with OwnedCaptureSession(missing_xml, CAMERAS, assets=missing_assets, width=K.width, height=K.height,
+                                     initial_keyframe=initial_keyframe) as source:
+                references = adapters(source, missing_surveys, redundant=redundant)
+                source.set_controls(np.tile(STANDING_QPOS, 2))
+                source.step(STANDING_STEPS)
+                dropout = {}
+                for key in CAMERAS:
+                    exposure = source.capture(key)
+                    dropout[key] = references[key].evaluate(exposure).snapshot()
+                    archive_capture(f'{label}-{key}', exposure)
+                pair_available = all(row['candidate_world_from_camera'] is not None for row in dropout.values())
+                if expect_pair:
+                    passed = pair_available and set(dropout['B']['diagnostics']['observed_corners']) == {
+                        str(identity) for identity in missing_surveys['B'] if identity not in missing}
+                else:
+                    passed = dropout['A']['status'] == 'candidate' and dropout['B']['status'] == 'unavailable' and not pair_available
+                report['controls'].append(dict(name=label, results=dropout, paired_candidate_available=pair_available, passed=passed))
     walk_end = next(frame for frame in report['frames'] if frame['tick'] == walk_ticks)
     report['motion_passed'] = all(row['body_motion_from_baseline_m'] >= LIMITS['motion_m'] for row in walk_end['cameras'].values())
     report['artifact_complete'] = len(report['frames']) == len(capture_ticks)
     report['empirical_criteria_passed'] = report['artifact_complete'] and report['motion_passed'] and all(
         frame['pair_passed'] for frame in report['frames'])
-    if walk_ticks == 160:
+    if walk_ticks == 160 and not redundant:
         report['common_prefix'] = verify_common_prefix(Path(control_folder), folder, report)
         report['empirical_criteria_passed'] &= report['common_prefix']['passed']
-    report['refusal_controls_passed'] = len(report['controls']) == 6 and all(row['passed'] for row in report['controls'])
+    report['refusal_controls_passed'] = len(report['controls']) == (7 if redundant else 6) and all(row['passed'] for row in report['controls'])
     report['opencv_workers_restored'] = cv2.getNumThreads() == workers
     report['elapsed_wall_s'] = time.perf_counter()-started
     report['finished_utc'] = datetime.now(timezone.utc).isoformat()
