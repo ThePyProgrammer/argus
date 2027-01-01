@@ -5,8 +5,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
+import mujoco
 
-from scripts.benchmark_mujoco_warp import unpack_rgb, verify_frame, verify_gl
+from scripts.benchmark_mujoco_warp import contact_pairs, unpack_rgb, verify_frame, verify_gl
 from src.bridge.depth import clean_metric_depth
 from src.slam.empirical_map_contract import assess_empirical_map_request
 
@@ -24,6 +25,19 @@ class BenchmarkContracts(unittest.TestCase):
             verify_frame(rgb, depth, 2, 1, float("nan"), 0.25)
         with self.assertRaisesRegex(ValueError, "shape"):
             verify_frame(rgb, depth.T, 2, 1, 0.25, 0.25)
+
+    def test_contact_pairs_use_canonical_geom_fields(self):
+        model = mujoco.MjModel.from_xml_string(
+            '<mujoco><worldbody><geom type="plane" size="1 1 .1"/>'
+            '<body pos="0 0 .04"><freejoint/><geom size=".1"/></body></worldbody></mujoco>'
+        )
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+        self.assertGreater(data.ncon, 0)
+        # Emulate a host conversion that updates geom but leaves legacy fields stale.
+        for contact in data.contact:
+            contact.geom1, contact.geom2 = 9, 10
+        self.assertEqual(contact_pairs(data), [(0, 1)])
 
     def test_no_return_far_cutoff_and_free_space_refusal(self):
         raw = np.array([[0, np.nan, np.inf, -1, 0.2, 19.7, 19.81, 20]], dtype=np.float32)

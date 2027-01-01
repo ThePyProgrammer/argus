@@ -751,6 +751,17 @@
       "read": "CUDA graph capture, host transfer overhead, data allocation and contact/constraint capacities. The resident replay compares actual output at the pinned version.",
       "verified_on": "2027-01-01",
       "verification": "Primary versioned documentation and installed 3.6.0 benchmark, forward, collision, solver and allocation implementations inspected."
+    },
+    "mujoco-contact-fields-360": {
+      "title": "MuJoCo 3.6.0 mjContact data layout",
+      "authors": "Google DeepMind MuJoCo maintainers",
+      "year": "3.6.0 API",
+      "kind": "Official versioned API documentation",
+      "url": "https://mujoco.readthedocs.io/en/3.6.0/APIreference/APItypes.html#mjcontact",
+      "peer_reviewed": false,
+      "read": "Current geom array and separately stored deprecated geom1 and geom2 fields in the contact struct.",
+      "verified_on": "2027-01-01",
+      "verification": "Versioned API and installed mjdata.h inspected along with MuJoCo Warp 3.6.0 get_data_into; direct device and canonical versus deprecated host fields compared across the same frozen 600-step replay."
     }
   },
   "components": [
@@ -4444,17 +4455,19 @@
       "summary": "Separately compare synchronized CUDA ray-cast readback on frozen CPU-forwarded rigid states and CUDA stepping under frozen actuator inputs. Time the existing classic bridge and the owned E33 capture, and measure diagnostic pixels, contact pairs, host consumption and sampled device-wide memory.",
       "files": [
         "scripts/benchmark_mujoco_warp.py",
+        "scripts/audit_warp_contact_fields.py",
         "tests/test_mujoco_warp_benchmark.py"
       ],
       "depends_on": [
         "gl-audit"
       ],
       "assumptions": "MuJoCo and MuJoCo Warp 3.6.0, Warp 1.12.0, rigid scenes with fixed cameras, matching CPU-forwarded state for the render comparison, deterministic frozen inputs, observed classic GL context and explicit CUDA selection.",
-      "differences": "Warp uses float32, ray-cast visibility and packed readback. The benchmark times prescribed transfers and clean-up; its offline observations are not source-owned evidence and cannot pass the empirical free-space preflight. The GL adapter identity query is independent of the optional full compatibility-profile readback audit. Host byte unpack preserves the tagged renderer's 0xAARRGGBB channel order.",
+      "differences": "Warp uses float32, ray-cast visibility and packed readback. The benchmark times prescribed transfers and clean-up; its offline observations are not source-owned evidence and cannot pass the empirical free-space preflight. The GL adapter identity query is independent of the optional full compatibility-profile readback audit. Host byte unpack preserves the tagged renderer's 0xAARRGGBB channel order. The corrected contact helper uses canonical geom IDs; a discrete audit compares direct device and deprecated host fields on the archived continuity case.",
       "evidence": [
         "tests/test_mujoco_warp_benchmark.py",
         "tests/slam/test_free_space_camera_campaign.py",
-        "docs/notes/mujoco-warp-benchmark-protocol.md"
+        "docs/notes/mujoco-warp-benchmark-protocol.md",
+        "docs/notes/mujoco-warp-benchmark-results.md"
       ],
       "gaps": "Desktop device allocation peaks are sampled, not certified. Camera probes, contact counts, geometry-pair differences and observed latency do not certify general renderer or physics equivalence.",
       "entrypoints": [
@@ -4473,6 +4486,10 @@
         {
           "file": "scripts/benchmark_mujoco_warp.py",
           "symbol": "e33"
+        },
+        {
+          "file": "scripts/audit_warp_contact_fields.py",
+          "symbol": "audit"
         }
       ],
       "references": [
@@ -4485,6 +4502,11 @@
           "source": "mujoco-renderer-360",
           "relation": "upstream",
           "note": "Classic GLFW camera readback returns metric axis depth; the public renderer bundles draw and transfer."
+        },
+        {
+          "source": "mujoco-contact-fields-360",
+          "relation": "upstream",
+          "note": "Canonical geom IDs and separate deprecated fields; used to correct the benchmark contact diagnostic."
         }
       ],
       "lineage": "Pinned upstream implementations with project-defined fixture replay, timing and compatibility scoring."
