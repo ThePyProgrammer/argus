@@ -100,6 +100,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Offline Warp RGB-D readback and cleanup comparison](#warp-readback-offline-benchmark) | engineering | offline |
 | [Offline H.264 CPU and NVENC export comparison](#nvenc-video-offline-benchmark) | engineering | offline |
 | [Offline GPU-resident Go2 open-loop control sweep](#warp-graph-offline-rollout) | engineering | offline |
+| [Offline dashboard accelerator and companion contention](#combined-gpu-offline-contention) | engineering | offline |
 
 <a id="simulation"></a>
 
@@ -2359,3 +2360,33 @@ Compare serial and parallel classic, eager Warp and pointer-stable outer CUDA gr
 - Existing evidence: [docs/notes/warp-graph-rollout-protocol.md](../../docs/notes/warp-graph-rollout-protocol.md)
 - Conceptual inputs: [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark), [platform-adapters](#platform-adapters), [simulation](#simulation)
 - Files: [`scripts/benchmark_warp_graph_rollout.py`](../../scripts/benchmark_warp_graph_rollout.py), [`tests/test_warp_graph_rollout.py`](../../tests/test_warp_graph_rollout.py)
+
+<a id="combined-gpu-offline-contention"></a>
+
+## Offline dashboard accelerator and companion contention
+
+Compare four CPU/CUDA SLAM and detector choices with actual classic drawing and fixed replay, idle or while an independent GPU graph and Warp readback job alternates validated offline work.
+
+**Classification:** engineering; **wiring:** offline.
+
+**Historical lineage:** Project-authored offline contention harness using the existing independently reviewed candidate implementations.
+
+**Implementation differences:** Reuse previously reviewed optional correspondence, YOLO, graph rollout and same-output pixel preparation paths; project-authored process scheduling, timing, overlap and median-of-repetition decision gates. The independent companion jobs do not create a new physics-to-render sensor domain.
+
+**Assumptions:** Pinned identical archive/checkpoint/control hashes, verified classic GL adapter, explicit devices, fixed CPU threads, bounded FIFO pair barrier and completed-cycle overlap.
+
+**Remaining evidence:** Offline representative latency and contact/pose/box evidence do not establish production integration, sustained live behavior, safety, or transfer of camera evidence between classic and Warp.
+
+- Code: [`dashboard`](../../scripts/benchmark_combined_gpu.py#L56)
+- Code: [`companion`](../../scripts/benchmark_combined_gpu.py#L150)
+- Code: [`overlap`](../../scripts/benchmark_combined_gpu.py#L237)
+- Code: [`campaign`](../../scripts/run_combined_gpu_campaign.py#L39)
+- Code: [`aggregate`](../../scripts/compare_combined_gpu_campaign.py#L100)
+- Reading: [warp-runtime-112](sources.md#warp-runtime-112) (upstream): Resident geometry and graph execution.
+- Reading: [mujoco-warp-360](sources.md#mujoco-warp-360) (upstream): Pinned GPU physics and rendering.
+- Reading: [ultralytics-predict](sources.md#ultralytics-predict) (upstream): Explicit YOLO device and precision.
+- Existing evidence: [tests/test_combined_gpu_contention.py](../../tests/test_combined_gpu_contention.py)
+- Existing evidence: [docs/notes/combined-gpu-contention-protocol.md](../../docs/notes/combined-gpu-contention-protocol.md)
+- Existing evidence: [docs/notes/combined-gpu-contention-results.md](../../docs/notes/combined-gpu-contention-results.md)
+- Conceptual inputs: [slam-gpu-offline-benchmark](#slam-gpu-offline-benchmark), [yolo-gpu-offline-benchmark](#yolo-gpu-offline-benchmark), [warp-readback-offline-benchmark](#warp-readback-offline-benchmark), [warp-graph-offline-rollout](#warp-graph-offline-rollout), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
+- Files: [`scripts/benchmark_combined_gpu.py`](../../scripts/benchmark_combined_gpu.py), [`scripts/run_combined_gpu_campaign.py`](../../scripts/run_combined_gpu_campaign.py), [`scripts/compare_combined_gpu_campaign.py`](../../scripts/compare_combined_gpu_campaign.py), [`tests/test_combined_gpu_contention.py`](../../tests/test_combined_gpu_contention.py)

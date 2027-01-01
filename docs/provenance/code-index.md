@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-620 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+624 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -8033,3 +8033,50 @@ Owner: [warp-graph-offline-rollout](catalogue.md#warp-graph-offline-rollout).
 - [`test_exact_unordered_pair_bitset_and_capacity_refusal`](../../tests/test_warp_graph_rollout.py#L20)
 - [`test_contact_and_motion_gates_remain_separate`](../../tests/test_warp_graph_rollout.py#L28)
 - [`test_actual_gpu_control_index_and_reset`](../../tests/test_warp_graph_rollout.py#L38)
+
+## Offline dashboard accelerator and companion contention
+
+### [scripts/benchmark_combined_gpu.py](../../scripts/benchmark_combined_gpu.py)
+
+Owner: [combined-gpu-offline-contention](catalogue.md#combined-gpu-offline-contention).
+
+- [`frozen_model`](../../scripts/benchmark_combined_gpu.py#L32)
+- [`wait_marker`](../../scripts/benchmark_combined_gpu.py#L43)
+- [`summarize`](../../scripts/benchmark_combined_gpu.py#L51)
+- [`dashboard`](../../scripts/benchmark_combined_gpu.py#L56)
+- [`companion`](../../scripts/benchmark_combined_gpu.py#L150)
+- [`overlap`](../../scripts/benchmark_combined_gpu.py#L237)
+- [`main`](../../scripts/benchmark_combined_gpu.py#L248)
+
+### [scripts/run_combined_gpu_campaign.py](../../scripts/run_combined_gpu_campaign.py)
+
+Owner: [combined-gpu-offline-contention](catalogue.md#combined-gpu-offline-contention).
+
+- [`launch`](../../scripts/run_combined_gpu_campaign.py#L15)
+- [`check_ready`](../../scripts/run_combined_gpu_campaign.py#L24)
+- [`require_success`](../../scripts/run_combined_gpu_campaign.py#L34)
+- [`campaign`](../../scripts/run_combined_gpu_campaign.py#L39)
+- [`main`](../../scripts/run_combined_gpu_campaign.py#L91)
+
+### [scripts/compare_combined_gpu_campaign.py](../../scripts/compare_combined_gpu_campaign.py)
+
+Owner: [combined-gpu-offline-contention](catalogue.md#combined-gpu-offline-contention).
+
+- [`load_report`](../../scripts/compare_combined_gpu_campaign.py#L19)
+- [`timed_detections`](../../scripts/compare_combined_gpu_campaign.py#L26)
+- [`near_threshold`](../../scripts/compare_combined_gpu_campaign.py#L30)
+- [`equivalence`](../../scripts/compare_combined_gpu_campaign.py#L34)
+- [`memory`](../../scripts/compare_combined_gpu_campaign.py#L65)
+- [`companion_summary`](../../scripts/compare_combined_gpu_campaign.py#L71)
+- [`percent_change`](../../scripts/compare_combined_gpu_campaign.py#L91)
+- [`admissible_dashboard`](../../scripts/compare_combined_gpu_campaign.py#L95)
+- [`aggregate`](../../scripts/compare_combined_gpu_campaign.py#L100)
+- [`main`](../../scripts/compare_combined_gpu_campaign.py#L166)
+
+### [tests/test_combined_gpu_contention.py](../../tests/test_combined_gpu_contention.py)
+
+Owner: [combined-gpu-offline-contention](catalogue.md#combined-gpu-offline-contention).
+
+- [`test_overlap_requires_actual_complete_cycle_and_window_coverage`](../../tests/test_combined_gpu_contention.py#L7)
+- [`test_summarize_preserves_median_and_p95`](../../tests/test_combined_gpu_contention.py#L17)
+- [`test_dashboard_recommendation_requires_all_frozen_gates`](../../tests/test_combined_gpu_contention.py#L21)
