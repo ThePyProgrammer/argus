@@ -905,9 +905,14 @@
           "note": "Comparable idea of suppressing weak directions; not a replication."
         },
         {
-          "source": "warp-runtime-112",
+          "source": "warp-hash-grid-112",
           "relation": "upstream",
           "note": "Optional float64 hash-grid radius query, with host strict-admission and ambiguity fallback."
+        },
+        {
+          "source": "scipy-kdtree-query",
+          "relation": "upstream",
+          "note": "CPU nearest-neighbour reference and ambiguous CUDA query resolution."
         }
       ],
       "evidence": [
@@ -4585,8 +4590,8 @@
           "symbol": "compare"
         },
         {
-          "file": "scripts/slam_warp_correspondence.py",
-          "symbol": "WarpCorrespondence"
+          "file": "scripts/benchmark_slam_gpu.py",
+          "symbol": "correspondences"
         }
       ],
       "summary": "Freeze classic RGB-D inputs, replay existing SLAM and compare host SciPy queries with a radius-bounded CUDA float64 hash-grid candidate. Time the full consumer and compare decisions, poses and refusal fixtures.",
