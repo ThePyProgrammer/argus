@@ -34,11 +34,7 @@ export function NodeInspector() {
   const selectedNode = nodes.find((n) => n.id === selectedNodeId);
 
   const containerStyle: React.CSSProperties = {
-    width: 320,
-    background: 'var(--surface)',
-    borderLeft: '1px solid var(--line)',
-    height: '100%',
-    overflowY: 'auto',
+    width: '100%',
     padding: 16,
     boxSizing: 'border-box',
   };

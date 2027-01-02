@@ -9,7 +9,7 @@ import {
 import type { Connection, IsValidConnection } from '@xyflow/react';
 import type { PipelineEdge } from '../../utils/pipelineTypes';
 import '@xyflow/react/dist/style.css';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { nodeTypes } from './PipelineNode';
 import { edgeTypes } from './EdgeAnimated';
@@ -46,7 +46,29 @@ function PipelineEditorInner() {
   }, []);
 
   // Drag-and-drop from palette (Pattern 3 from RESEARCH.md)
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView } = useReactFlow();
+  const canvas = useRef<HTMLDivElement>(null);
+
+  // Keep the full graph in view when a surrounding panel changes the canvas width.
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    let width = element.clientWidth;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      const nextWidth = element.clientWidth;
+      if (nextWidth > 0 && nextWidth !== width) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => { void fitView({ padding: 0.15 }); });
+      }
+      width = nextWidth;
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [fitView]);
 
   const onDrop = useCallback(
     (event: React.DragEvent) => {
@@ -75,6 +97,8 @@ function PipelineEditorInner() {
 
   return (
     <div
+      ref={canvas}
+      className="pipeline-canvas"
       style={{ width: '100%', height: '100%', background: 'var(--surface-inset)' }}
       onDrop={onDrop}
       onDragOver={onDragOver}
@@ -91,6 +115,7 @@ function PipelineEditorInner() {
         defaultEdgeOptions={{ type: 'animated' }}
         onPaneClick={onPaneClick}
         fitView
+        minZoom={0.1}
         proOptions={{ hideAttribution: true }}
       >
         <MiniMap

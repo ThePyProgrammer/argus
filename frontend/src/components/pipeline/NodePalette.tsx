@@ -3,8 +3,6 @@ import type { NodeCategory, RegistryNode } from '../../utils/pipelineTypes';
 import { NODE_DEFINITIONS, CATEGORY_COLORS } from '../../utils/nodeDefinitions';
 
 interface NodePaletteProps {
-  collapsed: boolean;
-  onToggleCollapse: () => void;
   registryNodes?: RegistryNode[];
 }
 
@@ -38,7 +36,7 @@ const CATEGORY_LABELS: Record<NodeCategory, string> = {
   output: 'Output',
 };
 
-export function NodePalette({ collapsed, onToggleCollapse, registryNodes }: NodePaletteProps) {
+export function NodePalette({ registryNodes }: NodePaletteProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
@@ -74,39 +72,6 @@ export function NodePalette({ collapsed, onToggleCollapse, registryNodes }: Node
     grouped.set(item.category, list);
   }
 
-  const containerStyle: React.CSSProperties = collapsed
-    ? { width: 0, overflow: 'hidden', padding: 0, position: 'relative' }
-    : {
-        width: 240,
-        background: 'var(--surface)',
-        borderRight: '1px solid var(--line)',
-        height: '100%',
-        overflowY: 'auto',
-        padding: 8,
-        position: 'relative',
-        boxSizing: 'border-box',
-      };
-
-  const toggleStyle: React.CSSProperties = {
-    position: 'absolute',
-    right: -24,
-    top: '50%',
-    transform: 'translateY(-50%)',
-    width: 24,
-    height: 48,
-    background: 'var(--line)',
-    border: 'none',
-    color: 'var(--ink)',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: 12,
-    zIndex: 10,
-    borderRadius: '0 4px 4px 0',
-    padding: 0,
-  };
-
   const searchStyle: React.CSSProperties = {
     width: '100%',
     height: 28,
@@ -122,34 +87,76 @@ export function NodePalette({ collapsed, onToggleCollapse, registryNodes }: Node
   };
 
   return (
-    <div style={containerStyle}>
-      <button style={toggleStyle} onClick={onToggleCollapse} aria-label="Toggle node palette">
-        {collapsed ? '\u25B6' : '\u25C0'}
-      </button>
+    <div style={{ padding: 8 }}>
+      <input
+        type="text"
+        placeholder="Search nodes..."
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        style={searchStyle}
+      />
 
-      {!collapsed && (
-        <>
-          <input
-            type="text"
-            placeholder="Search nodes..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={searchStyle}
-          />
+      {CATEGORY_ORDER.map((category) => {
+        const items = grouped.get(category);
+        if (!items || items.length === 0) return null;
 
-          {CATEGORY_ORDER.map((category) => {
-            const items = grouped.get(category);
-            if (!items || items.length === 0) return null;
+        return (
+          <div key={category}>
+            <div
+              style={{
+                fontSize: 14,
+                fontWeight: 600,
+                color: 'var(--ink)',
+                marginTop: 16,
+                marginBottom: 8,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <div
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  background: CATEGORY_COLORS[category],
+                  flexShrink: 0,
+                }}
+              />
+              {CATEGORY_LABELS[category]}
+            </div>
 
-            return (
-              <div key={category}>
+            {items.map((item) => {
+              const itemKey = `${item.type}-${item.registryName ?? ''}`;
+              const isHovered = hoveredItem === itemKey;
+
+              return (
                 <div
+                  key={itemKey}
+                  draggable="true"
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData(
+                      'application/pipeline-node',
+                      JSON.stringify({
+                        defKey: item.type,
+                        registryName: item.registryName,
+                        registrySchema: item.parameterSchema,
+                      }),
+                    );
+                  }}
+                  onMouseEnter={() => setHoveredItem(itemKey)}
+                  onMouseLeave={() => setHoveredItem(null)}
+                  aria-label={`${item.label} (${CATEGORY_LABELS[item.category]})`}
                   style={{
-                    fontSize: 14,
+                    padding: 8,
+                    background: 'var(--surface-raised)',
+                    border: `1px solid ${isHovered ? 'var(--line-strong)' : 'var(--line)'}`,
+                    borderRadius: 4,
+                    marginBottom: 4,
+                    cursor: 'grab',
+                    fontSize: 11,
                     fontWeight: 600,
                     color: 'var(--ink)',
-                    marginTop: 16,
-                    marginBottom: 8,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
@@ -157,70 +164,20 @@ export function NodePalette({ collapsed, onToggleCollapse, registryNodes }: Node
                 >
                   <div
                     style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      background: CATEGORY_COLORS[category],
+                      width: 3,
+                      height: 20,
+                      borderRadius: 2,
+                      background: CATEGORY_COLORS[item.category],
                       flexShrink: 0,
                     }}
                   />
-                  {CATEGORY_LABELS[category]}
+                  {item.label}
                 </div>
-
-                {items.map((item) => {
-                  const itemKey = `${item.type}-${item.registryName ?? ''}`;
-                  const isHovered = hoveredItem === itemKey;
-
-                  return (
-                    <div
-                      key={itemKey}
-                      draggable="true"
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData(
-                          'application/pipeline-node',
-                          JSON.stringify({
-                            defKey: item.type,
-                            registryName: item.registryName,
-                            registrySchema: item.parameterSchema,
-                          }),
-                        );
-                      }}
-                      onMouseEnter={() => setHoveredItem(itemKey)}
-                      onMouseLeave={() => setHoveredItem(null)}
-                      aria-label={`${item.label} (${CATEGORY_LABELS[item.category]})`}
-                      style={{
-                        padding: 8,
-                        background: 'var(--surface-raised)',
-                        border: `1px solid ${isHovered ? 'var(--line-strong)' : 'var(--line)'}`,
-                        borderRadius: 4,
-                        marginBottom: 4,
-                        cursor: 'grab',
-                        fontSize: 11,
-                        fontWeight: 600,
-                        color: 'var(--ink)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: 3,
-                          height: 20,
-                          borderRadius: 2,
-                          background: CATEGORY_COLORS[item.category],
-                          flexShrink: 0,
-                        }}
-                      />
-                      {item.label}
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </>
-      )}
+              );
+            })}
+          </div>
+        );
+      })}
     </div>
   );
 }
