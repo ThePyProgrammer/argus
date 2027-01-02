@@ -17,6 +17,8 @@ Use **New simulation** in the workspace header to end an active run or return to
 
 The browser environment mesh shows the authored initial layout. Loose props can move in physics; RGB feeds show their live positions. The bundled scenes require MuJoCo 3.6+, included in the Python dependencies. See [scene sources and compatibility notes](../data/scene_library/prompt/SOURCE.md).
 
+When the occupancy map is empty, the Point Cloud view shows a labeled live RGB-D preview projected using simulator camera poses. It replaces the previous preview at each visualization update, and the voxel and mesh views continue to use the navigation map. Robot cards report stationary mode and any pose/map error that has stopped autonomous navigation. With the current ICP pipeline, missing absolute pose/map uncertainty evidence can prevent both map insertion and movement even while camera feeds and relative tracking continue.
+
 If the original office's OBJ assets are missing or remain Git LFS pointers, Argus can recover meshes from `frontend/public/scene.glb`. Missing textures use material colors. Install Git LFS and run `git lfs pull` for the original assets. Objects missing from the LFS server require an original clone or backup. The flat scene contains only a checkerboard floor.
 
 ## Optional perception
