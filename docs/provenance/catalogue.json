@@ -3401,6 +3401,7 @@
         "frontend/src/components/__tests__/StartupSpawnPicker.test.tsx",
         "frontend/src/components/pipeline/__tests__/ApplyBar.test.tsx",
         "frontend/src/components/pipeline/__tests__/NodeInspector.backendDropdown.test.tsx",
+        "frontend/src/components/pipeline/__tests__/PipelineNode.layout.test.tsx",
         "frontend/src/stores/__tests__/detectorStore.shape.test.ts",
         "frontend/src/stores/__tests__/metricsStore.detection.shape.test.ts",
         "frontend/src/stores/__tests__/pipelineStore.backendHotSwap.test.ts",
