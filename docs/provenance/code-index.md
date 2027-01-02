@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-626 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+628 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -2854,6 +2854,11 @@ Owner: [visualization](catalogue.md#visualization).
 Owner: [visualization](catalogue.md#visualization).
 
 
+### [frontend/src/components/CollapsiblePanel.tsx](../../frontend/src/components/CollapsiblePanel.tsx)
+
+Owner: [visualization](catalogue.md#visualization).
+
+
 ### [frontend/src/components/ConfirmModal.tsx](../../frontend/src/components/ConfirmModal.tsx)
 
 Owner: [visualization](catalogue.md#visualization).
@@ -3203,6 +3208,11 @@ Owner: [setup-tools](catalogue.md#setup-tools).
 ## Regression tests and test fixtures
 
 ### [frontend/src/components/__tests__/CameraFeed.test.tsx](../../frontend/src/components/__tests__/CameraFeed.test.tsx)
+
+Owner: [verification](catalogue.md#verification).
+
+
+### [frontend/src/components/__tests__/CollapsiblePanel.test.tsx](../../frontend/src/components/__tests__/CollapsiblePanel.test.tsx)
 
 Owner: [verification](catalogue.md#verification).
 
