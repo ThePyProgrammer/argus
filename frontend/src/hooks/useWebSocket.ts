@@ -120,6 +120,11 @@ export function useWebSocket(url: string = `ws://${window.location.host}/ws`): v
           store.setCloudFull(payload.positions, payload.colors);
           break;
         }
+        case 'sensor_cloud': {
+          const payload = msg.payload as CloudFullPayload;
+          store.setSensorCloud(payload.positions, payload.colors ?? []);
+          break;
+        }
         case 'stats': {
           const payload = msg.payload as StatsPayload;
           store.updateStats(payload);

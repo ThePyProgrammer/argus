@@ -16,6 +16,7 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 from backend.web.connection_manager import ConnectionManager
+from src.bridge.sensor_types import CameraIntrinsics
 from src.metrics.detection_export import DetectionExportWriter
 from src.metrics.detection_metrics_tracker import DetectionMetricsTracker
 from src.metrics.metrics_tracker import MetricsTracker
@@ -27,6 +28,7 @@ from backend.web.message_types import (
     CLOUD_FULL,
     DETECTIONS_3D,
     POSE_UPDATE,
+    SENSOR_CLOUD,
     STATS,
     TRAJECTORY,
     color_for_robot,
@@ -93,6 +95,7 @@ class WebStreamingViz:
         self._robot_ids = robot_ids
         self._last_voxel_set: set[tuple[float, float, float]] = set()
         self._last_full_sync: float = 0.0
+        self._showing_sensor_preview = False
         self._full_sync_interval: float = 10.0
         self._color_mode: str = "robot_tint"
         self._start_time: float = time.monotonic()
@@ -271,7 +274,15 @@ class WebStreamingViz:
     def _update_cloud(self, merged_voxels: np.ndarray, robot_data: dict) -> None:
         """Compute and queue cloud delta/full messages with per-robot colors."""
         if len(merged_voxels) == 0:
+            if self._last_voxel_set:
+                self._last_voxel_set.clear()
+                self._message_queue.append({"type": CLOUD_FULL, "payload": {"positions": [], "colors": []}})
+            self._update_sensor_preview(robot_data)
             return
+
+        if self._showing_sensor_preview:
+            self._showing_sensor_preview = False
+            self._message_queue.append({"type": SENSOR_CLOUD, "payload": {"positions": [], "colors": []}})
 
         merged_voxels = merged_voxels.copy()
 
@@ -318,6 +329,37 @@ class WebStreamingViz:
                     "colors": full_colors,
                 },
             })
+
+    def _update_sensor_preview(self, robot_data: dict) -> None:
+        """Display the latest RGB-D observations using simulator camera poses only.
+
+        This is a transient diagnostic stream, separate from occupancy, SLAM
+        estimates and all navigation or coverage calculations.
+        """
+        from src.slam.depth_to_cloud import depth_to_pointcloud
+
+        positions, colors = [], []
+        for index, data in enumerate(robot_data.values()):
+            frame = data.get("frame")
+            intrinsics = data.get("camera_intrinsics")
+            if (frame is None or not isinstance(intrinsics, CameraIntrinsics)
+                    or frame.depth is None or frame.depth.ndim != 2
+                    or frame.ground_truth_pose is None):
+                continue
+            cloud = depth_to_pointcloud(frame.depth, frame.rgb, intrinsics, cloud_config_key="1")
+            cloud = cloud.voxel_down_sample(0.10)
+            cloud.transform(frame.ground_truth_pose)
+            points = np.asarray(cloud.points)
+            stride = max(1, (len(points) + 4999) // 5000)
+            points = points[::stride]
+            positions.extend(np.round(points, 3).tolist())
+            if self._color_mode == "true_rgb" and cloud.has_colors():
+                colors.extend(np.rint(np.asarray(cloud.colors)[::stride] * 255).astype(int).tolist())
+            else:
+                colors.extend([list(color_for_robot(index))] * len(points))
+        if positions or self._showing_sensor_preview:
+            self._showing_sensor_preview = bool(positions)
+            self._message_queue.append({"type": SENSOR_CLOUD, "payload": {"positions": positions, "colors": colors}})
 
     def _build_robot_voxel_sets(
         self, robot_data: dict
@@ -528,6 +570,8 @@ class WebStreamingViz:
                 "action": runtime_status.get("state", "exploring") if runtime_status else "exploring",
                 "platform": data.get("platform"),
                 "runtime_status": runtime_status,
+                "motion_frozen": data.get("motion_frozen", False),
+                "navigation_error": data.get("navigation_error"),
             }
         # Build SLAM metrics from tracker
         metrics_payload = self._metrics_tracker.get_stats_payload()

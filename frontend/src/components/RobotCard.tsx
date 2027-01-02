@@ -121,6 +121,10 @@ export default function RobotCard({ robot }: RobotCardProps) {
         <span>Coverage: {robot.coveragePct.toFixed(1)}%</span>
         <span>Voxels: {robot.voxelCount.toLocaleString()}</span>
       </div>
+      {robot.motionFrozen && <div style={{ fontSize: 11, marginTop: 6, color: 'var(--muted)' }}>Stationary mode enabled</div>}
+      {robot.navigationError && <div role="status" style={{ fontSize: 11, marginTop: 6, color: 'var(--danger)' }} title={robot.navigationError}>
+        Autonomous navigation stopped · {robot.navigationError === 'pose_uncertainty_unavailable' ? 'pose/map uncertainty unavailable' : robot.navigationError.replace(/_/g, ' ')}
+      </div>}
       {/* Scene description from VLM */}
       {robot.sceneDescription && (
         <div style={{

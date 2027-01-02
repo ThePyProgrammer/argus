@@ -25,7 +25,7 @@ from typing import Any, TYPE_CHECKING
 import numpy as np
 
 from src.bridge.multi_bridge import MultiRobotBridge
-from src.bridge.sensor_types import SensorFrame
+from src.bridge.sensor_types import CameraIntrinsics, SensorFrame
 from src.bridge.platforms.types import RobotCommand
 from src.coordination.robot_instance import RobotInstance, RobotMapMessage
 from src.bridge.multi_robot_config import MultiRobotConfig
@@ -66,6 +66,9 @@ class RobotVizData:
     runtime_status: dict | None = None
     tracking_status: str = "ok"
     body_yaw: float = 0.0
+    camera_intrinsics: CameraIntrinsics | None = None
+    motion_frozen: bool = False
+    navigation_error: str | None = None
 
     # -- dict-style compatibility helpers ----------------------------------
 
@@ -881,6 +884,10 @@ class Coordinator:
                 runtime_status=runtime_payload,
                 tracking_status=getattr(robot.exploration, "last_tracking_status", "ok"),
                 body_yaw=body_yaw,
+                camera_intrinsics=(self._bridge.camera_intrinsics(rid)
+                                   if hasattr(self._bridge, "camera_intrinsics") else None),
+                motion_frozen=self._freeze_motion,
+                navigation_error=robot.exploration.measurement_state["navigation"]["pose_map_error"],
             )
 
         # --- Feed metrics into tracker ---

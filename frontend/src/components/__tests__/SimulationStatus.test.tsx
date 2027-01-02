@@ -46,6 +46,8 @@ it('clears prior run telemetry and preserves the graph for new configuration', (
   useSimulationStore.setState({ status: { phase: 'stopping', message: 'Stopping' } });
   useRobotStore.getState().setRobotList(['robot_a']);
   useRobotStore.setState({ pointCloudPositions: [[1, 2, 3]], totalCoverage: 25, elapsed: 40 });
+  useRobotStore.getState().setSensorCloud([[4, 5, 6]], [[200, 100, 0]]);
+  expect(useRobotStore.getState().pointCloudPositions).toEqual([[1, 2, 3]]);
   useMetricsStore.setState({ baseline: {}, fusedDetections: [], meshVertices: [[1, 2, 3]] });
   useSemanticMapStore.setState({ currentSimTime: 40 });
   usePipelineStore.getState().addNode('sensor_rgbd', { x: 0, y: 0 });
@@ -54,6 +56,8 @@ it('clears prior run telemetry and preserves the graph for new configuration', (
   expect(useRobotStore.getState().robots.size).toBe(0);
   expect(useRobotStore.getState().elapsed).toBe(0);
   expect(useRobotStore.getState().pointCloudPositions).toEqual([]);
+  expect(useRobotStore.getState().sensorCloudPositions).toEqual([]);
+  expect(useRobotStore.getState().sensorCloudColors).toEqual([]);
   expect(useMetricsStore.getState().baseline).toBeNull();
   expect(useMetricsStore.getState().meshVertices).toBeNull();
   expect(useSemanticMapStore.getState().currentSimTime).toBe(0);
