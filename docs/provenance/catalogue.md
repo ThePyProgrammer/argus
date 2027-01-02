@@ -101,6 +101,7 @@ Traceability review is not independent peer review or a correctness certificate.
 | [Offline H.264 CPU and NVENC export comparison](#nvenc-video-offline-benchmark) | engineering | offline |
 | [Offline GPU-resident Go2 open-loop control sweep](#warp-graph-offline-rollout) | engineering | offline |
 | [Offline dashboard accelerator and companion contention](#combined-gpu-offline-contention) | engineering | offline |
+| [Opt-in dashboard CUDA integration and live comparison](#dashboard-gpu-live-integration) | engineering | optional |
 
 <a id="simulation"></a>
 
@@ -160,24 +161,29 @@ Estimate neighborhood normals from covariance eigenvectors, retain planar sample
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** Custom body-origin rotation update, 0.01 singular-value cutoff, 100-correspondence rule, adaptive registration sampling and acceptance statistics. Final RMSE is nearest-point distance, not the minimized plane residual.
+**Implementation differences:** Custom body-origin rotation update, 0.01 singular-value cutoff, 100-correspondence rule, adaptive registration sampling and acceptance statistics. Final RMSE is nearest-point distance, not the minimized plane residual. The explicit per-instance CUDA option uses the #23 bounded float64 Warp search with an expanded radius, host Euclidean distance and SciPy near-tie/cutoff resolution. The CPU default and strict mask remain.
 
 **Assumptions:** Adequate overlap, static surfaces, small enough inter-frame motion and correct mount; local linear observability is only numerical support.
 
-**Remaining evidence:** No global convergence, calibrated covariance or absolute error bound; rank/fitness cannot resolve all correspondence ambiguity or bias.
+**Remaining evidence:** No global convergence, calibrated covariance or absolute error bound; rank/fitness cannot resolve all correspondence ambiguity or bias. Finite input equivalence is empirically checked; no general proof of the GPU query or arbitrary-world performance is established.
 
 - Code: [`surface_cloud`](../../src/slam/surface_odometry.py#L17)
 - Code: [`registration_cloud`](../../src/slam/surface_odometry.py#L33)
 - Code: [`align_surfaces`](../../src/slam/surface_odometry.py#L63)
+- Code: [`WarpCorrespondence.query`](../../src/slam/warp_correspondence.py#L63)
+- Code: [`cuda_correspondence_factory`](../../src/slam/warp_correspondence.py#L91)
 - Reading: [chen-medioni](sources.md#chen-medioni) (adapts): Point-to-plane surface registration foundation.
 - Reading: [besl-mckay](sources.md#besl-mckay) (background): Classical iterative registration family.
 - Reading: [icp-variants](sources.md#icp-variants) (background): Sampling/matching/minimization variants, not paper normal-space sampling.
 - Reading: [icp](sources.md#icp) (background): Readable objective/API comparison.
 - Reading: [degeneracy](sources.md#degeneracy) (background): Comparable idea of suppressing weak directions; not a replication.
+- Reading: [warp-hash-grid-112](sources.md#warp-hash-grid-112) (upstream): Optional float64 hash-grid radius query, with host strict-admission and ambiguity fallback.
+- Reading: [scipy-kdtree-query](sources.md#scipy-kdtree-query) (upstream): CPU nearest-neighbour reference and ambiguous CUDA query resolution.
 - Existing evidence: [tests/slam/test_surface_odometry.py](../../tests/slam/test_surface_odometry.py)
 - Existing evidence: [tests/slam/test_icp_motion.py](../../tests/slam/test_icp_motion.py)
+- Existing evidence: [tests/slam/test_slam_gpu_benchmark.py](../../tests/slam/test_slam_gpu_benchmark.py)
 - Conceptual inputs: [camera-geometry](#camera-geometry)
-- Files: [`src/slam/surface_odometry.py`](../../src/slam/surface_odometry.py)
+- Files: [`src/slam/surface_odometry.py`](../../src/slam/surface_odometry.py), [`src/slam/warp_correspondence.py`](../../src/slam/warp_correspondence.py)
 
 <a id="pose-chain"></a>
 
@@ -189,13 +195,13 @@ Compose accepted scan-to-scan transforms and retain the last accepted reference 
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** Odometry plus accumulation, without baseline loop closure, bundle adjustment or retroactive map correction. A global cloud and per-frame cloud are different products. Explicit nominal seed is configuration, not independent accuracy evidence; reset preserves that seed choice while creating a new evidence identity. The ICP/filter/acceptance/rank algorithms and thresholds are unchanged.
+**Implementation differences:** Odometry plus accumulation, without baseline loop closure, bundle adjustment or retroactive map correction. A global cloud and per-frame cloud are different products. Explicit nominal seed is configuration, not independent accuracy evidence; reset preserves that seed choice while creating a new evidence identity. The ICP/filter/acceptance/rank algorithms and thresholds are unchanged. The correspondence device is selected per pipeline instance, retained across reset and defaults to CPU; the optional CUDA path uses the same transform and acceptance logic.
 
 **Assumptions:** Seed/world-frame alignment is simulator assisted. Relative-motion errors and correlations propagate into later scans.
 
 **Remaining evidence:** The navigation map consumer now additionally requires absolute metric evidence; successful relative registration does not satisfy it. Historical long-run coverage is not current-branch proof.
 
-- Code: [`SLAMPipeline.process_frame`](../../src/slam/slam_pipeline.py#L87)
+- Code: [`SLAMPipeline.process_frame`](../../src/slam/slam_pipeline.py#L96)
 - Reading: [icp](sources.md#icp) (adapts): Pose increments and registration; integration policy is Argus-specific.
 - Existing evidence: [tests/slam/test_slam_pipeline.py](../../tests/slam/test_slam_pipeline.py)
 - Existing evidence: [tests/slam/test_icp_backend.py](../../tests/slam/test_icp_backend.py)
@@ -1516,11 +1522,11 @@ Build versioned static two-robot fixtures, record actual episode outcomes/comman
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint, cooperative-reservation and controlled shared-binding withdrawal cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.
+**Implementation differences:** The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint, cooperative-reservation and controlled shared-binding withdrawal cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration. The optional dashboard-device experiment attaches ordinary dashboard workers and a headless receiver with unchanged ten-frame visualization cadence; default evaluations still omit inference.
 
 **Assumptions:** Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.
 
-**Remaining evidence:** No fresh live attempt for this provenance task. Do not reinterpret old revision successes as current permission-gate success; record actual durations, missing video and remaining failures.
+**Remaining evidence:** Report live evidence at the measured revision and separate artifact completion from coverage, termination, contact and latency results; dashboard headless evaluation excludes browser and network presentation.
 
 - Reading: [ffmpeg-h264](sources.md#ffmpeg-h264) (upstream): Explicit H.264 encoder and failure-preserving subprocess command.
 - Reading: [nvidia-nvenc-ffmpeg](sources.md#nvidia-nvenc-ffmpeg) (upstream): Experimental hardware encode parameters; no production qualification implied.
@@ -1564,7 +1570,7 @@ Archive raw accepted scans/masks/estimated and truth poses with checksums; repla
 
 **Historical lineage:** Relationship assigned retrospectively from inspected code and primary sources. A historical author citation or paper-derived implementation is not established unless stated.
 
-**Implementation differences:** Offline truth-assisted diagnosis, never runtime localization. Archived surface proximity, first-visible return and complete free-space prefix are distinct claims.
+**Implementation differences:** Offline truth-assisted diagnosis, never runtime localization. Archived surface proximity, first-visible return and complete free-space prefix are distinct claims. The diagnostic entry point may opt in to the dashboard-device experiment; the default floor/contact diagnostic policy and passive truth scoring are preserved.
 
 **Assumptions:** Archive completeness, revision/configuration identity and correct raw data preserved. Replay is not a fresh independent acquisition.
 
@@ -1633,7 +1639,7 @@ Compose modes and typed pipelines, validate registry/graph settings, route in-pr
 
 **Historical lineage:** Local engineering or vendored asset/configuration boundary; no external algorithm authorship inferred. Each file is explicitly inventoried.
 
-**Implementation differences:** Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.
+**Implementation differences:** Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior. The explicit dashboard GPU startup option configures ICP and YOLO on CUDA0, and optional bounded detector telemetry records pending, dropped, failed and completed worker events without changing the newest-wins queue.
 
 **Assumptions:** Runtime mode and selected backends determine actual data use; schema compatibility and bounded queues do not prove scientific comparability.
 
@@ -2230,16 +2236,16 @@ Freeze classic RGB-D inputs, replay existing SLAM and compare host SciPy queries
 
 **Historical lineage:** Pinned library candidate enumeration with project-authored bounded search and paired replay scoring.
 
-**Implementation differences:** The experiment scopes the correspondence replacement to its process. GPU candidates use an expanded search radius and CPU tie or cutoff resolution. The existing strict admissible radius, conditioned pose update and evidence logic remain in use.
+**Implementation differences:** The experiment scopes the correspondence replacement to its process. GPU candidates use an expanded search radius and CPU tie or cutoff resolution. The existing strict admissible radius, conditioned pose update and evidence logic remain in use. The original script imports the shared production Warp lookup implementation for compatibility; replay can also construct the per-instance correspondence option to verify integration without a global patch.
 
 **Assumptions:** Identical archived RGB-D with calibrated fixed mounts and monotonically increasing simulation clocks, a fixed correspondence radius from the experiment voxel size, and optional pinned Warp CUDA in a separate environment. Reference poses are used only for offline scoring.
 
 **Remaining evidence:** Finite replay equivalence and sampled latency do not establish general correspondence identity, deployment safety or independently calibrated pose accuracy. Timing includes the candidate host transfers.
 
 - Code: [`capture`](../../scripts/benchmark_slam_gpu.py#L60)
-- Code: [`replay`](../../scripts/benchmark_slam_gpu.py#L187)
-- Code: [`compare`](../../scripts/benchmark_slam_gpu.py#L266)
-- Code: [`WarpCorrespondence`](../../scripts/slam_warp_correspondence.py#L46)
+- Code: [`replay`](../../scripts/benchmark_slam_gpu.py#L188)
+- Code: [`compare`](../../scripts/benchmark_slam_gpu.py#L267)
+- Code: [`correspondences`](../../scripts/benchmark_slam_gpu.py#L226)
 - Reading: [warp-hash-grid-112](sources.md#warp-hash-grid-112) (upstream): Float64 point hashing and device-side radius candidates.
 - Reading: [scipy-kdtree-query](sources.md#scipy-kdtree-query) (upstream): Reference nearest neighbour, bounded CPU comparison and candidate tie or cutoff fallback.
 - Existing evidence: [tests/slam/test_slam_gpu_benchmark.py](../../tests/slam/test_slam_gpu_benchmark.py)
@@ -2390,3 +2396,31 @@ Compare four CPU/CUDA SLAM and detector choices with actual classic drawing and 
 - Existing evidence: [docs/notes/combined-gpu-contention-results.md](../../docs/notes/combined-gpu-contention-results.md)
 - Conceptual inputs: [slam-gpu-offline-benchmark](#slam-gpu-offline-benchmark), [yolo-gpu-offline-benchmark](#yolo-gpu-offline-benchmark), [warp-readback-offline-benchmark](#warp-readback-offline-benchmark), [warp-graph-offline-rollout](#warp-graph-offline-rollout), [mujoco-warp-offline-benchmark](#mujoco-warp-offline-benchmark)
 - Files: [`scripts/benchmark_combined_gpu.py`](../../scripts/benchmark_combined_gpu.py), [`scripts/run_combined_gpu_campaign.py`](../../scripts/run_combined_gpu_campaign.py), [`scripts/compare_combined_gpu_campaign.py`](../../scripts/compare_combined_gpu_campaign.py), [`tests/test_combined_gpu_contention.py`](../../tests/test_combined_gpu_contention.py)
+
+<a id="dashboard-gpu-live-integration"></a>
+
+## Opt-in dashboard CUDA integration and live comparison
+
+Select explicit CPU or CUDA0 correspondences and FP32 YOLO, verify the frozen replay, and measure the real coordinator and newest-wins detection workers under bounded simulated exploration.
+
+**Classification:** engineering; **wiring:** optional.
+
+**Historical lineage:** Local engineering integration of the previously measured optional paths; no external algorithm authorship inferred.
+
+**Implementation differences:** Project-owned device selection and diagnostic timing; reuse the strict ICP and detector setting contracts from earlier offline experiments. Headless payload sink preserves dashboard submissions without browser/WebSocket encoding. Default CPU and renderer/control policy retained.
+
+**Assumptions:** Frozen RGB-D/weights/scenario, calibrated mounts, explicit devices, same CPU threads and inference thresholds, actual discrete classic rendering, per-submission monotonic clock, distinct run directories and retained artifact/video evidence.
+
+**Remaining evidence:** Offline replay equivalence does not establish sustained live behavior or independent pose accuracy. Headless timing excludes browser/network and one-host conditions do not isolate scheduling causality.
+
+- Code: [`prepare_dashboard_device`](../../src/coordination/dashboard_acceleration.py#L6)
+- Code: [`DashboardProbe`](../../scripts/dashboard_live_probe.py#L26)
+- Code: [`compare`](../../scripts/check_dashboard_gpu_replay.py#L63)
+- Reading: [warp-runtime-112](sources.md#warp-runtime-112) (upstream): Optional CUDA geometry kernel runtime.
+- Reading: [ultralytics-predict](sources.md#ultralytics-predict) (upstream): YOLO explicit device and precision.
+- Existing evidence: [docs/notes/dashboard-gpu-integration-protocol.md](../../docs/notes/dashboard-gpu-integration-protocol.md)
+- Existing evidence: [tests/test_dashboard_gpu_integration.py](../../tests/test_dashboard_gpu_integration.py)
+- Existing evidence: [tests/perception/test_worker_backpressure.py](../../tests/perception/test_worker_backpressure.py)
+- Existing evidence: [tests/exploration/test_validation_video_workflow.py](../../tests/exploration/test_validation_video_workflow.py)
+- Conceptual inputs: [surface-icp](#surface-icp), [pose-chain](#pose-chain), [runtime-plumbing](#runtime-plumbing), [slam-gpu-offline-benchmark](#slam-gpu-offline-benchmark), [yolo-gpu-offline-benchmark](#yolo-gpu-offline-benchmark), [exploration-evaluation](#exploration-evaluation)
+- Files: [`src/coordination/dashboard_acceleration.py`](../../src/coordination/dashboard_acceleration.py), [`scripts/dashboard_live_probe.py`](../../scripts/dashboard_live_probe.py), [`scripts/check_dashboard_gpu_replay.py`](../../scripts/check_dashboard_gpu_replay.py), [`tests/test_dashboard_gpu_integration.py`](../../tests/test_dashboard_gpu_integration.py)

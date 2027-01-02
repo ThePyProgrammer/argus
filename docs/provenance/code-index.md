@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-624 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+629 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -123,6 +123,16 @@ Owner: [surface-icp](catalogue.md#surface-icp).
 - [`SurfaceAlignment`](../../src/slam/surface_odometry.py#L55)
 - [`align_surfaces`](../../src/slam/surface_odometry.py#L63)
 
+### [src/slam/warp_correspondence.py](../../src/slam/warp_correspondence.py)
+
+Owner: [surface-icp](catalogue.md#surface-icp).
+
+- [`bounded_nearest`](../../src/slam/warp_correspondence.py#L11)
+- [`WarpCorrespondence`](../../src/slam/warp_correspondence.py#L46)
+- [`WarpCorrespondence.__init__`](../../src/slam/warp_correspondence.py#L49)
+- [`WarpCorrespondence.query`](../../src/slam/warp_correspondence.py#L63)
+- [`cuda_correspondence_factory`](../../src/slam/warp_correspondence.py#L91)
+
 ## ICP pose integration and accumulated point map
 
 ### [src/slam/slam_pipeline.py](../../src/slam/slam_pipeline.py)
@@ -131,15 +141,15 @@ Owner: [pose-chain](catalogue.md#pose-chain).
 
 - [`SLAMPipeline`](../../src/slam/slam_pipeline.py#L26)
 - [`SLAMPipeline.__init__`](../../src/slam/slam_pipeline.py#L39)
-- [`SLAMPipeline.reset`](../../src/slam/slam_pipeline.py#L74)
-- [`SLAMPipeline.process_frame`](../../src/slam/slam_pipeline.py#L87)
-- [`SLAMPipeline._update_pose_support`](../../src/slam/slam_pipeline.py#L208)
-- [`SLAMPipeline.global_cloud`](../../src/slam/slam_pipeline.py#L220)
-- [`SLAMPipeline.last_frame_cloud`](../../src/slam/slam_pipeline.py#L224)
-- [`SLAMPipeline.slam_poses`](../../src/slam/slam_pipeline.py#L229)
-- [`SLAMPipeline.num_frames_processed`](../../src/slam/slam_pipeline.py#L234)
-- [`SLAMPipeline.get_cloud_points`](../../src/slam/slam_pipeline.py#L238)
-- [`SLAMPipeline.get_cloud_colors`](../../src/slam/slam_pipeline.py#L242)
+- [`SLAMPipeline.reset`](../../src/slam/slam_pipeline.py#L83)
+- [`SLAMPipeline.process_frame`](../../src/slam/slam_pipeline.py#L96)
+- [`SLAMPipeline._update_pose_support`](../../src/slam/slam_pipeline.py#L218)
+- [`SLAMPipeline.global_cloud`](../../src/slam/slam_pipeline.py#L230)
+- [`SLAMPipeline.last_frame_cloud`](../../src/slam/slam_pipeline.py#L234)
+- [`SLAMPipeline.slam_poses`](../../src/slam/slam_pipeline.py#L239)
+- [`SLAMPipeline.num_frames_processed`](../../src/slam/slam_pipeline.py#L244)
+- [`SLAMPipeline.get_cloud_points`](../../src/slam/slam_pipeline.py#L248)
+- [`SLAMPipeline.get_cloud_colors`](../../src/slam/slam_pipeline.py#L252)
 
 ### [src/slam/backends/icp_backend.py](../../src/slam/backends/icp_backend.py)
 
@@ -147,11 +157,11 @@ Owner: [pose-chain](catalogue.md#pose-chain).
 
 - [`ICPBackend`](../../src/slam/backends/icp_backend.py#L19)
 - [`ICPBackend.__init__`](../../src/slam/backends/icp_backend.py#L57)
-- [`ICPBackend.process_frame`](../../src/slam/backends/icp_backend.py#L60)
-- [`ICPBackend.reset`](../../src/slam/backends/icp_backend.py#L73)
-- [`ICPBackend.get_global_cloud`](../../src/slam/backends/icp_backend.py#L77)
-- [`ICPBackend.get_poses`](../../src/slam/backends/icp_backend.py#L81)
-- [`ICPBackend.num_frames_processed`](../../src/slam/backends/icp_backend.py#L86)
+- [`ICPBackend.process_frame`](../../src/slam/backends/icp_backend.py#L62)
+- [`ICPBackend.reset`](../../src/slam/backends/icp_backend.py#L75)
+- [`ICPBackend.get_global_cloud`](../../src/slam/backends/icp_backend.py#L79)
+- [`ICPBackend.get_poses`](../../src/slam/backends/icp_backend.py#L83)
+- [`ICPBackend.num_frames_processed`](../../src/slam/backends/icp_backend.py#L88)
 
 ### [tests/slam/test_explicit_nominal_seed.py](../../tests/slam/test_explicit_nominal_seed.py)
 
@@ -1925,7 +1935,7 @@ Owner: [exploration-evaluation](catalogue.md#exploration-evaluation).
 
 - [`check_encoder`](../../scripts/validate_exploration.py#L17)
 - [`validate`](../../scripts/validate_exploration.py#L25)
-- [`main`](../../scripts/validate_exploration.py#L67)
+- [`main`](../../scripts/validate_exploration.py#L85)
 
 ### [scripts/run_exploration_smoke.py](../../scripts/run_exploration_smoke.py)
 
@@ -2066,7 +2076,7 @@ Owner: [pose-map-replay](catalogue.md#pose-map-replay).
 
 - [`floor_support`](../../scripts/diagnose_exploration_floor.py#L32)
 - [`diagnose_floor`](../../scripts/diagnose_exploration_floor.py#L44)
-- [`main`](../../scripts/diagnose_exploration_floor.py#L113)
+- [`main`](../../scripts/diagnose_exploration_floor.py#L118)
 
 ### [scripts/diagnose_exploration_contacts.py](../../scripts/diagnose_exploration_contacts.py)
 
@@ -2074,8 +2084,8 @@ Owner: [pose-map-replay](catalogue.md#pose-map-replay).
 
 - [`initial_visibility`](../../scripts/diagnose_exploration_contacts.py#L28)
 - [`_recorded_episode`](../../scripts/diagnose_exploration_contacts.py#L58)
-- [`diagnose`](../../scripts/diagnose_exploration_contacts.py#L70)
-- [`main`](../../scripts/diagnose_exploration_contacts.py#L150)
+- [`diagnose`](../../scripts/diagnose_exploration_contacts.py#L79)
+- [`main`](../../scripts/diagnose_exploration_contacts.py#L160)
 
 ### [scripts/diagnose_gait_replay.py](../../scripts/diagnose_gait_replay.py)
 
@@ -2435,15 +2445,15 @@ Owner: [runtime-plumbing](catalogue.md#runtime-plumbing).
 - [`Coordinator`](../../src/main.py#L76)
 - [`create_app`](../../src/main.py#L83)
 - [`parse_args`](../../src/main.py#L90)
-- [`_defaulted_eval_sequence`](../../src/main.py#L272)
-- [`_eval_artifact_paths`](../../src/main.py#L278)
-- [`run_eval_locomotion_mode`](../../src/main.py#L288)
-- [`_platform_config_from_args`](../../src/main.py#L347)
-- [`create_controller`](../../src/main.py#L358)
-- [`run_explore_mode`](../../src/main.py#L386)
-- [`run_multi_mode`](../../src/main.py#L441)
-- [`run_web_mode`](../../src/main.py#L534)
-- [`main`](../../src/main.py#L1015)
+- [`_defaulted_eval_sequence`](../../src/main.py#L277)
+- [`_eval_artifact_paths`](../../src/main.py#L283)
+- [`run_eval_locomotion_mode`](../../src/main.py#L293)
+- [`_platform_config_from_args`](../../src/main.py#L352)
+- [`create_controller`](../../src/main.py#L363)
+- [`run_explore_mode`](../../src/main.py#L391)
+- [`run_multi_mode`](../../src/main.py#L446)
+- [`run_web_mode`](../../src/main.py#L539)
+- [`main`](../../src/main.py#L1039)
 
 ### [src/mcp/__init__.py](../../src/mcp/__init__.py)
 
@@ -2563,16 +2573,19 @@ Owner: [runtime-plumbing](catalogue.md#runtime-plumbing).
 - [`_attach_capture`](../../src/perception/worker.py#L63)
 - [`DetectorWorker`](../../src/perception/worker.py#L79)
 - [`DetectorWorker.__init__`](../../src/perception/worker.py#L107)
-- [`DetectorWorker.start`](../../src/perception/worker.py#L144)
-- [`DetectorWorker.shutdown`](../../src/perception/worker.py#L157)
-- [`DetectorWorker.submit`](../../src/perception/worker.py#L170)
-- [`DetectorWorker.latest`](../../src/perception/worker.py#L199)
-- [`DetectorWorker.detector`](../../src/perception/worker.py#L205)
-- [`DetectorWorker.inspect`](../../src/perception/worker.py#L215)
-- [`DetectorWorker.warmup`](../../src/perception/worker.py#L236)
-- [`DetectorWorker.reset`](../../src/perception/worker.py#L246)
-- [`DetectorWorker._loop`](../../src/perception/worker.py#L264)
-- [`DetectorWorker._backend_registry_name`](../../src/perception/worker.py#L358)
+- [`DetectorWorker.enable_timing`](../../src/perception/worker.py#L145)
+- [`DetectorWorker.timing_snapshot`](../../src/perception/worker.py#L152)
+- [`DetectorWorker._finish_timing`](../../src/perception/worker.py#L157)
+- [`DetectorWorker.start`](../../src/perception/worker.py#L162)
+- [`DetectorWorker.shutdown`](../../src/perception/worker.py#L175)
+- [`DetectorWorker.submit`](../../src/perception/worker.py#L188)
+- [`DetectorWorker.latest`](../../src/perception/worker.py#L225)
+- [`DetectorWorker.detector`](../../src/perception/worker.py#L231)
+- [`DetectorWorker.inspect`](../../src/perception/worker.py#L241)
+- [`DetectorWorker.warmup`](../../src/perception/worker.py#L262)
+- [`DetectorWorker.reset`](../../src/perception/worker.py#L272)
+- [`DetectorWorker._loop`](../../src/perception/worker.py#L292)
+- [`DetectorWorker._backend_registry_name`](../../src/perception/worker.py#L395)
 
 ### [src/perception/worker_pool.py](../../src/perception/worker_pool.py)
 
@@ -5692,6 +5705,7 @@ Owner: [verification](catalogue.md#verification).
 - [`test_worker_never_dies_on_inference_exception`](../../tests/perception/test_worker_backpressure.py#L180)
 - [`test_defensive_pose_copy`](../../tests/perception/test_worker_backpressure.py#L202)
 - [`test_worker_module_does_not_import_torch`](../../tests/perception/test_worker_backpressure.py#L239)
+- [`test_opt_in_timing_records_completed_dropped_and_failed_submissions`](../../tests/perception/test_worker_backpressure.py#L263)
 
 ### [tests/perception/test_worker_capture_pose.py](../../tests/perception/test_worker_capture_pose.py)
 
@@ -6473,31 +6487,31 @@ Owner: [verification](catalogue.md#verification).
 
 Owner: [verification](catalogue.md#verification).
 
-- [`_FakePlatformMetadata`](../../tests/test_main_args.py#L21)
-- [`_FakePlatformMetadata.to_wire`](../../tests/test_main_args.py#L25)
-- [`_FakeBridge`](../../tests/test_main_args.py#L29)
-- [`_FakeBridge.__init__`](../../tests/test_main_args.py#L32)
-- [`_FakeBridge.stop`](../../tests/test_main_args.py#L35)
-- [`_FakeCoordinator`](../../tests/test_main_args.py#L39)
-- [`_FakeCoordinator.__init__`](../../tests/test_main_args.py#L44)
-- [`_FakeCoordinator.handle_command`](../../tests/test_main_args.py#L49)
-- [`_FakeCoordinator.reset_merger`](../../tests/test_main_args.py#L52)
-- [`_FakeCoordinator.set_viz`](../../tests/test_main_args.py#L55)
-- [`_FakeCoordinator.set_freeze_motion`](../../tests/test_main_args.py#L58)
-- [`_FakeCoordinator.run`](../../tests/test_main_args.py#L61)
-- [`_FakeCoordinator.request_stop`](../../tests/test_main_args.py#L64)
-- [`test_parser_accepts_boxer_at_startup`](../../tests/test_main_args.py#L68)
-- [`test_web_mode_passes_bridge_platform_metadata_to_create_app`](../../tests/test_main_args.py#L77)
-- [`test_web_mode_registers_builtin_slam_backends_before_robot_creation`](../../tests/test_main_args.py#L163)
-- [`test_eval_locomotion_parser_accepts_repeatable_matrix_flags`](../../tests/test_main_args.py#L234)
-- [`test_eval_locomotion_parser_uses_none_for_scalar_overrides_until_explicit`](../../tests/test_main_args.py#L263)
-- [`test_eval_locomotion_help_lists_artifact_flags`](../../tests/test_main_args.py#L278)
-- [`test_eval_locomotion_help_lists_action_mode_contract`](../../tests/test_main_args.py#L308)
-- [`test_eval_locomotion_matrix_config_action_mode_fails_fast_before_artifacts`](../../tests/test_main_args.py#L330)
-- [`test_eval_locomotion_matrix_config_scalars_are_honored_without_cli_overrides`](../../tests/test_main_args.py#L373)
-- [`test_eval_locomotion_explicit_cli_scalars_override_matrix_config`](../../tests/test_main_args.py#L454)
-- [`test_eval_locomotion_is_not_a_control_choice`](../../tests/test_main_args.py#L537)
-- [`test_labeled_eval_set_flag_raises_not_implemented`](../../tests/test_main_args.py#L558)
+- [`_FakePlatformMetadata`](../../tests/test_main_args.py#L23)
+- [`_FakePlatformMetadata.to_wire`](../../tests/test_main_args.py#L27)
+- [`_FakeBridge`](../../tests/test_main_args.py#L31)
+- [`_FakeBridge.__init__`](../../tests/test_main_args.py#L34)
+- [`_FakeBridge.stop`](../../tests/test_main_args.py#L37)
+- [`_FakeCoordinator`](../../tests/test_main_args.py#L41)
+- [`_FakeCoordinator.__init__`](../../tests/test_main_args.py#L46)
+- [`_FakeCoordinator.handle_command`](../../tests/test_main_args.py#L51)
+- [`_FakeCoordinator.reset_merger`](../../tests/test_main_args.py#L54)
+- [`_FakeCoordinator.set_viz`](../../tests/test_main_args.py#L57)
+- [`_FakeCoordinator.set_freeze_motion`](../../tests/test_main_args.py#L60)
+- [`_FakeCoordinator.run`](../../tests/test_main_args.py#L63)
+- [`_FakeCoordinator.request_stop`](../../tests/test_main_args.py#L66)
+- [`test_parser_accepts_boxer_at_startup`](../../tests/test_main_args.py#L70)
+- [`test_web_mode_passes_bridge_platform_metadata_to_create_app`](../../tests/test_main_args.py#L80)
+- [`test_web_mode_registers_builtin_slam_backends_before_robot_creation`](../../tests/test_main_args.py#L201)
+- [`test_eval_locomotion_parser_accepts_repeatable_matrix_flags`](../../tests/test_main_args.py#L272)
+- [`test_eval_locomotion_parser_uses_none_for_scalar_overrides_until_explicit`](../../tests/test_main_args.py#L301)
+- [`test_eval_locomotion_help_lists_artifact_flags`](../../tests/test_main_args.py#L316)
+- [`test_eval_locomotion_help_lists_action_mode_contract`](../../tests/test_main_args.py#L346)
+- [`test_eval_locomotion_matrix_config_action_mode_fails_fast_before_artifacts`](../../tests/test_main_args.py#L368)
+- [`test_eval_locomotion_matrix_config_scalars_are_honored_without_cli_overrides`](../../tests/test_main_args.py#L411)
+- [`test_eval_locomotion_explicit_cli_scalars_override_matrix_config`](../../tests/test_main_args.py#L492)
+- [`test_eval_locomotion_is_not_a_control_choice`](../../tests/test_main_args.py#L575)
+- [`test_labeled_eval_set_flag_raises_not_implemented`](../../tests/test_main_args.py#L596)
 
 ### [tests/test_main_platform_args.py](../../tests/test_main_platform_args.py)
 
@@ -7874,22 +7888,18 @@ Owner: [slam-gpu-offline-benchmark](catalogue.md#slam-gpu-offline-benchmark).
 - [`capture`](../../scripts/benchmark_slam_gpu.py#L60)
 - [`read_replay`](../../scripts/benchmark_slam_gpu.py#L114)
 - [`pipeline`](../../scripts/benchmark_slam_gpu.py#L133)
-- [`registration_row`](../../scripts/benchmark_slam_gpu.py#L141)
-- [`rejection_cases`](../../scripts/benchmark_slam_gpu.py#L148)
-- [`replay`](../../scripts/benchmark_slam_gpu.py#L187)
-- [`correspondences`](../../scripts/benchmark_slam_gpu.py#L225)
-- [`pose_errors`](../../scripts/benchmark_slam_gpu.py#L259)
-- [`compare`](../../scripts/benchmark_slam_gpu.py#L266)
-- [`main`](../../scripts/benchmark_slam_gpu.py#L317)
+- [`registration_row`](../../scripts/benchmark_slam_gpu.py#L142)
+- [`rejection_cases`](../../scripts/benchmark_slam_gpu.py#L149)
+- [`replay`](../../scripts/benchmark_slam_gpu.py#L188)
+- [`correspondences`](../../scripts/benchmark_slam_gpu.py#L226)
+- [`pose_errors`](../../scripts/benchmark_slam_gpu.py#L260)
+- [`compare`](../../scripts/benchmark_slam_gpu.py#L267)
+- [`main`](../../scripts/benchmark_slam_gpu.py#L318)
 
 ### [scripts/slam_warp_correspondence.py](../../scripts/slam_warp_correspondence.py)
 
 Owner: [slam-gpu-offline-benchmark](catalogue.md#slam-gpu-offline-benchmark).
 
-- [`bounded_nearest`](../../scripts/slam_warp_correspondence.py#L11)
-- [`WarpCorrespondence`](../../scripts/slam_warp_correspondence.py#L46)
-- [`WarpCorrespondence.__init__`](../../scripts/slam_warp_correspondence.py#L49)
-- [`WarpCorrespondence.query`](../../scripts/slam_warp_correspondence.py#L61)
 
 ### [tests/slam/test_slam_gpu_benchmark.py](../../tests/slam/test_slam_gpu_benchmark.py)
 
@@ -8080,3 +8090,43 @@ Owner: [combined-gpu-offline-contention](catalogue.md#combined-gpu-offline-conte
 - [`test_overlap_requires_actual_complete_cycle_and_window_coverage`](../../tests/test_combined_gpu_contention.py#L7)
 - [`test_summarize_preserves_median_and_p95`](../../tests/test_combined_gpu_contention.py#L17)
 - [`test_dashboard_recommendation_requires_all_frozen_gates`](../../tests/test_combined_gpu_contention.py#L21)
+
+## Opt-in dashboard CUDA integration and live comparison
+
+### [src/coordination/dashboard_acceleration.py](../../src/coordination/dashboard_acceleration.py)
+
+Owner: [dashboard-gpu-live-integration](catalogue.md#dashboard-gpu-live-integration).
+
+- [`prepare_dashboard_device`](../../src/coordination/dashboard_acceleration.py#L6)
+- [`slam_options`](../../src/coordination/dashboard_acceleration.py#L21)
+- [`detector_options`](../../src/coordination/dashboard_acceleration.py#L27)
+- [`configure_yolo_pool`](../../src/coordination/dashboard_acceleration.py#L34)
+- [`verify_yolo_pool`](../../src/coordination/dashboard_acceleration.py#L40)
+
+### [scripts/dashboard_live_probe.py](../../scripts/dashboard_live_probe.py)
+
+Owner: [dashboard-gpu-live-integration](catalogue.md#dashboard-gpu-live-integration).
+
+- [`HeadlessDashboard`](../../scripts/dashboard_live_probe.py#L19)
+- [`HeadlessDashboard.update`](../../scripts/dashboard_live_probe.py#L22)
+- [`DashboardProbe`](../../scripts/dashboard_live_probe.py#L26)
+- [`DashboardProbe.__init__`](../../scripts/dashboard_live_probe.py#L29)
+- [`DashboardProbe._instrument`](../../scripts/dashboard_live_probe.py#L86)
+- [`DashboardProbe.snapshot`](../../scripts/dashboard_live_probe.py#L139)
+
+### [scripts/check_dashboard_gpu_replay.py](../../scripts/check_dashboard_gpu_replay.py)
+
+Owner: [dashboard-gpu-live-integration](catalogue.md#dashboard-gpu-live-integration).
+
+- [`run`](../../scripts/check_dashboard_gpu_replay.py#L25)
+- [`compare`](../../scripts/check_dashboard_gpu_replay.py#L63)
+- [`main`](../../scripts/check_dashboard_gpu_replay.py#L74)
+
+### [tests/test_dashboard_gpu_integration.py](../../tests/test_dashboard_gpu_integration.py)
+
+Owner: [dashboard-gpu-live-integration](catalogue.md#dashboard-gpu-live-integration).
+
+- [`test_cpu_default_does_not_load_optional_warp`](../../tests/test_dashboard_gpu_integration.py#L16)
+- [`test_explicit_cuda_factory_persists_through_reset_and_refuses_unavailable`](../../tests/test_dashboard_gpu_integration.py#L34)
+- [`test_dashboard_options_preserve_other_backend_choices`](../../tests/test_dashboard_gpu_integration.py#L49)
+- [`test_device_verification_rejects_silent_cpu_fallback`](../../tests/test_dashboard_gpu_integration.py#L63)
