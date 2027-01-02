@@ -263,12 +263,12 @@ export function NodeInspector() {
               {/* Label row */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 {prop.live_tunable === true ? (
-                  <span style={{ color: '#ff9800', fontSize: 12 }} title="Changes apply live">
-                    {'\u26A1'}
+                  <span style={{ color: 'var(--accent)', fontSize: 10 }} title="Changes apply live">
+                    Live
                   </span>
                 ) : (
-                  <span style={{ color: 'var(--muted)', fontSize: 12 }} title="Requires restart">
-                    {'\uD83D\uDD12'}
+                  <span style={{ color: 'var(--muted)', fontSize: 10 }} title="Requires restart">
+                    Restart
                   </span>
                 )}
                 <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)' }}>

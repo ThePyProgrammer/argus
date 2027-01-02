@@ -2,19 +2,7 @@ import { Position } from '@xyflow/react';
 import type { NodeProps } from '@xyflow/react';
 import { PortHandle } from './PortHandle';
 import { usePipelineStore } from '../../stores/pipelineStore';
-import type { PipelineNodeData, NodeCategory } from '../../utils/pipelineTypes';
-
-// Category icons (Unicode per UI-SPEC)
-const CATEGORY_ICONS: Record<NodeCategory, string> = {
-  sensor: '\u{1F4F7}',     // camera
-  slam: '\u{1F9ED}',       // compass
-  merger: '\u{1F500}',     // shuffle
-  filter: '\u2699',        // gear
-  splitter: '\u2194',      // left-right arrow
-  parameter: '\u{1F522}',  // numbers
-  output: '\u{1F4FA}',     // TV
-  perception: '\u{1F50D}', // magnifying glass (Phase 7 DET-PIPELINE-01)
-};
+import type { PipelineNodeData } from '../../utils/pipelineTypes';
 
 // Status badge colors
 const STATUS_COLORS: Record<string, string> = {
@@ -78,6 +66,7 @@ function PipelineNodeComponent({ data, selected, id }: NodeProps) {
 
   return (
     <div
+      className="pipeline-node-card"
       onClick={handleClick}
       style={{
         background: selected ? 'var(--accent-wash)' : 'var(--surface-raised)',
@@ -93,16 +82,16 @@ function PipelineNodeComponent({ data, selected, id }: NodeProps) {
       <div
         style={{
           background: nodeData.headerColor,
-          height: '28px',
-          padding: '0 8px',
+          minHeight: '28px',
+          padding: '5px 8px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           borderRadius: '6px 6px 0 0',
         }}
       >
-        <span style={{ fontSize: '11px', fontWeight: 600, color: '#ffffff' }}>
-          {CATEGORY_ICONS[nodeData.category]} {nodeData.label}
+        <span style={{ fontSize: '11px', fontWeight: 600, color: '#ffffff', lineHeight: 1.35, marginRight: 8, overflowWrap: 'anywhere' }}>
+          {nodeData.label}
         </span>
         <span
           aria-live="polite"
@@ -120,25 +109,21 @@ function PipelineNodeComponent({ data, selected, id }: NodeProps) {
       </div>
 
       {/* Node body */}
-      <div style={{ padding: '8px', position: 'relative' }}>
-        {/* Input ports (left side) */}
-        {nodeData.inputs.map((port, i) => (
-          <PortHandle
-            key={port.id}
-            port={port}
-            type="target"
-            position={Position.Left}
-            index={i}
-            totalPorts={nodeData.inputs.length}
-          />
-        ))}
-
-        {/* Spacer for ports */}
-        <div style={{ minHeight: `${Math.max(nodeData.inputs.length, nodeData.outputs.length) * 24 + 8}px` }} />
+      <div className="pipeline-node-body">
+        {Array.from({ length: Math.max(nodeData.inputs.length, nodeData.outputs.length) }, (_, index) => {
+          const input = nodeData.inputs[index];
+          const output = nodeData.outputs[index];
+          return (
+            <div className="pipeline-port-row" key={index}>
+              {input ? <PortHandle port={input} type="target" position={Position.Left} /> : <span />}
+              {output ? <PortHandle port={output} type="source" position={Position.Right} /> : <span />}
+            </div>
+          );
+        })}
 
         {/* Inline primary params */}
         {primaryParams.length > 0 && (
-          <div style={{ marginTop: '4px' }}>
+          <div className="pipeline-node-params">
             {primaryParams.map(({ key, schema, value }) => {
               const liveTunable = schema.live_tunable === true;
               const numValue = typeof value === 'number' ? value : Number(schema.default ?? 0);
@@ -157,8 +142,8 @@ function PipelineNodeComponent({ data, selected, id }: NodeProps) {
                   <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted)', minWidth: '60px' }}>
                     {key}
                   </span>
-                  <span style={{ fontSize: '10px', color: liveTunable ? '#ff9800' : 'var(--muted)' }}>
-                    {liveTunable ? '\u26A1' : '\u{1F512}'}
+                  <span style={{ fontSize: '9px', color: liveTunable ? 'var(--accent)' : 'var(--muted)' }} title={liveTunable ? 'Changes apply live' : 'Requires restart'}>
+                    {liveTunable ? 'Live' : 'Restart'}
                   </span>
                   {isBool ? (
                     <div
@@ -218,17 +203,6 @@ function PipelineNodeComponent({ data, selected, id }: NodeProps) {
           </div>
         )}
 
-        {/* Output ports (right side) */}
-        {nodeData.outputs.map((port, i) => (
-          <PortHandle
-            key={port.id}
-            port={port}
-            type="source"
-            position={Position.Right}
-            index={i}
-            totalPorts={nodeData.outputs.length}
-          />
-        ))}
       </div>
     </div>
   );
