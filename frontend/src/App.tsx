@@ -14,16 +14,21 @@ import { Minimap2D } from './components/Minimap2D';
 import StartupSpawnPicker from './components/StartupSpawnPicker';
 import WorkspaceHeader from './components/WorkspaceHeader';
 import SimulationStatus from './components/SimulationStatus';
+import CollapsiblePanel from './components/CollapsiblePanel';
 import { usePipelineStore } from './stores/pipelineStore';
 import { useSimulationStore } from './stores/simulationStore';
 import { deserializeGraph } from './utils/pipelineSerializer';
 import { NODE_DEFINITIONS } from './utils/nodeDefinitions';
 import type { PipelineNode, PipelineEdge, PipelineConfig, RegistryNode } from './utils/pipelineTypes';
 
-function InspectorWrapper() {
+function InspectorWrapper({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const selectedNodeId = usePipelineStore((s) => s.selectedNodeId);
   if (!selectedNodeId) return null;
-  return <NodeInspector />;
+  return (
+    <CollapsiblePanel title="Inspector" label="node inspector" side="right" className="pipeline-inspector-panel" collapsed={collapsed} onToggle={onToggle}>
+      <NodeInspector />
+    </CollapsiblePanel>
+  );
 }
 
 /**
@@ -41,6 +46,8 @@ export default function App() {
   const configuring = status.phase === 'configuring';
   const stopping = status.phase === 'stopping';
   const [paletteCollapsed, setPaletteCollapsed] = useState(false);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [sessionCollapsed, setSessionCollapsed] = useState(false);
   const [registryNodes, setRegistryNodes] = useState<RegistryNode[]>([]);
 
   useEffect(() => {
@@ -100,7 +107,7 @@ export default function App() {
   }, [activeView]);
 
   return (
-    <div className={`app-container${configuring || stopping ? ' configuring' : ''}`}>
+    <div className={`app-container${configuring || stopping ? ' configuring' : sessionCollapsed ? ' sidebar-collapsed' : ''}`}>
       <WorkspaceHeader />
       <SimulationStatus />
       <StartupSpawnPicker pipeline={startupPipeline} onCancel={() => setStartupPipeline(null)} onStarted={() => {
@@ -115,21 +122,22 @@ export default function App() {
         </div>
         <div style={{ width: '100%', height: 'calc(100% - 34px)', display: configuring || stopping || activeView === 'pipeline' ? 'flex' : 'none', flexDirection: 'column' }}>
           <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
-            <NodePalette
-              collapsed={paletteCollapsed}
-              onToggleCollapse={() => setPaletteCollapsed((c) => !c)}
-              registryNodes={registryNodes}
-            />
-            <div style={{ flex: 1, position: 'relative' }}>
+            <CollapsiblePanel title="Nodes" label="node palette" side="left" className="pipeline-palette-panel" collapsed={paletteCollapsed} onToggle={() => setPaletteCollapsed(c => !c)}>
+              <NodePalette registryNodes={registryNodes} />
+            </CollapsiblePanel>
+            <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
               <PipelineEditor />
             </div>
-            <InspectorWrapper />
+            <InspectorWrapper collapsed={inspectorCollapsed} onToggle={() => setInspectorCollapsed(c => !c)} />
           </div>
           <ApplyBar onConfigureStart={configuring ? setStartupPipeline : undefined} transitioning={['stopping', 'loading', 'stopped', 'error'].includes(status.phase)} />
         </div>
       </div>
       {!configuring && !stopping && <>
-        <div className="sidebar-area"><Sidebar /></div>
+        <CollapsiblePanel title="Session controls" label="session sidebar" side="right" className="sidebar-area"
+          collapsed={sessionCollapsed} onToggle={() => setSessionCollapsed(c => !c)}>
+          <Sidebar />
+        </CollapsiblePanel>
         <div className="metrics-area"><MetricsPanel /></div>
         <div className="camera-strip-area"><CameraStrip /></div>
       </>}

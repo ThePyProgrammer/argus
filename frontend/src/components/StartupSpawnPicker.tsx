@@ -8,6 +8,7 @@ import { useControlStore } from '../stores/controlStore';
 import { useSimulationStore } from '../stores/simulationStore';
 import { useRobotStore } from '../stores/robotStore';
 import type { PipelineConfig } from '../utils/pipelineTypes';
+import CollapsiblePanel from './CollapsiblePanel';
 
 type Point = [number, number];
 interface SimulationSetup {
@@ -222,6 +223,7 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [freezeMotion, setFreezeMotion] = useState(false);
+  const [libraryCollapsed, setLibraryCollapsed] = useState(false);
   const [simulation, setSimulation] = useState<SimulationSetup | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -345,13 +347,14 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
           {id}: {positions[id] ? `(${positions[id][0].toFixed(2)}, ${positions[id][1].toFixed(2)})` : 'click to place'}
         </button>)}
       </div>
-      <div className="spawn-library-layout">
-        {setup.scenes && <nav className="scene-library" aria-label="Scene library">
-          <div className="eyebrow">Scene library</div>
+      <div className={`spawn-library-layout${libraryCollapsed ? ' library-collapsed' : ''}`}>
+        {setup.scenes && <CollapsiblePanel title="Scenes" label="scene library" side="left" className="spawn-library-panel" collapsed={libraryCollapsed} onToggle={() => setLibraryCollapsed(c => !c)}>
+        <nav className="scene-library" aria-label="Scene library">
           {setup.scenes.map(scene => <button key={scene.id} aria-pressed={setup.scene === scene.id} disabled={pending || changingScene} onClick={() => changeScene(scene.id)}>
             <strong>{scene.name}</strong><span>{scene.description}</span>
           </button>)}
-        </nav>}
+        </nav>
+        </CollapsiblePanel>}
         <div style={{ minWidth: 0 }}><SpawnMap key={setup.scene} sceneName={setup.scene} positions={positions} robotIds={setup.robot_ids} onPick={pick} footprintRadius={setup.footprint_radius} /></div>
       </div>
       <footer style={{ padding: '14px 22px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

@@ -3294,6 +3294,7 @@
         "frontend/src/components/CameraFrustum.ts",
         "frontend/src/components/CameraStrip.tsx",
         "frontend/src/components/CapabilityBadge.tsx",
+        "frontend/src/components/CollapsiblePanel.tsx",
         "frontend/src/components/ConfirmModal.tsx",
         "frontend/src/components/ControlPanel.tsx",
         "frontend/src/components/CrashToast.tsx",
@@ -3394,6 +3395,7 @@
       "runtime": "infrastructure",
       "files": [
         "frontend/src/components/__tests__/CameraFeed.test.tsx",
+        "frontend/src/components/__tests__/CollapsiblePanel.test.tsx",
         "frontend/src/components/__tests__/RobotCard.platformState.test.tsx",
         "frontend/src/components/__tests__/RobotMarker.platformMetadata.test.ts",
         "frontend/src/components/__tests__/RobotMarker.spawn.test.ts",
