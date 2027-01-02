@@ -49,21 +49,21 @@
   height: 18px;
   border-radius: 50%;
   background: var(--accent);
-  border: 2px solid #75946b;
+  border: 2px solid var(--button-primary);
   cursor: grab;
   margin-top: -5px;
-  box-shadow: 0 1px 4px rgba(33, 55, 37, 0.15);
+  box-shadow: 0 1px 4px #0006;
   transition: background 0.15s, box-shadow 0.15s;
 }
 
 .slider-field__range::-webkit-slider-thumb:hover {
-  background: #75946b;
-  box-shadow: 0 0 0 3px rgba(59, 101, 80, 0.25), 0 1px 4px rgba(33, 55, 37, 0.15);
+  background: var(--accent-hover);
+  box-shadow: 0 0 0 3px var(--accent-wash), 0 1px 4px #0006;
 }
 
 .slider-field__range::-webkit-slider-thumb:active {
   cursor: grabbing;
-  background: #9ab18e;
+  background: var(--accent-hover);
 }
 
 /* Thumb — Firefox */
@@ -72,20 +72,20 @@
   height: 18px;
   border-radius: 50%;
   background: var(--accent);
-  border: 2px solid #75946b;
+  border: 2px solid var(--button-primary);
   cursor: grab;
-  box-shadow: 0 1px 4px rgba(33, 55, 37, 0.15);
+  box-shadow: 0 1px 4px #0006;
   transition: background 0.15s, box-shadow 0.15s;
 }
 
 .slider-field__range::-moz-range-thumb:hover {
-  background: #75946b;
-  box-shadow: 0 0 0 3px rgba(59, 101, 80, 0.25), 0 1px 4px rgba(33, 55, 37, 0.15);
+  background: var(--accent-hover);
+  box-shadow: 0 0 0 3px var(--accent-wash), 0 1px 4px #0006;
 }
 
 .slider-field__range::-moz-range-thumb:active {
   cursor: grabbing;
-  background: #9ab18e;
+  background: var(--accent-hover);
 }
 
 /* Focus states */
@@ -94,13 +94,13 @@
 }
 
 .slider-field__range:focus::-webkit-slider-thumb {
-  border-color: #9ab18e;
-  box-shadow: 0 0 0 3px rgba(59, 101, 80, 0.3), 0 1px 4px rgba(33, 55, 37, 0.15);
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 0 3px var(--accent), 0 1px 4px #0006;
 }
 
 .slider-field__range:focus::-moz-range-thumb {
-  border-color: #9ab18e;
-  box-shadow: 0 0 0 3px rgba(59, 101, 80, 0.3), 0 1px 4px rgba(33, 55, 37, 0.15);
+  border-color: var(--accent-hover);
+  box-shadow: 0 0 0 3px var(--accent), 0 1px 4px #0006;
 }
 
 /* Number input — text-based, no spinners */

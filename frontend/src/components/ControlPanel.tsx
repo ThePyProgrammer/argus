@@ -78,7 +78,7 @@ export default function ControlPanel() {
           style={{
             ...buttonStyle,
             background: isRunning ? 'var(--danger)' : 'var(--accent)',
-            color: '#fff',
+            color: 'var(--surface-inset)',
           }}
         >
           {isRunning ? 'Stop' : 'Stopped'}
@@ -88,8 +88,8 @@ export default function ControlPanel() {
           disabled={!isRunning}
           style={{
             ...buttonStyle,
-            background: isPaused ? '#795e32' : 'var(--button-primary)',
-            color: '#fff',
+            background: isPaused ? 'var(--warning)' : 'var(--button-primary)',
+            color: isPaused ? 'var(--surface-inset)' : '#fff',
             opacity: isRunning ? 1 : 0.4,
           }}
         >
@@ -184,8 +184,8 @@ export default function ControlPanel() {
                   ...buttonStyle,
                   flex: 1,
                   background: isActive ? 'var(--accent-wash)' : 'var(--surface-inset)',
-                  color: isActive ? 'var(--success)' : 'var(--muted)',
-                  border: isActive ? '2px solid var(--success)' : '1px solid var(--line-strong)',
+                  color: isActive ? 'var(--accent)' : 'var(--muted)',
+                  border: isActive ? '2px solid var(--accent)' : '1px solid var(--line-strong)',
                   fontSize: '11px',
                   padding: '6px 4px',
                 }}
@@ -223,14 +223,14 @@ export default function ControlPanel() {
                   }}
                   style={{
                     padding: '4px 8px',
-                    border: key === activeCloudConfig ? '2px solid var(--success)' : '1px solid var(--line-strong)',
+                    border: key === activeCloudConfig ? '2px solid var(--accent)' : '1px solid var(--line-strong)',
                     borderRadius: '3px',
                     cursor: 'pointer',
                     fontFamily: 'monospace',
                     fontSize: '11px',
                     textAlign: 'left',
                     background: key === activeCloudConfig ? 'var(--accent-wash)' : 'var(--surface-inset)',
-                    color: key === activeCloudConfig ? 'var(--success)' : 'var(--muted)',
+                    color: key === activeCloudConfig ? 'var(--accent)' : 'var(--muted)',
                   }}
                 >
                   <strong>{key}</strong>: {label}
