@@ -1,5 +1,5 @@
 import type { PipelineNode, PipelineEdge, PipelineConfig, NodeDefinition, PortDataType } from './pipelineTypes';
-import { buildNodeData } from './nodeDefinitions';
+import { buildNodeData, CATEGORY_COLORS } from './nodeDefinitions';
 
 /**
  * Serialize React Flow graph state to backend-compatible JSON config.
@@ -76,7 +76,7 @@ export function deserializeGraph(
       : {
           label: configNode.type,
           category: 'filter' as const,
-          headerColor: '#7b1fa2',
+          headerColor: CATEGORY_COLORS.filter,
           inputs: [],
           outputs: [],
           parameterSchema: null,

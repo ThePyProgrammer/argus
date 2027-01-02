@@ -340,7 +340,8 @@ export default function StartupSpawnPicker({ pipeline = null, onCancel, onStarte
         </div></details>
       </div>}
       <div style={{ display: 'flex', gap: 8, padding: '0 22px 14px', flexWrap: 'wrap' }}>
-        {setup.robot_ids.map((id, index) => <button key={id} disabled={pending || changingScene} onClick={() => setActive(id)} aria-pressed={active === id} style={{ padding: '8px 12px', background: active === id ? 'var(--accent-wash)' : 'var(--surface-inset)', color: OKABE_ITO[index % 8], border: '1px solid var(--line-strong)', borderRadius: 6 }}>
+        {setup.robot_ids.map((id, index) => <button key={id} disabled={pending || changingScene} onClick={() => setActive(id)} aria-pressed={active === id} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: active === id ? 'var(--accent-wash)' : 'var(--surface-inset)', color: 'var(--ink)', border: `1px solid ${active === id ? 'var(--accent)' : 'var(--line-strong)'}`, borderRadius: 6 }}>
+          <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: OKABE_ITO[index % 8], border: '1px solid var(--muted)' }} />
           {id}: {positions[id] ? `(${positions[id][0].toFixed(2)}, ${positions[id][1].toFixed(2)})` : 'click to place'}
         </button>)}
       </div>

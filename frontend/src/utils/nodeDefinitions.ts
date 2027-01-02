@@ -30,17 +30,16 @@ export const PORT_SHAPES: Record<PortDataType, string> = {
   Tracks: 'circle',
 };
 
-// Node header colors per category (from UI-SPEC)
+// Muted category colours within the dark blue editor palette.
 export const CATEGORY_COLORS: Record<NodeCategory, string> = {
-  sensor: '#1565c0',
-  slam: '#2e7d32',
-  merger: '#e65100',
-  filter: '#7b1fa2',
-  splitter: '#00838f',
-  parameter: '#6d4c41',
-  output: '#c62828',
-  // Phase 7 DET-PIPELINE-01 (CONTEXT D-07)
-  perception: '#ad1457',  // magenta
+  sensor: '#2458a6',
+  slam: '#284e78',
+  merger: '#364d7b',
+  filter: '#4b436d',
+  splitter: '#285766',
+  parameter: '#424e64',
+  output: '#263c58',
+  perception: '#4b4678',
 };
 
 // Static node type definitions

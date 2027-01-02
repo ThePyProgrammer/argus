@@ -20,7 +20,7 @@ export function buildSceneGeometry(data: SceneGeometry, colored = true): THREE.G
       default: throw new Error(`Unsupported scene geometry ${geom.type}`);
     }
     const [r, g, blue, alpha] = geom.rgba;
-    const material = new THREE.MeshBasicMaterial({ color: colored ? new THREE.Color(r, g, blue) : new THREE.Color(geom.floor ? '#26352e' : '#819087'), transparent: alpha < 1, opacity: alpha, side: THREE.DoubleSide });
+    const material = new THREE.MeshBasicMaterial({ color: colored ? new THREE.Color(r, g, blue) : new THREE.Color(geom.floor ? '#26354c' : '#8598b0'), transparent: alpha < 1, opacity: alpha, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = geom.name;
     mesh.position.set(geom.position[0], geom.position[1], geom.position[2]);
