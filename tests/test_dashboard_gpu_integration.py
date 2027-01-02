@@ -5,7 +5,6 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 import sys
 
-import numpy as np
 import pytest
 
 from src.bridge.sensor_types import CameraIntrinsics
@@ -72,3 +71,25 @@ def test_device_verification_rejects_silent_cpu_fallback():
     with pytest.raises(RuntimeError, match="device/settings mismatch"):
         verify_yolo_pool(pool, "cuda:0")
 
+
+def test_live_comparison_is_inconclusive_at_initial_stop(monkeypatch, tmp_path):
+    from scripts import compare_dashboard_gpu_live as comparison
+
+    def load(path):
+        return dict(name=path.name, diagnosis={"episode": {"result": {"valid": True, "elapsed_s": 0.0}}})
+
+    def summarize(attempt, common):
+        assert common == 0.0
+        return dict(name=attempt["name"], valid=True, ready=False, elapsed_s=0.0, coverage=.019,
+                    termination="navigation_failed", falls=0, robot_obstacle_contacts=0,
+                    robot_robot_contacts=0, failures=0, minimum_free_mib=2000)
+
+    monkeypatch.setattr(comparison, "load", load)
+    monkeypatch.setattr(comparison, "summarize", summarize)
+    result = comparison.analyze(tmp_path)
+    assert result["common_s"] == 0
+    assert result["memory_pass"]
+    assert not result["minimum_counts"]
+    assert not result["eligible"]
+    assert not result["recommended"]
+    assert all(pair["outcome_pass"] for pair in result["pairs"])

@@ -4940,6 +4940,7 @@
         "src/coordination/dashboard_acceleration.py",
         "scripts/dashboard_live_probe.py",
         "scripts/check_dashboard_gpu_replay.py",
+        "scripts/compare_dashboard_gpu_live.py",
         "tests/test_dashboard_gpu_integration.py"
       ],
       "entrypoints": [
@@ -4954,6 +4955,10 @@
         {
           "file": "scripts/check_dashboard_gpu_replay.py",
           "symbol": "compare"
+        },
+        {
+          "file": "scripts/compare_dashboard_gpu_live.py",
+          "symbol": "analyze"
         }
       ],
       "summary": "Select explicit CPU or CUDA0 correspondences and FP32 YOLO, verify the frozen replay, and measure the real coordinator and newest-wins detection workers under bounded simulated exploration.",
@@ -4974,6 +4979,7 @@
       ],
       "evidence": [
         "docs/notes/dashboard-gpu-integration-protocol.md",
+        "docs/notes/dashboard-gpu-integration-results.md",
         "tests/test_dashboard_gpu_integration.py",
         "tests/perception/test_worker_backpressure.py",
         "tests/exploration/test_validation_video_workflow.py"
