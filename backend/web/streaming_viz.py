@@ -124,6 +124,20 @@ class WebStreamingViz:
             "type": "robot_list", "payload": {"robots": robot_ids, "platforms": platforms},
         })
 
+    def new_session(self) -> "WebStreamingViz":
+        """Keep the browser connections but create fresh metrics, maps and export storage."""
+        self._detection_export.close()
+        self.detach_gt_extractor()
+        self.set_detector_pool(None)
+        viz = WebStreamingViz(self._connection_manager, [])
+        viz.set_color_mode(self._color_mode)
+        viz._message_queue.append({"type": "simulation_reset", "payload": {}})
+        viz.set_fleet([], {})
+        return viz
+
+    def start_run_clock(self) -> None:
+        self._start_time = time.monotonic()
+
     def reset_cloud_tracking(self) -> None:
         """Clear cached voxel state to force a full cloud resend.
 

@@ -37,6 +37,23 @@ async def get_simulation_status(request: Request):
     return getattr(request.app.state, 'simulation_status', {'phase': 'idle', 'message': ''})
 
 
+@router.post('/new')
+async def new_simulation(request: Request):
+    """Stop the current run and return to configuration after its resources finish."""
+    state = request.app.state
+    callback = getattr(state, 'new_simulation_callback', None)
+    status = getattr(state, 'simulation_status', {'phase': 'idle', 'message': ''})
+    if callback is None:
+        raise HTTPException(status_code=409, detail='Creating a new simulation is unavailable')
+    if status['phase'] in ('configuring', 'stopping'):
+        return {'status': status}
+    if status['phase'] not in ('ready', 'stopped', 'error'):
+        raise HTTPException(status_code=409, detail='Wait for the current simulation transition to finish')
+    set_simulation_status(request.app, 'stopping', 'Stopping the current simulation and releasing its resources')
+    callback()
+    return {'status': state.simulation_status}
+
+
 class SimulationSetup(BaseModel):
     robot_count: int = Field(ge=1, le=26, strict=True)
     platform: Literal['go2', 'agibot_x2']
@@ -117,7 +134,8 @@ async def confirm_restart(body: SpawnRequest, request: Request):
     template = getattr(request.app.state, 'restart_spawn', None)
     callback = getattr(request.app.state, 'command_callback', None)
     startup = getattr(request.app.state, 'startup_spawn', None)
-    if template is None or callback is None or (startup is not None and not startup.ready.is_set()):
+    if (template is None or callback is None or (startup is not None and not startup.ready.is_set())
+            or getattr(request.app.state, 'simulation_status', {}).get('phase') == 'stopping'):
         raise HTTPException(status_code=409, detail='Simulation is not ready to restart')
     try:
         selection = validate_selection(template, body)

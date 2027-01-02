@@ -13,6 +13,7 @@ heavy init (coordinator / bridge / scene loading).
 """
 import subprocess
 import sys
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -117,12 +118,10 @@ def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
     platform_wire = platform_metadata.to_wire()
     from src.perception import worker_pool
     pool = MagicMock()
+    pool_started = threading.Event()
+    pool.start.side_effect = pool_started.set
     pool_factory = MagicMock(return_value=pool)
     monkeypatch.setattr(worker_pool, "DetectorWorkerPool", pool_factory)
-    monkeypatch.setattr(
-        main_module.threading, "Thread",
-        lambda target, daemon: SimpleNamespace(start=target, join=lambda **kwargs: None),
-    )
 
     def fake_create_app(robot_ids_arg, **kwargs):
         captured["robot_ids"] = robot_ids_arg
@@ -163,7 +162,10 @@ def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
     monkeypatch.setattr(main_module, "create_app", fake_create_app)
     monkeypatch.setattr(main_module.subprocess, "run", lambda *args, **kwargs: None)
 
-    uvicorn_stub = SimpleNamespace(run=lambda *args, **kwargs: None)
+    def run_server(*args, **kwargs):
+        assert pool_started.wait(5), 'Perception startup did not complete'
+
+    uvicorn_stub = SimpleNamespace(run=run_server)
     monkeypatch.setitem(sys.modules, "uvicorn", uvicorn_stub)
 
     args = SimpleNamespace(
@@ -204,7 +206,7 @@ def test_web_mode_registers_builtin_slam_backends_before_robot_creation(monkeypa
     platform_metadata = _FakePlatformMetadata()
 
     def fake_create_app(robot_ids_arg, **kwargs):
-        return SimpleNamespace(state=SimpleNamespace()), SimpleNamespace()
+        return SimpleNamespace(state=SimpleNamespace()), MagicMock()
 
     def fake_robot_create(**kwargs):
         captured["backends_at_robot_create"] = list(SLAMRegistry._backends)

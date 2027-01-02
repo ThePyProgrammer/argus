@@ -593,6 +593,7 @@ def run_web_mode(args: argparse.Namespace) -> None:
 
     robots = {}
     coordinator = None
+    new_simulation_requested = threading.Event()
     if not configure_pipeline:
         bridge = MultiRobotBridge(config)
         for rid in config.robot_ids:
@@ -603,12 +604,12 @@ def run_web_mode(args: argparse.Namespace) -> None:
         coordinator = Coordinator(bridge=bridge, robots=robots, config=config)
 
     def _handle_command(command):
-        if coordinator is not None:
+        if coordinator is not None and not new_simulation_requested.is_set():
             coordinator.handle_command(command)
 
     def _reset_slam():
         """Reset SLAM and OctoMap for all robots when cloud config changes."""
-        if coordinator is None:
+        if coordinator is None or new_simulation_requested.is_set():
             return
         for rid, robot in robots.items():
             robot.slam.reset()
@@ -646,6 +647,17 @@ def run_web_mode(args: argparse.Namespace) -> None:
     )
     startup_spawn = None
     startup_cancelled = threading.Event()
+
+    def _request_new_simulation():
+        new_simulation_requested.set()
+        pool = getattr(app.state, 'detector_pool', None)
+        if pool is not None:
+            pool.set_app_state(None)
+            pool.set_streaming_viz(None)
+        if coordinator is not None:
+            coordinator.request_stop()
+
+    app.state.new_simulation_callback = _request_new_simulation
     app.state.active_scene = scene
     set_simulation_status(app, 'loading', 'Preparing simulation', dict(config.spawn_positions))
     def _simulation_ready():
@@ -883,25 +895,28 @@ def run_web_mode(args: argparse.Namespace) -> None:
             )
             app.state.last_applied_pipeline_config = pipeline_config
             app.state.last_applied_topology_digest = startup_spawn.pipeline_topology
+        streaming_viz.start_run_clock()
         while True:
             try:
                 set_simulation_status(app, 'loading', 'Starting MuJoCo and preparing cameras')
                 result = coordinator.run(max_steps=max_steps)
-                if not coordinator.restart_requested:
+                if not coordinator.restart_requested and not new_simulation_requested.is_set():
                     set_simulation_status(app, 'stopped', 'Simulation stopped')
                 logger.info(
                     "Simulation complete: %s, %d steps, %d merges",
                     result.terminated_reason, result.total_steps, result.merge_count,
                 )
             except Exception as e:
-                if configure_pipeline and app.state.simulation_status['phase'] == 'loading':
+                if new_simulation_requested.is_set():
+                    break
+                if startup_spawn is not None and startup_spawn.requires_pipeline and app.state.simulation_status['phase'] == 'loading':
                     # The first bridge startup did not complete; allow correction in the editor.
                     raise
                 set_simulation_status(app, 'error', f'Simulation failed: {e}')
                 logger.warning("Simulation error: %s", e, exc_info=True)
 
             # Check if restart was requested
-            if not coordinator.restart_requested:
+            if new_simulation_requested.is_set() or not coordinator.restart_requested:
                 break
 
             logger.info("=== RESTARTING SIMULATION ===")
@@ -1054,37 +1069,105 @@ def run_web_mode(args: argparse.Namespace) -> None:
 
             logger.info("Simulation restarted.")
 
-    def _run_simulation_safely():
+    def _release_run():
         nonlocal coordinator, bridge, robots
+        pool = getattr(app.state, 'detector_pool', None)
+        if pool is not None:
+            pool.set_app_state(None)
+            pool.set_streaming_viz(None)
+        if coordinator is not None:
+            coordinator.close()
+        else:
+            # Dispose of instances created before a constructor failed.
+            for robot in robots.values():
+                try:
+                    robot.publisher.stop()
+                    close = getattr(robot.slam, 'close', None) or getattr(robot.slam, 'shutdown', None)
+                    if callable(close):
+                        close()
+                except Exception:
+                    logger.exception('Failed to release partial robot startup')
+            if bridge is not None:
+                bridge.stop()
+        # An inference backend can outlive the coordinator's bounded join.
+        # Do not create a new session until the old workers have actually stopped.
+        if pool is not None:
+            while not pool.shutdown():
+                if startup_cancelled.wait(.2):
+                    return False
+                set_simulation_status(app, 'stopping', 'Waiting for perception workers to finish')
+        coordinator, bridge, robots = None, None, {}
+        app.state.detector_pool = None
+        streaming_viz.set_detector_pool(None)
+        configure_mcp(None, [])
+        return True
+
+    def _prepare_new_simulation():
+        nonlocal startup_spawn, streaming_viz
+        if not _release_run():
+            return False
+        previous = startup_spawn.simulation if startup_spawn is not None else None
+        freeze_motion = startup_spawn.freeze_motion if startup_spawn is not None else args.static
+        simulation = SimulationSetup(
+            robot_count=len(config.robot_ids), platform=config.platform,
+            x2_model_dir=config.platform_config.get('model_dir', previous.x2_model_dir if previous else getattr(args, 'x2_model_dir', 'models/agibot_x2')),
+            x2_controller=config.platform_config.get('controller_path', previous.x2_controller if previous else getattr(args, 'x2_controller', None)),
+            boot_phase_steps=config.boot_phase_steps, max_steps=max_steps,
+            voxel_resolution=explore_config.voxel_resolution, rescan_distance=explore_config.rescan_distance_m,
+        )
+        startup_spawn = StartupSpawnSelection(
+            config.scene, dict(config.spawn_positions), platform_probe.metadata.footprint_radius,
+            requires_pipeline=True, freeze_motion=freeze_motion, simulation=simulation,
+        )
+        streaming_viz = streaming_viz.new_session()
+        app.state.streaming_viz = streaming_viz
+        app.state.robot_ids = []
+        app.state.platform_metadata = {}
+        app.state.active_scene = config.scene
+        app.state.startup_spawn = startup_spawn
+        app.state.restart_spawn = None
+        app.state.pending_scene = None
+        app.state.pending_pipeline_config = None
+        app.state.pending_slam_backend = None
+        app.state.pending_slam_params = {}
+        app.state.pending_merge_strategy = None
+        app.state.pending_merge_params = {}
+        app.state.pending_detector_backend = None
+        app.state.pending_detector_params = {}
+        app.state.pending_lifter_params = {}
+        app.state.last_applied_pipeline_config = None
+        app.state.last_applied_topology_digest = None
+        new_simulation_requested.clear()
+        set_simulation_status(app, 'configuring', 'Configure your next simulation', {})
+        return True
+
+    def _run_simulation_safely():
         while not startup_cancelled.is_set():
             try:
                 _run_simulation_loop()
-                return
             except Exception as exc:
                 logger.exception('Simulation initialization failed')
-                if startup_spawn is None or not startup_spawn.requires_pipeline:
+                if not new_simulation_requested.is_set() and startup_spawn is not None and startup_spawn.requires_pipeline:
+                    if not _release_run():
+                        return
+                    startup_spawn.ready.clear()
+                    set_simulation_status(app, 'configuring', f'Configuration failed: {exc}. Edit the pipeline and try again.')
+                    continue
+                if not new_simulation_requested.is_set():
                     set_simulation_status(app, 'error', f'Simulation initialization failed: {exc}')
-                    return
-                if coordinator is not None:
-                    coordinator.close()
-                else:
-                    # Dispose of instances created before a constructor failed.
-                    for robot in robots.values():
-                        try:
-                            robot.publisher.stop()
-                            close = getattr(robot.slam, 'close', None) or getattr(robot.slam, 'shutdown', None)
-                            if callable(close):
-                                close()
-                        except Exception:
-                            logger.exception('Failed to release partial robot startup')
-                    if bridge is not None:
-                        bridge.stop()
-                coordinator, bridge, robots = None, None, {}
-                app.state.detector_pool = None
-                streaming_viz.set_detector_pool(None)
-                configure_mcp(None, list(config.robot_ids))
-                startup_spawn.ready.clear()
-                set_simulation_status(app, 'configuring', f'Configuration failed: {exc}. Edit the pipeline and try again.')
+
+            # The HTTP/WebSocket server stays alive even after a run finishes naturally.
+            while not startup_cancelled.is_set():
+                if not new_simulation_requested.wait(.2):
+                    continue
+                try:
+                    if not _prepare_new_simulation():
+                        return
+                    break
+                except Exception as exc:
+                    logger.exception('Could not prepare a new simulation')
+                    new_simulation_requested.clear()
+                    set_simulation_status(app, 'error', f'Could not prepare a new simulation: {exc}')
 
     sim_thread = threading.Thread(target=_run_simulation_safely, daemon=True)
     sim_thread.start()
@@ -1134,6 +1217,7 @@ def run_web_mode(args: argparse.Namespace) -> None:
                 bridge.stop()
             except RuntimeError:
                 pass  # ignore dict-changed-size during cleanup
+        streaming_viz.detection_export.close()
         print("Done.")
 
 

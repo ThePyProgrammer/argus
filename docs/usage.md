@@ -13,6 +13,8 @@ By default, Argus opens its visual pipeline editor and waits for an explicit sta
 
 The spawn picker offers the original office, an open floor, and nine bundled environments: chemistry lab, chess room, coffee shop, gym, living room, modern office, playground, restaurant, and workbench. Select a scene, place each robot on clear floor, and start the simulation. **Use default positions** skips manual placement. **Restart** opens the same picker to change scenes or placements.
 
+Use **New simulation** in the workspace header to end an active run or return to setup after a run finishes. The web server and browser connection stay running while Argus closes the current simulation, waits for its perception workers, and opens the pipeline editor. The previous graph and simulation settings are available to edit. The next run gets fresh maps, metrics, and detection-export storage. Existing export files remain available locally.
+
 The browser environment mesh shows the authored initial layout. Loose props can move in physics; RGB feeds show their live positions. The bundled scenes require MuJoCo 3.6+, included in the Python dependencies. See [scene sources and compatibility notes](../data/scene_library/prompt/SOURCE.md).
 
 If the original office's OBJ assets are missing or remain Git LFS pointers, Argus can recover meshes from `frontend/public/scene.glb`. Missing textures use material colors. Install Git LFS and run `git lfs pull` for the original assets. Objects missing from the LFS server require an original clone or backup. The flat scene contains only a checkerboard floor.

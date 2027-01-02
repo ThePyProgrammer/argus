@@ -21,6 +21,7 @@ input[type=number],input[type=text],select { border:1px solid var(--line-strong)
 .workspace-header { grid-column:1/-1; display:flex; align-items:center; gap:16px; padding:0 5px; min-width:0; }
 .brand-word { font-weight:700; letter-spacing:1.3px; font-size:13px; }
 .workspace-session { display:flex; align-items:center; gap:14px; margin-left:auto; font-size:10px; color:var(--muted); }
+.session-new-button { background:var(--accent-wash); border:1px solid var(--line-strong); color:var(--ink); border-radius:4px; padding:3px 8px; }
 .connection-pill { display:flex; align-items:center; gap:6px; color:var(--muted); }
 .status-dot { width:5px; height:5px; border-radius:50%; background:#68766d; }
 .status-dot.connected { background:var(--success); }

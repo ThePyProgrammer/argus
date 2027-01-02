@@ -2,6 +2,7 @@
 export interface WSMessage {
   type:
     | 'robot_list'
+    | 'simulation_reset'
     | 'pose_update'
     | 'cloud_delta'
     | 'cloud_full'

@@ -127,6 +127,40 @@ def _intrinsics() -> CameraIntrinsics:
     return CameraIntrinsics.from_fov(640, 480, 70.0)
 
 
+def test_shutdown_reports_unfinished_inference_and_releases_backend_once(monkeypatch):
+    import threading
+    import src.perception.worker as worker_module
+
+    entered, finish = threading.Event(), threading.Event()
+
+    class BlockingDetector(SlowDetector):
+        shutdown_count = 0
+
+        def process_frame(self, frame):
+            entered.set()
+            assert finish.wait(5)
+            return Detections2D(items=[], inference_ms=0.0, image_hw=(480, 640))
+
+        def shutdown(self):
+            self.shutdown_count += 1
+
+    detector = BlockingDetector()
+    worker = DetectorWorker('robot_a', detector, DummyLifter(), _intrinsics())
+    monkeypatch.setattr(worker_module, '_SHUTDOWN_JOIN_TIMEOUT_SEC', .01)
+    worker.start()
+    try:
+        worker.submit(_make_frame(0.), np.eye(4), None)
+        assert entered.wait(3)
+        assert worker.shutdown() is False
+        assert detector.shutdown_count == 0
+    finally:
+        finish.set()
+        monkeypatch.setattr(worker_module, '_SHUTDOWN_JOIN_TIMEOUT_SEC', 2.)
+        assert worker.shutdown() is True
+    assert worker.shutdown() is True
+    assert detector.shutdown_count == 1
+
+
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------

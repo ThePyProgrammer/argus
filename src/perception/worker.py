@@ -136,6 +136,7 @@ class DetectorWorker:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._shutdown_complete = False
 
     # ------------------------------------------------------------------
     # Lifecycle
@@ -154,14 +155,18 @@ class DetectorWorker:
         )
         self._thread.start()
 
-    def shutdown(self) -> None:
-        """Signal stop and join the thread (bounded wait).
-
-        Safe to call multiple times; safe to call before ``start()`` (no-op).
-        """
+    def shutdown(self) -> bool:
+        """Signal stop, join within the existing bound and release backend resources."""
         self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=_SHUTDOWN_JOIN_TIMEOUT_SEC)
+            if self._thread.is_alive():
+                return False
+        if not self._shutdown_complete:
+            if callable(getattr(type(self._detector), 'shutdown', None)):
+                self._detector.shutdown()
+            self._shutdown_complete = True
+        return True
 
     # ------------------------------------------------------------------
     # Submission + introspection
@@ -285,6 +290,8 @@ class DetectorWorker:
             try:
                 dets_2d = self._detector.process_frame(frame)
             except (BridgeHangError, SubprocessDiedError) as exc:
+                if self._stop.is_set():
+                    break
                 # Plan 05-09 / D-03: subprocess-backend crash is a distinct,
                 # recoverable failure mode. Escalate to the pool so it can
                 # emit the crash_fallback WS envelope and atomically swap to

@@ -45,6 +45,7 @@ export interface RobotStoreState {
   mergeCount: number;
   elapsed: number;
 
+  resetSession: () => void;
   setRobotList: (ids: string[], platforms?: Record<string, PlatformMetadata>) => void;
   updatePose: (
     robotId: string,
@@ -90,6 +91,14 @@ export const useRobotStore = create<RobotStoreState>((set, get) => ({
   totalCoverage: 0,
   mergeCount: 0,
   elapsed: 0,
+
+  resetSession: () => {
+    for (const robot of get().robots.values()) {
+      if (robot.cameraUrl) URL.revokeObjectURL(robot.cameraUrl);
+      if (robot.depthUrl) URL.revokeObjectURL(robot.depthUrl);
+    }
+    set({ robots: new Map(), pointCloudPositions: [], pointCloudColors: [], totalCoverage: 0, mergeCount: 0, elapsed: 0 });
+  },
 
   setRobotList: (ids: string[], platforms: Record<string, PlatformMetadata> = {}) => {
     const robots = new Map<string, RobotInfo>();

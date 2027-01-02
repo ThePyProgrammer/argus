@@ -39,8 +39,16 @@ export default function App() {
   const [startupPipeline, setStartupPipeline] = useState<PipelineConfig | null>(null);
   const status = useSimulationStore((s) => s.status);
   const configuring = status.phase === 'configuring';
+  const stopping = status.phase === 'stopping';
   const [paletteCollapsed, setPaletteCollapsed] = useState(false);
   const [registryNodes, setRegistryNodes] = useState<RegistryNode[]>([]);
+
+  useEffect(() => {
+    if (configuring) {
+      setActiveView('pipeline');
+      setStartupPipeline(null);
+    }
+  }, [configuring]);
 
   // Fetch node catalog and load default preset when switching to pipeline view
   useEffect(() => {
@@ -92,7 +100,7 @@ export default function App() {
   }, [activeView]);
 
   return (
-    <div className={`app-container${configuring ? ' configuring' : ''}`}>
+    <div className={`app-container${configuring || stopping ? ' configuring' : ''}`}>
       <WorkspaceHeader />
       <SimulationStatus />
       <StartupSpawnPicker pipeline={startupPipeline} onCancel={() => setStartupPipeline(null)} onStarted={() => {
@@ -101,11 +109,11 @@ export default function App() {
         setActiveView('3d');
       }} />
       <div className="viewer-area" id="scene-container" style={{ position: 'relative' }}>
-        <ViewToggle activeView={configuring ? 'pipeline' : activeView} onViewChange={setActiveView} configuring={configuring} setupMessage={status.message} />
-        <div style={{ width: '100%', height: 'calc(100% - 34px)', display: !configuring && activeView === '3d' ? 'block' : 'none', position: 'relative' }}>
-          {!configuring && <><SceneViewer /><Minimap2D /></>}
+        <ViewToggle activeView={configuring || stopping ? 'pipeline' : activeView} onViewChange={setActiveView} configuring={configuring || stopping} setupMessage={status.message} />
+        <div style={{ width: '100%', height: 'calc(100% - 34px)', display: !configuring && !stopping && activeView === '3d' ? 'block' : 'none', position: 'relative' }}>
+          {!configuring && !stopping && <><SceneViewer /><Minimap2D /></>}
         </div>
-        <div style={{ width: '100%', height: 'calc(100% - 34px)', display: configuring || activeView === 'pipeline' ? 'flex' : 'none', flexDirection: 'column' }}>
+        <div style={{ width: '100%', height: 'calc(100% - 34px)', display: configuring || stopping || activeView === 'pipeline' ? 'flex' : 'none', flexDirection: 'column' }}>
           <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
             <NodePalette
               collapsed={paletteCollapsed}
@@ -117,10 +125,10 @@ export default function App() {
             </div>
             <InspectorWrapper />
           </div>
-          <ApplyBar onConfigureStart={configuring ? setStartupPipeline : undefined} />
+          <ApplyBar onConfigureStart={configuring ? setStartupPipeline : undefined} transitioning={['stopping', 'loading', 'stopped', 'error'].includes(status.phase)} />
         </div>
       </div>
-      {!configuring && <>
+      {!configuring && !stopping && <>
         <div className="sidebar-area"><Sidebar /></div>
         <div className="metrics-area"><MetricsPanel /></div>
         <div className="camera-strip-area"><CameraStrip /></div>

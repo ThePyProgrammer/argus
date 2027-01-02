@@ -151,6 +151,36 @@ def test_restart_selection_works_without_startup_picker_and_preserves_height():
     assert not selection.ready.is_set()  # reusable on later restarts
 
 
+def test_new_simulation_requests_one_stop_and_waits_for_runtime():
+    from unittest.mock import Mock
+    from backend.web.spawn_routes import set_simulation_status
+
+    client, selection = client_for()
+    selection.ready.set()
+    callback = client.app.state.new_simulation_callback = Mock()
+    set_simulation_status(client.app, 'loading', 'Starting')
+    assert client.post('/api/spawn/new').status_code == 409
+    callback.assert_not_called()
+    set_simulation_status(client.app, 'ready', 'Ready')
+    assert client.post('/api/spawn/new').json()['status']['phase'] == 'stopping'
+    assert client.post('/api/spawn/new').json()['status']['phase'] == 'stopping'
+    callback.assert_called_once_with()
+    set_simulation_status(client.app, 'configuring', 'Choose a new simulation')
+    assert client.post('/api/spawn/new').json()['status']['phase'] == 'configuring'
+    callback.assert_called_once_with()
+
+
+def test_new_simulation_can_be_requested_after_run_finishes():
+    from unittest.mock import Mock
+    from backend.web.spawn_routes import set_simulation_status
+
+    client, _ = client_for()
+    callback = client.app.state.new_simulation_callback = Mock()
+    set_simulation_status(client.app, 'stopped', 'Finished')
+    assert client.post('/api/spawn/new').json()['status']['phase'] == 'stopping'
+    callback.assert_called_once_with()
+
+
 def test_restart_rejects_overlap_and_pending_startup():
     from unittest.mock import Mock
     client, selection = client_for({'robot_a': (0, 0, .3), 'robot_b': (5, 0, .3)})

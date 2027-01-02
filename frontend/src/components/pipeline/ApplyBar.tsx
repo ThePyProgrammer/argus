@@ -12,7 +12,7 @@ interface HotApplyToastState {
   changed: string[];
 }
 
-export function ApplyBar({ onConfigureStart }: { onConfigureStart?: (pipeline: PipelineConfig) => void } = {}) {
+export function ApplyBar({ onConfigureStart, transitioning = false }: { onConfigureStart?: (pipeline: PipelineConfig) => void; transitioning?: boolean } = {}) {
   const isDirty = usePipelineStore((s) => s.isDirty);
   const nodes = usePipelineStore((s) => s.nodes);
   const edges = usePipelineStore((s) => s.edges);
@@ -20,7 +20,7 @@ export function ApplyBar({ onConfigureStart }: { onConfigureStart?: (pipeline: P
   const isValid = validationErrors.length === 0;
   const isApplying = usePipelineStore((s) => s.isApplying);
   const hasNodes = nodes.length > 0;
-  const disabled = isApplying || !isValid || !hasNodes || (!onConfigureStart && !isDirty);
+  const disabled = transitioning || isApplying || !isValid || !hasNodes || (!onConfigureStart && !isDirty);
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
