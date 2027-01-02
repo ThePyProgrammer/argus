@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-625 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+626 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -3238,6 +3238,11 @@ Owner: [verification](catalogue.md#verification).
 
 
 ### [frontend/src/components/pipeline/__tests__/NodeInspector.backendDropdown.test.tsx](../../frontend/src/components/pipeline/__tests__/NodeInspector.backendDropdown.test.tsx)
+
+Owner: [verification](catalogue.md#verification).
+
+
+### [frontend/src/components/pipeline/__tests__/PipelineNode.layout.test.tsx](../../frontend/src/components/pipeline/__tests__/PipelineNode.layout.test.tsx)
 
 Owner: [verification](catalogue.md#verification).
 
