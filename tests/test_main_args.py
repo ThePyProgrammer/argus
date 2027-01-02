@@ -13,6 +13,7 @@ heavy init (coordinator / bridge / scene loading).
 """
 import subprocess
 import sys
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
@@ -72,6 +73,39 @@ def test_parser_accepts_boxer_at_startup(monkeypatch):
     args = main_module.parse_args()
     assert args.detector == "boxer"
     assert args.num_robots == 1
+    assert args.auto_start is False
+
+
+def test_parser_supports_immediate_web_start(monkeypatch):
+    import src.main as main_module
+
+    monkeypatch.setattr(sys, "argv", ["argus", "--auto-start"])
+    assert main_module.parse_args().auto_start is True
+
+
+def test_editor_startup_defers_bridge_and_robot_construction(monkeypatch):
+    import src.main as main_module
+
+    bridge_factory = MagicMock()
+    robot_factory = MagicMock()
+    coordinator_factory = MagicMock()
+    app = SimpleNamespace(state=SimpleNamespace())
+    monkeypatch.setattr(main_module, 'MultiRobotBridge', bridge_factory)
+    monkeypatch.setattr(main_module.RobotInstance, 'create', robot_factory)
+    monkeypatch.setattr(main_module, 'Coordinator', coordinator_factory)
+    monkeypatch.setattr(main_module, 'create_app', lambda *args, **kwargs: (app, MagicMock()))
+    monkeypatch.setattr(main_module.subprocess, 'run', lambda *args, **kwargs: None)
+    monkeypatch.setitem(sys.modules, 'uvicorn', SimpleNamespace(run=MagicMock()))
+    monkeypatch.setitem(sys.modules, 'src.mcp.server', SimpleNamespace(configure=MagicMock(), mcp_endpoint=None))
+    monkeypatch.setattr(sys, 'argv', ['argus', '--num-robots', '3'])
+
+    main_module.run_web_mode(main_module.parse_args())
+
+    assert app.state.simulation_status['phase'] == 'configuring'
+    assert app.state.startup_spawn.simulation.robot_count == 3
+    bridge_factory.assert_not_called()
+    robot_factory.assert_not_called()
+    coordinator_factory.assert_not_called()
 
 
 def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
@@ -84,12 +118,10 @@ def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
     platform_wire = platform_metadata.to_wire()
     from src.perception import worker_pool
     pool = MagicMock()
+    pool_started = threading.Event()
+    pool.start.side_effect = pool_started.set
     pool_factory = MagicMock(return_value=pool)
     monkeypatch.setattr(worker_pool, "DetectorWorkerPool", pool_factory)
-    monkeypatch.setattr(
-        main_module.threading, "Thread",
-        lambda target, daemon: SimpleNamespace(start=target, join=lambda **kwargs: None),
-    )
 
     def fake_create_app(robot_ids_arg, **kwargs):
         captured["robot_ids"] = robot_ids_arg
@@ -130,7 +162,10 @@ def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
     monkeypatch.setattr(main_module, "create_app", fake_create_app)
     monkeypatch.setattr(main_module.subprocess, "run", lambda *args, **kwargs: None)
 
-    uvicorn_stub = SimpleNamespace(run=lambda *args, **kwargs: None)
+    def run_server(*args, **kwargs):
+        assert pool_started.wait(5), 'Perception startup did not complete'
+
+    uvicorn_stub = SimpleNamespace(run=run_server)
     monkeypatch.setitem(sys.modules, "uvicorn", uvicorn_stub)
 
     args = SimpleNamespace(
@@ -171,7 +206,7 @@ def test_web_mode_registers_builtin_slam_backends_before_robot_creation(monkeypa
     platform_metadata = _FakePlatformMetadata()
 
     def fake_create_app(robot_ids_arg, **kwargs):
-        return SimpleNamespace(state=SimpleNamespace()), SimpleNamespace()
+        return SimpleNamespace(state=SimpleNamespace()), MagicMock()
 
     def fake_robot_create(**kwargs):
         captured["backends_at_robot_create"] = list(SLAMRegistry._backends)

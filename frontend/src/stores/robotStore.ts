@@ -34,17 +34,22 @@ export interface RobotInfo {
   controllerHealth: Record<string, unknown> | null;
   collisionCount: number;
   nearMissCount: number;
+  motionFrozen?: boolean;
+  navigationError?: string | null;
 }
 
 export interface RobotStoreState {
   robots: Map<string, RobotInfo>;
   pointCloudPositions: number[][]; // accumulated positions
   pointCloudColors: number[][]; // accumulated colors
+  sensorCloudPositions: number[][];
+  sensorCloudColors: number[][];
   colorMode: 'robot_tint' | 'true_rgb';
   totalCoverage: number;
   mergeCount: number;
   elapsed: number;
 
+  resetSession: () => void;
   setRobotList: (ids: string[], platforms?: Record<string, PlatformMetadata>) => void;
   updatePose: (
     robotId: string,
@@ -65,11 +70,14 @@ export interface RobotStoreState {
         action: string;
         platform?: PlatformMetadata | null;
         runtime_status?: RobotRuntimeStatusPayload | null;
+        motion_frozen?: boolean;
+        navigation_error?: string | null;
       }
     >;
   }) => void;
   appendCloudDelta: (positions: number[][], colors?: number[][]) => void;
   setCloudFull: (positions: number[][], colors?: number[][]) => void;
+  setSensorCloud: (positions: number[][], colors: number[][]) => void;
   setCameraUrl: (robotId: string, url: string) => void;
   setDepthUrl: (robotId: string, url: string) => void;
   updateTrajectory: (
@@ -86,10 +94,20 @@ export const useRobotStore = create<RobotStoreState>((set, get) => ({
   robots: new Map<string, RobotInfo>(),
   pointCloudPositions: [],
   pointCloudColors: [],
+  sensorCloudPositions: [],
+  sensorCloudColors: [],
   colorMode: 'robot_tint',
   totalCoverage: 0,
   mergeCount: 0,
   elapsed: 0,
+
+  resetSession: () => {
+    for (const robot of get().robots.values()) {
+      if (robot.cameraUrl) URL.revokeObjectURL(robot.cameraUrl);
+      if (robot.depthUrl) URL.revokeObjectURL(robot.depthUrl);
+    }
+    set({ robots: new Map(), pointCloudPositions: [], pointCloudColors: [], sensorCloudPositions: [], sensorCloudColors: [], totalCoverage: 0, mergeCount: 0, elapsed: 0 });
+  },
 
   setRobotList: (ids: string[], platforms: Record<string, PlatformMetadata> = {}) => {
     const robots = new Map<string, RobotInfo>();
@@ -167,6 +185,8 @@ export const useRobotStore = create<RobotStoreState>((set, get) => ({
           controllerHealth: runtime?.controller_health ?? robot.controllerHealth,
           collisionCount: runtime?.collision_count ?? robot.collisionCount,
           nearMissCount: runtime?.near_miss_count ?? robot.nearMissCount,
+          motionFrozen: robotStats.motion_frozen ?? false,
+          navigationError: robotStats.navigation_error ?? null,
         });
       }
     }
@@ -195,6 +215,8 @@ export const useRobotStore = create<RobotStoreState>((set, get) => ({
         colors ?? positions.map(() => [128, 128, 128]),
     });
   },
+
+  setSensorCloud: (positions, colors) => set({ sensorCloudPositions: positions, sensorCloudColors: colors }),
 
   setCameraUrl: (robotId: string, url: string) => {
     const robots = new Map(get().robots);

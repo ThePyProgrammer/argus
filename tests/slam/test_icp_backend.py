@@ -66,6 +66,12 @@ class TestICPBackendProtocol:
 
 
 class TestICPBackendBehavior:
+    def test_configured_cloud_cap_is_forwarded(self, mock_intrinsics):
+        from src.slam.backends.icp_backend import ICPBackend
+        assert ICPBackend(mock_intrinsics, max_cloud_points=12000)._pipeline._max_cloud_points == 12000
+        with pytest.raises(ValueError, match='positive integer'):
+            ICPBackend(mock_intrinsics, max_cloud_points=0)
+
     def test_process_frame_returns_slam_result(self, backend, synthetic_frame):
         """process_frame returns SLAMResult with correct types."""
         result = backend.process_frame(synthetic_frame)

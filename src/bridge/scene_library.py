@@ -134,7 +134,7 @@ def open_floor(scene: str, x: float, y: float, radius: float = .35) -> bool:
 def default_positions(scene: str, robot_ids, height: float, radius: float = .35):
     from src.coordination.spawn import generate_spawn_positions
     require_scene(scene)
-    if scene in ('office', 'flat'):
+    if scene == 'office' or (scene == 'flat' and len(robot_ids) <= 3):
         return generate_spawn_positions(tuple(robot_ids), scene, height)
     x0, y0, x1, y1 = scene_geometry(scene)['bounds']
     candidates = [(float(x), float(y)) for x in np.arange(x0 + radius + .2, x1 - radius, max(1., 2*radius))

@@ -220,9 +220,14 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Keep robots stationary (SLAM still runs, robots don't walk)",
     )
-    parser.add_argument(
+    web_startup = parser.add_mutually_exclusive_group()
+    web_startup.add_argument(
         "--pick-spawn", action="store_true",
         help="Choose a scene from the library and robot positions before starting web simulation",
+    )
+    web_startup.add_argument(
+        "--auto-start", action="store_true",
+        help="Start the web simulation immediately, bypassing pipeline setup",
     )
     parser.add_argument(
         "--detector",
@@ -538,6 +543,8 @@ def run_web_mode(args: argparse.Namespace) -> None:
     the React frontend via FastAPI.
     """
     from src.slam.backends import register_builtin_backends
+    from src.coordination.merge_registry import MergeRegistry
+    import src.coordination.merge_strategies  # noqa: F401
 
     register_builtin_backends()
 
@@ -546,17 +553,22 @@ def run_web_mode(args: argparse.Namespace) -> None:
     # environments that lack uvicorn.
     import uvicorn
 
+    pick_spawn = getattr(args, "pick_spawn", False)
+    configure_pipeline = not pick_spawn and not getattr(args, "auto_start", True)
     scene = args.scene
     n_robots = args.num_robots
     robot_ids = generate_robot_ids(n_robots)
     platform_name = getattr(args, "platform", "go2")
     platform_config = _platform_config_from_args(args)
     platform_probe = create_platform(platform_name, **platform_config)
-    spawn_positions = generate_spawn_positions(
-        robot_ids,
-        scene,
-        spawn_height=platform_probe.metadata.spawn_height,
-    )
+    if configure_pipeline:
+        from src.bridge.scene_library import default_positions
+        spawn_positions = default_positions(scene, robot_ids, platform_probe.metadata.spawn_height,
+                                            platform_probe.metadata.footprint_radius)
+    else:
+        spawn_positions = generate_spawn_positions(
+            robot_ids, scene, spawn_height=platform_probe.metadata.spawn_height,
+        )
 
     config_kwargs = {
         "robot_ids": robot_ids,
@@ -567,7 +579,7 @@ def run_web_mode(args: argparse.Namespace) -> None:
         "platform_config": platform_config,
     }
     config = MultiRobotConfig(**config_kwargs)
-    bridge = MultiRobotBridge(config)
+    bridge = None
 
     # Camera intrinsics
     w, h = config.resolution
@@ -580,20 +592,25 @@ def run_web_mode(args: argparse.Namespace) -> None:
     )
 
     robots = {}
-    for rid in config.robot_ids:
-        robots[rid] = RobotInstance.create(
-            robot_id=rid,
-            bridge=bridge,
-            intrinsics=intrinsics,
-            config=explore_config,
-            spawn_position=config.spawn_positions[rid],
-        )
+    coordinator = None
+    new_simulation_requested = threading.Event()
+    if not configure_pipeline:
+        bridge = MultiRobotBridge(config)
+        for rid in config.robot_ids:
+            robots[rid] = RobotInstance.create(
+                robot_id=rid, bridge=bridge, intrinsics=intrinsics,
+                config=explore_config, spawn_position=config.spawn_positions[rid],
+            )
+        coordinator = Coordinator(bridge=bridge, robots=robots, config=config)
 
-    # Configure shared state BEFORE coordinator so we can pass command_handler
-    coordinator = Coordinator(bridge=bridge, robots=robots, config=config)
+    def _handle_command(command):
+        if coordinator is not None and not new_simulation_requested.is_set():
+            coordinator.handle_command(command)
 
     def _reset_slam():
         """Reset SLAM and OctoMap for all robots when cloud config changes."""
+        if coordinator is None or new_simulation_requested.is_set():
+            return
         for rid, robot in robots.items():
             robot.slam.reset()
             robot.octomap.reset()
@@ -611,7 +628,7 @@ def run_web_mode(args: argparse.Namespace) -> None:
 
     app, streaming_viz = create_app(
         list(config.robot_ids),
-        command_cb=coordinator.handle_command,
+        command_cb=_handle_command,
         platform_metadata=platform_metadata,
         slam_reset_cb=_reset_slam,
         mcp_endpoint=mcp_endpoint,
@@ -621,26 +638,53 @@ def run_web_mode(args: argparse.Namespace) -> None:
             "configs": lambda: CLOUD_CONFIGS,
         },
     )
-    coordinator.set_viz(streaming_viz)
-    from backend.web.spawn_routes import StartupSpawnSelection, set_simulation_status
+    if coordinator is not None:
+        coordinator.set_viz(streaming_viz)
+    from backend.web.spawn_routes import SimulationSetup, StartupSpawnSelection, set_simulation_status
 
     app.state.restart_spawn = StartupSpawnSelection(
         scene, dict(config.spawn_positions), platform_probe.metadata.footprint_radius,
     )
     startup_spawn = None
     startup_cancelled = threading.Event()
+
+    def _request_new_simulation():
+        new_simulation_requested.set()
+        pool = getattr(app.state, 'detector_pool', None)
+        if pool is not None:
+            pool.set_app_state(None)
+            pool.set_streaming_viz(None)
+        if coordinator is not None:
+            coordinator.request_stop()
+
+    app.state.new_simulation_callback = _request_new_simulation
     app.state.active_scene = scene
     set_simulation_status(app, 'loading', 'Preparing simulation', dict(config.spawn_positions))
-    coordinator.on_simulation_ready = lambda: set_simulation_status(app, 'ready', 'Simulation ready')
-    if getattr(args, "pick_spawn", False):
-        set_simulation_status(app, 'selecting', 'Choose starting positions')
+    def _simulation_ready():
+        set_simulation_status(app, 'ready', 'Simulation ready')
+
+    if coordinator is not None:
+        coordinator.on_simulation_ready = _simulation_ready
+    if pick_spawn or configure_pipeline:
+        phase = 'configuring' if configure_pipeline else 'selecting'
+        message = 'Configure your pipeline before starting MuJoCo' if configure_pipeline else 'Choose starting positions'
+        set_simulation_status(app, phase, message)
         startup_spawn = StartupSpawnSelection(
             scene, dict(config.spawn_positions), platform_probe.metadata.footprint_radius,
+            requires_pipeline=configure_pipeline, freeze_motion=args.static,
         )
+        if configure_pipeline:
+            startup_spawn.simulation = SimulationSetup(
+                robot_count=n_robots, platform=platform_name,
+                x2_model_dir=getattr(args, 'x2_model_dir', 'models/agibot_x2'),
+                x2_controller=getattr(args, 'x2_controller', None),
+                boot_phase_steps=args.multi_boot_steps, max_steps=args.multi_max_steps,
+                voxel_resolution=args.octomap_resolution, rescan_distance=args.explore_rescan_distance,
+            )
         app.state.startup_spawn = startup_spawn
     if getattr(args, "detector", None):
         app.state.active_detector_backend = args.detector
-    if args.static:
+    if args.static and coordinator is not None:
         coordinator.set_freeze_motion(True)
     logger.info("MCP endpoint available at http://localhost:%d/mcp", args.port)
 
@@ -670,9 +714,12 @@ def run_web_mode(args: argparse.Namespace) -> None:
     def _initialize_detector_pool(
         pending_detector=None, pending_det_params=None,
         active_lifter_name=None, pending_lifter_params=None,
+        tracker_name="none", tracker_params=None,
+        required=False,
     ):
         pending_det_params = pending_det_params or {}
         pending_lifter_params = pending_lifter_params or {}
+        detector_pool = None
         try:
             # Side-effect imports force registry population before create()
             from src.perception.registry import (  # noqa: F401
@@ -698,6 +745,8 @@ def run_web_mode(args: argparse.Namespace) -> None:
                 backend_params=pending_det_params,
                 lifter_name=lifter_name,
                 intrinsics_per_robot=intrinsics_per_robot,
+                tracker_name=tracker_name,
+                tracker_params=tracker_params,
                 lifter_params=pending_lifter_params,
             )
 
@@ -759,14 +808,25 @@ def run_web_mode(args: argparse.Namespace) -> None:
             # with coordinator — /lifter-hotswap returns 503 while the
             # pool is absent.
             app.state.detector_pool = None
+            if detector_pool is not None:
+                detector_pool.shutdown()
+            if required:
+                raise RuntimeError(f"Could not initialize the selected perception pipeline: {exc}") from exc
 
     max_steps = args.multi_max_steps
     _restart_lock = threading.Lock()
 
+    def _create_merger(name, params, instances):
+        kwargs = dict(params)
+        if name != "icp_union":
+            kwargs["spawn_transforms"] = {rid: robot.spawn_transform for rid, robot in instances.items()}
+        return MergeRegistry.create(name=name, **kwargs)
+
     # Start simulation in background thread with restart support
     def _run_simulation_loop():
-        nonlocal bridge, robots, coordinator, streaming_viz
+        nonlocal bridge, robots, coordinator, streaming_viz, platform_probe, max_steps
 
+        pipeline_config = None
         if startup_spawn is not None:
             logger.info("Waiting for spawn selection in the browser")
             while not startup_spawn.ready.wait(timeout=0.2):
@@ -775,35 +835,88 @@ def run_web_mode(args: argparse.Namespace) -> None:
             if startup_cancelled.is_set():
                 return
             config.scene = startup_spawn.scene
-            app.state.restart_spawn.scene = startup_spawn.scene
-            app.state.restart_spawn.defaults = dict(startup_spawn.positions)
-            config.spawn_positions.update(startup_spawn.positions)
-            for rid, position in startup_spawn.positions.items():
-                robots[rid].spawn_transform[:3, 3] = position
-            coordinator.reset_merger()
+            config.spawn_positions = dict(startup_spawn.positions)
+            app.state.restart_spawn = StartupSpawnSelection(
+                startup_spawn.scene, dict(startup_spawn.positions), startup_spawn.footprint_radius,
+                simulation=startup_spawn.simulation,
+            )
+            pipeline_config = startup_spawn.pipeline_config
+            if pipeline_config is None:
+                for rid, position in startup_spawn.positions.items():
+                    robots[rid].spawn_transform[:3, 3] = position
+                coordinator.reset_merger()
+            else:
+                # The startup editor owns fleet selection. Build only the confirmed fleet.
+                simulation = startup_spawn.simulation
+                if simulation is not None:
+                    config.robot_ids = tuple(startup_spawn.positions)
+                    config.platform = simulation.platform
+                    config.platform_config = simulation.platform_config()
+                    config.boot_phase_steps = simulation.boot_phase_steps
+                    max_steps = simulation.max_steps
+                    explore_config.max_steps = max_steps
+                    explore_config.voxel_resolution = simulation.voxel_resolution
+                    explore_config.rescan_distance_m = simulation.rescan_distance
+                    platform_probe = create_platform(config.platform, **config.platform_config)
+                if coordinator is not None:
+                    coordinator.close()
+                    coordinator = None
+                bridge = MultiRobotBridge(config)
+                robots = {}
+                for rid in config.robot_ids:
+                    robots[rid] = RobotInstance.create(
+                        robot_id=rid, bridge=bridge, intrinsics=intrinsics,
+                        config=explore_config, spawn_position=config.spawn_positions[rid],
+                        backend_name=pipeline_config.backend_name,
+                        backend_kwargs=pipeline_config.backend_params,
+                    )
+                merger = _create_merger(pipeline_config.merger_name, pipeline_config.merger_params, robots)
+                coordinator = Coordinator(bridge=bridge, robots=robots, config=config, merger=merger)
+                coordinator.set_viz(streaming_viz)
+                coordinator.on_simulation_ready = _simulation_ready
+                configure_mcp(coordinator, list(config.robot_ids))
+                app.state.active_slam_backend = pipeline_config.backend_name
+                app.state.active_merge_strategy = pipeline_config.merger_name
+            coordinator.set_freeze_motion(startup_spawn.freeze_motion)
             logger.info("Selected spawn positions: %s", config.spawn_positions)
 
         set_simulation_status(app, 'loading', 'Loading perception models', dict(config.spawn_positions))
-        _initialize_detector_pool(
-            pending_detector=getattr(args, "detector", None),
-            active_lifter_name=getattr(app.state, "active_lifter", None),
-        )
+        if pipeline_config is None:
+            _initialize_detector_pool(
+                pending_detector=getattr(args, "detector", None),
+                active_lifter_name=getattr(app.state, "active_lifter", None),
+            )
+        else:
+            _initialize_detector_pool(
+                pipeline_config.detector_name, pipeline_config.detector_params,
+                pipeline_config.lifter_name, pipeline_config.lifter_params,
+                pipeline_config.tracker_name, pipeline_config.tracker_params,
+                required=startup_spawn.requires_perception,
+            )
+            app.state.last_applied_pipeline_config = pipeline_config
+            app.state.last_applied_topology_digest = startup_spawn.pipeline_topology
+        streaming_viz.start_run_clock()
         while True:
             try:
                 set_simulation_status(app, 'loading', 'Starting MuJoCo and preparing cameras')
                 result = coordinator.run(max_steps=max_steps)
-                if not coordinator.restart_requested:
+                if not coordinator.restart_requested and not new_simulation_requested.is_set():
                     set_simulation_status(app, 'stopped', 'Simulation stopped')
                 logger.info(
                     "Simulation complete: %s, %d steps, %d merges",
                     result.terminated_reason, result.total_steps, result.merge_count,
                 )
             except Exception as e:
+                if new_simulation_requested.is_set():
+                    break
+                if startup_spawn is not None and startup_spawn.requires_pipeline and app.state.simulation_status['phase'] == 'loading':
+                    # The first bridge startup did not complete; allow correction in the editor.
+                    raise
                 set_simulation_status(app, 'error', f'Simulation failed: {e}')
                 logger.warning("Simulation error: %s", e, exc_info=True)
 
             # Check if restart was requested
-            if not coordinator.restart_requested:
+            if new_simulation_requested.is_set() or not coordinator.restart_requested:
                 break
 
             logger.info("=== RESTARTING SIMULATION ===")
@@ -857,19 +970,17 @@ def run_web_mode(args: argparse.Namespace) -> None:
                         config=explore_config,
                         spawn_position=config.spawn_positions[rid],
                         backend_name=pending_backend,
+                        backend_kwargs=pipeline_config.backend_params if pipeline_config is not None else None,
                     )
 
                 # Create merge strategy from pending selection
                 merger = None
                 if pending_merger:
                     try:
-                        from src.coordination.merge_registry import MergeRegistry
-                        import src.coordination.merge_strategies  # noqa: F401
-                        merger = MergeRegistry.create(
-                            name=pending_merger,
-                            spawn_transforms={
-                                rid: robots[rid].spawn_transform for rid in robots
-                            },
+                        merger = _create_merger(
+                            pending_merger,
+                            pipeline_config.merger_params if pipeline_config is not None else {},
+                            robots,
                         )
                     except (ImportError, ValueError) as exc:
                         logger.warning("Failed to create merge strategy '%s': %s", pending_merger, exc)
@@ -917,6 +1028,8 @@ def run_web_mode(args: argparse.Namespace) -> None:
                 _initialize_detector_pool(
                     pending_detector, pending_det_params,
                     active_lifter_name, pending_lifter_params,
+                    pipeline_config.tracker_name if pipeline_config is not None else "none",
+                    pipeline_config.tracker_params if pipeline_config is not None else None,
                 )
 
                 # Reset streaming viz cloud tracking
@@ -956,12 +1069,105 @@ def run_web_mode(args: argparse.Namespace) -> None:
 
             logger.info("Simulation restarted.")
 
+    def _release_run():
+        nonlocal coordinator, bridge, robots
+        pool = getattr(app.state, 'detector_pool', None)
+        if pool is not None:
+            pool.set_app_state(None)
+            pool.set_streaming_viz(None)
+        if coordinator is not None:
+            coordinator.close()
+        else:
+            # Dispose of instances created before a constructor failed.
+            for robot in robots.values():
+                try:
+                    robot.publisher.stop()
+                    close = getattr(robot.slam, 'close', None) or getattr(robot.slam, 'shutdown', None)
+                    if callable(close):
+                        close()
+                except Exception:
+                    logger.exception('Failed to release partial robot startup')
+            if bridge is not None:
+                bridge.stop()
+        # An inference backend can outlive the coordinator's bounded join.
+        # Do not create a new session until the old workers have actually stopped.
+        if pool is not None:
+            while not pool.shutdown():
+                if startup_cancelled.wait(.2):
+                    return False
+                set_simulation_status(app, 'stopping', 'Waiting for perception workers to finish')
+        coordinator, bridge, robots = None, None, {}
+        app.state.detector_pool = None
+        streaming_viz.set_detector_pool(None)
+        configure_mcp(None, [])
+        return True
+
+    def _prepare_new_simulation():
+        nonlocal startup_spawn, streaming_viz
+        if not _release_run():
+            return False
+        previous = startup_spawn.simulation if startup_spawn is not None else None
+        freeze_motion = startup_spawn.freeze_motion if startup_spawn is not None else args.static
+        simulation = SimulationSetup(
+            robot_count=len(config.robot_ids), platform=config.platform,
+            x2_model_dir=config.platform_config.get('model_dir', previous.x2_model_dir if previous else getattr(args, 'x2_model_dir', 'models/agibot_x2')),
+            x2_controller=config.platform_config.get('controller_path', previous.x2_controller if previous else getattr(args, 'x2_controller', None)),
+            boot_phase_steps=config.boot_phase_steps, max_steps=max_steps,
+            voxel_resolution=explore_config.voxel_resolution, rescan_distance=explore_config.rescan_distance_m,
+        )
+        startup_spawn = StartupSpawnSelection(
+            config.scene, dict(config.spawn_positions), platform_probe.metadata.footprint_radius,
+            requires_pipeline=True, freeze_motion=freeze_motion, simulation=simulation,
+        )
+        streaming_viz = streaming_viz.new_session()
+        app.state.streaming_viz = streaming_viz
+        app.state.robot_ids = []
+        app.state.platform_metadata = {}
+        app.state.active_scene = config.scene
+        app.state.startup_spawn = startup_spawn
+        app.state.restart_spawn = None
+        app.state.pending_scene = None
+        app.state.pending_pipeline_config = None
+        app.state.pending_slam_backend = None
+        app.state.pending_slam_params = {}
+        app.state.pending_merge_strategy = None
+        app.state.pending_merge_params = {}
+        app.state.pending_detector_backend = None
+        app.state.pending_detector_params = {}
+        app.state.pending_lifter_params = {}
+        app.state.last_applied_pipeline_config = None
+        app.state.last_applied_topology_digest = None
+        new_simulation_requested.clear()
+        set_simulation_status(app, 'configuring', 'Configure your next simulation', {})
+        return True
+
     def _run_simulation_safely():
-        try:
-            _run_simulation_loop()
-        except Exception as exc:
-            set_simulation_status(app, 'error', f'Simulation initialization failed: {exc}')
-            logger.exception('Simulation initialization failed')
+        while not startup_cancelled.is_set():
+            try:
+                _run_simulation_loop()
+            except Exception as exc:
+                logger.exception('Simulation initialization failed')
+                if not new_simulation_requested.is_set() and startup_spawn is not None and startup_spawn.requires_pipeline:
+                    if not _release_run():
+                        return
+                    startup_spawn.ready.clear()
+                    set_simulation_status(app, 'configuring', f'Configuration failed: {exc}. Edit the pipeline and try again.')
+                    continue
+                if not new_simulation_requested.is_set():
+                    set_simulation_status(app, 'error', f'Simulation initialization failed: {exc}')
+
+            # The HTTP/WebSocket server stays alive even after a run finishes naturally.
+            while not startup_cancelled.is_set():
+                if not new_simulation_requested.wait(.2):
+                    continue
+                try:
+                    if not _prepare_new_simulation():
+                        return
+                    break
+                except Exception as exc:
+                    logger.exception('Could not prepare a new simulation')
+                    new_simulation_requested.clear()
+                    set_simulation_status(app, 'error', f'Could not prepare a new simulation: {exc}')
 
     sim_thread = threading.Thread(target=_run_simulation_safely, daemon=True)
     sim_thread.start()
@@ -1000,15 +1206,18 @@ def run_web_mode(args: argparse.Namespace) -> None:
         logger.info("Shutting down Argus...")
     finally:
         startup_cancelled.set()
-        coordinator.request_stop()
+        if coordinator is not None:
+            coordinator.request_stop()
         sim_thread.join(timeout=5.0)
         detector_pool = getattr(coordinator, "_detector_pool", None)
         if detector_pool is not None:
             detector_pool.shutdown()
-        try:
-            bridge.stop()
-        except RuntimeError:
-            pass  # ignore dict-changed-size during cleanup
+        if bridge is not None:
+            try:
+                bridge.stop()
+            except RuntimeError:
+                pass  # ignore dict-changed-size during cleanup
+        streaming_viz.detection_export.close()
         print("Done.")
 
 

@@ -119,17 +119,26 @@ export default function SceneViewer() {
       }
     });
 
+    const updatePointCloud = (state: ReturnType<typeof useRobotStore.getState>) => {
+      const hasMap = state.pointCloudPositions.length > 0;
+      pointCloudManager.updateFull(
+        hasMap ? state.pointCloudPositions : state.sensorCloudPositions,
+        hasMap ? state.pointCloudColors : state.sensorCloudColors,
+      );
+    };
+    updatePointCloud(useRobotStore.getState());
+
     // --- Zustand subscription (imperative, no React re-renders) ---
     const unsub = useRobotStore.subscribe((state, prevState) => {
       // Point cloud update
       if (
         state.pointCloudPositions !== prevState.pointCloudPositions ||
+        state.sensorCloudPositions !== prevState.sensorCloudPositions ||
         state.colorMode !== prevState.colorMode
       ) {
-        pointCloudManager.updateFull(
-          state.pointCloudPositions,
-          state.pointCloudColors,
-        );
+        updatePointCloud(state);
+      }
+      if (state.pointCloudPositions !== prevState.pointCloudPositions || state.colorMode !== prevState.colorMode) {
         // Also update voxel manager with same data (voxels use same positions/colors)
         voxelManager.updateFull(
           state.pointCloudPositions,
@@ -430,6 +439,9 @@ export default function SceneViewer() {
   const detectorDisplay = useDetectorStore((s) => s.activeDisplay);
   const lifterDisplay = useDetectorStore((s) => s.activeLifterDisplay);
   const restartSubsystem = useDetectorStore((s) => s.restartSubsystem);
+  const showingSensorPreview = useRobotStore((s) => s.pointCloudPositions.length === 0 && s.sensorCloudPositions.length > 0);
+  const outputMode = useMetricsStore((s) => s.outputMode);
+  const outputHidden = useMetricsStore((s) => s.outputHidden);
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
@@ -440,6 +452,11 @@ export default function SceneViewer() {
           cursor: placingRobot ? 'crosshair' : 'grab',
         }}
       />
+      {showingSensorPreview && outputMode === 'cloud' && !outputHidden && (
+        <div style={{position: 'absolute', bottom: 12, left: 12, background: 'var(--surface)', color: 'var(--ink)', padding: '8px 12px', border: '1px solid var(--line-strong)', borderRadius: 5, fontSize: 12, pointerEvents: 'none'}}>
+          Live RGB-D sensor preview · simulator camera poses · navigation map empty
+        </div>
+      )}
       {placingRobot && (
         <div style={{
           position: 'absolute', top: '12px', left: '50%', transform: 'translateX(-50%)',

@@ -79,6 +79,14 @@ async def apply_pipeline(req: PipelineApplyRequest, request: Request):
       400 — pool.swap_backend / swap_lifter failure (unknown backend, warmup crash)
       503 — detector_pool not yet initialized
     """
+    startup = getattr(request.app.state, "startup_spawn", None)
+    phase = getattr(request.app.state, "simulation_status", {}).get("phase")
+    if phase == "stopping":
+        raise HTTPException(status_code=409, detail="The current simulation is stopping")
+    if phase in ("stopped", "error"):
+        raise HTTPException(status_code=409, detail="Choose New simulation to configure another run")
+    if startup is not None and startup.requires_pipeline and not startup.ready.is_set():
+        raise HTTPException(status_code=409, detail="Start the configured pipeline from the scene picker first")
     builder = PipelineBuilder()
     try:
         config = builder.build({"nodes": req.nodes, "edges": req.edges})

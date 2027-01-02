@@ -32,13 +32,10 @@ export default function ControlPanel() {
   const semanticMapVisible = useSemanticMapStore((s) => s.visible);
   const setSemanticMapVisible = useSemanticMapStore((s) => s.setVisible);
 
-  const handleStartStop = () => {
-    const action = isRunning ? 'stop' : 'start';
-    sendCommand?.({ action });
-    setRunning(!isRunning);
-    if (!isRunning) {
-      setPaused(false);
-    }
+  const handleStop = () => {
+    sendCommand?.({ action: 'stop' });
+    setRunning(false);
+    setPaused(false);
   };
 
   const handlePauseResume = () => {
@@ -76,14 +73,15 @@ export default function ControlPanel() {
       </div>
       <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
         <button
-          onClick={handleStartStop}
+          onClick={handleStop}
+          disabled={!isRunning}
           style={{
             ...buttonStyle,
             background: isRunning ? 'var(--danger)' : 'var(--accent)',
             color: '#fff',
           }}
         >
-          {isRunning ? 'Stop' : 'Start'}
+          {isRunning ? 'Stop' : 'Stopped'}
         </button>
         <button
           onClick={handlePauseResume}

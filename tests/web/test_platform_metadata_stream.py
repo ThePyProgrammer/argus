@@ -6,6 +6,25 @@ from backend.web.streaming_viz import WebStreamingViz
 from backend.web.message_types import STATS
 
 
+def test_new_stream_session_keeps_connections_and_resets_export_and_roster():
+    manager = MagicMock()
+    old = WebStreamingViz(manager, ['robot_a'])
+    old_export = old.detection_export.file_path
+    old_id = old.current_session_id()
+    old.set_fleet(['robot_a'], {'robot_a': {'name': 'go2'}})
+    fresh = old.new_session()
+    try:
+        assert fresh._connection_manager is manager
+        assert fresh.current_session_id() != old_id
+        assert old_export.is_file()
+        assert fresh.drain_pending_messages() == [
+            {'type': 'simulation_reset', 'payload': {}},
+            {'type': 'robot_list', 'payload': {'robots': [], 'platforms': {}}},
+        ]
+    finally:
+        fresh.detection_export.close()
+
+
 def test_stats_payload_contains_platform_runtime_state():
     viz = WebStreamingViz(MagicMock(), ["robot_a"])
     pose = np.eye(4)

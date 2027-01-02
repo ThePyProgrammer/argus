@@ -212,6 +212,7 @@ class NodeCatalog:
                 "parameterSchema": backend.get("parameter_schema", {}),
                 "defaultParams": {},
                 "registryName": backend["name"],
+                "available": backend.get("available", True),
             })
 
         # Add merge strategies from registry
@@ -230,6 +231,7 @@ class NodeCatalog:
                 "parameterSchema": strategy.get("parameter_schema", {}),
                 "defaultParams": {},
                 "registryName": strategy["name"],
+                "available": strategy.get("available", True),
             })
 
         # ---- Phase 7 DET-PIPELINE-01: perception catalog entries ----
@@ -258,6 +260,7 @@ class NodeCatalog:
                 "capabilities": backend.get("capabilities", {}),
                 "defaultParams": {},
                 "registryName": backend["name"],
+                "available": backend.get("available", True),
             })
 
         for lifter in Detection3DRegistry.list_backends():
@@ -277,6 +280,7 @@ class NodeCatalog:
                 "capabilities": lifter.get("capabilities", {}),
                 "defaultParams": {},
                 "registryName": lifter["name"],
+                "available": lifter.get("available", True),
             })
 
         for t in TrackerRegistry.list_backends():
@@ -294,6 +298,7 @@ class NodeCatalog:
                 "capabilities": t.get("capabilities", {}),
                 "defaultParams": {},
                 "registryName": t["name"],
+                "available": t.get("available", True),
             })
 
         return catalog

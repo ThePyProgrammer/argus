@@ -214,6 +214,36 @@ class TestWebStreamingViz:
         viz = WebStreamingViz(cm, robot_ids)
         return viz, cm
 
+    def test_empty_map_streams_separate_sensor_preview_and_motion_reason(self):
+        from src.bridge.sensor_types import CameraIntrinsics, SensorFrame
+
+        viz, _ = self._make_viz()
+        data = _make_robot_data(["robot_a"])
+        pose = np.eye(4)
+        pose[:3, 3] = [2.0, 3.0, 4.0]
+        data["robot_a"].update(
+            frame=SensorFrame(np.full((2, 2, 3), 100, dtype=np.uint8),
+                              np.ones((2, 2), dtype=np.float32), pose, 1.0),
+            camera_intrinsics=CameraIntrinsics(10.0, 10.0, 0.0, 0.0, 2, 2),
+            local_voxels=np.empty((0, 3)),
+            navigation_error="pose_uncertainty_unavailable",
+            motion_frozen=True,
+        )
+        viz.update(np.empty((0, 3)), data)
+        messages = {m["type"]: m["payload"] for m in viz.drain_pending_messages() if isinstance(m, dict)}
+        assert "cloud_full" not in messages and "cloud_delta" not in messages
+        assert messages["sensor_cloud"]["positions"]
+        assert all(point[2] == 3.0 for point in messages["sensor_cloud"]["positions"])
+        stats = messages["stats"]["robots"]["robot_a"]
+        assert stats["voxel_count"] == 0
+        assert stats["motion_frozen"] is True
+        assert stats["navigation_error"] == "pose_uncertainty_unavailable"
+
+        viz.update(np.array([[1.0, 2.0, 3.0]]), data)
+        messages = {m["type"]: m["payload"] for m in viz.drain_pending_messages() if isinstance(m, dict)}
+        assert messages["sensor_cloud"]["positions"] == []
+        assert messages["cloud_delta"]["positions"] == [[1.0, 2.0, 3.0]]
+
     def test_update_produces_cloud_delta(self):
         viz, cm = self._make_viz()
         merged = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])

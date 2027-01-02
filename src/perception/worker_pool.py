@@ -708,14 +708,10 @@ class DetectorWorkerPool:
                 fallback,
             )
 
-    def shutdown(self) -> None:
-        """Signal every worker to stop and join its thread (bounded 2 s each).
-
-        Safe to call even if ``start()`` was never invoked — each worker's
-        ``shutdown`` is a no-op when the thread is ``None``.
-        """
-        for w in self._workers.values():
-            w.shutdown()
+    def shutdown(self) -> bool:
+        """Stop every worker (bounded join per worker); report whether all finished."""
+        results = [worker.shutdown() for worker in self._workers.values()]
+        return all(results)
 
     # ------------------------------------------------------------------
     # Dispatch

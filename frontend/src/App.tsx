@@ -15,9 +15,10 @@ import StartupSpawnPicker from './components/StartupSpawnPicker';
 import WorkspaceHeader from './components/WorkspaceHeader';
 import SimulationStatus from './components/SimulationStatus';
 import { usePipelineStore } from './stores/pipelineStore';
+import { useSimulationStore } from './stores/simulationStore';
 import { deserializeGraph } from './utils/pipelineSerializer';
 import { NODE_DEFINITIONS } from './utils/nodeDefinitions';
-import type { PipelineNode, PipelineEdge, RegistryNode } from './utils/pipelineTypes';
+import type { PipelineNode, PipelineEdge, PipelineConfig, RegistryNode } from './utils/pipelineTypes';
 
 function InspectorWrapper() {
   const selectedNodeId = usePipelineStore((s) => s.selectedNodeId);
@@ -34,9 +35,20 @@ export default function App() {
   // Establish WebSocket connection on mount
   useWebSocket();
 
-  const [activeView, setActiveView] = useState<ViewMode>('3d');
+  const [activeView, setActiveView] = useState<ViewMode>('pipeline');
+  const [startupPipeline, setStartupPipeline] = useState<PipelineConfig | null>(null);
+  const status = useSimulationStore((s) => s.status);
+  const configuring = status.phase === 'configuring';
+  const stopping = status.phase === 'stopping';
   const [paletteCollapsed, setPaletteCollapsed] = useState(false);
   const [registryNodes, setRegistryNodes] = useState<RegistryNode[]>([]);
+
+  useEffect(() => {
+    if (configuring) {
+      setActiveView('pipeline');
+      setStartupPipeline(null);
+    }
+  }, [configuring]);
 
   // Fetch node catalog and load default preset when switching to pipeline view
   useEffect(() => {
@@ -52,23 +64,26 @@ export default function App() {
               category: n.category as RegistryNode['category'],
               parameterSchema: n.parameterSchema as Record<string, unknown> | null,
               registryName: n.registryName as string,
+              available: n.available !== false,
             }));
           setRegistryNodes(regNodes);
           // Phase 7 D-02: also populate pipelineStore for NodeInspector backend dropdown.
           usePipelineStore.getState().setAvailableRegistryNodes(regNodes);
+          // Show the complete perception graph when its default detector is installed.
+          const preset = regNodes.some((node: RegistryNode) => node.type === 'detector_yolov11' && node.available)
+            ? 'perception_rgbd' : 'default_icp';
+          if (usePipelineStore.getState().nodes.length === 0) {
+            return fetch(`/api/pipeline/presets/${preset}`);
+          }
+          return null;
         })
-        .catch(() => {});
-
-      // Load "Default ICP" preset if graph is empty (first open)
-      const store = usePipelineStore.getState();
-      if (store.nodes.length === 0) {
-        fetch('/api/pipeline/presets/default_icp')
           .then((r) => {
+            if (r === null) return null;
             if (!r.ok) throw new Error(`preset fetch failed: ${r.status}`);
             return r.json();
           })
           .then((data) => {
-            if (data.nodes && data.edges) {
+            if (data?.nodes && data.edges && usePipelineStore.getState().nodes.length === 0) {
               const { nodes, edges } = deserializeGraph(
                 { nodes: data.nodes, edges: data.edges },
                 NODE_DEFINITIONS,
@@ -81,22 +96,24 @@ export default function App() {
             }
           })
           .catch(() => {});
-      }
     }
   }, [activeView]);
 
   return (
-    <div className="app-container">
+    <div className={`app-container${configuring || stopping ? ' configuring' : ''}`}>
       <WorkspaceHeader />
       <SimulationStatus />
-      <StartupSpawnPicker />
+      <StartupSpawnPicker pipeline={startupPipeline} onCancel={() => setStartupPipeline(null)} onStarted={() => {
+        usePipelineStore.getState().markApplied();
+        setStartupPipeline(null);
+        setActiveView('3d');
+      }} />
       <div className="viewer-area" id="scene-container" style={{ position: 'relative' }}>
-        <ViewToggle activeView={activeView} onViewChange={setActiveView} />
-        <div style={{ width: '100%', height: 'calc(100% - 34px)', display: activeView === '3d' ? 'block' : 'none', position: 'relative' }}>
-          <SceneViewer />
-          <Minimap2D />
+        <ViewToggle activeView={configuring || stopping ? 'pipeline' : activeView} onViewChange={setActiveView} configuring={configuring || stopping} setupMessage={status.message} />
+        <div style={{ width: '100%', height: 'calc(100% - 34px)', display: !configuring && !stopping && activeView === '3d' ? 'block' : 'none', position: 'relative' }}>
+          {!configuring && !stopping && <><SceneViewer /><Minimap2D /></>}
         </div>
-        <div style={{ width: '100%', height: 'calc(100% - 34px)', display: activeView === 'pipeline' ? 'flex' : 'none', flexDirection: 'column' }}>
+        <div style={{ width: '100%', height: 'calc(100% - 34px)', display: configuring || stopping || activeView === 'pipeline' ? 'flex' : 'none', flexDirection: 'column' }}>
           <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
             <NodePalette
               collapsed={paletteCollapsed}
@@ -108,18 +125,14 @@ export default function App() {
             </div>
             <InspectorWrapper />
           </div>
-          <ApplyBar />
+          <ApplyBar onConfigureStart={configuring ? setStartupPipeline : undefined} transitioning={['stopping', 'loading', 'stopped', 'error'].includes(status.phase)} />
         </div>
       </div>
-      <div className="sidebar-area">
-        <Sidebar />
-      </div>
-      <div className="metrics-area">
-        <MetricsPanel />
-      </div>
-      <div className="camera-strip-area">
-        <CameraStrip />
-      </div>
+      {!configuring && !stopping && <>
+        <div className="sidebar-area"><Sidebar /></div>
+        <div className="metrics-area"><MetricsPanel /></div>
+        <div className="camera-strip-area"><CameraStrip /></div>
+      </>}
     </div>
   );
 }

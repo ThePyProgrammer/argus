@@ -30,7 +30,7 @@ _coordinator: "Coordinator | None" = None
 _robot_ids: list[str] = []
 
 
-def configure(coordinator: "Coordinator", robot_ids: list[str]) -> None:
+def configure(coordinator: "Coordinator | None", robot_ids: list[str]) -> None:
     """Set the coordinator reference for MCP tool calls."""
     global _coordinator, _robot_ids
     _coordinator = coordinator

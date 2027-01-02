@@ -15,6 +15,23 @@ import { buildNodeData, NODE_DEFINITIONS } from '../utils/nodeDefinitions';
 import { validateGraph } from '../utils/pipelineValidation';
 import { serializeGraph, deserializeGraph } from '../utils/pipelineSerializer';
 
+function withRegistryData(nodes: PipelineNode[], registryNodes: RegistryNode[]): PipelineNode[] {
+  return nodes.map((node) => {
+    const entry = registryNodes.find((item) => item.type === node.data.nodeType);
+    if (!entry) return node;
+    return {
+      ...node,
+      data: {
+        ...node.data,
+        nodeType: entry.type.slice(0, -(entry.registryName.length + 1)) + '_generic',
+        label: entry.label,
+        registryName: entry.registryName,
+        parameterSchema: entry.parameterSchema,
+      },
+    };
+  });
+}
+
 interface PipelineStoreState {
   // Graph state
   nodes: PipelineNode[];
@@ -125,7 +142,10 @@ export const usePipelineStore = create<PipelineStoreState>((set, get) => ({
   selectNode: (id) => set({ selectedNodeId: id }),
 
   addNode: (defKey, position, registryName, registrySchema) => {
-    const data = buildNodeData(defKey, registryName, registrySchema);
+    const entry = get().availableRegistryNodes.find((item) => item.type === defKey);
+    const definition = entry ? entry.type.slice(0, -(entry.registryName.length + 1)) + '_generic' : defKey;
+    const data = buildNodeData(definition, registryName, registrySchema);
+    if (entry) data.label = entry.label;
     const newNode: PipelineNode = {
       id: `${defKey}_${Date.now()}`,
       type: 'pipeline',
@@ -189,6 +209,7 @@ export const usePipelineStore = create<PipelineStoreState>((set, get) => ({
               data: {
                 ...node.data,
                 registryName: newRegistryName,
+                label: match.label,
                 parameterSchema: match.parameterSchema
                   ? { ...match.parameterSchema }
                   : null,
@@ -262,11 +283,14 @@ export const usePipelineStore = create<PipelineStoreState>((set, get) => ({
 
   setAvailablePresets: (presets) => set({ availablePresets: presets }),
 
-  setAvailableRegistryNodes: (nodes) => set({ availableRegistryNodes: nodes }),
+  setAvailableRegistryNodes: (nodes) => set((state) => ({
+    availableRegistryNodes: nodes,
+    nodes: withRegistryData(state.nodes, nodes),
+  })),
 
   loadPresetGraph: (nodes, edges, presetName) => {
     set({
-      nodes,
+      nodes: withRegistryData(nodes, get().availableRegistryNodes),
       edges,
       activePreset: presetName,
       isDirty: false,
@@ -279,7 +303,7 @@ export const usePipelineStore = create<PipelineStoreState>((set, get) => ({
     if (!lastAppliedConfig) return;
     const { nodes, edges } = deserializeGraph(lastAppliedConfig, NODE_DEFINITIONS);
     set({
-      nodes,
+      nodes: withRegistryData(nodes, get().availableRegistryNodes),
       edges,
       isDirty: false,
       selectedNodeId: null,

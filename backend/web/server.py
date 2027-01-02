@@ -55,6 +55,7 @@ def create_app(
     app.state.robot_ids = robot_ids
     app.state.platform_metadata = platform_metadata or {}
     app.state.startup_spawn = None
+    app.state.new_simulation_callback = None
     app.state.restart_spawn = None
     app.state.pending_scene = None
     app.state.simulation_status = {'phase': 'idle', 'message': ''}
@@ -291,6 +292,8 @@ async def push_loop(interval: float = 0.1) -> None:
             messages = streaming_viz.drain_pending_messages()
             manager = app.state.manager
             for msg in messages:
+                if streaming_viz is not app.state.streaming_viz:
+                    break  # A new session replaced this message queue.
                 if isinstance(msg, bytes):
                     await manager.broadcast_bytes(msg)
                 else:

@@ -9,9 +9,15 @@ uv run argus --scene office --static
 uv run argus --pick-spawn
 ```
 
+By default, Argus opens its visual pipeline editor and waits for an explicit start. Select the SLAM, merger and perception components and their parameters, then choose **Choose scene & start**. Set the robot count (1–26) and shared robot platform, select **Update placement**, choose a scene, and position the robots. The advanced settings expose boot steps, step limit, occupancy-map voxel size and rescan distance. Motion can be disabled with **Keep robots stationary**. AGIBOT X2 requires licensed local model assets and supports an optional local `.npz` controller. Its original office scene is unavailable; choose a bundled scene or open floor. Confirm **Start simulation** to initialize the selected fleet, pipeline and MuJoCo. Filter nodes and arbitrary graph execution are not yet supported by the live runtime; the editor configures the existing single-instance pipeline stages. Use `--auto-start` for the immediate-start workflow or `--pick-spawn` for placement-only setup. CLI flags still supply initial defaults.
+
 The spawn picker offers the original office, an open floor, and nine bundled environments: chemistry lab, chess room, coffee shop, gym, living room, modern office, playground, restaurant, and workbench. Select a scene, place each robot on clear floor, and start the simulation. **Use default positions** skips manual placement. **Restart** opens the same picker to change scenes or placements.
 
+Use **New simulation** in the workspace header to end an active run or return to setup after a run finishes. The web server and browser connection stay running while Argus closes the current simulation, waits for its perception workers, and opens the pipeline editor. The previous graph and simulation settings are available to edit. The next run gets fresh maps, metrics, and detection-export storage. Existing export files remain available locally.
+
 The browser environment mesh shows the authored initial layout. Loose props can move in physics; RGB feeds show their live positions. The bundled scenes require MuJoCo 3.6+, included in the Python dependencies. See [scene sources and compatibility notes](../data/scene_library/prompt/SOURCE.md).
+
+When the occupancy map is empty, the Point Cloud view shows a labeled live RGB-D preview projected using simulator camera poses. It replaces the previous preview at each visualization update, and the voxel and mesh views continue to use the navigation map. Robot cards report stationary mode and any pose/map error that has stopped autonomous navigation. With the current ICP pipeline, missing absolute pose/map uncertainty evidence can prevent both map insertion and movement even while camera feeds and relative tracking continue.
 
 If the original office's OBJ assets are missing or remain Git LFS pointers, Argus can recover meshes from `frontend/public/scene.glb`. Missing textures use material colors. Install Git LFS and run `git lfs pull` for the original assets. Objects missing from the LFS server require an original clone or backup. The flat scene contains only a checkerboard floor.
 
@@ -44,6 +50,7 @@ Use `uv run argus --help` for the complete reference.
 | `--control` | `web` | `web`, `multi`, `explore`, `teleop`, `waypoint`, or `random`. |
 | `--scene` | `flat` | Select a scene from the bundled library. |
 | `--pick-spawn` | off | Choose scene and spawn positions in the browser. |
+| `--auto-start` | off | Start the web simulation immediately without visual setup. |
 | `--port` | `8000` | Dashboard port. |
 | `--num-robots` | `2` | Robot count in multi-robot modes. |
 | `--static` | off | Keep robots stationary while sensing continues. |

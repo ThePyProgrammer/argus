@@ -20,13 +20,13 @@ export default function SimulationStatus() {
     void poll();
     return () => { cancelled = true; controller.abort(); clearTimeout(timer); };
   }, []);
-  if (!unavailable && !['loading', 'error', 'stopped'].includes(status.phase)) return null;
-  const loading = status.phase === 'loading' && !unavailable;
+  if (!unavailable && !['loading', 'stopping', 'error', 'stopped'].includes(status.phase)) return null;
+  const loading = ['loading', 'stopping'].includes(status.phase) && !unavailable;
   return <div className="simulation-status" role={loading ? 'status' : 'alert'} aria-live="polite">
     <span className={loading ? 'simulation-spinner' : 'simulation-warning'} aria-hidden="true">{loading ? '' : '!'}</span>
-    <div><strong>{unavailable ? 'Simulation connection unavailable' : loading ? 'Starting simulation' : status.phase === 'error' ? 'Simulation could not start' : 'Simulation stopped'}</strong>
+    <div><strong>{unavailable ? 'Simulation connection unavailable' : status.phase === 'stopping' ? 'Stopping simulation' : loading ? 'Starting simulation' : status.phase === 'error' ? 'Simulation could not start' : 'Simulation stopped'}</strong>
       <p>{unavailable ? 'Waiting for the server to reconnect.' : status.message}</p>
-      {loading && <p>Robots show their starting poses. Motion begins when MuJoCo is ready.</p>}
+      {status.phase === 'loading' && !unavailable && <p>Robots show their starting poses. Motion begins when MuJoCo is ready.</p>}
     </div>
   </div>;
 }

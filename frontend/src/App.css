@@ -21,16 +21,23 @@ input[type=number],input[type=text],select { border:1px solid var(--line-strong)
 .workspace-header { grid-column:1/-1; display:flex; align-items:center; gap:16px; padding:0 5px; min-width:0; }
 .brand-word { font-weight:700; letter-spacing:1.3px; font-size:13px; }
 .workspace-session { display:flex; align-items:center; gap:14px; margin-left:auto; font-size:10px; color:var(--muted); }
+.session-new-button { background:var(--accent-wash); border:1px solid var(--line-strong); color:var(--ink); border-radius:4px; padding:3px 8px; }
 .connection-pill { display:flex; align-items:center; gap:6px; color:var(--muted); }
 .status-dot { width:5px; height:5px; border-radius:50%; background:#68766d; }
 .status-dot.connected { background:var(--success); }
 .viewer-area { grid-column:1; grid-row:2; min-width:0; min-height:0; position:relative; overflow:hidden; background:var(--canvas); border:1px solid var(--line); border-radius:5px; }
+.app-container.configuring { grid-template-columns:minmax(0,1fr); grid-template-rows:32px minmax(240px,1fr); }
+.configuring .sidebar-area, .configuring .metrics-area, .configuring .camera-strip-area { display:none; }
+.view-toggle button:disabled { opacity:.4; cursor:default; }
 .viewer-toolbar { height:34px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 10px; background:var(--surface); border-bottom:1px solid var(--line); position:relative; z-index:25; }
 .viewer-heading h1 { font-size:11px; font-weight:500; color:var(--muted); }
 .eyebrow { font-size:9px; letter-spacing:.8px; font-weight:600; color:var(--muted); text-transform:uppercase; }
 .view-toggle { display:flex; gap:2px; }
 .view-toggle button { display:flex; align-items:center; gap:5px; min-height:25px; padding:0 9px; border:0; border-radius:3px; background:transparent; color:var(--muted); font-size:10px; font-weight:500; }
 .view-toggle button[aria-pressed=true] { background:var(--accent-wash); color:var(--ink); }
+.pipeline-primary-action { background:var(--success); color:var(--surface-inset); border:1px solid var(--success); border-radius:5px; padding:7px 20px; font-size:13px; font-weight:700; opacity:1; }
+.pipeline-primary-action:disabled { background:var(--surface-hover); color:var(--muted); border-color:var(--line-strong); opacity:.6; }
+.pipeline-validation-error { background:transparent; color:var(--danger); border:0; font-size:11px; }
 .sidebar-area { grid-column:2; grid-row:2/5; min-height:0; background:var(--surface); border:1px solid var(--line); border-radius:5px; overflow-y:auto; }
 .sidebar-shell { display:flex; flex-direction:column; }
 .fleet-header { padding:9px 10px; border-bottom:1px solid var(--line); }
@@ -64,6 +71,15 @@ input[type=number],input[type=text],select { border:1px solid var(--line-strong)
 .spawn-picker header p { font-size:11px; line-height:1.5; }
 .spawn-picker footer { padding:12px 18px !important; border-top:1px solid var(--line); }
 .spawn-picker footer button { padding:7px 11px; border:1px solid var(--line-strong); border-radius:4px; background:var(--surface-inset); color:var(--ink); font-size:11px; }
+.simulation-settings { padding:0 18px 12px; border-bottom:1px solid var(--line); font-size:11px; color:var(--muted); }
+.simulation-settings-row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:8px; }
+.simulation-settings-row label { display:flex; flex-direction:column; gap:4px; }
+.simulation-settings-row input,.simulation-settings-row select,.simulation-settings-row button { min-height:29px; padding:5px 8px; background:var(--surface-inset); border:1px solid var(--line-strong); border-radius:4px; color:var(--ink); font:inherit; }
+.simulation-settings-row input[type=number] { width:112px; }
+.simulation-settings-row input[type=text] { width:min(290px,72vw); }
+.simulation-settings-row p { flex-basis:100%; line-height:1.5; }
+.simulation-settings-row button:disabled { opacity:.5; }
+.simulation-settings details summary { cursor:pointer; padding:3px 0 7px; }
 .spawn-map-status { color:var(--ink); }
 .react-flow { --xy-node-color:var(--ink); --xy-node-background-color:var(--surface-raised); --xy-edge-stroke:#869c83; --xy-controls-button-background-color:var(--surface-raised); --xy-controls-button-color:var(--ink); }
 ::-webkit-scrollbar { width:4px; height:4px; }

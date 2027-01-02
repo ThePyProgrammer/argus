@@ -1,20 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { usePipelineStore } from '../../stores/pipelineStore';
 
 import { ConfirmModal } from '../ConfirmModal';
 import { RestartOverlay } from '../RestartOverlay';
 import { PresetSelector } from './PresetSelector';
+import type { PipelineConfig } from '../../utils/pipelineTypes';
+import { validateGraph } from '../../utils/pipelineValidation';
 
 interface HotApplyToastState {
   visible: boolean;
   changed: string[];
 }
 
-export function ApplyBar() {
+export function ApplyBar({ onConfigureStart, transitioning = false }: { onConfigureStart?: (pipeline: PipelineConfig) => void; transitioning?: boolean } = {}) {
   const isDirty = usePipelineStore((s) => s.isDirty);
-  const isValid = usePipelineStore((s) => s.isValid);
-  const validationErrors = usePipelineStore((s) => s.validationErrors);
+  const nodes = usePipelineStore((s) => s.nodes);
+  const edges = usePipelineStore((s) => s.edges);
+  const validationErrors = useMemo(() => validateGraph(nodes, edges), [nodes, edges]);
+  const isValid = validationErrors.length === 0;
   const isApplying = usePipelineStore((s) => s.isApplying);
+  const hasNodes = nodes.length > 0;
+  const disabled = transitioning || isApplying || !isValid || !hasNodes || (!onConfigureStart && !isDirty);
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -37,7 +43,8 @@ export function ApplyBar() {
       setShowErrors(true);
       return;
     }
-    setShowConfirm(true);
+    if (onConfigureStart) onConfigureStart(store.serializeForApply());
+    else setShowConfirm(true);
   }
 
   function handleConfirmApply() {
@@ -83,18 +90,6 @@ export function ApplyBar() {
     justifyContent: 'space-between',
     padding: '0 16px',
     position: 'relative',
-  };
-
-  const applyButtonStyle: React.CSSProperties = {
-    background: 'var(--button-primary)',
-    color: 'var(--surface-inset)',
-    fontWeight: 600,
-    fontSize: 13,
-    padding: '6px 20px',
-    borderRadius: 4,
-    border: 'none',
-    cursor: isApplying || !isDirty ? 'not-allowed' : 'pointer',
-    opacity: isApplying || !isDirty ? 0.5 : 1,
   };
 
   const errorListStyle: React.CSSProperties = {
@@ -154,15 +149,19 @@ export function ApplyBar() {
       {/* Right side: validation + apply */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         {/* Validation status */}
-        {isValid ? (
+        {!hasNodes ? (
+          <span style={{ fontSize: 11, color: 'var(--muted)' }}>Choose a pipeline</span>
+        ) : isValid ? (
           <span style={{ fontSize: 11, color: 'var(--success)' }}>Pipeline valid</span>
         ) : (
-          <span
-            style={{ fontSize: 11, color: 'var(--danger)', cursor: 'pointer' }}
+          <button
+            type="button"
+            className="pipeline-validation-error"
+            aria-expanded={showErrors}
             onClick={() => setShowErrors(!showErrors)}
           >
             {validationErrors.length} validation error{validationErrors.length !== 1 ? 's' : ''}
-          </span>
+          </button>
         )}
 
         {/* Apply error inline */}
@@ -172,11 +171,11 @@ export function ApplyBar() {
 
         {/* Apply button */}
         <button
-          style={applyButtonStyle}
+          className="pipeline-primary-action"
           onClick={handleApplyClick}
-          disabled={isApplying || !isDirty}
+          disabled={disabled}
         >
-          Apply Pipeline
+          {onConfigureStart ? 'Choose scene & start' : 'Apply Pipeline'}
         </button>
       </div>
 

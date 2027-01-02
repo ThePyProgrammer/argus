@@ -80,8 +80,14 @@ export function useWebSocket(url: string = `ws://${window.location.host}/ws`): v
     function handleTextMessage(raw: string) {
       const msg: WSMessage = JSON.parse(raw);
       const store = useRobotStore.getState();
+      const phase = useSimulationStore.getState().status.phase;
+      if (['configuring', 'stopping'].includes(phase) && !['robot_list', 'simulation_reset', 'cloud_configs'].includes(msg.type)) return;
 
       switch (msg.type) {
+        case 'simulation_reset': {
+          useSimulationStore.getState().resetSession();
+          break;
+        }
         case 'robot_list': {
           const payload = msg.payload as RobotListPayload;
           store.setRobotList(payload.robots, payload.platforms ?? {});
@@ -112,6 +118,11 @@ export function useWebSocket(url: string = `ws://${window.location.host}/ws`): v
         case 'cloud_full': {
           const payload = msg.payload as CloudFullPayload;
           store.setCloudFull(payload.positions, payload.colors);
+          break;
+        }
+        case 'sensor_cloud': {
+          const payload = msg.payload as CloudFullPayload;
+          store.setSensorCloud(payload.positions, payload.colors ?? []);
           break;
         }
         case 'stats': {
@@ -263,6 +274,7 @@ export function useWebSocket(url: string = `ws://${window.location.host}/ws`): v
     }
 
     function handleBinaryMessage(data: ArrayBuffer) {
+      if (['configuring', 'stopping'].includes(useSimulationStore.getState().status.phase)) return;
       const view = new DataView(data);
       const msgType = view.getUint8(0);
 

@@ -2,9 +2,11 @@
 export interface WSMessage {
   type:
     | 'robot_list'
+    | 'simulation_reset'
     | 'pose_update'
     | 'cloud_delta'
     | 'cloud_full'
+    | 'sensor_cloud'
     | 'camera_frame'
     | 'stats'
     | 'command'
@@ -105,6 +107,8 @@ export interface StatsPayload {
       action: string;
       platform?: PlatformMetadata | null;
       runtime_status?: RobotRuntimeStatusPayload | null;
+      motion_frozen?: boolean;
+      navigation_error?: string | null;
     }
   >;
   slam_metrics?: Record<string, SlamMetrics>;
