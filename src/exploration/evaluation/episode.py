@@ -134,7 +134,7 @@ class ExplorationEpisode:
 
     @classmethod
     def from_scenario(cls, scenario_id: str, seed: int, *, horizon_s: float = DEFAULTS.horizon_sim_seconds,
-                      collect: bool = True):
+                      collect: bool = True, correspondence_device: str = "cpu"):
         """Construct the current ICP/Voronoi baseline with owned recovery streams."""
         from src.coordination.merge_strategies.icp_union import ICPUnionStrategy
         import src.slam.backends  # Register the requested backend; never use registry defaults.
@@ -160,7 +160,7 @@ class ExplorationEpisode:
                                              skill_learning_enabled=False),
                     spawn_position=positions[rid], frame_dt=frame_dt,
                     recovery_rng=np.random.default_rng(np.random.SeedSequence([seed, 2, index])),
-                    backend_kwargs={"cloud_config_key": "1"},
+                    backend_kwargs={"cloud_config_key": "1", "correspondence_device": correspondence_device},
                 )
             coordinator = Coordinator(bridge, robots, config,
                                       merger=ICPUnionStrategy(resolution=DEFAULTS.map_resolution_m))

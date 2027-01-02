@@ -258,3 +258,40 @@ def test_worker_module_does_not_import_torch() -> None:
             f"importing src.perception.worker pulled {fw} into sys.modules "
             f"(Pitfall P9 violation)"
         )
+
+
+def test_opt_in_timing_records_completed_dropped_and_failed_submissions():
+    import threading
+
+    entered, release = threading.Event(), threading.Event()
+
+    class ControlledDetector(SlowDetector):
+        def process_frame(self, frame):
+            if frame.sim_time == 1:
+                entered.set()
+                assert release.wait(2)
+            if frame.sim_time == 3:
+                raise RuntimeError("intentional")
+            return Detections2D(items=[], inference_ms=0.0, image_hw=(480, 640))
+
+    worker = DetectorWorker("r0", ControlledDetector(), DummyLifter(), _intrinsics())
+    worker.enable_timing()
+    worker.start()
+    try:
+        worker.submit(_make_frame(1), np.eye(4), None)
+        assert entered.wait(2)
+        worker.submit(_make_frame(2), np.eye(4), None)
+        worker.submit(_make_frame(3), np.eye(4), None)
+        release.set()
+        deadline = time.monotonic() + 2
+        while time.monotonic() < deadline:
+            rows = worker.timing_snapshot()
+            if rows[-1]["status"] == "inference_error":
+                break
+            time.sleep(.01)
+        assert [row["status"] for row in rows] == ["completed", "dropped", "inference_error"]
+        assert rows[0]["submit_ns"] <= rows[0]["start_ns"] <= rows[0]["end_ns"]
+        assert worker.inspect()["drops_since_session_start"] == 1
+    finally:
+        release.set()
+        worker.shutdown()

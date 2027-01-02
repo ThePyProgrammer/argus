@@ -849,7 +849,8 @@
       "basis": "adaptation",
       "runtime": "exploration",
       "files": [
-        "src/slam/surface_odometry.py"
+        "src/slam/surface_odometry.py",
+        "src/slam/warp_correspondence.py"
       ],
       "entrypoints": [
         {
@@ -863,12 +864,20 @@
         {
           "file": "src/slam/surface_odometry.py",
           "symbol": "align_surfaces"
+        },
+        {
+          "file": "src/slam/warp_correspondence.py",
+          "symbol": "WarpCorrespondence.query"
+        },
+        {
+          "file": "src/slam/warp_correspondence.py",
+          "symbol": "cuda_correspondence_factory"
         }
       ],
       "summary": "Estimate neighborhood normals from covariance eigenvectors, retain planar samples, find nearest neighbors, linearize point-to-plane equations, and update a rigid transform iteratively with truncated least squares.",
-      "differences": "Custom body-origin rotation update, 0.01 singular-value cutoff, 100-correspondence rule, adaptive registration sampling and acceptance statistics. Final RMSE is nearest-point distance, not the minimized plane residual.",
+      "differences": "Custom body-origin rotation update, 0.01 singular-value cutoff, 100-correspondence rule, adaptive registration sampling and acceptance statistics. Final RMSE is nearest-point distance, not the minimized plane residual. The explicit per-instance CUDA option uses the #23 bounded float64 Warp search with an expanded radius, host Euclidean distance and SciPy near-tie/cutoff resolution. The CPU default and strict mask remain.",
       "assumptions": "Adequate overlap, static surfaces, small enough inter-frame motion and correct mount; local linear observability is only numerical support.",
-      "gaps": "No global convergence, calibrated covariance or absolute error bound; rank/fitness cannot resolve all correspondence ambiguity or bias.",
+      "gaps": "No global convergence, calibrated covariance or absolute error bound; rank/fitness cannot resolve all correspondence ambiguity or bias. Finite input equivalence is empirically checked; no general proof of the GPU query or arbitrary-world performance is established.",
       "references": [
         {
           "source": "chen-medioni",
@@ -894,11 +903,17 @@
           "source": "degeneracy",
           "relation": "background",
           "note": "Comparable idea of suppressing weak directions; not a replication."
+        },
+        {
+          "source": "warp-runtime-112",
+          "relation": "upstream",
+          "note": "Optional float64 hash-grid radius query, with host strict-admission and ambiguity fallback."
         }
       ],
       "evidence": [
         "tests/slam/test_surface_odometry.py",
-        "tests/slam/test_icp_motion.py"
+        "tests/slam/test_icp_motion.py",
+        "tests/slam/test_slam_gpu_benchmark.py"
       ],
       "depends_on": [
         "camera-geometry"
@@ -922,7 +937,7 @@
         }
       ],
       "summary": "Compose accepted scan-to-scan transforms and retain the last accepted reference on rejection. Default initial world reference is simulator-assisted; the E28 opt-in path instead copies an explicitly labelled uncertified authored nominal seed without reading diagnostic truth, including bootstrap.",
-      "differences": "Odometry plus accumulation, without baseline loop closure, bundle adjustment or retroactive map correction. A global cloud and per-frame cloud are different products. Explicit nominal seed is configuration, not independent accuracy evidence; reset preserves that seed choice while creating a new evidence identity. The ICP/filter/acceptance/rank algorithms and thresholds are unchanged.",
+      "differences": "Odometry plus accumulation, without baseline loop closure, bundle adjustment or retroactive map correction. A global cloud and per-frame cloud are different products. Explicit nominal seed is configuration, not independent accuracy evidence; reset preserves that seed choice while creating a new evidence identity. The ICP/filter/acceptance/rank algorithms and thresholds are unchanged. The correspondence device is selected per pipeline instance, retained across reset and defaults to CPU; the optional CUDA path uses the same transform and acceptance logic.",
       "assumptions": "Seed/world-frame alignment is simulator assisted. Relative-motion errors and correlations propagate into later scans.",
       "gaps": "The navigation map consumer now additionally requires absolute metric evidence; successful relative registration does not satisfy it. Historical long-run coverage is not current-branch proof.",
       "references": [
@@ -3010,9 +3025,9 @@
       ],
       "entrypoints": [],
       "summary": "Build versioned static two-robot fixtures, record actual episode outcomes/commands/coverage/contact diagnostics, replay commands and verify trajectory correspondence before declaring video export complete.",
-      "differences": "The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint, cooperative-reservation and controlled shared-binding withdrawal cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration.",
+      "differences": "The default method is ICP/legacy_voronoi/icp_union. The validator also exposes separately labelled opt-in scene-prior waypoint, cooperative-reservation and controlled shared-binding withdrawal cases. Broader allocator comparison remains proposed. Artifact completion is distinct from useful exploration. The optional dashboard-device experiment attaches ordinary dashboard workers and a headless receiver with unchanged ten-frame visualization cadence; default evaluations still omit inference.",
       "assumptions": "Frozen criteria, new directory per live attempt, preserved failures and required top-view video with recorded coverage. Truth in passive scoring/initial seeding is disclosed.",
-      "gaps": "No fresh live attempt for this provenance task. Do not reinterpret old revision successes as current permission-gate success; record actual durations, missing video and remaining failures.",
+      "gaps": "Report live evidence at the measured revision and separate artifact completion from coverage, termination, contact and latency results; dashboard headless evaluation excludes browser and network presentation.",
       "references": [
         {
           "source": "ffmpeg-h264",
@@ -3098,7 +3113,7 @@
       ],
       "entrypoints": [],
       "summary": "Archive raw accepted scans/masks/estimated and truth poses with checksums; replay alternate map placement and diagnose planning, floors, contacts, gait, visibility/point proximity and saved traces.",
-      "differences": "Offline truth-assisted diagnosis, never runtime localization. Archived surface proximity, first-visible return and complete free-space prefix are distinct claims.",
+      "differences": "Offline truth-assisted diagnosis, never runtime localization. Archived surface proximity, first-visible return and complete free-space prefix are distinct claims. The diagnostic entry point may opt in to the dashboard-device experiment; the default floor/contact diagnostic policy and passive truth scoring are preserved.",
       "assumptions": "Archive completeness, revision/configuration identity and correct raw data preserved. Replay is not a fresh independent acquisition.",
       "gaps": "Diagnostic comparison is not calibration or a proof of all-world behavior. A small nearest-archived-surface distance cannot certify center-ray visibility.",
       "references": [],
@@ -3243,7 +3258,7 @@
       ],
       "entrypoints": [],
       "summary": "Compose modes and typed pipelines, validate registry/graph settings, route in-process messages, manage newest-wins capture workers/subprocess fallback and stream canonical server-owned geometry.",
-      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior.",
+      "differences": "Support code/model/configuration, not attributed to a peer-reviewed robotics algorithm. See associated algorithm components for mathematical behavior. The explicit dashboard GPU startup option configures ICP and YOLO on CUDA0, and optional bounded detector telemetry records pending, dropped, failed and completed worker events without changing the newest-wins queue.",
       "assumptions": "Runtime mode and selected backends determine actual data use; schema compatibility and bounded queues do not prove scientific comparability.",
       "gaps": "No additional research algorithm identified in these support files. Document algorithm changes explicitly if they are introduced here; review fallback and capture-time pose provenance.",
       "references": [],
@@ -4575,7 +4590,7 @@
         }
       ],
       "summary": "Freeze classic RGB-D inputs, replay existing SLAM and compare host SciPy queries with a radius-bounded CUDA float64 hash-grid candidate. Time the full consumer and compare decisions, poses and refusal fixtures.",
-      "differences": "The experiment scopes the correspondence replacement to its process. GPU candidates use an expanded search radius and CPU tie or cutoff resolution. The existing strict admissible radius, conditioned pose update and evidence logic remain in use.",
+      "differences": "The experiment scopes the correspondence replacement to its process. GPU candidates use an expanded search radius and CPU tie or cutoff resolution. The existing strict admissible radius, conditioned pose update and evidence logic remain in use. The original script imports the shared production Warp lookup implementation for compatibility; replay can also construct the per-instance correspondence option to verify integration without a global patch.",
       "assumptions": "Identical archived RGB-D with calibrated fixed mounts and monotonically increasing simulation clocks, a fixed correspondence radius from the experiment voxel size, and optional pinned Warp CUDA in a separate environment. Reference poses are used only for offline scoring.",
       "gaps": "Finite replay equivalence and sampled latency do not establish general correspondence identity, deployment safety or independently calibrated pose accuracy. Timing includes the candidate host transfers.",
       "references": [
@@ -4910,6 +4925,63 @@
         "mujoco-warp-offline-benchmark"
       ],
       "lineage": "Project-authored offline contention harness using the existing independently reviewed candidate implementations."
+    },
+    {
+      "id": "dashboard-gpu-live-integration",
+      "title": "Opt-in dashboard CUDA integration and live comparison",
+      "basis": "engineering",
+      "runtime": "optional",
+      "files": [
+        "src/coordination/dashboard_acceleration.py",
+        "scripts/dashboard_live_probe.py",
+        "scripts/check_dashboard_gpu_replay.py",
+        "tests/test_dashboard_gpu_integration.py"
+      ],
+      "entrypoints": [
+        {
+          "file": "src/coordination/dashboard_acceleration.py",
+          "symbol": "prepare_dashboard_device"
+        },
+        {
+          "file": "scripts/dashboard_live_probe.py",
+          "symbol": "DashboardProbe"
+        },
+        {
+          "file": "scripts/check_dashboard_gpu_replay.py",
+          "symbol": "compare"
+        }
+      ],
+      "summary": "Select explicit CPU or CUDA0 correspondences and FP32 YOLO, verify the frozen replay, and measure the real coordinator and newest-wins detection workers under bounded simulated exploration.",
+      "differences": "Project-owned device selection and diagnostic timing; reuse the strict ICP and detector setting contracts from earlier offline experiments. Headless payload sink preserves dashboard submissions without browser/WebSocket encoding. Default CPU and renderer/control policy retained.",
+      "assumptions": "Frozen RGB-D/weights/scenario, calibrated mounts, explicit devices, same CPU threads and inference thresholds, actual discrete classic rendering, per-submission monotonic clock, distinct run directories and retained artifact/video evidence.",
+      "gaps": "Offline replay equivalence does not establish sustained live behavior or independent pose accuracy. Headless timing excludes browser/network and one-host conditions do not isolate scheduling causality.",
+      "references": [
+        {
+          "source": "warp-runtime-112",
+          "relation": "upstream",
+          "note": "Optional CUDA geometry kernel runtime."
+        },
+        {
+          "source": "ultralytics-predict",
+          "relation": "upstream",
+          "note": "YOLO explicit device and precision."
+        }
+      ],
+      "evidence": [
+        "docs/notes/dashboard-gpu-integration-protocol.md",
+        "tests/test_dashboard_gpu_integration.py",
+        "tests/perception/test_worker_backpressure.py",
+        "tests/exploration/test_validation_video_workflow.py"
+      ],
+      "depends_on": [
+        "surface-icp",
+        "pose-chain",
+        "runtime-plumbing",
+        "slam-gpu-offline-benchmark",
+        "yolo-gpu-offline-benchmark",
+        "exploration-evaluation"
+      ],
+      "lineage": "Local engineering integration of the previously measured optional paths; no external algorithm authorship inferred."
     }
   ]
 }

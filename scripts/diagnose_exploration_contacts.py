@@ -55,23 +55,33 @@ def initial_visibility(episode, rid, output):
 
 
 @contextmanager
-def _recorded_episode(scenario, seed, horizon, output, report):
+def _recorded_episode(scenario, seed, horizon, output, report, *, dashboard_device=None, dashboard_weights=None):
     """Preserve raw measurements and partial traces even on infrastructure errors."""
-    episode = ExplorationEpisode.from_scenario(scenario, seed, horizon_s=horizon)
+    options = {} if dashboard_device is None else {"correspondence_device": dashboard_device}
+    episode = ExplorationEpisode.from_scenario(scenario, seed, horizon_s=horizon, **options)
+    probe = None
     try:
+        if dashboard_device is not None:
+            from scripts.dashboard_live_probe import DashboardProbe
+            probe = DashboardProbe(episode, dashboard_device, dashboard_weights)
         with episode:
             yield episode
     finally:
+        if dashboard_device is not None:
+            episode.close()
+            if probe is not None:
+                report["dashboard"] = probe.snapshot()
         report["episode"] = episode.inspect(include_history=True)
         report["reliability_events"] = episode.reliability.events() if episode.reliability is not None else []
         (output / "diagnosis.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
 
 
-def diagnose(scenario: str, seed: int, horizon: float, output: Path) -> dict:
+def diagnose(scenario: str, seed: int, horizon: float, output: Path, *, dashboard_device=None, dashboard_weights=None) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     report = {"initial": {}, "first_contacts": [], "poses": [], "first_plans": []}
     seen_contacts = set()
-    with _recorded_episode(scenario, seed, horizon, output, report) as episode:
+    options = {} if dashboard_device is None else dict(dashboard_device=dashboard_device, dashboard_weights=dashboard_weights)
+    with _recorded_episode(scenario, seed, horizon, output, report, **options) as episode:
         model = episode.bridge.mj_model
         ids = episode.bridge.robot_ids
         feet = {f"{rid}_{leg}" for rid in ids for leg in ("FL", "FR", "RL", "RR")}

@@ -17,6 +17,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import pytest
+
 
 class _FakePlatformMetadata:
     spawn_height = 0.73
@@ -74,7 +76,8 @@ def test_parser_accepts_boxer_at_startup(monkeypatch):
     assert args.num_robots == 1
 
 
-def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
+@pytest.mark.parametrize("gpu", [False, True])
+def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch, gpu):
     """Production startup should wire selected platform metadata into WS app setup."""
     import src.main as main_module
 
@@ -83,6 +86,13 @@ def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
     platform_metadata = _FakePlatformMetadata()
     platform_wire = platform_metadata.to_wire()
     from src.perception import worker_pool
+    from src.coordination import dashboard_acceleration
+
+    prepare = MagicMock()
+    verify = MagicMock()
+    monkeypatch.setattr(dashboard_acceleration, "prepare_dashboard_device", prepare)
+    monkeypatch.setattr(dashboard_acceleration, "configure_yolo_pool", MagicMock())
+    monkeypatch.setattr(dashboard_acceleration, "verify_yolo_pool", verify)
     pool = MagicMock()
     pool_factory = MagicMock(return_value=pool)
     monkeypatch.setattr(worker_pool, "DetectorWorkerPool", pool_factory)
@@ -119,12 +129,27 @@ def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
         "from_fov",
         staticmethod(lambda width, height: SimpleNamespace(width=width, height=height)),
     )
-    monkeypatch.setattr(
-        main_module.RobotInstance,
-        "create",
-        staticmethod(lambda **kwargs: SimpleNamespace(**kwargs)),
-    )
-    monkeypatch.setattr(main_module, "Coordinator", _FakeCoordinator)
+    created = []
+
+    def create_robot(**kwargs):
+        created.append(kwargs)
+        return SimpleNamespace(**kwargs)
+
+    class RestartCoordinator(_FakeCoordinator):
+        restarted = False
+
+        def run(self, max_steps):
+            self.restart_requested = gpu and not self.restarted
+            return super().run(max_steps)
+
+        def reset_for_restart(self, bridge, robots):
+            self._detector_pool.shutdown()
+            self.bridge, self.robots = bridge, robots
+            self.restarted = True
+            self.restart_requested = False
+
+    monkeypatch.setattr(main_module.RobotInstance, "create", staticmethod(create_robot))
+    monkeypatch.setattr(main_module, "Coordinator", RestartCoordinator)
     mcp_stub = SimpleNamespace(configure=lambda coordinator, robot_ids: None, mcp_endpoint=None)
     monkeypatch.setitem(sys.modules, "src.mcp.server", mcp_stub)
     monkeypatch.setattr(main_module, "create_app", fake_create_app)
@@ -142,6 +167,7 @@ def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
         multi_max_steps=0,
         static=False,
         port=8000,
+        dashboard_gpu=gpu,
     )
 
     main_module.run_web_mode(args)
@@ -151,13 +177,25 @@ def test_web_mode_passes_bridge_platform_metadata_to_create_app(monkeypatch):
     assert captured["robot_ids"] == robot_ids
     assert captured["spawn_height"] == platform_metadata.spawn_height
     assert captured["platform_metadata"] == {rid: platform_wire for rid in robot_ids}
-    pool_factory.assert_called_once()
-    pool.warmup_all.assert_called_once()
+    expected_attempts = 2 if gpu else 1
+    assert pool_factory.call_count == expected_attempts
+    assert pool.warmup_all.call_count == expected_attempts
     warmup_frames = pool.warmup_all.call_args.args[0]
     assert set(warmup_frames) == set(robot_ids)
     assert warmup_frames["robot_a"].rgb.shape == (480, 640, 3)
-    pool.start.assert_called_once()
-    pool.shutdown.assert_called_once()
+    assert pool.start.call_count == expected_attempts
+    assert pool.shutdown.call_count == expected_attempts
+    assert len(created) == expected_attempts * len(robot_ids)
+    expected_slam = {"correspondence_device": "cuda:0"} if gpu else {}
+    expected_detector = {"device": "cuda:0"} if gpu else {}
+    assert all(call["backend_kwargs"] == expected_slam for call in created)
+    assert all(call.kwargs["backend_params"] == expected_detector for call in pool_factory.call_args_list)
+    if gpu:
+        prepare.assert_called_once_with("cuda:0")
+        assert verify.call_count == expected_attempts
+    else:
+        prepare.assert_not_called()
+        verify.assert_not_called()
 
 
 def test_web_mode_registers_builtin_slam_backends_before_robot_creation(monkeypatch):

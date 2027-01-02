@@ -41,7 +41,8 @@ def floor_support(points, mask, estimated_camera, true_camera):
     }
 
 
-def diagnose_floor(scenario: str, seed: int, horizon: float, output: Path, *, record_scans=False):
+def diagnose_floor(scenario: str, seed: int, horizon: float, output: Path, *, record_scans=False,
+                   dashboard_device=None, dashboard_weights=None):
     output.mkdir(parents=True, exist_ok=True)
     sources = {str(p.relative_to(ROOT)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()
                for p in sorted((ROOT / "src").rglob("*.py"))}
@@ -53,6 +54,9 @@ def diagnose_floor(scenario: str, seed: int, horizon: float, output: Path, *, re
                     omp_num_threads=os.environ.get("OMP_NUM_THREADS"), record_scans=record_scans,
                     versions={p: importlib.metadata.version(p) for p in ("numpy", "scipy", "mujoco", "open3d")})
     (output / "run.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    if dashboard_device is not None:
+        manifest["dashboard_device"] = dashboard_device
+        sources["scripts/dashboard_live_probe.py"] = hashlib.sha256((ROOT / "scripts/dashboard_live_probe.py").read_bytes()).hexdigest()
     rows, worst = [], {}
     archive = ScanArchive(output / "scans") if record_scans else None
     completed = False
@@ -98,7 +102,8 @@ def diagnose_floor(scenario: str, seed: int, horizon: float, output: Path, *, re
 
     try:
         with patch.object(ExplorationEpisode, "advance", advance), patch.object(FloorTracker, "mask", observe):
-            report = diagnose(scenario, seed, horizon, output)
+            options = {} if dashboard_device is None else dict(dashboard_device=dashboard_device, dashboard_weights=dashboard_weights)
+            report = diagnose(scenario, seed, horizon, output, **options)
             completed = True
     finally:
         if archive is not None:

@@ -61,7 +61,8 @@ class SurfaceAlignment:
 
 
 def align_surfaces(source: o3d.geometry.PointCloud, target: o3d.geometry.PointCloud,
-                   max_distance: float, *, motion_origin: np.ndarray | None = None) -> SurfaceAlignment:
+                   max_distance: float, *, motion_origin: np.ndarray | None = None,
+                   correspondence_factory=None) -> SurfaceAlignment:
     """Estimate target-from-source about a calibrated motion origin.
 
     A plane constrains only three motion directions. Truncated least squares
@@ -79,7 +80,8 @@ def align_surfaces(source: o3d.geometry.PointCloud, target: o3d.geometry.PointCl
     rank = 0
     if len(points) < 6 or len(reference) < 6:
         return SurfaceAlignment(transform, 0., None, rank, 0)
-    tree = cKDTree(reference)
+    tree = (cKDTree(reference) if correspondence_factory is None
+            else correspondence_factory(reference, max_distance))
     for _ in range(30):
         current = points @ transform[:3, :3].T + transform[:3, 3]
         distances, indices = tree.query(current)

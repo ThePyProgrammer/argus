@@ -5,7 +5,7 @@ Central runtime concurrency primitive for Phase 2 (DET-API-04).
 Design (per 02-CONTEXT.md and 02-RESEARCH.md §Pattern 3):
 - One ``DetectorWorker`` per robot_id, each owning a daemon thread named
   ``det-{rid}`` so Phase 6's MetricsPanel can filter by thread name.
-- ``_pending`` is a single-slot tuple ``(frame, pose, slam_cloud, sim_time) | None``.
+- ``_pending`` is a single-slot tuple ``(frame, pose, slam_cloud, sim_time, timing) | None``.
   ``submit()`` overwrites an existing ``_pending`` under lock (newest-wins per D-04)
   and increments ``_drops`` so the pool can expose a session-lifetime drop counter.
 - ``submit()`` defensively copies ``pose`` via ``np.asarray(pose).copy()`` before
@@ -136,10 +136,28 @@ class DetectorWorker:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._timings: list[dict] | None = None
 
     # ------------------------------------------------------------------
     # Lifecycle
     # ------------------------------------------------------------------
+
+    def enable_timing(self) -> None:
+        """Record per-submission timing for a bounded diagnostic run."""
+        with self._lock:
+            if self._thread is not None or self._pending is not None:
+                raise RuntimeError("Enable detector timing before worker startup")
+            self._timings = []
+
+    def timing_snapshot(self) -> list[dict]:
+        """Return a consistent copy, including unfinished and dropped frames."""
+        with self._lock:
+            return [dict(row) for row in self._timings or []]
+
+    def _finish_timing(self, timing, status: str) -> None:
+        if timing is not None:
+            with self._lock:
+                timing.update(status=status, end_ns=time.perf_counter_ns())
 
     def start(self) -> None:
         """Spawn the daemon thread running ``_loop``.
@@ -187,13 +205,21 @@ class DetectorWorker:
         always wins. This is the core backpressure invariant: a slow detector
         can be overrun at any submit rate; the queue depth stays at {0, 1}.
         """
+        submitted_ns = time.perf_counter_ns() if self._timings is not None else None
         # Copy outside the lock: np.asarray + .copy() only touches caller data.
         pose_snapshot = np.asarray(pose, dtype=np.float64).copy()
         sim_time = float(frame.sim_time)
         with self._lock:
             if self._pending is not None:
                 self._drops += 1
-            self._pending = (frame, pose_snapshot, slam_cloud, sim_time)
+                prior_timing = self._pending[-1]
+                if prior_timing is not None:
+                    prior_timing.update(status="dropped", end_ns=time.perf_counter_ns())
+            timing = None
+            if self._timings is not None:
+                timing = dict(sim_time=sim_time, submit_ns=submitted_ns, status="pending")
+                self._timings.append(timing)
+            self._pending = (frame, pose_snapshot, slam_cloud, sim_time, timing)
             self._last_submit_sim_time = sim_time
 
     def latest(self) -> Detections3D | None:
@@ -254,6 +280,8 @@ class DetectorWorker:
         if hasattr(self._tracker, "reset"):
             self._tracker.reset()
         with self._lock:
+            if self._pending is not None and self._pending[-1] is not None:
+                self._pending[-1].update(status="reset", end_ns=time.perf_counter_ns())
             self._pending = None
             self._latest = None
 
@@ -278,10 +306,12 @@ class DetectorWorker:
         while not self._stop.is_set():
             with self._lock:
                 job, self._pending = self._pending, None
+                if job is not None and job[-1] is not None:
+                    job[-1].update(status="running", start_ns=time.perf_counter_ns())
             if job is None:
                 time.sleep(_POLL_INTERVAL_SEC)
                 continue
-            frame, pose, slam_cloud, sim_time = job
+            frame, pose, slam_cloud, sim_time, timing = job
             try:
                 dets_2d = self._detector.process_frame(frame)
             except (BridgeHangError, SubprocessDiedError) as exc:
@@ -310,6 +340,7 @@ class DetectorWorker:
                             "DetectorWorker %s: pool.on_backend_crash propagation failed",
                             self._rid,
                         )
+                self._finish_timing(timing, "inference_error")
                 continue
             except Exception as exc:
                 # Defensive: the worker thread must never silently die. Log the
@@ -318,6 +349,7 @@ class DetectorWorker:
                 _LOGGER.exception(
                     "DetectorWorker %s: inference failed: %s", self._rid, exc
                 )
+                self._finish_timing(timing, "inference_error")
                 continue
             try:
                 if isinstance(dets_2d, Detections3D):
@@ -339,7 +371,9 @@ class DetectorWorker:
                 _LOGGER.exception(
                     "DetectorWorker %s: lift failed: %s", self._rid, exc
                 )
+                self._finish_timing(timing, "lift_error")
                 continue
+            status = "completed"
             # Phase 8 D-01: tracker stamps track_id after lifter.lift()
             try:
                 dets_3d = self._tracker.track(dets_3d)
@@ -347,9 +381,12 @@ class DetectorWorker:
                 _LOGGER.exception(
                     "DetectorWorker %s: tracker failed: %s", self._rid, exc
                 )
+                status = "tracker_error"
                 # Graceful degradation: continue with untracked detections
             with self._lock:
                 self._latest = dets_3d
+                if timing is not None:
+                    timing.update(status=status, end_ns=time.perf_counter_ns())
 
     # ------------------------------------------------------------------
     # Internals

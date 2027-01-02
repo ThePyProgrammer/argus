@@ -130,12 +130,13 @@ def read_replay(source, result):
     return frames, width, height
 
 
-def pipeline(width, height, fovy):
+def pipeline(width, height, fovy, correspondence_device="cpu"):
     from src.slam.slam_pipeline import SLAMPipeline
     from src.slam.uncertainty import AUTHORED_SEED
 
     return SLAMPipeline(CameraIntrinsics.from_fov(width, height, fovy),
-        voxel_size=VOXEL_M, cloud_config_key="1", initial_pose=np.eye(4), initial_pose_provenance=AUTHORED_SEED)
+        voxel_size=VOXEL_M, cloud_config_key="1", initial_pose=np.eye(4), initial_pose_provenance=AUTHORED_SEED,
+        correspondence_device=correspondence_device)
 
 
 def registration_row(consumer):
@@ -145,7 +146,7 @@ def registration_row(consumer):
     return dict({key: metrics[key] for key in fields}, support_state=consumer.pose_support.state)
 
 
-def rejection_cases():
+def rejection_cases(correspondence_device="cpu"):
     width, height = 320, 240
     shape = (height, width)
     baseline = np.full(shape, 1., dtype=np.float32)
@@ -157,7 +158,7 @@ def rejection_cases():
     }
     rejected = {}
     for name, depth in cases.items():
-        consumer = pipeline(width, height, 70.)
+        consumer = pipeline(width, height, 70., correspondence_device)
         rgb = np.zeros((*shape, 3), dtype=np.uint8)
         consumer.process_frame(SensorFrame(rgb=rgb, depth=baseline, ground_truth_pose=None, sim_time=0.))
         held = consumer.process_frame(SensorFrame(rgb=rgb, depth=depth, ground_truth_pose=None, sim_time=0.01))
@@ -173,7 +174,7 @@ def rejection_cases():
     x = np.linspace(-1., 1., 120)
     line.points = o3d.utility.Vector3dVector(np.column_stack((x, np.zeros((120, 2)))))
     line.normals = o3d.utility.Vector3dVector(np.tile([1., 0., 0.], (120, 1)))
-    consumer = pipeline(width, height, 70.)
+    consumer = pipeline(width, height, 70., correspondence_device)
     with patch.object(slam_module, "registration_cloud", return_value=(line, VOXEL_M)):
         rgb = np.zeros((*shape, 3), dtype=np.uint8)
         consumer.process_frame(SensorFrame(rgb=rgb, depth=baseline, ground_truth_pose=None, sim_time=0.))
@@ -184,9 +185,9 @@ def rejection_cases():
     return rejected
 
 
-def replay(source, output, result, profile, candidate):
+def replay(source, output, result, profile, candidate, correspondence_device="cpu"):
     frames, width, height = read_replay(source, result)
-    consumers = [pipeline(width, height, float(fovy)) for fovy in frames["fovy"]]
+    consumers = [pipeline(width, height, float(fovy), correspondence_device) for fovy in frames["fovy"]]
     profiling = cProfile.Profile() if profile else nullcontext()
     with candidate(), profiling:
         for index in range(COUNT):
@@ -212,7 +213,7 @@ def replay(source, output, result, profile, candidate):
         with (output / "profile.txt").open("w", encoding="utf-8") as log:
             pstats.Stats(profiling, stream=log).sort_stats("cumulative").print_stats(60)
     with candidate():
-        result["rejections"] = rejection_cases()
+        result["rejections"] = rejection_cases(correspondence_device)
     if any(row["accepted"] for row in result["rejections"].values()):
         raise ValueError("A deliberately unsupported frame was accepted")
     result["stages"] = {}

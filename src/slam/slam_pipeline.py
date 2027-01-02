@@ -37,7 +37,8 @@ class SLAMPipeline:
     """
 
     def __init__(self, intrinsics: CameraIntrinsics, voxel_size: float = 0.03, *, cloud_config_key: str | None = None,
-                 initial_pose: np.ndarray | None = None, initial_pose_provenance: str | None = None):
+                 initial_pose: np.ndarray | None = None, initial_pose_provenance: str | None = None,
+                 correspondence_device: str = "cpu"):
         """An explicit nominal seed avoids reading diagnostic truth at bootstrap.
 
         It remains uncertified; the default retains the legacy simulator seed.
@@ -57,6 +58,14 @@ class SLAMPipeline:
                 raise ValueError('Proper explicit nominal camera pose and uncertified authored provenance required')
             self._initial_pose = np.array(pose, dtype=np.float64, copy=True)
             self._initial_seed_provenance = AUTHORED_SEED
+        if correspondence_device not in ("cpu", "cuda:0"):
+            raise ValueError("ICP correspondence_device must be cpu or cuda:0")
+        self.correspondence_device = correspondence_device
+        self._correspondence_factory = None
+        if correspondence_device == "cuda:0":
+            from src.slam.warp_correspondence import cuda_correspondence_factory
+
+            self._correspondence_factory = cuda_correspondence_factory()
         self._intrinsics = intrinsics
         self._voxel_size = voxel_size
         self._cloud_config_key = cloud_config_key
@@ -139,8 +148,9 @@ class SLAMPipeline:
             # Calibration is fixed, so the body origin has these coordinates
             # in both camera frames. No live body/world pose is consulted.
             motion_origin = None if mount is None else -mount[:3, :3].T @ mount[:3, 3]
+            options = {} if self._correspondence_factory is None else {"correspondence_factory": self._correspondence_factory}
             result = align_surfaces(surfaces, self._prev_cloud, self._voxel_size * 3,
-                                    motion_origin=motion_origin)
+                                    motion_origin=motion_origin, **options)
             reason = None
             if result.correspondences < MIN_CORRESPONDENCES:
                 reason = "insufficient_correspondences"

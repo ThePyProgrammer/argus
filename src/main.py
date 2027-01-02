@@ -230,6 +230,11 @@ def parse_args() -> argparse.Namespace:
         help="Detector backend for web mode (e.g. yolov11 or boxer)",
     )
     parser.add_argument(
+        "--dashboard-gpu",
+        action="store_true",
+        help="Opt in to CUDA ICP correspondences and CUDA YOLO for web mode",
+    )
+    parser.add_argument(
         "--num-robots",
         type=int,
         default=2,
@@ -541,6 +546,16 @@ def run_web_mode(args: argparse.Namespace) -> None:
 
     register_builtin_backends()
 
+    from src.coordination.dashboard_acceleration import (
+        configure_yolo_pool, detector_options, prepare_dashboard_device, slam_options, verify_yolo_pool,
+    )
+    gpu_dashboard = getattr(args, "dashboard_gpu", False)
+    dashboard_device = "cuda:0" if gpu_dashboard else "cpu"
+    if gpu_dashboard:
+        if getattr(args, "detector", None) not in (None, "yolov11"):
+            raise ValueError("--dashboard-gpu requires YOLOv11 at startup")
+        prepare_dashboard_device(dashboard_device)
+
     # Phase 6 DET-METRICS-03: lazy-imported so ``src.main`` stays importable
     # (and ``--labeled-eval-set`` can raise its NotImplementedError) in
     # environments that lack uvicorn.
@@ -587,6 +602,7 @@ def run_web_mode(args: argparse.Namespace) -> None:
             intrinsics=intrinsics,
             config=explore_config,
             spawn_position=config.spawn_positions[rid],
+            backend_kwargs=slam_options(dashboard_device),
         )
 
     # Configure shared state BEFORE coordinator so we can pass command_handler
@@ -695,7 +711,7 @@ def run_web_mode(args: argparse.Namespace) -> None:
             detector_pool = DetectorWorkerPool(
                 robot_ids=list(robots.keys()),
                 backend_name=backend_name,
-                backend_params=pending_det_params,
+                backend_params=detector_options(dashboard_device, backend_name, pending_det_params),
                 lifter_name=lifter_name,
                 intrinsics_per_robot=intrinsics_per_robot,
                 lifter_params=pending_lifter_params,
@@ -719,7 +735,11 @@ def run_web_mode(args: argparse.Namespace) -> None:
                         sim_time=0.0,
                     )
                 dummy_frames[rid] = cached
+            if gpu_dashboard and backend_name == "yolov11":
+                configure_yolo_pool(detector_pool)
             detector_pool.warmup_all(dummy_frames)
+            if gpu_dashboard and backend_name == "yolov11":
+                verify_yolo_pool(detector_pool, dashboard_device)
             detector_pool.start()
             # Phase 5 D-03 — wire streaming_viz so pool.on_backend_crash
             # can append crash_fallback messages to the WS queue.
@@ -759,6 +779,9 @@ def run_web_mode(args: argparse.Namespace) -> None:
             # with coordinator — /lifter-hotswap returns 503 while the
             # pool is absent.
             app.state.detector_pool = None
+            if gpu_dashboard and (pending_detector is None or pending_detector == "yolov11"):
+                set_simulation_status(app, "error", f"Requested GPU detector failed: {exc}")
+                raise
 
     max_steps = args.multi_max_steps
     _restart_lock = threading.Lock()
@@ -857,6 +880,7 @@ def run_web_mode(args: argparse.Namespace) -> None:
                         config=explore_config,
                         spawn_position=config.spawn_positions[rid],
                         backend_name=pending_backend,
+                        backend_kwargs=slam_options(dashboard_device, pending_backend),
                     )
 
                 # Create merge strategy from pending selection
@@ -1026,6 +1050,9 @@ def main() -> None:
         raise NotImplementedError(
             "Labeled eval set ingestion arrives in a future milestone"
         )
+
+    if getattr(args, "dashboard_gpu", False) and args.control != "web":
+        raise ValueError("--dashboard-gpu requires --control web")
 
     if args.control == "web":
         run_web_mode(args)
