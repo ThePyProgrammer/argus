@@ -2416,11 +2416,13 @@ Select explicit CPU or CUDA0 correspondences and FP32 YOLO, verify the frozen re
 - Code: [`prepare_dashboard_device`](../../src/coordination/dashboard_acceleration.py#L6)
 - Code: [`DashboardProbe`](../../scripts/dashboard_live_probe.py#L26)
 - Code: [`compare`](../../scripts/check_dashboard_gpu_replay.py#L63)
+- Code: [`analyze`](../../scripts/compare_dashboard_gpu_live.py#L95)
 - Reading: [warp-runtime-112](sources.md#warp-runtime-112) (upstream): Optional CUDA geometry kernel runtime.
 - Reading: [ultralytics-predict](sources.md#ultralytics-predict) (upstream): YOLO explicit device and precision.
 - Existing evidence: [docs/notes/dashboard-gpu-integration-protocol.md](../../docs/notes/dashboard-gpu-integration-protocol.md)
+- Existing evidence: [docs/notes/dashboard-gpu-integration-results.md](../../docs/notes/dashboard-gpu-integration-results.md)
 - Existing evidence: [tests/test_dashboard_gpu_integration.py](../../tests/test_dashboard_gpu_integration.py)
 - Existing evidence: [tests/perception/test_worker_backpressure.py](../../tests/perception/test_worker_backpressure.py)
 - Existing evidence: [tests/exploration/test_validation_video_workflow.py](../../tests/exploration/test_validation_video_workflow.py)
 - Conceptual inputs: [surface-icp](#surface-icp), [pose-chain](#pose-chain), [runtime-plumbing](#runtime-plumbing), [slam-gpu-offline-benchmark](#slam-gpu-offline-benchmark), [yolo-gpu-offline-benchmark](#yolo-gpu-offline-benchmark), [exploration-evaluation](#exploration-evaluation)
-- Files: [`src/coordination/dashboard_acceleration.py`](../../src/coordination/dashboard_acceleration.py), [`scripts/dashboard_live_probe.py`](../../scripts/dashboard_live_probe.py), [`scripts/check_dashboard_gpu_replay.py`](../../scripts/check_dashboard_gpu_replay.py), [`tests/test_dashboard_gpu_integration.py`](../../tests/test_dashboard_gpu_integration.py)
+- Files: [`src/coordination/dashboard_acceleration.py`](../../src/coordination/dashboard_acceleration.py), [`scripts/dashboard_live_probe.py`](../../scripts/dashboard_live_probe.py), [`scripts/check_dashboard_gpu_replay.py`](../../scripts/check_dashboard_gpu_replay.py), [`scripts/compare_dashboard_gpu_live.py`](../../scripts/compare_dashboard_gpu_live.py), [`tests/test_dashboard_gpu_integration.py`](../../tests/test_dashboard_gpu_integration.py)

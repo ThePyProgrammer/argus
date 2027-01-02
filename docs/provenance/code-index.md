@@ -2,7 +2,7 @@
 
 Generated; file ownership is explicit in `catalogue.json`. Python classes and their methods and top-level functions are indexed using AST without importing the runtime. Nested local functions and non-Python symbols are not individually indexed; their entire files are hashed.
 
-629 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
+630 files. Digests normalize CRLF to LF and preserve every other byte. Tests, fixtures, manifests, and UI files are classified as such, not counted as research algorithms.
 
 ## Simulation, sensor capture, depth sanitation and IMU
 
@@ -8122,11 +8122,23 @@ Owner: [dashboard-gpu-live-integration](catalogue.md#dashboard-gpu-live-integrat
 - [`compare`](../../scripts/check_dashboard_gpu_replay.py#L63)
 - [`main`](../../scripts/check_dashboard_gpu_replay.py#L74)
 
+### [scripts/compare_dashboard_gpu_live.py](../../scripts/compare_dashboard_gpu_live.py)
+
+Owner: [dashboard-gpu-live-integration](catalogue.md#dashboard-gpu-live-integration).
+
+- [`distribution`](../../scripts/compare_dashboard_gpu_live.py#L14)
+- [`elapsed_ms`](../../scripts/compare_dashboard_gpu_live.py#L20)
+- [`load`](../../scripts/compare_dashboard_gpu_live.py#L24)
+- [`summarize`](../../scripts/compare_dashboard_gpu_live.py#L35)
+- [`analyze`](../../scripts/compare_dashboard_gpu_live.py#L95)
+- [`main`](../../scripts/compare_dashboard_gpu_live.py#L139)
+
 ### [tests/test_dashboard_gpu_integration.py](../../tests/test_dashboard_gpu_integration.py)
 
 Owner: [dashboard-gpu-live-integration](catalogue.md#dashboard-gpu-live-integration).
 
-- [`test_cpu_default_does_not_load_optional_warp`](../../tests/test_dashboard_gpu_integration.py#L16)
-- [`test_explicit_cuda_factory_persists_through_reset_and_refuses_unavailable`](../../tests/test_dashboard_gpu_integration.py#L34)
-- [`test_dashboard_options_preserve_other_backend_choices`](../../tests/test_dashboard_gpu_integration.py#L49)
-- [`test_device_verification_rejects_silent_cpu_fallback`](../../tests/test_dashboard_gpu_integration.py#L63)
+- [`test_cpu_default_does_not_load_optional_warp`](../../tests/test_dashboard_gpu_integration.py#L15)
+- [`test_explicit_cuda_factory_persists_through_reset_and_refuses_unavailable`](../../tests/test_dashboard_gpu_integration.py#L33)
+- [`test_dashboard_options_preserve_other_backend_choices`](../../tests/test_dashboard_gpu_integration.py#L48)
+- [`test_device_verification_rejects_silent_cpu_fallback`](../../tests/test_dashboard_gpu_integration.py#L62)
+- [`test_live_comparison_is_inconclusive_at_initial_stop`](../../tests/test_dashboard_gpu_integration.py#L75)

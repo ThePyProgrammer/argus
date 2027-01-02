@@ -759,7 +759,7 @@
     "scripts/check_dashboard_gpu_replay.py": {
       "component": "dashboard-gpu-live-integration",
       "sha256": "4200df450873994a8870fcd669f6836d8c46ee620f55537c61bacf6a60a4494d",
-      "reviewed_revision": "48bf8ac834375d0a8c6a6165470529b7b668798b"
+      "reviewed_revision": "4a2d62a69391bc8a98c1fb0f34d771676464b505"
     },
     "scripts/check_go2_transfer_archive.py": {
       "component": "go2-surface-transfer",
@@ -776,6 +776,11 @@
       "sha256": "2728094c82d343d1ee3717e59e31432c84232c488c60024f273a6cab8805da54",
       "reviewed_revision": "61f1c56bf33646950f23a6c50661b7f608d4c95d"
     },
+    "scripts/compare_dashboard_gpu_live.py": {
+      "component": "dashboard-gpu-live-integration",
+      "sha256": "695c182e7200b5465128586c5ed89648a221d5f2438f73b4a07602b7b97cbf01",
+      "reviewed_revision": "4a2d62a69391bc8a98c1fb0f34d771676464b505"
+    },
     "scripts/compare_exploration_traces.py": {
       "component": "pose-map-replay",
       "sha256": "e0673ed3279a6799f71ea6445a1c6a55e76d1d5214f8fd0ddf60c8bb5aa9ef77",
@@ -789,7 +794,7 @@
     "scripts/dashboard_live_probe.py": {
       "component": "dashboard-gpu-live-integration",
       "sha256": "8572fe7750f6de260bd18f3da39c6452a43ce53561c0a05e8c40cf9f48e9ab57",
-      "reviewed_revision": "48bf8ac834375d0a8c6a6165470529b7b668798b"
+      "reviewed_revision": "4a2d62a69391bc8a98c1fb0f34d771676464b505"
     },
     "scripts/diagnose_exploration_contacts.py": {
       "component": "pose-map-replay",
@@ -1074,7 +1079,7 @@
     "src/coordination/dashboard_acceleration.py": {
       "component": "dashboard-gpu-live-integration",
       "sha256": "61c85ced77aa0e371e7098826de247560476ceca5a390b75762ffcd5cefd5e95",
-      "reviewed_revision": "48bf8ac834375d0a8c6a6165470529b7b668798b"
+      "reviewed_revision": "4a2d62a69391bc8a98c1fb0f34d771676464b505"
     },
     "src/coordination/map_merger.py": {
       "component": "union-merge",
@@ -3023,8 +3028,8 @@
     },
     "tests/test_dashboard_gpu_integration.py": {
       "component": "dashboard-gpu-live-integration",
-      "sha256": "e64821cf5c56b1122a4ae90d08b1311591325aa2dff44fe074fc0aeda6989f5a",
-      "reviewed_revision": "48bf8ac834375d0a8c6a6165470529b7b668798b"
+      "sha256": "b730b01ac270f02d4af08e63f02e53c9481f18e45ec792f46c2f079b508a98c7",
+      "reviewed_revision": "4a2d62a69391bc8a98c1fb0f34d771676464b505"
     },
     "tests/test_licenses_md.py": {
       "component": "verification",
